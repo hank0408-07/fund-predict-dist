@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>XHQ | 视频 / 音频 转文字</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.min.css?v=20261224-pages">
+<style>
+.tr-wrap{max-width:920px;margin:0 auto;padding:18px 16px 56px}
+.tr-head{text-align:center;margin:6px 0 4px}
+.tr-head h1{font-size:28px;font-weight:800;letter-spacing:.5px}
+.tr-head p{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.7}
+.tr-card{padding:26px 28px;margin-bottom:18px;border-radius:20px}
+.tr-mode{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:12px;font-weight:600;color:#dbe4ff;margin-top:12px}
+.tr-mode .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.tr-mode.gpu .dot{background:#3ddbd9;box-shadow:0 0 10px rgba(61,219,217,.8)}
+.tr-drop{border:1.5px dashed rgba(124,147,255,.45);border-radius:18px;padding:34px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(124,147,255,.05)}
+.tr-drop:hover,.tr-drop.over{background:rgba(124,147,255,.12);border-color:rgba(124,147,255,.8)}
+.tr-drop .big{font-size:40px;margin-bottom:12px}
+.tr-drop .t{font-size:15px;font-weight:700;margin-bottom:6px}
+.tr-drop .s{font-size:12px;color:var(--mut)}
+.tr-file{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:none;align-items:center;gap:12px;font-size:13px;flex-wrap:wrap}
+.tr-file.show{display:flex}
+.tr-file .fi{font-size:22px}
+.tr-file .fn{font-weight:700;word-break:break-all;flex:1;min-width:160px}
+.tr-file .fs{color:var(--mut);font-size:12px}
+.tr-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0 8px}
+.tr-opt label{display:block;font-size:12px;color:var(--mut);margin-bottom:8px;font-weight:600;letter-spacing:.2px}
+.tr-opt select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0d1326;color:var(--txt);font-size:13px;outline:none;font-family:inherit}
+.tr-opt select:focus{border-color:rgba(124,147,255,.6)}
+.tr-check{display:flex;align-items:center;gap:10px;font-size:13px;color:#dbe4ff;margin-top:16px;cursor:pointer;user-select:none}
+.tr-check input{width:17px;height:17px;accent-color:#6c86f8}
+.tr-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.tr-btn{padding:13px 22px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-size:14px;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit}
+.tr-btn:hover:not(:disabled){border-color:rgba(124,147,255,.55);background:rgba(124,147,255,.12)}
+.tr-btn.primary{background:var(--acc);border:0;color:#fff;box-shadow:0 8px 24px rgba(109,139,255,.28);flex:1 1 200px}
+.tr-btn.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 32px rgba(109,139,255,.42)}
+.tr-btn:disabled{opacity:.45;cursor:not-allowed}
+.tr-progress{margin-top:6px}
+.tr-stage{font-size:13px;color:#dbe4ff;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tr-stage .pct{color:var(--blue);font-weight:700}
+.tr-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.tr-bar-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#6d8bff,#9d7bff);transition:width .25s}
+.tr-tip{font-size:11px;color:var(--mut);margin-top:10px;line-height:1.7}
+.tr-result-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tr-result-head h2{font-size:16px;font-weight:800;flex:1;display:flex;align-items:center;gap:8px}
+.tr-mini{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s}
+.tr-mini:hover{border-color:rgba(124,147,255,.55);background:rgba(124,147,255,.12)}
+.tr-text{width:100%;min-height:220px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#eef1fa;font-size:14px;line-height:1.9;font-family:inherit;resize:vertical;outline:none}
+.tr-text:focus{border-color:rgba(124,147,255,.6)}
+.tr-seg{display:flex;gap:12px;padding:10px 4px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;line-height:1.8}
+.tr-seg:first-of-type{border-top:none}
+.tr-seg .ts{flex:0 0 104px;color:var(--blue);font-family:'Space Grotesk',monospace;font-size:12px;padding-top:2px}
+.tr-seg .tx{flex:1;color:#e6ebfb}
+.tr-empty{text-align:center;color:var(--mut);font-size:13px;padding:28px 0;line-height:1.8}
+.tr-err{color:var(--hot);font-size:13px;line-height:1.8;margin-top:12px;word-break:break-word}
+.tr-note{font-size:11px;color:var(--mut);line-height:1.9}
+.tr-note b{color:#cfd7f0}
+.tr-note ol{padding-left:18px}
+.tr-note li{margin:6px 0}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05070f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HANK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="src/pro.min.css?v=20261224-pro">
+<script defer src="src/pro.js?v=20261224-pro"></script>
+<script defer src="src/guard.js?v=20261224-g1"></script>
+</head>
+<body>
+<script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
+<div class="tr-wrap">
+  
+  <div class="tabbar glass" id="sitenav">
+    <a class="tab" href="index.html"><span class="tab-ico">🧭</span><span class="tab-txt">投资建议</span></a>
+    <a class="tab" href="outlook.html"><span class="tab-ico">🔮</span><span class="tab-txt">展望推荐</span></a>
+    <a class="tab" href="rank.html"><span class="tab-ico">📈</span><span class="tab-txt">行情榜单</span></a>
+    <a class="tab" href="my.html"><span class="tab-ico">⭐</span><span class="tab-txt">自选持仓</span></a>
+    <a class="tab" href="crypto.html"><span class="tab-ico">🪙</span><span class="tab-txt">虚拟货币</span></a>
+    <a class="tab" href="ai.html"><span class="tab-ico">🤖</span><span class="tab-txt">AI额度</span></a>
+    <a class="tab" href="weather.html"><span class="tab-ico">🌦️</span><span class="tab-txt">天气</span></a>
+    <a class="tab active" href="transcribe.html?v=20261224e"><span class="tab-ico">🎙️</span><span class="tab-txt">转文字</span></a>
+    <a class="tab" href="https://cozy-eclair-9f21df.netlify.app/"><span class="tab-ico">📚</span><span class="tab-txt">一键学习</span></a>
+  <a class="tab" href="app.html"><span class="tab-ico">📲</span><span class="tab-txt">下载App</span></a>
+</div>
+
+  <div class="tr-head">
+    <h1>🎙️ 视频 / 音频 转文字</h1>
+    <p>把视频或音频文件放进来，自动提取里面的说话内容转成文字。全程在你的浏览器本地完成，文件不会上传到任何服务器。</p>
+    <div class="tr-mode" id="trMode"><span class="dot"></span><span id="trModeTxt">正在检测加速环境…</span></div>
+  </div>
+
+  <div class="card glass tr-card">
+    <div class="tr-drop" id="trDrop">
+      <div class="big">📤</div>
+      <div class="t">点击选择 / 拖拽文件到这里</div>
+      <div class="s">支持 mp4 / mov / webm / mp3 / wav / m4a / ogg / flac 等常见音视频格式</div>
+      <input type="file" id="trFile" accept="video/*,audio/*" hidden>
+    </div>
+    <div class="tr-file" id="trFileInfo">
+      <span class="fi" id="trFileIco">🎬</span>
+      <span class="fn" id="trFileName">--</span>
+      <span class="fs" id="trFileSize">--</span>
+      <button class="tr-mini" id="trClear">换一个</button>
+    </div>
+
+    <div class="tr-opts">
+      <div class="tr-opt">
+        <label for="trModel">识别模型</label>
+        <select id="trModel">
+          <option value="onnx-community/whisper-tiny" selected>Whisper Tiny · 最快（模型约 40MB）</option>
+          <option value="onnx-community/whisper-base">Whisper Base · 平衡（约 80MB）</option>
+          <option value="onnx-community/whisper-small">Whisper Small · 最准但较慢（约 250MB）</option>
+        </select>
+      </div>
+      <div class="tr-opt">
+        <label for="trLang">语言</label>
+        <select id="trLang">
+          <option value="chinese" selected>中文</option>
+          <option value="english">英文</option>
+          <option value="japanese">日文</option>
+          <option value="korean">韩文</option>
+        </select>
+      </div>
+    </div>
+    <label class="tr-check"><input type="checkbox" id="trTs"> 生成带时间戳的分段文字（会增加耗时，日常转文字可以不开）</label>
+
+    <div class="tr-actions">
+      <button class="tr-btn primary" id="trStart" disabled>开始提取文字</button>
+      <button class="tr-btn" id="trCancel" disabled>停止</button>
+    </div>
+
+    <div class="tr-progress" id="trProg" style="display:none;margin-top:22px">
+      <div class="tr-stage"><span id="trStage">准备中…</span><span class="pct" id="trPct"></span></div>
+      <div class="tr-bar"><div class="tr-bar-fill" id="trBarFill"></div></div>
+      <div class="tr-tip" id="trProgTip"></div>
+    </div>
+    <div class="tr-err" id="trErr"></div>
+  </div>
+
+  <div class="card glass tr-card" id="trResultCard" style="display:none">
+    <div class="tr-result-head">
+      <h2>📝 提取结果</h2>
+      <button class="tr-mini" id="trCopy">复制全文</button>
+      <button class="tr-mini" id="trDownload">下载 .txt</button>
+    </div>
+    <div id="trSegments" style="display:none"></div>
+    <textarea class="tr-text" id="trText" placeholder="识别结果会显示在这里…"></textarea>
+    <div class="tr-tip" id="trResultMeta"></div>
+  </div>
+
+  <div class="card glass tr-card">
+    <div class="tr-note">
+      <b>使用说明与限制</b>
+      <ol>
+        <li>本页使用开源 Whisper 语音识别模型在<b>浏览器本地</b>运行，你的音视频文件<b>不会上传</b>，也不消耗任何 API 额度。</li>
+        <li>加速手段：支持 WebGPU 时用显卡推理；不支持时尝试多线程 CPU（通过 COI 脚本开启，首次打开会自动刷新一次），顶部状态条会显示当前模式。</li>
+        <li>首次使用需要下载模型文件（Tiny ≈ 40MB / Base ≈ 80MB / Small ≈ 250MB），之后会缓存在浏览器里，再次使用无需重新下载。</li>
+        <li>语言<b>固定使用你选择的语言</b>（默认中文），会强制写入模型配置，避免被误判成英文；默认关闭「时间戳」以提速，需要逐句时间轴时再勾选。</li>
+        <li>视频文件优先用 WebCodecs <b>直接离线抽取音轨</b>（数秒内完成，不再等视频播放完）；仅当浏览器不支持时才回退为按原速静音播放采集，此时请保持页面在前台。</li>
+        <li>识别准确率与录音清晰度、背景噪音、口音有关，重要内容请人工核对。当前不支持实时麦克风转写与多人区分说话人。</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script src="coi-sw.js"></script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const drop = $('trDrop'), fileInput = $('trFile'), fileInfo = $('trFileInfo');
+const elName = $('trFileName'), elSize = $('trFileSize'), elIco = $('trFileIco');
+const btnStart = $('trStart'), btnCancel = $('trCancel'), btnClear = $('trClear');
+const prog = $('trProg'), stageEl = $('trStage'), pctEl = $('trPct'), barFill = $('trBarFill'), progTip = $('trProgTip');
+const errEl = $('trErr');
+const resultCard = $('trResultCard'), textEl = $('trText'), segEl = $('trSegments'), metaEl = $('trResultMeta');
+const modeEl = $('trMode'), modeTxt = $('trModeTxt');
+
+let selectedFile = null;
+let running = false;
+let cancelFlag = false;
+let cachedPipe = null, cachedModel = null, cachedDevice = '';
+let audioCtxForCancel = null, currentVideoEl = null;
+
+function hasWebGPU(){ return !!(navigator.gpu); }
+function setModeBadge(){
+  if(hasWebGPU()){
+    modeEl.classList.add('gpu');
+    modeTxt.textContent = '已检测到 WebGPU · 将自动用显卡加速';
+  }else{
+    modeEl.classList.remove('gpu');
+    modeTxt.textContent = '当前浏览器无 WebGPU · 使用 CPU 模式（建议选 Tiny 模型）';
+  }
+}
+setModeBadge();
+
+function fmtSize(b){ if(b==null) return ''; if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+function fmtTime(sec){ if(sec==null) return '--:--'; sec=Math.floor(sec); const m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
+
+function pickFile(f){
+  if(!f) return;
+  const isAudio = (f.type||'').startsWith('audio/');
+  const isVideo = (f.type||'').startsWith('video/');
+  const ext = (f.name.split('.').pop()||'').toLowerCase();
+  const audioExt = ['mp3','wav','m4a','aac','ogg','flac','opus','wma','amr'];
+  if(!isAudio && !isVideo && !audioExt.includes(ext)){
+    errEl.textContent = '不支持的文件类型：' + (f.type || ext) + '。请选择视频或音频文件。';
+    return;
+  }
+  selectedFile = f;
+  elName.textContent = f.name;
+  elSize.textContent = fmtSize(f.size) + (isVideo || ['mp4','mov','webm','mkv','avi'].includes(ext) ? ' · 视频' : ' · 音频');
+  elIco.textContent = (isVideo || ['mp4','mov','webm','mkv','avi'].includes(ext)) ? '🎬' : '🎵';
+  fileInfo.classList.add('show');
+  btnStart.disabled = false;
+  errEl.textContent = '';
+  if(f.size > 300*1048576){
+    errEl.textContent = '提示：文件超过 300MB，浏览器内存可能不足，建议先转成 mp3 或裁剪后再上传（本地处理）。';
+  }
+}
+
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f=e.dataTransfer.files && e.dataTransfer.files[0]; pickFile(f); });
+fileInput.addEventListener('change', () => { if(fileInput.files && fileInput.files[0]) pickFile(fileInput.files[0]); });
+btnClear.addEventListener('click', () => {
+  if(running) return;
+  selectedFile=null; fileInput.value=''; fileInfo.classList.remove('show'); btnStart.disabled=true; errEl.textContent='';
+  prog.style.display='none'; resultCard.style.display='none';
+});
+
+function setProgress(stage, pct, tip){
+  prog.style.display='block';
+  stageEl.textContent = stage;
+  pctEl.textContent = pct==null ? '' : Math.round(pct)+'%';
+  barFill.style.width = (pct==null ? 0 : Math.max(0, Math.min(100, pct))) + '%';
+  progTip.textContent = tip || '';
+}
+
+// ---------- 加载 transformers.js v3 ----------
+async function loadLib(){
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5',
+    'https://unpkg.com/@huggingface/transformers@3.7.5'
+  ];
+  let lastErr = null;
+  for(const u of urls){
+    try{ return await import(u); }catch(e){ lastErr = e; }
+  }
+  throw new Error('无法加载识别引擎脚本（CDN 不可达）：' + (lastErr && lastErr.message ? lastErr.message : lastErr));
+}
+
+function tuneOnnxEnv(env){
+  try{
+    const w = env && env.backends && env.backends.onnx && env.backends.onnx.wasm;
+    if(w){
+      const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 1;
+      w.numThreads = window.crossOriginIsolated ? Math.max(1, Math.min(4, cores)) : 1;
+    }
+  }catch(e){}
+}
+
+async function createPipe(pipeline, env, modelId, device, onProgress){
+  const progress_callback = (p) => { try{ onProgress(p); }catch(e){} };
+  const opts = { dtype: 'q8', progress_callback };
+  if(device) opts.device = device;
+  return await pipeline('automatic-speech-recognition', modelId, opts);
+}
+
+async function getTranscriber(modelId, onProgress){
+  if(cachedPipe && cachedModel === modelId) return cachedPipe;
+  const lib = await loadLib();
+  const { pipeline, env } = lib;
+  env.allowLocalModels = false;
+  env.useBrowserCache = true;
+  tuneOnnxEnv(env);
+  const hosts = ['https://hf-mirror.com/', 'https://huggingface.co/'];
+  let lastErr = null;
+  for(const h of hosts){
+    try{
+      env.remoteHost = h;
+      let pipe;
+      if(hasWebGPU()){
+        try{
+          pipe = await createPipe(pipeline, env, modelId, 'webgpu', onProgress);
+          cachedDevice = 'webgpu';
+        }catch(e){
+          // WebGPU 失败 → 回退 CPU
+          pipe = await createPipe(pipeline, env, modelId, 'wasm', onProgress);
+          cachedDevice = 'wasm';
+        }
+      }else{
+        pipe = await createPipe(pipeline, env, modelId, 'wasm', onProgress);
+        cachedDevice = 'wasm';
+      }
+      cachedPipe = pipe; cachedModel = modelId;
+      return pipe;
+    }catch(e){ lastErr = e; }
+  }
+  throw new Error('模型下载失败（可能网络无法访问模型源）：' + (lastErr && lastErr.message ? lastErr.message : lastErr) + '。可换 Tiny 模型或更换网络后重试。');
+}
+
+// ---------- 音频解码 ----------
+async function decodeAudioTo16k(arrayBuffer){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  let audioBuf;
+  try{
+    audioBuf = await ctx.decodeAudioData(arrayBuffer.slice(0));
+  }catch(e){
+    try{ await ctx.close(); }catch(_){}
+    throw e;
+  }
+  const targetRate = 16000;
+  const length = Math.max(1, Math.ceil(audioBuf.duration * targetRate));
+  const off = new OfflineAudioContext(1, length, targetRate);
+  const src = off.createBufferSource();
+  src.buffer = audioBuf; src.connect(off.destination); src.start(0);
+  const rendered = await off.startRendering();
+  try{ await ctx.close(); }catch(_){}
+  return rendered.getChannelData(0);
+}
+
+// ---------- 快速提取视频音轨（WebCodecs + mp4box，离线解码，不按原速播放） ----------
+let mp4boxLoading = null;
+function loadMp4Box(){
+  if(window.MP4Box) return Promise.resolve(window.MP4Box);
+  if(mp4boxLoading) return mp4boxLoading;
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js',
+    'https://unpkg.com/mp4box@0.5.2/dist/mp4box.all.min.js',
+    'https://registry.npmmirror.com/mp4box/0.5.2/files/dist/mp4box.all.min.js'
+  ];
+  const loadOne = (u) => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    let settled = false;
+    const timer = setTimeout(() => { if(settled) return; settled = true; try{ s.remove(); }catch(e){} reject(new Error('timeout')); }, 15000);
+    s.onload = () => { if(settled) return; settled = true; clearTimeout(timer); window.MP4Box ? resolve(window.MP4Box) : reject(new Error('no MP4Box')); };
+    s.onerror = () => { if(settled) return; settled = true; clearTimeout(timer); try{ s.remove(); }catch(e){} reject(new Error('load error')); };
+    s.src = u;
+    document.head.appendChild(s);
+  });
+  mp4boxLoading = (async () => {
+    for(const u of urls){
+      try{ return await loadOne(u); }catch(e){}
+    }
+    mp4boxLoading = null;
+    throw new Error('mp4box 加载失败（全部 CDN 不可达）');
+  })();
+  return mp4boxLoading;
+}
+
+function findAscArray(trak){
+  try{
+    const entries = trak.mdia.minf.stbl.stsd.entries;
+    for(const entry of entries){
+      if(entry.esds && entry.esds.esd){
+        const esd = entry.esds.esd;
+        const dc = esd.descs && esd.descs[0];
+        const dsi = dc && dc.descs && dc.descs[0];
+        if(dsi && dsi.data){
+          return dsi.data instanceof Uint8Array ? dsi.data : new Uint8Array(dsi.data);
+        }
+      }
+    }
+  }catch(e){}
+  return null;
+}
+
+async function extractAudioByWebCodecs(file){
+  if(typeof AudioDecoder === 'undefined') throw new Error('no-webcodecs');
+  const name = (file.name || '').toLowerCase();
+  if(!/\.(mp4|m4v|mov|m4a|aac|3gp)$/.test(name)) throw new Error('not-mp4-container');
+  const MP4Box = await loadMp4Box();
+  const arrayBuffer = await file.arrayBuffer();
+
+  const meta = await new Promise((resolve, reject) => {
+    const mp4file = MP4Box.createFile();
+    let trackInfo = null, ascBytes = null;
+    const chunks = [];
+    let done = false;
+    let received = 0;
+    const expect = () => (trackInfo && (trackInfo.nb_samples || 0)) || 0;
+    const finish = () => {
+      if(done) return;
+      done = true;
+      if(!trackInfo || !chunks.length){ reject(new Error('未提取到音频样本')); return; }
+      resolve({ samples: chunks, codec: trackInfo.codec, sampleRate: trackInfo.audio.sample_rate, channels: trackInfo.audio.channel_count, asc: ascBytes });
+    };
+    mp4file.onError = (e) => { if(!done){ done = true; reject(new Error('MP4 解析失败: ' + e)); } };
+    mp4file.onReady = (info) => {
+      const at = info.audioTracks && info.audioTracks[0];
+      if(!at){ done = true; reject(new Error('该视频没有音轨')); return; }
+      trackInfo = at;
+      try{ ascBytes = findAscArray(mp4file.getTrackById(at.id)); }catch(e){}
+      mp4file.setExtractionOptions(at.id, null, { nbSamples: 200 });
+      mp4file.start();
+    };
+    mp4file.onSamples = (id, user, smps) => {
+      if(done) return;
+      for(const s of smps){
+        const d = s.data instanceof Uint8Array ? s.data : new Uint8Array(s.data);
+        chunks.push({ data: d, ts: s.cts || 0, timescale: s.timescale || (trackInfo && trackInfo.timescale) || 1 });
+        received++;
+        if(s.is_last){ finish(); return; }
+      }
+      const exp = expect();
+      if(exp && received >= exp) finish();
+    };
+    try{
+      arrayBuffer.fileStart = 0;
+      mp4file.appendBuffer(arrayBuffer);
+      mp4file.flush();
+      // 兜底：正常会在样本读完后由 onSamples 触发 finish；这里只处理异常情况，不提前截断
+      setTimeout(() => { if(done) return; const exp = expect(); if(exp && received >= exp) finish(); }, 6000);
+      setTimeout(() => { if(done) return; if(chunks.length) finish(); else { done = true; reject(new Error('MP4 解析超时')); } }, 20000);
+    }catch(e){ done = true; reject(e); }
+  });
+
+  if(!meta.samples.length) throw new Error('未提取到音频样本');
+  if(!meta.sampleRate || !meta.channels) throw new Error('音轨参数缺失');
+  const cfg = { codec: meta.codec || 'mp4a.40.2', sampleRate: meta.sampleRate, numberOfChannels: meta.channels };
+  if(meta.asc && meta.asc.length) cfg.description = meta.asc;
+  let supported = true;
+  try{
+    const s = await AudioDecoder.isConfigSupported(cfg);
+    supported = !!(s && s.supported);
+  }catch(e){ supported = false; }
+  if(!supported) throw new Error('浏览器不支持该音频编码');
+
+  const parts = [];
+  let total = 0;
+  let decErr = null;
+  const decoder = new AudioDecoder({
+    output: (audioData) => {
+      try{
+        const n = audioData.numberOfFrames;
+        const ch = audioData.numberOfChannels;
+        const buf = new Float32Array(n);
+        try{
+          audioData.copyTo(buf, { planeIndex: 0, format: 'f32-planar' });
+        }catch(e){
+          const tmp = new Float32Array(n * ch);
+          audioData.copyTo(tmp, { planeIndex: 0 });
+          for(let i=0;i<n;i++) buf[i] = tmp[i*ch];
+        }
+        if(ch > 1){
+          for(let c=1;c<ch;c++){
+            try{
+              const b2 = new Float32Array(n);
+              audioData.copyTo(b2, { planeIndex: c, format: 'f32-planar' });
+              for(let i=0;i<n;i++) buf[i] += b2[i];
+            }catch(e){}
+          }
+          for(let i=0;i<n;i++) buf[i] /= ch;
+        }
+        parts.push(buf); total += n;
+      }catch(e){}
+      try{ audioData.close(); }catch(e){}
+    },
+    error: (e) => { decErr = decErr || e; }
+  });
+  decoder.configure(cfg);
+  for(const s of meta.samples){
+    if(decErr) break;
+    const timestamp = Math.max(0, Math.round((s.ts / s.timescale) * 1e6));
+    try{
+      decoder.decode(new EncodedAudioChunk({ type: 'key', timestamp, data: s.data }));
+    }catch(e){ decErr = decErr || e; break; }
+  }
+  try{ await decoder.flush(); }catch(e){ decErr = decErr || e; }
+  try{ decoder.close(); }catch(e){}
+  if(decErr) throw decErr;
+  if(!total) throw new Error('音频解码结果为空');
+
+  const all = new Float32Array(total);
+  let off = 0;
+  for(const p of parts){ all.set(p, off); off += p.length; }
+  if(meta.sampleRate === 16000) return all;
+  return await resampleTo16k(all, meta.sampleRate);
+}
+
+// 视频回退方案：静音播放一遍，用 WebAudio 采集音轨
+async function captureAudioFromVideo(file, onStatus){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.src = url;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.appendChild(video);
+    currentVideoEl = video;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    audioCtxForCancel = ctx;
+    const chunks = [];
+    let total = 0;
+    let srcNode = null, proc = null, gain = null;
+    function cleanup(){
+      try{ if(proc) proc.onaudioprocess = null; }catch(_){}
+      try{ if(proc) proc.disconnect(); }catch(_){}
+      try{ if(gain) gain.disconnect(); }catch(_){}
+      try{ if(srcNode) srcNode.disconnect(); }catch(_){}
+      try{ video.pause(); }catch(_){}
+      try{ video.removeAttribute('src'); video.load(); }catch(_){}
+      try{ video.remove(); }catch(_){}
+      URL.revokeObjectURL(url);
+      currentVideoEl = null; audioCtxForCancel = null;
+      try{ ctx.close(); }catch(_){}
+    }
+    video.addEventListener('error', () => { cleanup(); reject(new Error('视频文件无法读取或格式不受浏览器支持')); });
+    video.addEventListener('loadedmetadata', async () => {
+      try{
+        await ctx.resume();
+        srcNode = ctx.createMediaElementSource(video);
+        proc = ctx.createScriptProcessor(4096, 1, 1);
+        gain = ctx.createGain(); gain.gain.value = 0; // 静音，只采集
+        proc.onaudioprocess = (e) => {
+          if(cancelFlag) return;
+          const ch = e.inputBuffer.getChannelData(0);
+          chunks.push(new Float32Array(ch));
+          total += ch.length;
+          if(onStatus && video.duration){
+            const p = Math.min(99, Math.round(video.currentTime / video.duration * 100));
+            onStatus('正在从视频中采集音轨（按原速静音播放）…', p, '已采集 '+fmtTime(video.currentTime)+' / '+fmtTime(video.duration)+'，请保持页面在前台');
+          }
+        };
+        srcNode.connect(proc); proc.connect(gain); gain.connect(ctx.destination);
+        video.addEventListener('ended', () => {
+          const rate = ctx.sampleRate;
+          const all = new Float32Array(total);
+          let off = 0; for(const c of chunks){ all.set(c, off); off += c.length; }
+          cleanup();
+          resolve({ data: all, sampleRate: rate });
+        }, { once: true });
+        await video.play();
+      }catch(err){
+        cleanup(); reject(err);
+      }
+    }, { once: true });
+  });
+}
+
+async function resampleTo16k(float32, fromRate){
+  if(fromRate === 16000) return float32;
+  const length = Math.max(1, Math.ceil(float32.length * 16000 / fromRate));
+  const off = new OfflineAudioContext(1, length, 16000);
+  const buf = off.createBuffer(1, float32.length, fromRate);
+  buf.getChannelData(0).set(float32);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start(0);
+  const rendered = await off.startRendering();
+  return rendered.getChannelData(0);
+}
+
+function isVideoFile(f){
+  const ext = (f.name.split('.').pop()||'').toLowerCase();
+  return (f.type||'').startsWith('video/') || ['mp4','mov','webm','mkv','avi','m4v','3gp'].includes(ext);
+}
+
+// ---------- 主流程 ----------
+async function run(){
+  if(!selectedFile || running) return;
+  running = true; cancelFlag = false;
+  const t0 = performance.now();
+  btnStart.disabled = true; btnCancel.disabled = false;
+  errEl.textContent = '';
+  resultCard.style.display = 'none';
+  segEl.style.display = 'none'; segEl.innerHTML = '';
+  textEl.value = '';
+  const modelId = $('trModel').value;
+  const lang = $('trLang').value;
+  const wantTs = $('trTs').checked;
+  const file = selectedFile;
+  const video = isVideoFile(file);
+  try{
+    // 1. 解码音频
+    setProgress('第 1 步 / 共 3 步 · 正在解码音频…', 5, video ? '优先离线抽取音轨（不等待视频播放）；失败才回退按原速采集' : '读取文件并转换为 16kHz 单声道音频');
+    let audio = null;
+    let decodeErr = null;
+    // 1a. 浏览器原生解码（音频文件，部分 mp4 也能直接成功）
+    try{
+      const buf = await file.arrayBuffer();
+      audio = await decodeAudioTo16k(buf);
+    }catch(e){ decodeErr = e; }
+    // 1b. 视频：WebCodecs 离线抽取音轨（毫秒级，不必等视频时长）
+    let wcErr = null;
+    if(!audio && video && !cancelFlag){
+      setProgress('第 1 步 / 共 3 步 · 正在离线抽取视频音轨…', 6, '使用 WebCodecs 直接解码音轨，无需等待视频播放');
+      try{
+        const a = await extractAudioByWebCodecs(file);
+        if(a && a.length) audio = a;
+        else wcErr = '未提取到音频样本';
+      }catch(e){ wcErr = (e && e.message) ? e.message : String(e); }
+    }
+    // 1c. 兜底：按原速静音播放采集
+    if(!audio){
+      if(!video) throw new Error('音频解码失败：浏览器无法识别该音频编码，可尝试转成 mp3/wav 后再试。' + (decodeErr && decodeErr.message ? '（'+decodeErr.message+'）' : ''));
+      if(cancelFlag) throw new Error('已取消');
+      const fallbackReason = wcErr ? ('原因：' + wcErr) : '离线抽取不可用';
+      setProgress('第 1 步 / 共 3 步 · 正在回退按原速采集音频…', 7, fallbackReason + '（若需更快，请升级浏览器到最新版 Chrome / Safari）');
+      try{ console.warn('[transcribe] WebCodecs 离线抽取失败：', wcErr, decodeErr); }catch(_){}
+      audio = await captureAudioFromVideo(file, (s, p, tip) => setProgress(s, p, tip));
+      if(cancelFlag) throw new Error('已取消');
+      audio = await resampleTo16k(audio.data, audio.sampleRate);
+    }
+    if(cancelFlag) throw new Error('已取消');
+    // 2. 加载模型
+    setProgress('第 2 步 / 共 3 步 · 正在加载识别模型…', 10, '首次使用需下载模型文件（Tiny≈40MB / Base≈80MB / Small≈250MB），下载后会缓存在浏览器里');
+    const pipe = await getTranscriber(modelId, (p) => {
+      if(cancelFlag) return;
+      if(p && p.status === 'progress' && p.total){
+        const pct = 10 + (p.progress || 0) * 0.25;
+        setProgress('第 2 步 / 共 3 步 · 正在下载模型文件…', pct, (p.file || '') + ' · ' + fmtSize(p.loaded) + ' / ' + fmtSize(p.total));
+      }else if(p && p.status === 'ready'){
+        setProgress('第 2 步 / 共 3 步 · 模型已就绪', 35, '开始识别…');
+      }
+    });
+    if(cancelFlag) throw new Error('已取消');
+    // 3. 转写
+    const dur = audio.length / 16000;
+    const devLabel = cachedDevice === 'webgpu' ? 'WebGPU 加速' : 'CPU 模式';
+    setProgress('第 3 步 / 共 3 步 · 正在转写文字（' + devLabel + '）…', 38, '音频长度约 '+fmtTime(dur)+'，本地推理中，请勿关闭页面');
+    const langName = lang || 'chinese';
+    // 强制写入模型 generation_config：v3 未识别到 language 时会默认英文
+    try{
+      const gc = pipe && pipe.model && pipe.model.generation_config;
+      if(gc){ gc.language = langName; gc.task = 'transcribe'; }
+    }catch(e){}
+    const opts = { task: 'transcribe', chunk_length_s: 30, stride_length_s: 2, return_timestamps: wantTs, language: langName };
+    const output = await pipe(audio, opts);
+    if(cancelFlag) throw new Error('已取消');
+    const cost = Math.round((performance.now() - t0)/1000);
+    setProgress('完成 ✓', 100, '总耗时约 ' + cost + ' 秒（' + devLabel + '）');
+    // 4. 展示结果
+    const text = (output && output.text ? output.text : '').trim();
+    textEl.value = text || '（没有识别到语音内容）';
+    if(wantTs && output && Array.isArray(output.chunks) && output.chunks.length){
+      let h = '';
+      for(const c of output.chunks){
+        const ts = c.timestamp || [null, null];
+        const t = (ts[0]!=null ? fmtTime(ts[0]) : '--:--') + ' → ' + (ts[1]!=null ? fmtTime(ts[1]) : '--:--');
+        const tx = (c.text || '').trim();
+        if(!tx) continue;
+        h += '<div class="tr-seg"><span class="ts">'+t+'</span><span class="tx">'+tx.replace(/[&<>]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))+'</span></div>';
+      }
+      if(h){ segEl.innerHTML = h; segEl.style.display = 'block'; }
+    }
+    metaEl.textContent = '模型：' + modelId.replace('onnx-community/','Whisper ') + ' · 推理：' + devLabel + ' · 语言：' + langName + ' · 音频时长：' + fmtTime(dur) + ' · 耗时 ' + cost + ' 秒 · 共 ' + text.replace(/\s/g,'').length + ' 字';
+    resultCard.style.display = 'block';
+  }catch(err){
+    if(String(err && err.message).includes('已取消')){
+      setProgress('已取消', 0, '');
+      errEl.textContent = '';
+    }else{
+      errEl.textContent = '❌ ' + (err && err.message ? err.message : String(err));
+      setProgress('已失败', 0, '');
+    }
+  }finally{
+    running = false; cancelFlag = false;
+    btnStart.disabled = !selectedFile;
+    btnCancel.disabled = true;
+  }
+}
+
+btnStart.addEventListener('click', run);
+btnCancel.addEventListener('click', () => {
+  cancelFlag = true;
+  try{ if(currentVideoEl) currentVideoEl.pause(); }catch(_){}
+  try{ if(audioCtxForCancel) audioCtxForCancel.close(); }catch(_){}
+});
+
+$('trCopy').addEventListener('click', async () => {
+  const t = textEl.value || '';
+  if(!t) return;
+  try{
+    await navigator.clipboard.writeText(t);
+    $('trCopy').textContent = '已复制 ✓';
+    setTimeout(()=>$('trCopy').textContent='复制全文', 1500);
+  }catch(e){
+    textEl.select(); document.execCommand('copy');
+    $('trCopy').textContent = '已复制 ✓';
+    setTimeout(()=>$('trCopy').textContent='复制全文', 1500);
+  }
+});
+$('trDownload').addEventListener('click', () => {
+  const t = textEl.value || '';
+  if(!t) return;
+  const blob = new Blob([t], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (selectedFile ? selectedFile.name.replace(/\.[^.]+$/,'') : 'transcript') + '.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+});
+</script>
+</body>
+</html>
