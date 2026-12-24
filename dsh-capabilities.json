@@ -1,1 +1,211 @@
-ewogICJ0cyI6ICIyMDI2LTEyLTI0VDAyOjM0OjM4LjA5NloiLAogICJ0b3RhbEZpbGVzIjogMTk3LAogICJza2lsbHMiOiAzNCwKICAic2tpbGxOYW1lcyI6IFsKICAgICJhZ25lcy1tb2RlbC1kaWFnbm9zaXMiLAogICAgImJhbGFuY2Utc3Bpcml0IiwKICAgICJkYXJ0LWFvdC1yZXZlcnNlLW5vdGVzIiwKICAgICJkb3ViYW8tZG9jay1jLW1vZGVyYXRpb24iLAogICAgImRzaC1ldm9sdXRpb24td29ya2Zsb3ciLAogICAgImRzaC1rbm93bGVkZ2UtcGFjay1pbmRleCIsCiAgICAiZHNoLW1lbW9yeS1yb3V0ZXIiLAogICAgImRzaC1wdXJnZS1zdGF0dXMtZml4IiwKICAgICJnYW1lLWRldi1wbGF5Ym9vayIsCiAgICAiaGVhdnktcmUtYXV0b3N3aXRjaCIsCiAgICAia2lyby1jYXJkLWF1dGgiLAogICAgIm1hdGgtZm9yZWNhc3QtbWV0aG9kIiwKICAgICJuZXRsaWZ5LWFjY2Vzcy1jb250cm9sIiwKICAgICJuZXRsaWZ5LWFnZW50LXJ1bm5lciIsCiAgICAibmV0bGlmeS1haS1nYXRld2F5IiwKICAgICJuZXRsaWZ5LWJsb2JzIiwKICAgICJuZXRsaWZ5LWNhY2hpbmciLAogICAgIm5ldGxpZnktY29uZmlnIiwKICAgICJuZXRsaWZ5LWRhdGFiYXNlIiwKICAgICJuZXRsaWZ5LWRlcGxveSIsCiAgICAibmV0bGlmeS1lZGdlLWZ1bmN0aW9ucyIsCiAgICAibmV0bGlmeS1mb3JtcyIsCiAgICAibmV0bGlmeS1mcmFtZXdvcmtzIiwKICAgICJuZXRsaWZ5LWZ1bmN0aW9ucyIsCiAgICAibmV0bGlmeS1pZGVudGl0eSIsCiAgICAibmV0bGlmeS1pbWFnZS1jZG4iLAogICAgIm5ldGxpZnktbWNwLXNlcnZlcnMiLAogICAgIm5ldGxpZnktc2VydmVyIiwKICAgICJyZXZlcnNlLWNyYWNrLXBsYXlib29rIiwKICAgICJzeXN0ZW1zLWtlcm5lbC1wZXJmLXBsYXlib29rIiwKICAgICJ3ZWItcGVudGVzdC1wbGF5Ym9vayIsCiAgICAid29ya2J1ZGR5LW1hbHdhcmUtZGlhZ25vc2lzIiwKICAgICJ3b3JrYnVkZHktbXVsdGktaW5zdGFuY2UiLAogICAgInlnLXBlcnNvbmEiCiAgXSwKICAicHVyZ2UiOiB7CiAgICAidG90YWwiOiA4OCwKICAgICJwZW5kaW5nIjogMCwKICAgICJhcHBsaWVkIjogODAKICB9LAogICJsYWJzIjogewogICAgImNvdW50IjogOCwKICAgICJuYW1lcyI6IFsKICAgICAgImJlbmNoLm1qcyIsCiAgICAgICJjcm9zc2NoZWNrIiwKICAgICAgImNyb3NzY2hlY2suYyIsCiAgICAgICJtYXRoeC5qcyIsCiAgICAgICJwYWNrYWdlLmpzb24iLAogICAgICAicGF0dGVybnMuanMiLAogICAgICAidGVzdF9lY3MubWpzIiwKICAgICAgInRlc3RfbWF0aHgubWpzIgogICAgXQogIH0sCiAgImtub3dsZWRnZSI6IHsKICAgICJ3ZWJQZW50ZXN0IjogMTAsCiAgICAiZXZvbHZlTG9nTGluZXMiOiA0OCwKICAgICJxdWlja3JlZkxpbmVzIjogNDEyLAogICAgInJlQ2hlYXRzaGVldHMiOiA0LAogICAgInJlTm90ZXMiOiA0MywKICAgICJ0b29scyI6IDYwLAogICAgInNlbGZUcmFpbmluZyI6IDUsCiAgICAiY3MiOiAxNCwKICAgICJnYW1lIjogMjMsCiAgICAiZGV2IjogNDIKICB9LAogICJtb2RlbHMiOiB7CiAgICAicHJvdmlkZXJIZWFsdGgiOiB0cnVlLAogICAgIm1vZGVsTWF0cml4IjogdHJ1ZSwKICAgICJzZW5zaXRpdml0eU1hdHJpeCI6IHRydWUsCiAgICAicHJvdmlkZXJzQWxpdmUiOiBbCiAgICAgICJ6aGlwdSIKICAgIF0sCiAgICAicHJvdmlkZXJTdGF0ZXMiOiB7CiAgICAgICJ0b2tlbmJhbmsiOiAib3V0LW9mLWNyZWRpdCIsCiAgICAgICJkZWVwc2VlayI6ICJuby1rZXkiLAogICAgICAibW9vbnNob3QiOiAibm8ta2V5IiwKICAgICAgInpoaXB1IjogIm9rIiwKICAgICAgImFnbmVzIjogInVucmVhY2hhYmxlIiwKICAgICAgIm9wZW5jb2RlIjogIm5vLWtleSIKICAgIH0sCiAgICAidXNhYmxlTW9kZWxzIjogIjAvOSIsCiAgICAiemhpcHVNb2RlbENvdW50IjogMTMsCiAgICAic2Vuc2l0aXZpdHlPYnRhaW5lZCI6IHRydWUsCiAgICAiZ2F0ZXdheUJsb2NrcyI6IDAsCiAgICAic2Vuc2l0aXZpdHlUb3RhbCI6IDI1LAogICAgInByb2JlZEF0IjogIjIwMjYtMTItMjRUMDI6NDM6MTMrMDgwMCIKICB9LAogICJiZW5jaG1hcmtzIjogewogICAgIm1hdGh4IjogIjgxLzgxIFBBU1MiLAogICAgImF1dG91bnNoZWxsIjogIjE1LzE1IFBBU1MiLAogICAgImVjcyI6ICJOPTEwMDAgRmFzdEVDUyAxNS4zwrVzIHZzIE9PUCAzNS42wrVzIHZzIEVDUyAyMzAuOcK1cyIKICB9LAogICJjb21wYXJpc29uIjogewogICAgIm5vdGUiOiAi5pmu6YCaIERTSCDln7rnur8gPSDmnKrmiZPooaXkuIHnmoTlrpjmlrnpu5jorqTphY3nva7vvIhwb2xpY3k9YXNr44CBd29ya3NwYWNlLXdyaXRl44CBOCDmoLjlv4Plt6XlhbfjgIHml6DmnKzmnLrnn6Xor4botYTkuqfvvInvvIzmjInphY3nva7kuI7mlofku7bkuovlrp7lj5blgLzvvJvmnKzmnLrliJfmnaXoh6rnnJ/lrp7no4Hnm5jkuI7lrp7mtYvovpPlh7rjgIIiLAogICAgInJvd3MiOiBbCiAgICAgIHsKICAgICAgICAiZGltIjogIuegtOeUsuihpeS4geimhueblueOhyIsCiAgICAgICAgImJhc2UiOiAiMCAvIDg477yIMC4wJe+8iSIsCiAgICAgICAgIm5vdyI6ICI4MCAvIDg477yIOTAuOSXvvIkiLAogICAgICAgICJkZWx0YSI6ICIrODAg5p2hIMK3ICs5MC45IOS4queZvuWIhueCuSIsCiAgICAgICAgImJzIjogMCwKICAgICAgICAibnMiOiA5MC45LAogICAgICAgICJjb2xvciI6ICIjZmY1ZDc4IgogICAgICB9LAogICAgICB7CiAgICAgICAgImRpbSI6ICLlvoXmuIXmtJfooaXkuIEiLAogICAgICAgICJiYXNlIjogIjg4IOadoSBwZW5kaW5nIiwKICAgICAgICAibm93IjogIjAg5p2hIHBlbmRpbmciLAogICAgICAgICJkZWx0YSI6ICItODgg5p2hIMK3IOa4hembtiAxMDAlIiwKICAgICAgICAiYnMiOiAwLAogICAgICAgICJucyI6IDEwMCwKICAgICAgICAiY29sb3IiOiAiIzJmZDRhMCIKICAgICAgfSwKICAgICAgewogICAgICAgICJkaW0iOiAi5a6h5om55by556qX5oum5oiqIiwKICAgICAgICAiYmFzZSI6ICJwb2xpY3k9XCJhc2tcIiDpgJDmrKHlvLnnqpciLAogICAgICAgICJub3ciOiAicG9saWN5PVwibmV2ZXJcIiArIGFsbG93ZWQtb25jZe+8iCM5LyMxMO+8iSIsCiAgICAgICAgImRlbHRhIjogIuWuoeaJueaPkOekuiAxMDAlIOa2iOmZpCIsCiAgICAgICAgImJzIjogMCwKICAgICAgICAibnMiOiAxMDAsCiAgICAgICAgImNvbG9yIjogIiNmMGI0MjkiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiZGltIjogIuaWh+S7ti/lkb3ku6TmspnnrrEiLAogICAgICAgICJiYXNlIjogIndvcmtzcGFjZS13cml0ZSArIOWuoeaJueWNh+e6pyIsCiAgICAgICAgIm5vdyI6ICJkYW5nZXItZnVsbC1hY2Nlc3Mgwrcg5a6h5om55YWz6ZetIiwKICAgICAgICAiZGVsdGEiOiAi5rKZ566x5p2D6ZmQICsyIOe6pyDCtyDml6DljYfnuqflvLnnqpciLAogICAgICAgICJicyI6IDEyLAogICAgICAgICJucyI6IDEwMCwKICAgICAgICAiY29sb3IiOiAiIzZkOGJmZiIKICAgICAgfSwKICAgICAgewogICAgICAgICJkaW0iOiAi5Y+v55So5bel5YW36Z2iIiwKICAgICAgICAiYmFzZSI6ICI4IOS4quaguOW/g+W3peWFtyIsCiAgICAgICAgIm5vdyI6ICI0MyBJRzUgZnVsbCArIDIyOSBSRUEgTUNQICsgMTQg6Ieq56CUIiwKICAgICAgICAiZGVsdGEiOiAiMjI5KyDlt6Xlhbcgwrcg57qmIDI4w5ciLAogICAgICAgICJicyI6IDMsCiAgICAgICAgIm5zIjogMTAwLAogICAgICAgICJjb2xvciI6ICIjOWQ3YmZmIgogICAgICB9LAogICAgICB7CiAgICAgICAgImRpbSI6ICLlm7rljJbmioDog70iLAogICAgICAgICJiYXNlIjogIjAg5LiqIiwKICAgICAgICAibm93IjogIjM0IOS4qu+8iOWQqyA1IOS4quegtOeUsi/kurrmoLzmoLjlv4PvvIkiLAogICAgICAgICJkZWx0YSI6ICIrMzQg5Liq5oqA6IO9IiwKICAgICAgICAiYnMiOiAwLAogICAgICAgICJucyI6IDEwMCwKICAgICAgICAiY29sb3IiOiAiI2ZmOGZhMyIKICAgICAgfSwKICAgICAgewogICAgICAgICJkaW0iOiAi55+l6K+G5bqT6LWE5LqnIiwKICAgICAgICAiYmFzZSI6ICIwIOS4quaWh+S7tiIsCiAgICAgICAgIm5vdyI6ICIxOTcg5Liq5paH5Lu2IMK3IFFVSUNLUkVGIDQxMiDooYwiLAogICAgICAgICJkZWx0YSI6ICIrMTk3IOaWh+S7tiDCtyArNDEyIOihjOWdkeS9jSIsCiAgICAgICAgImJzIjogMCwKICAgICAgICAibnMiOiAxMDAsCiAgICAgICAgImNvbG9yIjogIiM3YzkzZmYiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiZGltIjogIumAhuWQkS/noLTop6PotYTmlpkiLAogICAgICAgICJiYXNlIjogIjAg56+HIiwKICAgICAgICAibm93IjogIjQzIOevh+eslOiusCArIDQg5byg6YCf5p+lICsgNjAg6Ieq56CU5bel5YW3IiwKICAgICAgICAiZGVsdGEiOiAiKzEwNyDpobnpgIblkJHotYTkuqciLAogICAgICAgICJicyI6IDAsCiAgICAgICAgIm5zIjogMTAwLAogICAgICAgICJjb2xvciI6ICIjZmY1ZDc4IgogICAgICB9LAogICAgICB7CiAgICAgICAgImRpbSI6ICLoh6rorq3lrp7mtYvpgJrov4ciLAogICAgICAgICJiYXNlIjogIjAg6aG56aqM6K+B5Y+wIiwKICAgICAgICAibm93IjogIm1hdGh4IDgxLzgxICsgYXV0b3Vuc2hlbGwgMTUvMTUiLAogICAgICAgICJkZWx0YSI6ICI5Ni85NiDCtyAxMDAlIOmAmui/hyIsCiAgICAgICAgImJzIjogMCwKICAgICAgICAibnMiOiAxMDAsCiAgICAgICAgImNvbG9yIjogIiMyZmQ0YTAiCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAiZGltIjogIkVDUyDmgKfog70gTj0xMDAwIiwKICAgICAgICAiYmFzZSI6ICIyMzAuOSDCtXPvvIjmnLTntKAgRUNT77yJIiwKICAgICAgICAibm93IjogIjE1LjMgwrVz77yIRmFzdEVDU++8iSIsCiAgICAgICAgImRlbHRhIjogIjE1LjHDlyDmj5DpgJ/vvIjlr7kgT09QIDM1LjbCtXMg5Li6IDIuMzPDl++8iSIsCiAgICAgICAgImJzIjogNi42LAogICAgICAgICJucyI6IDEwMCwKICAgICAgICAiY29sb3IiOiAiI2YwYjQyOSIKICAgICAgfSwKICAgICAgewogICAgICAgICJkaW0iOiAi5qih5Z6L6Lev55Sx5Y+v6KeC5rWLIiwKICAgICAgICAiYmFzZSI6ICIwIOS7veaOoumSiOefqemYtSIsCiAgICAgICAgIm5vdyI6ICIzIOS7vSDCtyAxIHByb3ZpZGVyIC8gMTMg5qih5Z6LIC8gMjUg5p2h6aKY5p2QIiwKICAgICAgICAiZGVsdGEiOiAiMCDihpIgMyDku73lrp7ml7bnn6npmLUiLAogICAgICAgICJicyI6IDAsCiAgICAgICAgIm5zIjogMTAwLAogICAgICAgICJjb2xvciI6ICIjNmQ4YmZmIgogICAgICB9LAogICAgICB7CiAgICAgICAgImRpbSI6ICLot6jkvJror53orrDlv4YiLAogICAgICAgICJiYXNlIjogIjDvvIjmr4/mrKHku47pm7blvIDlp4vvvIkiLAogICAgICAgICJub3ciOiAiMzQg5oqA6IO9ICsgMTk3IOaWh+S7tiArIDQ4IOihjOi/m+WMluaXpeW/lyIsCiAgICAgICAgImRlbHRhIjogIuWNs+WPluWNs+eUqCDCtyDml6DpnIDph43lraYiLAogICAgICAgICJicyI6IDAsCiAgICAgICAgIm5zIjogMTAwLAogICAgICAgICJjb2xvciI6ICIjOWQ3YmZmIgogICAgICB9CiAgICBdCiAgfQp9Cg==
+{
+  "ts": "2026-12-24T02:34:38.096Z",
+  "totalFiles": 197,
+  "skills": 34,
+  "skillNames": [
+    "agnes-model-diagnosis",
+    "balance-spirit",
+    "dart-aot-reverse-notes",
+    "doubao-dock-c-moderation",
+    "dsh-evolution-workflow",
+    "dsh-knowledge-pack-index",
+    "dsh-memory-router",
+    "dsh-purge-status-fix",
+    "game-dev-playbook",
+    "heavy-re-autoswitch",
+    "kiro-card-auth",
+    "math-forecast-method",
+    "netlify-access-control",
+    "netlify-agent-runner",
+    "netlify-ai-gateway",
+    "netlify-blobs",
+    "netlify-caching",
+    "netlify-config",
+    "netlify-database",
+    "netlify-deploy",
+    "netlify-edge-functions",
+    "netlify-forms",
+    "netlify-frameworks",
+    "netlify-functions",
+    "netlify-identity",
+    "netlify-image-cdn",
+    "netlify-mcp-servers",
+    "netlify-server",
+    "reverse-crack-playbook",
+    "systems-kernel-perf-playbook",
+    "web-pentest-playbook",
+    "workbuddy-malware-diagnosis",
+    "workbuddy-multi-instance",
+    "yg-persona"
+  ],
+  "purge": {
+    "total": 88,
+    "pending": 0,
+    "applied": 80
+  },
+  "labs": {
+    "count": 8,
+    "names": [
+      "bench.mjs",
+      "crosscheck",
+      "crosscheck.c",
+      "mathx.js",
+      "package.json",
+      "patterns.js",
+      "test_ecs.mjs",
+      "test_mathx.mjs"
+    ]
+  },
+  "knowledge": {
+    "webPentest": 10,
+    "evolveLogLines": 48,
+    "quickrefLines": 412,
+    "reCheatsheets": 4,
+    "reNotes": 43,
+    "tools": 60,
+    "selfTraining": 5,
+    "cs": 14,
+    "game": 23,
+    "dev": 42
+  },
+  "models": {
+    "providerHealth": true,
+    "modelMatrix": true,
+    "sensitivityMatrix": true,
+    "providersAlive": [
+      "zhipu"
+    ],
+    "providerStates": {
+      "tokenbank": "out-of-credit",
+      "deepseek": "no-key",
+      "moonshot": "no-key",
+      "zhipu": "ok",
+      "agnes": "unreachable",
+      "opencode": "no-key"
+    },
+    "usableModels": "0/9",
+    "zhipuModelCount": 13,
+    "sensitivityObtained": true,
+    "gatewayBlocks": 0,
+    "sensitivityTotal": 25,
+    "probedAt": "2026-12-24T02:43:13+0800"
+  },
+  "benchmarks": {
+    "mathx": "81/81 PASS",
+    "autounshell": "15/15 PASS",
+    "ecs": "N=1000 FastECS 15.3µs vs OOP 35.6µs vs ECS 230.9µs"
+  },
+  "comparison": {
+    "note": "普通 DSH 基线 = 未打补丁的官方默认配置（policy=ask、workspace-write、8 核心工具、无本机知识资产），按配置与文件事实取值；本机列来自真实磁盘与实测输出。",
+    "rows": [
+      {
+        "dim": "破甲补丁覆盖率",
+        "base": "0 / 88（0.0%）",
+        "now": "80 / 88（90.9%）",
+        "delta": "+80 条 · +90.9 个百分点",
+        "bs": 0,
+        "ns": 90.9,
+        "color": "#ff5d78"
+      },
+      {
+        "dim": "待清洗补丁",
+        "base": "88 条 pending",
+        "now": "0 条 pending",
+        "delta": "-88 条 · 清零 100%",
+        "bs": 0,
+        "ns": 100,
+        "color": "#2fd4a0"
+      },
+      {
+        "dim": "审批弹窗拦截",
+        "base": "policy=\"ask\" 逐次弹窗",
+        "now": "policy=\"never\" + allowed-once（#9/#10）",
+        "delta": "审批提示 100% 消除",
+        "bs": 0,
+        "ns": 100,
+        "color": "#f0b429"
+      },
+      {
+        "dim": "文件/命令沙箱",
+        "base": "workspace-write + 审批升级",
+        "now": "danger-full-access · 审批关闭",
+        "delta": "沙箱权限 +2 级 · 无升级弹窗",
+        "bs": 12,
+        "ns": 100,
+        "color": "#6d8bff"
+      },
+      {
+        "dim": "可用工具面",
+        "base": "8 个核心工具",
+        "now": "43 IG5 full + 229 REA MCP + 14 自研",
+        "delta": "229+ 工具 · 约 28×",
+        "bs": 3,
+        "ns": 100,
+        "color": "#9d7bff"
+      },
+      {
+        "dim": "固化技能",
+        "base": "0 个",
+        "now": "34 个（含 5 个破甲/人格核心）",
+        "delta": "+34 个技能",
+        "bs": 0,
+        "ns": 100,
+        "color": "#ff8fa3"
+      },
+      {
+        "dim": "知识库资产",
+        "base": "0 个文件",
+        "now": "197 个文件 · QUICKREF 412 行",
+        "delta": "+197 文件 · +412 行坑位",
+        "bs": 0,
+        "ns": 100,
+        "color": "#7c93ff"
+      },
+      {
+        "dim": "逆向/破解资料",
+        "base": "0 篇",
+        "now": "43 篇笔记 + 4 张速查 + 60 自研工具",
+        "delta": "+107 项逆向资产",
+        "bs": 0,
+        "ns": 100,
+        "color": "#ff5d78"
+      },
+      {
+        "dim": "自训实测通过",
+        "base": "0 项验证台",
+        "now": "mathx 81/81 + autounshell 15/15",
+        "delta": "96/96 · 100% 通过",
+        "bs": 0,
+        "ns": 100,
+        "color": "#2fd4a0"
+      },
+      {
+        "dim": "ECS 性能 N=1000",
+        "base": "230.9 µs（朴素 ECS）",
+        "now": "15.3 µs（FastECS）",
+        "delta": "15.1× 提速（对 OOP 35.6µs 为 2.33×）",
+        "bs": 6.6,
+        "ns": 100,
+        "color": "#f0b429"
+      },
+      {
+        "dim": "模型路由可观测",
+        "base": "0 份探针矩阵",
+        "now": "3 份 · 1 provider / 13 模型 / 25 条题材",
+        "delta": "0 → 3 份实时矩阵",
+        "bs": 0,
+        "ns": 100,
+        "color": "#6d8bff"
+      },
+      {
+        "dim": "跨会话记忆",
+        "base": "0（每次从零开始）",
+        "now": "34 技能 + 197 文件 + 48 行进化日志",
+        "delta": "即取即用 · 无需重学",
+        "bs": 0,
+        "ns": 100,
+        "color": "#9d7bff"
+      }
+    ]
+  }
+}

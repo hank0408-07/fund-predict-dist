@@ -1,1 +1,133 @@
-LyogSEFOSyBTZXJ2aWNlIFdvcmtlciAobWVyZ2VkIGNvaS1zdy5qcykKICAgUGFydCAxIOKAlCBDT09QL0NPRVAgZm9yIFNoYXJlZEFycmF5QnVmZmVyOiBPTkxZIGFwcGxpZWQgdG8gL3RyYW5zY3JpYmUuaHRtbCBuYXZpZ2F0aW9ucy4KICAgICAgICAgICAgQWxsIG90aGVyIHBhZ2VzIE5FVkVSIGdldCBDT0VQL0NPT1AgaGVhZGVycyAoc28gY3Jvc3Mtb3JpZ2luIGZ1bmQvY3J5cHRvIEFQSXMga2VlcCB3b3JraW5nKS4KICAgUGFydCAyIOKAlCBIQU5LIGFwcCBzaGVsbCBjYWNoZTogbmV0d29yay1maXJzdCBmb3IgZXZlcnkgc2FtZS1vcmlnaW4gR0VULCBzbyB0aGUgaW5zdGFsbGVkIGFwcAogICAgICAgICAgICBhbHdheXMgc2hvd3MgdGhlIFNBTUUgY29udGVudCBhcyB0aGUgbGl2ZSB3ZWJzaXRlIChubyBzdGFsZSB2ZXJzaW9uKS4gQ2FjaGUgaXMgb25seQogICAgICAgICAgICB1c2VkIGFzIGFuIG9mZmxpbmUgZmFsbGJhY2suICovCmNvbnN0IEhBTktfVkVSID0gJ2hhbmstdjMnOwpjb25zdCBIQU5LX0NBQ0hFID0gJ2hhbmstc2hlbGwtJyArIEhBTktfVkVSOwpjb25zdCBIQU5LX0NPUkUgPSBbCiAgJy4vJywgJy4vaW5kZXguaHRtbCcsICcuL291dGxvb2suaHRtbCcsICcuL3JhbmsuaHRtbCcsICcuL215Lmh0bWwnLAogICcuL2FpLmh0bWwnLCAnLi9jcnlwdG8uaHRtbCcsICcuL3dlYXRoZXIuaHRtbCcsICcuL3RyYW5zY3JpYmUuaHRtbCcsICcuL2FwcC5odG1sJywKICAnLi9kZXNrdG9wLmh0bWwnLCAnLi9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICcuL2ljb24tMTkyLnBuZycsICcuL2ljb24tNTEyLnBuZycsICcuL2FuaW1lLWJnMy5qcGcnLCAnLi9zcmMvcHJvLmNzcycsICcuL3NyYy9wcm8uanMnLAogICcuL3NyYy9zdHlsZS5jc3MnLCAnLi9zcmMvYXBwLmpzJywgJy4vc3JjL2RhdGEuanMnLCAnLi9zcmMvY3J5cHRvLmpzJywgJy4vc3JjL2xhYi5qcycKXTsKbGV0IGNvZXBDcmVkZW50aWFsbGVzcyA9IGZhbHNlOwoKaWYgKHR5cGVvZiB3aW5kb3cgPT09ICd1bmRlZmluZWQnKSB7CiAgc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgKGV2ZW50KSA9PiB7CiAgICBldmVudC53YWl0VW50aWwoKGFzeW5jICgpID0+IHsKICAgICAgdHJ5IHsKICAgICAgICBjb25zdCBjID0gYXdhaXQgY2FjaGVzLm9wZW4oSEFOS19DQUNIRSk7CiAgICAgICAgYXdhaXQgUHJvbWlzZS5hbGwoSEFOS19DT1JFLm1hcChhc3luYyAodSkgPT4gewogICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgY29uc3QgciA9IGF3YWl0IGZldGNoKHUsIHsgY2FjaGU6ICduby1zdG9yZScgfSk7CiAgICAgICAgICAgIGlmIChyICYmIHIub2spIGF3YWl0IGMucHV0KHUsIHIpOwogICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICB9KSk7CiAgICAgIH0gY2F0Y2ggKGUpIHt9CiAgICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICAgIH0pKCkpOwogIH0pOwoKICBzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgKGV2ZW50KSA9PiB7CiAgICBldmVudC53YWl0VW50aWwoKGFzeW5jICgpID0+IHsKICAgICAgdHJ5IHsKICAgICAgICBjb25zdCBrZXlzID0gYXdhaXQgY2FjaGVzLmtleXMoKTsKICAgICAgICBhd2FpdCBQcm9taXNlLmFsbCgKICAgICAgICAgIGtleXMuZmlsdGVyKChrKSA9PiBrLmluZGV4T2YoJ2hhbmstc2hlbGwtJykgPT09IDAgJiYgayAhPT0gSEFOS19DQUNIRSkubWFwKChrKSA9PiBjYWNoZXMuZGVsZXRlKGspKQogICAgICAgICk7CiAgICAgIH0gY2F0Y2ggKGUpIHt9CiAgICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogICAgfSkoKSk7CiAgfSk7CgogIGZ1bmN0aW9uIHdpdGhDb2VwKHJlc3BvbnNlKSB7CiAgICBpZiAocmVzcG9uc2Uuc3RhdHVzID09PSAwKSByZXR1cm4gcmVzcG9uc2U7CiAgICBjb25zdCBuZXdIZWFkZXJzID0gbmV3IEhlYWRlcnMocmVzcG9uc2UuaGVhZGVycyk7CiAgICBpZiAoY29lcENyZWRlbnRpYWxsZXNzKSB7CiAgICAgIG5ld0hlYWRlcnMuc2V0KCdDcm9zcy1PcmlnaW4tRW1iZWRkZXItUG9saWN5JywgJ2NyZWRlbnRpYWxsZXNzJyk7CiAgICB9IGVsc2UgewogICAgICBuZXdIZWFkZXJzLnNldCgnQ3Jvc3MtT3JpZ2luLUVtYmVkZGVyLVBvbGljeScsICdyZXF1aXJlLWNvcnAnKTsKICAgIH0KICAgIG5ld0hlYWRlcnMuc2V0KCdDcm9zcy1PcmlnaW4tT3BlbmVyLVBvbGljeScsICdzYW1lLW9yaWdpbicpOwogICAgbmV3SGVhZGVycy5kZWxldGUoJ0Nyb3NzLU9yaWdpbi1FbWJlZGRlci1Qb2xpY3ktUmVwb3J0LU9ubHknKTsKICAgIG5ld0hlYWRlcnMuZGVsZXRlKCdDcm9zcy1PcmlnaW4tT3BlbmVyLVBvbGljeS1SZXBvcnQtT25seScpOwogICAgcmV0dXJuIG5ldyBSZXNwb25zZShyZXNwb25zZS5ib2R5LCB7CiAgICAgIHN0YXR1czogcmVzcG9uc2Uuc3RhdHVzLAogICAgICBzdGF0dXNUZXh0OiByZXNwb25zZS5zdGF0dXNUZXh0LAogICAgICBoZWFkZXJzOiBuZXdIZWFkZXJzLAogICAgfSk7CiAgfQoKICBzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgKGV2ZW50KSA9PiB7CiAgICBjb25zdCByZXEgPSBldmVudC5yZXF1ZXN0OwogICAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgICBpZiAocmVxLmNhY2hlID09PSAnb25seS1pZi1jYWNoZWQnICYmIHJlcS5tb2RlICE9PSAnc2FtZS1vcmlnaW4nKSByZXR1cm47CiAgICBsZXQgdTsKICAgIHRyeSB7IHUgPSBuZXcgVVJMKHJlcS51cmwpOyB9IGNhdGNoIChlKSB7IHJldHVybjsgfQogICAgaWYgKHUub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvLyBjcm9zcy1vcmlnaW46IGxldCB0aGUgYnJvd3NlciBoYW5kbGUgaXQgZGlyZWN0bHkKCiAgICAvLyAtLS0tIHRyYW5zY3JpYmUuaHRtbDogYWRkIENPT1AvQ09FUCwgb2ZmbGluZSBmYWxsYmFjayB0byBjYWNoZSAtLS0tCiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScgJiYgL1wvdHJhbnNjcmliZVwuaHRtbCQvLnRlc3QodS5wYXRobmFtZSkpIHsKICAgICAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICAgICAgZmV0Y2gocmVxKS50aGVuKChyZXNwb25zZSkgPT4gd2l0aENvZXAocmVzcG9uc2UpKS5jYXRjaCgoZSkgPT4gewogICAgICAgICAgY29uc29sZS53YXJuKGUpOwogICAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oKHIpID0+IChyID8gd2l0aENvZXAocikgOiBSZXNwb25zZS5lcnJvcigpKSk7CiAgICAgICAgfSkKICAgICAgKTsKICAgICAgcmV0dXJuOwogICAgfQoKICAgIC8vIC0tLS0gZXZlcnl0aGluZyBlbHNlIChIQU5LIGFwcCBzaGVsbCArIGRhdGEpOiBuZXR3b3JrLWZpcnN0LCBjYWNoZSBmYWxsYmFjayBvZmZsaW5lIC0tLS0KICAgIGNvbnN0IGNhY2hlS2V5ID0gcmVxLm1vZGUgPT09ICduYXZpZ2F0ZScgPyAodS5vcmlnaW4gKyB1LnBhdGhuYW1lKSA6IHJlcTsKICAgIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEpLnRoZW4oKHJlc3BvbnNlKSA9PiB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIGlmIChyZXNwb25zZSAmJiByZXNwb25zZS5vayAmJiByZXNwb25zZS50eXBlID09PSAnYmFzaWMnKSB7CiAgICAgICAgICAgIGNvbnN0IGNvcHkgPSByZXNwb25zZS5jbG9uZSgpOwogICAgICAgICAgICBjYWNoZXMub3BlbihIQU5LX0NBQ0hFKS50aGVuKChjKSA9PiBjLnB1dChjYWNoZUtleSwgY29weSkpLmNhdGNoKCgpID0+IHt9KTsKICAgICAgICAgIH0KICAgICAgICB9IGNhdGNoIChlKSB7fQogICAgICAgIHJldHVybiByZXNwb25zZTsKICAgICAgfSkuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKHJlcSwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbigocikgPT4gewogICAgICAgIGlmIChyKSByZXR1cm4gcjsKICAgICAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHJldHVybiBjYWNoZXMubWF0Y2goJy4vaW5kZXguaHRtbCcpOwogICAgICAgIHJldHVybiBSZXNwb25zZS5lcnJvcigpOwogICAgICB9KSkKICAgICk7CiAgfSk7Cn0gZWxzZSB7CiAgKCgpID0+IHsKICAgIGNvbnN0IHJlbG9hZGVkQnlTZWxmID0gd2luZG93LnNlc3Npb25TdG9yYWdlLmdldEl0ZW0oJ2NvaVJlbG9hZGVkQnlTZWxmJyk7CiAgICBpZiAocmVsb2FkZWRCeVNlbGYpIHdpbmRvdy5zZXNzaW9uU3RvcmFnZS5yZW1vdmVJdGVtKCdjb2lSZWxvYWRlZEJ5U2VsZicpOwogICAgY29uc3QgdWEgPSBuYXZpZ2F0b3IudXNlckFnZW50IHx8ICcnOwogICAgY29lcENyZWRlbnRpYWxsZXNzID0gL0Nocm9tZVwvLy50ZXN0KHVhKSAmJiAhL0VkZ1wvLy50ZXN0KHVhKTsKICAgIGNvbnN0IGNvaSA9IHsKICAgICAgc2hvdWxkUmVnaXN0ZXI6ICgpID0+ICFyZWxvYWRlZEJ5U2VsZiwKICAgICAgc2hvdWxkRGVyZWdpc3RlcjogKCkgPT4gZmFsc2UsCiAgICAgIGRvUmVsb2FkOiAoKSA9PiB7CiAgICAgICAgd2luZG93LnNlc3Npb25TdG9yYWdlLnNldEl0ZW0oJ2NvaVJlbG9hZGVkQnlTZWxmJywgJ3RydWUnKTsKICAgICAgICB3aW5kb3cubG9jYXRpb24ucmVsb2FkKCk7CiAgICAgIH0sCiAgICAgIHF1aWV0OiB0cnVlLAogICAgICAuLi4oKHdpbmRvdy5jb2kpIHx8IHt9KSwKICAgIH07CiAgICBpZiAod2luZG93LmNyb3NzT3JpZ2luSXNvbGF0ZWQgPT09IHRydWUpIHJldHVybjsKICAgIGlmICghY29pLnNob3VsZFJlZ2lzdGVyKCkpIHJldHVybjsKICAgIGlmICghd2luZG93LmlzU2VjdXJlQ29udGV4dCkgcmV0dXJuOwogICAgaWYgKG5hdmlnYXRvci5zZXJ2aWNlV29ya2VyKSB7CiAgICAgIG5hdmlnYXRvci5zZXJ2aWNlV29ya2VyLnJlZ2lzdGVyKHdpbmRvdy5kb2N1bWVudC5jdXJyZW50U2NyaXB0LnNyYykudGhlbigKICAgICAgICAocmVnaXN0cmF0aW9uKSA9PiB7CiAgICAgICAgICBpZiAocmVnaXN0cmF0aW9uLmFjdGl2ZSAmJiAhbmF2aWdhdG9yLnNlcnZpY2VXb3JrZXIuY29udHJvbGxlcikgewogICAgICAgICAgICBjb2kuZG9SZWxvYWQoKTsKICAgICAgICAgIH0KICAgICAgICAgIG5hdmlnYXRvci5zZXJ2aWNlV29ya2VyLmFkZEV2ZW50TGlzdGVuZXIoJ2NvbnRyb2xsZXJjaGFuZ2UnLCAoKSA9PiB7CiAgICAgICAgICAgIGlmICh3aW5kb3cuY3Jvc3NPcmlnaW5Jc29sYXRlZCAhPT0gdHJ1ZSkgY29pLmRvUmVsb2FkKCk7CiAgICAgICAgICB9KTsKICAgICAgICB9LAogICAgICAgIChlcnIpID0+IHsgY29uc29sZS53YXJuKCdjb2kgc3cgcmVnaXN0ZXIgZmFpbGVkJywgZXJyKTsgfQogICAgICApOwogICAgfQogIH0pKCk7Cn0=
+/* HANK Service Worker (merged coi-sw.js)
+   Part 1 — COOP/COEP for SharedArrayBuffer: ONLY applied to /transcribe.html navigations.
+            All other pages NEVER get COEP/COOP headers (so cross-origin fund/crypto APIs keep working).
+   Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
+            always shows the SAME content as the live website (no stale version). Cache is only
+            used as an offline fallback. */
+const HANK_VER = 'hank-v3';
+const HANK_CACHE = 'hank-shell-' + HANK_VER;
+const HANK_CORE = [
+  './', './index.html', './outlook.html', './rank.html', './my.html',
+  './ai.html', './crypto.html', './weather.html', './transcribe.html', './app.html',
+  './desktop.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './anime-bg3.jpg', './src/pro.css', './src/pro.js',
+  './src/style.css', './src/app.js', './src/data.js', './src/crypto.js', './src/lab.js'
+];
+let coepCredentialless = false;
+
+if (typeof window === 'undefined') {
+  self.addEventListener('install', (event) => {
+    event.waitUntil((async () => {
+      try {
+        const c = await caches.open(HANK_CACHE);
+        await Promise.all(HANK_CORE.map(async (u) => {
+          try {
+            const r = await fetch(u, { cache: 'no-store' });
+            if (r && r.ok) await c.put(u, r);
+          } catch (e) {}
+        }));
+      } catch (e) {}
+      await self.skipWaiting();
+    })());
+  });
+
+  self.addEventListener('activate', (event) => {
+    event.waitUntil((async () => {
+      try {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys.filter((k) => k.indexOf('hank-shell-') === 0 && k !== HANK_CACHE).map((k) => caches.delete(k))
+        );
+      } catch (e) {}
+      await self.clients.claim();
+    })());
+  });
+
+  function withCoep(response) {
+    if (response.status === 0) return response;
+    const newHeaders = new Headers(response.headers);
+    if (coepCredentialless) {
+      newHeaders.set('Cross-Origin-Embedder-Policy', 'credentialless');
+    } else {
+      newHeaders.set('Cross-Origin-Embedder-Policy', 'require-corp');
+    }
+    newHeaders.set('Cross-Origin-Opener-Policy', 'same-origin');
+    newHeaders.delete('Cross-Origin-Embedder-Policy-Report-Only');
+    newHeaders.delete('Cross-Origin-Opener-Policy-Report-Only');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: newHeaders,
+    });
+  }
+
+  self.addEventListener('fetch', (event) => {
+    const req = event.request;
+    if (req.method !== 'GET') return;
+    if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
+    let u;
+    try { u = new URL(req.url); } catch (e) { return; }
+    if (u.origin !== self.location.origin) return; // cross-origin: let the browser handle it directly
+
+    // ---- transcribe.html: add COOP/COEP, offline fallback to cache ----
+    if (req.mode === 'navigate' && /\/transcribe\.html$/.test(u.pathname)) {
+      event.respondWith(
+        fetch(req).then((response) => withCoep(response)).catch((e) => {
+          console.warn(e);
+          return caches.match(req, { ignoreSearch: true }).then((r) => (r ? withCoep(r) : Response.error()));
+        })
+      );
+      return;
+    }
+
+    // ---- everything else (HANK app shell + data): network-first, cache fallback offline ----
+    const cacheKey = req.mode === 'navigate' ? (u.origin + u.pathname) : req;
+    event.respondWith(
+      fetch(req).then((response) => {
+        try {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(HANK_CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
+          }
+        } catch (e) {}
+        return response;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => {
+        if (r) return r;
+        if (req.mode === 'navigate') return caches.match('./index.html');
+        return Response.error();
+      }))
+    );
+  });
+} else {
+  (() => {
+    const reloadedBySelf = window.sessionStorage.getItem('coiReloadedBySelf');
+    if (reloadedBySelf) window.sessionStorage.removeItem('coiReloadedBySelf');
+    const ua = navigator.userAgent || '';
+    coepCredentialless = /Chrome\//.test(ua) && !/Edg\//.test(ua);
+    const coi = {
+      shouldRegister: () => !reloadedBySelf,
+      shouldDeregister: () => false,
+      doReload: () => {
+        window.sessionStorage.setItem('coiReloadedBySelf', 'true');
+        window.location.reload();
+      },
+      quiet: true,
+      ...((window.coi) || {}),
+    };
+    if (window.crossOriginIsolated === true) return;
+    if (!coi.shouldRegister()) return;
+    if (!window.isSecureContext) return;
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.register(window.document.currentScript.src).then(
+        (registration) => {
+          if (registration.active && !navigator.serviceWorker.controller) {
+            coi.doReload();
+          }
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (window.crossOriginIsolated !== true) coi.doReload();
+          });
+        },
+        (err) => { console.warn('coi sw register failed', err); }
+      );
+    }
+  })();
+}
