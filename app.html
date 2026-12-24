@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>HANK | 下载手机版 App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.min.css?v=20261224-pages">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HANK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+.ap-wrap{max-width:760px;margin:0 auto;padding:28px 18px 72px;position:relative;z-index:2}
+.ap-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 20px 26px;border-radius:26px;background:linear-gradient(160deg,rgba(94,140,255,.16),rgba(255,255,255,.03) 55%);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.ap-icon{width:112px;height:112px;border-radius:26px;object-fit:cover;border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 4px rgba(94,140,255,.14);background:#05070f}
+.ap-name{font-family:'Space Grotesk',Inter,sans-serif;font-size:40px;font-weight:700;letter-spacing:.06em;margin:6px 0 0;line-height:1.05;background:linear-gradient(180deg,#fff,#9fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ap-sub{margin:0;color:var(--mut);font-size:13.5px;line-height:1.7;max-width:340px}
+.ap-badge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:600;color:#9fb6ff;background:rgba(94,140,255,.12);border:1px solid rgba(94,140,255,.28)}
+.ap-badge.on{color:#5ee6a8;background:rgba(94,230,168,.1);border-color:rgba(94,230,168,.32)}
+.ap-btn{appearance:none;-webkit-appearance:none;margin-top:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:340px;padding:15px 20px;border-radius:16px;border:0;cursor:pointer;font-family:inherit;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(180deg,#6d93ff,#4263f0);box-shadow:0 10px 26px rgba(66,99,240,.42),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .15s,box-shadow .15s}
+.ap-btn{text-decoration:none}
+.ap-btn:active{transform:scale(.98)}
+.ap-btn2{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid var(--line);color:#c9d4ff;margin-top:10px;font-size:14px;font-weight:600}
+.ap-btn2:active{transform:scale(.98)}
+.ap-link-desk{margin-top:12px;font-size:12.5px;color:#9fb6ff;text-decoration:none;padding:6px 12px;border-radius:9px;border:1px dashed rgba(124,147,255,.36)}
+.ap-link-desk:hover{background:rgba(124,147,255,.1)}
+.ap-btn.wait{background:linear-gradient(180deg,#39415e,#2a3148);box-shadow:none;color:#c9d4ff}
+.ap-tip{margin:6px 0 0;font-size:12.5px;color:var(--mut);line-height:1.7;max-width:360px}
+.ap-sec{margin-top:26px}
+.ap-sec-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--mut);margin:0 0 12px 2px}
+.ap-sec-h::before{content:'';width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,#6d93ff,#4263f0)}
+.ap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.ap-grid{grid-template-columns:1fr}}
+.ap-card{padding:16px 16px 15px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.ap-card-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;background:linear-gradient(160deg,rgba(94,140,255,.28),rgba(94,140,255,.08));border:1px solid rgba(94,140,255,.28);margin-bottom:10px}
+.ap-card b{display:block;font-size:15px;margin-bottom:4px;color:#f2f5ff}
+.ap-card p{margin:0;font-size:12.5px;line-height:1.7;color:var(--mut)}
+.ap-links{display:flex;flex-wrap:wrap;gap:10px}
+.ap-link{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:#dfe6ff;font-size:13px;text-decoration:none;line-height:1.2}
+.ap-link.dim{opacity:.45;pointer-events:none}
+.ap-steps{display:flex;flex-direction:column;gap:10px}
+.ap-step{display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.ap-step-n{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(160deg,#6d93ff,#4263f0);margin-top:1px}
+.ap-step b{display:block;font-size:14px;margin-bottom:3px;color:#f2f5ff}
+.ap-step p{margin:0;font-size:12.5px;line-height:1.7;color:var(--mut)}
+.ap-guide{display:none;margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(94,230,168,.07);border:1px solid rgba(94,230,168,.28);font-size:13px;line-height:1.8;color:#d7ffe9;text-align:left;width:100%;max-width:360px}
+.ap-guide.show{display:block}
+.ap-guide b{color:#5ee6a8}
+.ap-foot{margin-top:30px;text-align:center;font-size:11.5px;color:rgba(255,255,255,.34);line-height:1.8}
+.ap-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;color:var(--mut);font-size:13px;text-decoration:none;padding:7px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
+<div class="ap-wrap">
+  <a class="ap-back" href="index.html">← 返回 HANK 工作台</a>
+
+  <div class="ap-hero">
+    <img class="ap-icon" src="icon-512.png" alt="HANK 图标">
+    <h1 class="ap-name">HANK</h1>
+    <p class="ap-sub">基金实时估值 · 行情榜单 · 虚拟货币 · 天气 · 转文字<br>装进手机桌面的随身工作台</p>
+    <div class="ap-badge" id="apState">📱 HANK 安卓手机版 · APK 安装包</div>
+    <a class="ap-btn" id="apApk" href="HANK.apk" download="HANK.apk">⬇️ 下载 HANK 安卓安装包（APK）</a>
+    <button class="ap-btn ap-btn2" id="apInstall" type="button">📲 或安装到桌面（网页版 PWA）</button>
+    <a class="ap-link-desk" href="desktop.html">💻 想在电脑上用？前往 HANK 电脑版 →</a>
+    <div class="ap-tip" id="apTip">点上方蓝色按钮下载 HANK.apk（约 0.3 MB）。下载完成后点开它，按提示允许「安装未知应用」即可安装，桌面会出现 HANK 动漫图标。</div>
+    <div class="ap-guide" id="apGuide"></div>
+  </div>
+
+  <div class="ap-sec">
+    <div class="ap-sec-h">为什么内容永远和网站一致</div>
+    <div class="ap-grid">
+      <div class="ap-card"><div class="ap-card-ico">🔄</div><b>实时同步，不用更新</b><p>安卓 APK 直接加载线上网站：每次打开都是最新版本，网站改了内容、加了功能，App 自动同步，无需重新下载安装。</p></div>
+      <div class="ap-card"><div class="ap-card-ico">📱</div><b>独立 App 体验</b><p>安装后桌面出现 HANK 动漫图标、名称 HANK，点开全屏运行、没有地址栏，和原生 App 一样顺手。</p></div>
+      <div class="ap-card"><div class="ap-card-ico">📡</div><b>断网也能打开</b><p>联网时自动缓存最新页面，信号差或断网时可回退到上一次缓存，不至于白屏；恢复联网后自动拉取最新内容。</p></div>
+      <div class="ap-card"><div class="ap-card-ico">🔒</div><b>数据留在你手机</b><p>自选持仓、登录状态、天气城市都保存在本机 App 内，不上传第三方。</p></div>
+    </div>
+  </div>
+
+  <div class="ap-sec">
+    <div class="ap-sec-h">安装后的一键直达</div>
+    <div class="ap-links">
+      <a class="ap-link" href="index.html">📈 基金估值</a>
+      <a class="ap-link" href="crypto.html">🪙 虚拟货币</a>
+      <a class="ap-link" href="weather.html">🌤 今日天气</a>
+      <a class="ap-link" href="transcribe.html">🎙 音视频转文字</a>
+      <a class="ap-link" href="ai.html">🤖 AI 额度</a>
+      <a class="ap-link" href="rank.html">🏆 行情榜单</a>
+    </div>
+  </div>
+
+  <div class="ap-sec">
+    <div class="ap-sec-h">安装步骤（约 30 秒）</div>
+    <div class="ap-steps">
+      <div class="ap-step"><div class="ap-step-n">1</div><div><b>点上方蓝色按钮「⬇️ 下载 HANK 安卓安装包（APK）」</b><p>手机浏览器会开始下载 HANK.apk（约 0.3 MB，几秒下完），下载完成后通常在通知栏或「下载」里能看到。</p></div></div>
+      <div class="ap-step"><div class="ap-step-n">2</div><div><b>点开下载好的 HANK.apk 并安装</b><p>系统如果提示「不允许安装未知应用」，点提示里的「设置」→ 允许当前浏览器/文件管理「安装未知应用」，返回后再点「安装」。</p></div></div>
+      <div class="ap-step"><div class="ap-step-n">3</div><div><b>回到桌面，点开动漫图标「HANK」</b><p>首次打开保持联网即可。之后网站更新，App 每次打开自动加载最新内容，不需要重装或更新。</p></div></div>
+      <div class="ap-step"><div class="ap-step-n">!</div><div><b>在微信 / QQ 里打不开下载？苹果手机怎么办？</b><p>微信 / QQ 里请点右上角 ⋯ →「在浏览器打开」，再点下载按钮。 iPhone 不能安装安卓 APK，请点「📲 或安装到桌面（网页版 PWA）」，按提示用 Safari 分享 →「添加到主屏幕」。</p></div></div>
+    </div>
+  </div>
+
+  <div class="ap-foot">HANK · 基金 / 虚拟货币等行情与预测内容仅供研究参考，不构成投资建议。</div>
+</div>
+<script>
+(function(){
+  var standalone = false;
+  try { standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || /HANKApp\//.test(navigator.userAgent || ''); } catch(e){}
+  var st = document.getElementById('apState');
+  var btn = document.getElementById('apInstall');
+  var apk = document.getElementById('apApk');
+  var tip = document.getElementById('apTip');
+  var guide = document.getElementById('apGuide');
+  var ua = navigator.userAgent || '';
+
+  function env() {
+    if (/MicroMessenger/i.test(ua)) return 'wechat';
+    if (/QQ\//i.test(ua)) return 'qq';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'other';
+  }
+  function guideText() {
+    var e = env();
+    if (e === 'wechat') return '<b>你正在微信里打开：</b>请点右上角 ⋯ →「在浏览器打开」，然后在浏览器里点「⬇️ 下载 HANK 安卓安装包（APK）」。';
+    if (e === 'qq') return '<b>你正在 QQ 里打开：</b>请点右上角 ⋯ →「在浏览器打开」，然后在浏览器里点「⬇️ 下载 HANK 安卓安装包（APK）」。';
+    if (e === 'ios') return '<b>iPhone / iPad 安装方法：</b>请用 Safari 打开本页 → 点底部 <b>分享 ⬆</b> 按钮 → 向下找到「<b>添加到主屏幕</b>」→ 点右上角「添加」，桌面就会出现 HANK 图标。';
+    if (e === 'android') return '<b>安卓安装方法：</b>点右上角 <b>⋮</b> 菜单 → 选择「<b>安装应用</b>」或「<b>添加到主屏幕</b>」→ 确认安装，桌面就会出现 HANK 图标。';
+    return '<b>安装方法：</b>电脑/其他浏览器请在手机 Chrome、Edge 或 Safari 中打开本页，再点「立即安装」或使用浏览器菜单里的「安装应用 / 添加到主屏幕」。';
+  }
+  function showGuide() { guide.innerHTML = guideText(); guide.classList.add('show'); }
+
+  function setInstalled() {
+    standalone = true;
+    st.textContent = '✓ 你正在使用 HANK 手机版';
+    st.classList.add('on');
+    btn.style.display = 'none';
+    if (apk) apk.style.display = 'none';
+    tip.textContent = '已安装完成，直接在桌面打开 HANK 即可。';
+    guide.classList.remove('show');
+  }
+
+  if (standalone) setInstalled();
+
+  btn.addEventListener('click', function(){
+    var p = window.__hankInstallPrompt;
+    if (p && typeof p.prompt === 'function') {
+      try {
+        p.prompt();
+        p.userChoice.then(function(c){
+          if (c && c.outcome === 'accepted') { setInstalled(); }
+          else { tip.textContent = '已取消网页版安装。要装安卓 App 请点上方蓝色按钮下载 APK。'; }
+          window.__hankInstallPrompt = null;
+        }).catch(function(){});
+      } catch(e) { showGuide(); }
+      return;
+    }
+    showGuide();
+  });
+
+  window.addEventListener('hank:installready', function(){
+    if (standalone) return;
+    var p = window.__hankInstallPrompt;
+    btn.classList.remove('wait');
+    btn.textContent = '📲 立即安装到桌面（网页版 PWA）';
+    tip.textContent = '安卓 App 请点上方蓝色按钮下载 APK；网页版可点第二个按钮安装到桌面。';
+    guide.classList.remove('show');
+  });
+  window.addEventListener('hank:installed', function(){ setInstalled(); });
+
+  if (!window.__hankInstallPrompt) {
+    var e = env();
+    if (e === 'wechat' || e === 'qq') {
+      btn.classList.add('wait');
+      tip.textContent = '当前在 ' + (e === 'wechat' ? '微信' : 'QQ') + ' 内置浏览器中，无法直接下载 APK：请点右上角 ⋯ →「在浏览器打开」后再下载安装。';
+    } else if (e === 'ios') {
+      tip.textContent = 'iPhone 请点上方按钮查看「添加到主屏幕」步骤。';
+    }
+  }
+})();
+</script>
+<script defer src="src/guard.js?v=20261224-g1"></script>
+</body>
+</html>
