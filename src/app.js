@@ -1098,6 +1098,7 @@ const S=(id)=>document.getElementById(id);
 let avatar='';
 const AUTH_KEY='FUND_PRO_AUTH';
 const CACHE_KEY='FUND_PRO_CACHE2';
+let _pullingFull=false;
 try{if(localStorage.getItem('FUND_PRO_CACHE')!==null)localStorage.removeItem('FUND_PRO_CACHE')}catch(e){}
 
 function renderAvatar(el,av){
@@ -1555,7 +1556,7 @@ function kline(code){
     };
     sc.onerror=()=>finish([]);
     document.head.appendChild(sc);
-    setTimeout(()=>finish([]),20000);
+    setTimeout(()=>finish([]),12000);
   });
 }
 function predict(closes){
@@ -1599,6 +1600,14 @@ function markPullback(arr){
 /* ===== 盘中实时估值（天天基金批量接口，CORS全开，50只/次，养基宝同款数据源） ===== */
 const EST_API='https://fundcomapi.tiantianfunds.com/mm/newCore/FundValuationLast?FIELDS=FCODE,GSZZL,GZTIME,GSZ,NAV,PDATE&FCODES=';
 function todayStr2(){const d=new Date(),p=x=>(x<10?'0':'')+x;return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+/* 最近一次净值公布时间（每个交易日 21:00）：缓存拉取时间晚于它说明净值已最新，不用重拉全量 */
+function lastPublishMs(){
+  const d=new Date();
+  if(d.getHours()<21)d.setDate(d.getDate()-1);
+  while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1);
+  d.setHours(21,0,0,0);
+  return d.getTime();
+}
 function isTradingDay(){const w=new Date().getDay();return w>=1&&w<=5}
 function estFresh(gzt){if(!gzt)return false;const today=todayStr2();return gzt.slice(0,10)===today}
 async function batchEstimates(codes,onProg){
@@ -1651,6 +1660,32 @@ async function go(force){
   const snapDate=SNAPSHOT&&SNAPSHOT.t?new Date(SNAPSHOT.t).toISOString().slice(0,10):'';
   const snapStale=snapDate!==todayStr;
 
+  // ===== 优先秒显本地最新全量缓存：切换模块/重新打开都直接显示上次拉到的最新净值，不再回退内置旧快照 =====
+  if(!force){
+    try{
+      const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+      const snapTs=(SNAPSHOT&&SNAPSHOT.t)?new Date(SNAPSHOT.t).getTime():0;
+      if(c&&c.data&&c.data.length>=150&&(c.t||0)>snapTs){
+        NAV_DATE='';
+        applySec(c.data);const Dc=markPullback(c.data);
+        if(S('statFunds'))S('statFunds').textContent=Dc.length;
+        if(S('statUp'))S('statUp').textContent=Dc.filter(x=>x.prob>=60).length;
+        if(S('statDown'))S('statDown').textContent=Dc.filter(x=>x.pb.level==='big').length;
+        ALL_DATA=Dc; setFundTotal(Dc.length); if(S('outlookList'))renderOutlook(Dc); if(S('buyList'))renderBuy(Dc); if(S('list'))renderTop(Dc); if(S('pullList'))renderPull(Dc); if(S('fixList'))renderFix(Dc); if(S('watchList'))renderWatch(Dc); if(S('sprintWList'))renderSecSprint(Dc,'week'); if(S('sprintList'))renderSecSprint(Dc,'next'); renderAdvice(Dc); stampDates(); if(S('upList'))renderUpDown(Dc); renderFav(); renderHold();
+        const emo0=calcMarketEmotion(Dc);if(S('emoValue'))renderEmotion(emo0);settleSignals(Dc);recordDailySignals(Dc);renderBacktestStats();
+        paintNavDate();
+        const tot=(SNAPSHOT&&SNAPSHOT.data)?SNAPSHOT.data.length:Dc.length;
+        if(c.partial){
+          S('status').innerHTML='<span style="color:#ffb457">⚡ 已显示 '+Dc.length+' 只最新数据（净值日 '+esc(dayLabel())+'）· 续拉剩余 '+(tot>Dc.length?(tot-Dc.length):0)+' 只…</span>';
+        }else{
+          S('status').innerHTML='<span style="color:#4dd4ac">✓ 已秒显最新数据（净值日 '+esc(dayLabel())+'）· 后台只刷实时估值…</span>';
+        }
+        setTimeout(()=>fetchLive(false),150);
+        return;
+      }
+    }catch(e){}
+  }
+
   // 内置快照：先秒显（不管新旧都先显示，避免白屏）
   if(SNAPSHOT && SNAPSHOT.data && SNAPSHOT.data.length){
     applySec(SNAPSHOT.data);const D=markPullback(SNAPSHOT.data);
@@ -1702,8 +1737,8 @@ async function fetchLive(showStatus,force){
     let fast=null;
     try{
       const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
-      const cDate=c&&c.t?new Date(c.t).toISOString().slice(0,10):'';
-      if(c&&c.data&&c.data.length>=800&&cDate===todayStr2()&&(c.phase==='eod'||hrNow<20))fast=c;
+      // 上一次「完整全量拉取」发生在最近一次净值公布(21:00)之后 → 净值没变，切换模块/刷新只刷实时估值，1~3 秒
+      if(c&&c.data&&c.data.length>=800&&!c.partial&&(c.t||0)>=lastPublishMs())fast=c;
     }catch(e){}
     if(fast&&!force){
       if(showStatus)S('status').textContent='⚡ 今日净值已缓存，只刷新实时估值…';
@@ -1725,9 +1760,16 @@ async function fetchLive(showStatus,force){
     }
     if(showStatus)S('status').textContent='拉取最新净值…';
     const funds=SNAPSHOT.data||[];
+    if(_pullingFull)return;   // 已有全量拉取在跑，不重复开第二个
+    _pullingFull=true;
+    let prior=[];
+    try{const pc=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(pc&&pc.partial&&pc.day===todayStr2()&&pc.data&&pc.data.length)prior=pc.data}catch(e){}
     if(showStatus)S('status').textContent='共 '+funds.length+' 只，实时拉取中…';
     // 只拉净值（kline），不再为每只基金额外打一次申购状态接口——那是原来慢一倍的主因
-    const analyzed=[];
+    // 续拉：当天已拉到的基金直接复用，切模块后不用从 0 重拉
+    const analyzed=prior.slice();
+    const _done={};prior.forEach(x=>_done[x.code]=1);
+    const todo=funds.filter(m=>!_done[m.code]);
     const estP=batchEstimates((SNAPSHOT.data||[]).map(x=>x.code));
     // 估值 1~3 秒就回来：先叠加到当前快照立刻渲染，用户不用等 2000+ 只净值
     estP.then(est=>{
@@ -1745,11 +1787,11 @@ async function fetchLive(showStatus,force){
       }catch(e){}
     });
     // 提高并发：交给浏览器自己排队（HTTP/1.1 同域 6 连接），比之前 8 个 worker 更紧凑
-    const CONC=24;
+    const CONC=40;
     let cursor=0;
     async function worker(){
-      while(cursor<funds.length){
-        const meta=funds[cursor++];
+      while(cursor<todo.length){
+        const meta=todo[cursor++];
         try{
           const pts=await kline(meta.code);
           if(!pts.length)continue;
@@ -1766,10 +1808,14 @@ async function fetchLive(showStatus,force){
     }
     const workers=[];for(let i=0;i<CONC;i++)workers.push(worker());
     // 边拉边渲染：每积累约 250 只就先把榜单刷出来，用户不用干等全部完成
-    let lastPaint=0;
+    let lastPaint=analyzed.length,lastSave=analyzed.length;
     const prog=setInterval(()=>{
-      const _c=Math.min(cursor,funds.length), _pct=funds.length?Math.min(100,Math.round(_c/funds.length*100)):0;
+      const _c=Math.min(funds.length,analyzed.length), _pct=funds.length?Math.min(100,Math.round(_c/funds.length*100)):0;
       S('status').innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:6px"><span>⚡ 正在拉取最新净值 <b>'+_c+'</b>/'+funds.length+'</span><span>'+_pct+'% · 已解析 '+analyzed.length+' 只</span></div><div style="height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><div style="height:100%;width:'+_pct+'%;border-radius:8px;background:linear-gradient(90deg,#7c93ff,#4dd4ac);transition:width .3s ease"></div></div>';
+      if(analyzed.length-lastSave>=120){
+        lastSave=analyzed.length;
+        try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),day:todayStr2(),partial:true,data:analyzed}))}catch(e){}
+      }
       if(analyzed.length-lastPaint>=60){
         lastPaint=analyzed.length;
         try{
@@ -1786,7 +1832,7 @@ async function fetchLive(showStatus,force){
       const est=await estP;
       const liveN=mergeEstimates(analyzed,est);
       applySec(analyzed);
-      try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),phase:(new Date().getHours()>=20?'eod':'intraday'),data:analyzed}))}catch(e){}
+      try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),day:todayStr2(),partial:false,phase:(new Date().getHours()>=20?'eod':'intraday'),data:analyzed}))}catch(e){}
       const D=markPullback(analyzed);
       if(S('statFunds'))animNum(S('statFunds'),D.length);
       if(S('statUp'))animNum(S('statUp'),D.filter(x=>x.prob>=60).length);
@@ -1804,10 +1850,13 @@ async function fetchLive(showStatus,force){
       const latestGzt=analyzed.map(x=>x.gzt).filter(Boolean).sort().pop();
       S('status').innerHTML='<span style="color:#4dd4ac">✓ 已更新'+(latestDate?'（净值日 '+latestDate+'）':'')+(liveN?(' · ⚡ 盘中估值 '+((latestGzt||'').slice(11,16))+' · '+liveN+' 只'):'')+' · '+new Date().toLocaleTimeString('zh-CN')+'</span>';
       paintNavDate();
+      _pullingFull=false;
     }else{
+      _pullingFull=false;
       S('status').innerHTML='<span style="color:#ffb457">实时数据暂不可用，显示快照</span>';
     }
   }catch(e){
+    _pullingFull=false;
     S('status').innerHTML='<span class="err">同步失败 · '+e.message+'</span>';
   }
 }
