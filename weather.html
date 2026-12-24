@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>XHQ | 今日天气 · 生活建议</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.min.css?v=20261224-pages">
+<style>
+.wx-wrap{max-width:920px;margin:0 auto;padding:18px 16px 56px}
+.wx-hero-title{text-align:center;margin:6px 0 4px}
+.wx-hero-title h1{font-size:28px;font-weight:800;letter-spacing:.5px}
+.wx-hero-title p{font-size:12px;color:var(--mut);margin-top:8px}
+.wx-search{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin:18px 0 6px}
+.wx-search input{flex:1 1 220px;max-width:320px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-size:14px;outline:none;font-family:inherit}
+.wx-search input:focus{border-color:rgba(124,147,255,.6);box-shadow:0 0 0 3px rgba(124,147,255,.15)}
+.wx-btn{padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-size:13px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit}
+.wx-btn:hover{border-color:rgba(124,147,255,.55);background:rgba(124,147,255,.12)}
+.wx-btn.primary{background:var(--acc);border:0;color:#fff;box-shadow:0 6px 20px rgba(109,139,255,.28)}
+.wx-status{text-align:center;font-size:12px;color:var(--mut);min-height:18px;margin:8px 0 18px}
+.wx-card{padding:26px 28px;margin-bottom:18px;border-radius:20px}
+.wx-now{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
+.wx-now-left{flex:1 1 260px}
+.wx-loc{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wx-loc-src{font-size:10px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.04)}
+.wx-temp-row{display:flex;align-items:center;gap:16px;margin:14px 0 6px}
+.wx-icon{font-size:58px;line-height:1;filter:drop-shadow(0 6px 16px rgba(109,139,255,.35))}
+.wx-temp{font-size:58px;font-weight:800;line-height:1;font-family:'Space Grotesk',Inter,sans-serif}
+.wx-temp sup{font-size:24px;font-weight:600;color:var(--mut);margin-left:2px}
+.wx-cond{font-size:17px;font-weight:700;color:#dbe4ff}
+.wx-feel{font-size:12px;color:var(--mut);margin-top:6px}
+.wx-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:1 1 300px}
+.wx-metric{padding:14px 10px;border-radius:14px;text-align:center;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.wx-metric .k{font-size:11px;color:var(--mut);margin-bottom:6px}
+.wx-metric .v{font-size:15px;font-weight:700}
+.wx-hint{font-size:11px;color:var(--mut);margin-top:14px}
+.wx-hr{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:thin}
+.wx-hr-item{flex:0 0 74px;text-align:center;padding:12px 4px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.wx-hr-item .h{font-size:11px;color:var(--mut)}
+.wx-hr-item .i{font-size:21px;margin:7px 0}
+.wx-hr-item .t{font-size:14px;font-weight:700}
+.wx-hr-item .p{font-size:10px;color:#7c93ff;margin-top:5px;min-height:13px}
+.wx-day{display:flex;align-items:center;gap:14px;padding:11px 4px;border-top:1px solid rgba(255,255,255,.07);font-size:13px}
+.wx-day:first-of-type{border-top:none}
+.wx-day .d{flex:0 0 84px;color:var(--mut)}
+.wx-day .i{flex:0 0 30px;font-size:20px;text-align:center}
+.wx-day .c{flex:1;font-weight:600}
+.wx-day .r{flex:0 0 64px;color:#7c93ff;text-align:right;font-size:12px}
+.wx-day .tt{flex:0 0 82px;text-align:right;font-weight:700}
+.wx-sec-title{font-size:16px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.wx-sec-desc{font-size:11px;color:var(--mut);margin-bottom:16px;line-height:1.7}
+.wx-adv-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.wx-adv{padding:22px 24px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.035)}
+.wx-adv h3{font-size:15px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.wx-adv .tag{font-size:10px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:auto}
+.wx-adv ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.wx-adv li{font-size:13px;line-height:1.75;color:#e6ebfb;padding-left:18px;position:relative}
+.wx-adv li::before{content:'';position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px rgba(124,147,255,.8)}
+.wx-foot{text-align:center;font-size:11px;color:var(--mut);line-height:1.9;margin-top:26px}
+.wx-foot a{color:var(--blue);text-decoration:none}
+.wx-loading{text-align:center;padding:40px 0;color:var(--mut);font-size:13px}
+.wx-loading .spin{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--blue);margin:0 auto 12px;animation:wxspin .8s linear infinite}
+@keyframes wxspin{to{transform:rotate(360deg)}}
+@media(max-width:640px){.wx-metrics{grid-template-columns:repeat(2,1fr)}.wx-temp{font-size:48px}.wx-icon{font-size:48px}.wx-card{padding:22px 18px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05070f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HANK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="src/pro.min.css?v=20261224-pro">
+<script defer src="src/pro.js?v=20261224-pro"></script>
+<script defer src="src/guard.js?v=20261224-g1"></script>
+</head>
+<body>
+<script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
+<script>/*SW_CLEAN_V1*/(function(){try{if(/transcribe\.html$/.test(location.pathname))return;if(!navigator.serviceWorker)return;if(sessionStorage.getItem("sw_clean_v1"))return;if(navigator.serviceWorker.controller&&window.crossOriginIsolated===true){sessionStorage.setItem("sw_clean_v1","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()}).catch(function(){});}}catch(e){}})();</script>
+<div class="wx-wrap">
+  
+  <div class="tabbar glass" id="sitenav">
+    <a class="tab" href="index.html"><span class="tab-ico">🧭</span><span class="tab-txt">投资建议</span></a>
+    <a class="tab" href="outlook.html"><span class="tab-ico">🔮</span><span class="tab-txt">展望推荐</span></a>
+    <a class="tab" href="rank.html"><span class="tab-ico">📈</span><span class="tab-txt">行情榜单</span></a>
+    <a class="tab" href="my.html"><span class="tab-ico">⭐</span><span class="tab-txt">自选持仓</span></a>
+    <a class="tab" href="crypto.html"><span class="tab-ico">🪙</span><span class="tab-txt">虚拟货币</span></a>
+    <a class="tab" href="ai.html"><span class="tab-ico">🤖</span><span class="tab-txt">AI额度</span></a>
+    <a class="tab active" href="weather.html"><span class="tab-ico">🌦️</span><span class="tab-txt">天气</span></a>
+    <a class="tab" href="transcribe.html?v=20261224e"><span class="tab-ico">🎙️</span><span class="tab-txt">转文字</span></a>
+    <a class="tab" href="https://cozy-eclair-9f21df.netlify.app/"><span class="tab-ico">📚</span><span class="tab-txt">一键学习</span></a>
+  <a class="tab" href="app.html"><span class="tab-ico">📲</span><span class="tab-txt">下载App</span></a>
+</div>
+
+  <div class="wx-hero-title">
+    <h1>🌦️ 今日天气 · 生活建议</h1>
+    <p>自动定位你所在的城市，展示实时天气/温度，并给出穿衣、饮食与健康提醒</p>
+  </div>
+
+  <div class="wx-search">
+    <input id="wxCity" placeholder="手动输入城市，如 杭州 / 上海 / 深圳" autocomplete="off">
+    <button class="wx-btn primary" id="wxGo">查询该城市</button>
+    <button class="wx-btn" id="wxReloc">📍 重新定位我</button>
+  </div>
+  <div class="wx-status" id="wxStatus">正在获取你的地理位置…</div>
+
+  <div id="wxBody">
+    <div class="card glass wx-card" id="wxMain">
+      <div class="wx-loading"><div class="spin"></div>正在定位并读取天气…</div>
+    </div>
+  </div>
+
+  <div class="wx-foot">
+    天气数据：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 开放 API（免费、无需密钥）· 位置：浏览器定位 / IP 定位<br>
+    建议由规则模型按实时温度、湿度、风力、紫外线、空气质量生成，仅供生活参考
+  </div>
+</div>
+
+<script>
+(function(){
+  var CITY_KEY='WEATHER_CITY_V1';
+  var $=function(id){return document.getElementById(id)};
+  var statusEl=$('wxStatus'), bodyEl=$('wxBody');
+
+  var WMO={
+    0:['晴','☀️'],1:['大部晴朗','🌤️'],2:['多云','⛅'],3:['阴','☁️'],
+    45:['雾','🌫️'],48:['雾凇','🌫️'],
+    51:['小毛毛雨','🌦️'],53:['毛毛雨','🌦️'],55:['大毛毛雨','🌧️'],
+    56:['冻毛毛雨','🌧️'],57:['强冻毛毛雨','🌧️'],
+    61:['小雨','🌧️'],63:['中雨','🌧️'],65:['大雨','🌧️'],
+    66:['冻雨','🌧️'],67:['强冻雨','🌧️'],
+    71:['小雪','🌨️'],73:['中雪','🌨️'],75:['大雪','❄️'],77:['雪粒','🌨️'],
+    80:['阵雨','🌦️'],81:['较强阵雨','🌧️'],82:['强阵雨','⛈️'],
+    85:['阵雪','🌨️'],86:['强阵雪','❄️'],
+    95:['雷阵雨','⛈️'],96:['雷暴伴冰雹','⛈️'],99:['强雷暴伴冰雹','⛈️']
+  };
+  function wdesc(c){var x=WMO[c]||['未知天气','🌡️'];return {t:x[0],i:x[1]}}
+
+  function setStatus(t){statusEl.textContent=t||''}
+
+  function showError(msg){
+    bodyEl.innerHTML='<div class="card glass wx-card"><div class="wx-loading">😥 '+msg+'</div></div>';
+  }
+
+  // ---------- 定位 ----------
+  function reverseGeocode(lat,lon){
+    return fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=zh')
+      .then(function(r){return r.json()})
+      .then(function(d){
+        var name=d.city||d.locality||d.principalSubdivision||d.country||'';
+        var sub=d.principalSubdivision&&d.principalSubdivision!==name?d.principalSubdivision:'';
+        return name? (name+(sub?' · '+sub:'')) : '';
+      }).catch(function(){return ''});
+  }
+
+  function geoByBrowser(){
+    return new Promise(function(resolve,reject){
+      if(!navigator.geolocation){reject(new Error('no-geo'));return}
+      navigator.geolocation.getCurrentPosition(function(pos){
+        resolve({lat:pos.coords.latitude,lon:pos.coords.longitude,src:'浏览器定位'});
+      },function(err){reject(err)}, {timeout:8000,maximumAge:300000,enableHighAccuracy:false});
+    });
+  }
+
+  function geoByIP(){
+    return fetch('https://ipwho.is/').then(function(r){return r.json()}).then(function(d){
+      if(d && d.success!==false && d.latitude!=null){ return {lat:d.latitude,lon:d.longitude,src:'IP 定位',name:d.city||''}; }
+      throw new Error('ip fail');
+    });
+  }
+
+  function geocodeCity(q){
+    return fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=zh&format=json')
+      .then(function(r){return r.json()}).then(function(d){
+        if(d && d.results && d.results.length){
+          var r=d.results[0];
+          return {lat:r.latitude,lon:r.longitude,name:r.name+(r.admin1?' · '+r.admin1:''),src:'手动城市'};
+        }
+        throw new Error('city not found');
+      });
+  }
+
+  // ---------- 建议规则 ----------
+  function buildAdvice(cur, daily, aq){
+    var t=cur.apparent_temperature!=null?cur.apparent_temperature:cur.temperature_2m;
+    var hi=daily.temperature_2m_max[0], lo=daily.temperature_2m_min[0];
+    var diff=Math.round((hi-lo)*10)/10;
+    var hum=cur.relative_humidity_2m, wind=cur.wind_speed_10m, code=cur.weather_code;
+    var uv=daily.uv_index_max?daily.uv_index_max[0]:null;
+    if((uv==null||isNaN(uv)) && aq && aq.uv_index!=null) uv=aq.uv_index;
+    var rain=daily.precipitation_probability_max?daily.precipitation_probability_max[0]:0;
+    var aqi=aq&&aq.us_aqi!=null?aq.us_aqi:null, pm25=aq&&aq.pm2_5!=null?aq.pm2_5:null;
+    var isRain=code>=51&&code<95, isSnow=(code>=71&&code<=77)||code===85||code===86, isStorm=code>=95;
+    var cloth=[],food=[],health=[];
+
+    // 穿衣
+    if(t< -5) cloth.push('严寒：厚羽绒服 + 抓绒内胆，帽子、围巾、手套齐全，鞋袜厚实');
+    else if(t<5) cloth.push('很冷：羽绒服或厚棉服，内搭毛衣/保暖内衣，脖子和脚踝别受凉');
+    else if(t<12) cloth.push('偏冷：厚外套 / 毛呢大衣 + 毛衣，或卫衣叠穿，早晚加围巾');
+    else if(t<18) cloth.push('凉爽：风衣 / 夹克 + 长袖内搭，怕冷可加一件薄针织');
+    else if(t<24) cloth.push('舒适：长袖衬衫 / 薄卫衣，或 T 恤配薄开衫，长裤即可');
+    else if(t<29) cloth.push('偏热：短袖 T 恤、薄衬衫，透气长裤或裙装，选棉麻面料');
+    else cloth.push('炎热：轻薄短袖、短裤 / 连衣裙，选吸汗速干面料，勤换洗');
+    if(isRain||rain>=50) cloth.push('有降水（概率 '+Math.round(rain||0)+'%）：出门带伞，鞋子选防水防滑款，外套选防水面料');
+    if(isSnow) cloth.push('有降雪：防滑保暖靴 + 手套帽子，路面湿滑慢行');
+    if(wind>=25) cloth.push('风力较大（'+Math.round(wind)+' km/h）：外套选防风款，骑车/电动车注意防风');
+    if(diff>=10) cloth.push('昼夜温差约 '+diff+'℃：早出晚归带一件外套，方便穿脱');
+    if(uv!=null&&uv>=6) cloth.push('紫外线强（UV '+Math.round(uv)+'）：防晒衣、遮阳帽、墨镜 + 防晒霜');
+    if(hum>=80&&t>=24) cloth.push('湿度较高：选速干透气衣物，避免闷热出汗着凉');
+
+    // 饮食
+    if(t< -5){ food.push('暖身抗寒：羊肉汤、牛肉汤、生姜红枣茶、热粥热汤面'); food.push('适量坚果（核桃、黑芝麻）与红枣，补充能量'); }
+    else if(t<5){ food.push('暖胃驱寒：羊肉汤、姜茶、热粥、汤面，少吃生冷'); food.push('搭配白萝卜、白菜、山药，营养均衡'); }
+    else if(t<15){ food.push('温热家常菜为主：萝卜、山药、白菜、菌菇，多喝热汤'); food.push('少喝冰饮，水果可常温吃'); }
+    else if(t<24){ food.push('清淡均衡：时令蔬菜 + 优质蛋白（鱼、鸡胸肉、豆腐、鸡蛋）'); food.push('主食粗细搭配，七八分饱'); }
+    else if(t<30){ food.push('清热解暑：绿豆汤、冬瓜汤、苦瓜、黄瓜，西瓜适量'); food.push('多吃时令水果（番茄、桃子、葡萄）补水补维C'); }
+    else { food.push('高温补水：绿豆汤、酸梅汤、冬瓜海带汤、番茄汤'); food.push('避免重油重辣和隔夜菜，少量多次喝温水'); }
+    if(hum>=80) food.push('湿气偏重：薏米红豆水、山药、芡实、冬瓜，少吃甜腻油炸');
+    if(hum<=35) food.push('空气干燥：梨、银耳羹、百合、蜂蜜水（1岁内婴儿忌蜂蜜），多喝温水');
+    if(isRain) food.push('雨天祛湿：姜茶、山药粥、薏米，食材注意防潮防霉');
+    food.push('每日饮水约 1500–2000 ml，少喝含糖饮料');
+
+    // 健康
+    if(t<0) health.push('低温寒冷：防冻保暖，老人和心脑血管人群避免清晨长时间户外');
+    else if(t<8) health.push('气温偏低：注意保暖防感冒，起床动作放缓，晨练先热身');
+    if(t>=35) health.push('高温预警：防中暑，体感 ≥35℃ 避免午后户外，及时补充水分和电解质');
+    else if(t>=30) health.push('天气偏热：及时补水防暑，空调建议不低于 26℃，室内外温差别太大');
+    if(diff>=10) health.push('昼夜温差大：及时增减衣物，防感冒和呼吸道不适');
+    if(hum>=80) health.push('潮湿闷热：注意通风除湿，关节不适者注意保暖，食物防霉变');
+    if(hum<=35) health.push('空气干燥：多喝温水、皮肤涂润肤霜，鼻咽干燥可用加湿器');
+    if(isRain) health.push('雨天路滑：出行注意防滑，淋雨后及时擦干换衣防着凉');
+    if(wind>=30) health.push('大风天气：注意高空坠物，骑行和开车减速，戴好口罩防尘');
+    if(uv!=null&&uv>=7) health.push('紫外线很强：10–16 点减少暴晒，涂防晒霜、戴帽和墨镜，护眼护肤');
+    if(isStorm) health.push('雷雨天气：远离大树、广告牌和金属物，室内关窗并断开不必要电源');
+    if(aqi!=null){
+      if(aqi>150) health.push('空气重度污染（AQI '+Math.round(aqi)+'）：减少户外活动，外出戴 N95/KN95 口罩，关窗并开启净化');
+      else if(aqi>100) health.push('空气轻—中度污染（AQI '+Math.round(aqi)+'）：敏感人群减少户外，外出戴口罩');
+      else if(aqi<=50) health.push('空气质量优（AQI '+Math.round(aqi)+'）：适合开窗通风和户外运动');
+    }
+    if(pm25!=null&&pm25>75&&!(aqi!=null&&aqi>100)) health.push('PM2.5 偏高（'+Math.round(pm25)+' μg/m³）：敏感人群减少在车流密集处停留');
+    if(!health.length) health.push('天气平稳：保持规律作息、适量运动，适时开窗通风');
+    health.push('老人、儿童及慢性病人群请根据体感及时增减衣物');
+
+    // 截断，避免列表太长
+    return {cloth:cloth,food:food,health:health};
+  }
+
+  // ---------- 渲染 ----------
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  function render(loc, data, aq){
+    var cur=data.current, daily=data.daily, hourly=data.hourly;
+    var w=wdesc(cur.weather_code);
+    var t=Math.round(cur.temperature_2m), feel=Math.round(cur.apparent_temperature), hum=Math.round(cur.relative_humidity_2m), wind=Math.round(cur.wind_speed_10m);
+    var hi=Math.round(daily.temperature_2m_max[0]), lo=Math.round(daily.temperature_2m_min[0]);
+    var rain=daily.precipitation_probability_max?daily.precipitation_probability_max[0]:null;
+    var uv=daily.uv_index_max?daily.uv_index_max[0]:null;
+    var aqi=aq&&aq.us_aqi!=null?Math.round(aq.us_aqi):null;
+    var advice=buildAdvice(cur,daily,aq);
+
+    var metrics='';
+    metrics+='<div class="wx-metric"><div class="k">体感温度</div><div class="v">'+feel+'℃</div></div>';
+    metrics+='<div class="wx-metric"><div class="k">相对湿度</div><div class="v">'+hum+'%</div></div>';
+    metrics+='<div class="wx-metric"><div class="k">风速</div><div class="v">'+wind+' km/h</div></div>';
+    metrics+='<div class="wx-metric"><div class="k">今日高温/低温</div><div class="v">'+hi+'℃ / '+lo+'℃</div></div>';
+    if(rain!=null) metrics+='<div class="wx-metric"><div class="k">降水概率</div><div class="v">'+Math.round(rain)+'%</div></div>';
+    if(uv!=null&&!isNaN(uv)) metrics+='<div class="wx-metric"><div class="k">紫外线指数</div><div class="v">'+Math.round(uv)+'</div></div>';
+    if(aqi!=null) metrics+='<div class="wx-metric"><div class="k">空气质量 AQI</div><div class="v">'+aqi+'</div></div>';
+
+    var html='';
+    html+='<div class="card glass wx-card"><div class="wx-now">';
+    html+='<div class="wx-now-left">';
+    html+='<div class="wx-loc">📍 '+esc(loc.name)+' <span class="wx-loc-src">'+esc(loc.src)+'</span></div>';
+    html+='<div class="wx-temp-row"><span class="wx-icon">'+w.i+'</span><span class="wx-temp">'+t+'<sup>℃</sup></span></div>';
+    html+='<div class="wx-cond">'+w.t+'</div>';
+    html+='<div class="wx-feel">体感约 '+feel+'℃ · 更新于 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'</div>';
+    html+='</div>';
+    html+='<div class="wx-metrics">'+metrics+'</div>';
+    html+='</div>';
+    html+='<div class="wx-hint">数据来源：Open-Meteo 实时观测 · 位置精度由定位服务决定</div>';
+    html+='</div>';
+
+    // 逐小时
+    if(hourly&&hourly.time&&hourly.time.length){
+      var now=new Date();
+      var idx=0;for(var i=0;i<hourly.time.length;i++){ if(new Date(hourly.time[i]).getTime()>=now.getTime()-3600000){idx=i;break;} }
+      var hr='';
+      for(var j=idx;j<Math.min(idx+12,hourly.time.length);j++){
+        var hd=new Date(hourly.time[j]);
+        var hw=wdesc(hourly.weather_code[j]);
+        var pp=hourly.precipitation_probability?hourly.precipitation_probability[j]:null;
+        hr+='<div class="wx-hr-item"><div class="h">'+(j===idx?'现在':(('0'+hd.getHours()).slice(-2)+':00'))+'</div><div class="i">'+hw.i+'</div><div class="t">'+Math.round(hourly.temperature_2m[j])+'℃</div><div class="p">'+(pp!=null&&pp>0?'💧'+Math.round(pp)+'%':'')+'</div></div>';
+      }
+      html+='<div class="card glass wx-card"><div class="wx-sec-title">⏱️ 未来 12 小时</div><div class="wx-sec-desc">逐小时温度与降水概率</div><div class="wx-hr">'+hr+'</div></div>';
+    }
+
+    // 未来几天
+    if(daily&&daily.time){
+      var days='';
+      var wk=['周日','周一','周二','周三','周四','周五','周六'];
+      for(var k=0;k<daily.time.length;k++){
+        var dd=new Date(daily.time[k]);
+        var label=k===0?'今天':(k===1?'明天':wk[dd.getDay()]);
+        var dw=wdesc(daily.weather_code[k]);
+        var pr=daily.precipitation_probability_max?daily.precipitation_probability_max[k]:null;
+        days+='<div class="wx-day"><span class="d">'+label+' '+('0'+(dd.getMonth()+1)).slice(-2)+'/'+('0'+dd.getDate()).slice(-2)+'</span><span class="i">'+dw.i+'</span><span class="c">'+dw.t+'</span><span class="r">'+(pr!=null&&pr>=20?'💧'+Math.round(pr)+'%':'')+'</span><span class="tt">'+Math.round(daily.temperature_2m_min[k])+'℃ ~ '+Math.round(daily.temperature_2m_max[k])+'℃</span></div>';
+      }
+      html+='<div class="card glass wx-card"><div class="wx-sec-title">📅 未来 5 天预报</div><div class="wx-sec-desc">每日天气、降水概率与温度区间</div>'+days+'</div>';
+    }
+
+    // 建议
+    function list(a){return a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')}
+    html+='<div class="wx-adv-grid">';
+    html+='<div class="wx-adv"><h3>👕 穿衣建议 <span class="tag">按体感 '+feel+'℃</span></h3><ul>'+list(advice.cloth)+'</ul></div>';
+    html+='<div class="wx-adv"><h3>🍲 饮食建议 <span class="tag">按当前天气</span></h3><ul>'+list(advice.food)+'</ul></div>';
+    html+='<div class="wx-adv"><h3>🩺 健康注意 <span class="tag">综合温湿风与空气</span></h3><ul>'+list(advice.health)+'</ul></div>';
+    html+='</div>';
+
+    bodyEl.innerHTML=html;
+    document.title='XHQ | '+loc.name+' '+t+'℃ '+w.t+' · 天气建议';
+    try{localStorage.setItem('WEATHER_LAST',JSON.stringify({name:loc.name,lat:loc.lat,lon:loc.lon,t:t}))}catch(e){}
+  }
+
+  // ---------- 加载 ----------
+  function loadWeather(loc){
+    setStatus('正在读取 '+loc.name+' 的实时天气…');
+    var fUrl='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=auto&forecast_days=5';
+    var aUrl='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+loc.lat+'&longitude='+loc.lon+'&current=pm2_5,us_aqi,uv_index&timezone=auto';
+    var pf=fetch(fUrl).then(function(r){if(!r.ok) throw new Error('weather http '+r.status); return r.json()});
+    var pa=fetch(aUrl).then(function(r){return r.json()}).catch(function(){return null});
+    Promise.all([pf,pa]).then(function(res){
+      var data=res[0], aq=res[1]&&res[1].current?res[1].current:null;
+      if(!data||!data.current) throw new Error('bad data');
+      render(loc,data,aq);
+      setStatus('');
+    }).catch(function(err){
+      setStatus('天气接口读取失败：'+err.message+'，可点击「重新定位我」或稍后重试');
+      showError('天气数据加载失败，请检查网络后点「重新定位我」重试');
+    });
+  }
+
+  function resolveLocationName(loc){
+    if(loc.name) return Promise.resolve(loc.name);
+    return reverseGeocode(loc.lat,loc.lon).then(function(n){ return n||(loc.lat.toFixed(2)+', '+loc.lon.toFixed(2)); });
+  }
+
+  function autoLocate(){
+    setStatus('正在获取你的地理位置…');
+    bodyEl.innerHTML='<div class="card glass wx-card"><div class="wx-loading"><div class="spin"></div>正在定位并读取天气…</div></div>';
+    geoByBrowser().then(function(pos){
+      setStatus('定位成功，正在解析城市与天气…');
+      return resolveLocationName({lat:pos.lat,lon:pos.lon,src:pos.src}).then(function(name){ return {lat:pos.lat,lon:pos.lon,src:pos.src,name:name}; });
+    }).catch(function(){
+      // 浏览器定位失败/被拒 → IP 定位
+      setStatus('浏览器定位不可用，改用 IP 定位…');
+      return geoByIP().then(function(pos){
+        return resolveLocationName({lat:pos.lat,lon:pos.lon,src:'IP 定位'}).then(function(name){ return {lat:pos.lat,lon:pos.lon,src:'IP 定位',name:name}; });
+      }).catch(function(){
+        // 最后兜底：杭州
+        return {lat:30.2741,lon:120.1551,src:'默认城市',name:'杭州 · 浙江'};
+      });
+    }).then(function(loc){
+      loadWeather(loc);
+    });
+  }
+
+  // ---------- 交互 ----------
+  function manualCity(q){
+    q=(q||'').trim(); if(!q) return;
+    setStatus('正在查找城市：'+q+'…');
+    geocodeCity(q).then(function(loc){
+      try{localStorage.setItem(CITY_KEY,JSON.stringify(loc))}catch(e){}
+      $('wxCity').value='';
+      loadWeather(loc);
+    }).catch(function(){
+      setStatus('没找到「'+q+'」，换个写法试试（如：杭州、上海、成都）');
+    });
+  }
+  $('wxGo').addEventListener('click',function(){manualCity($('wxCity').value)});
+  $('wxCity').addEventListener('keydown',function(e){if(e.key==='Enter')manualCity($('wxCity').value)});
+  $('wxReloc').addEventListener('click',function(){
+    try{localStorage.removeItem(CITY_KEY)}catch(e){}
+    autoLocate();
+  });
+
+  // 启动：有手动选过的城市先显示它；否则自动定位
+  try{
+    var saved=JSON.parse(localStorage.getItem(CITY_KEY)||'null');
+    if(saved&&saved.lat!=null){ setStatus('使用上次查询的城市：'+saved.name); loadWeather(saved); return; }
+  }catch(e){}
+  autoLocate();
+})();
+</script>
+</body>
+</html>
