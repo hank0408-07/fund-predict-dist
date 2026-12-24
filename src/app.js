@@ -2452,7 +2452,8 @@ function flowStatsHTML(){
 }
 function flowSentence(secs,day){
   const lbl={1:'明天',2:'后天',3:'大后天'}[day];
-  const t=new Date(Date.now()+day*86400000),ds=(t.getMonth()+1)+'-'+t.getDate();
+  let ds='';try{const _ak=Object.keys(flowActLoad().days||{}).sort();if(_ak.length)ds=flowAddDays(_ak[_ak.length-1],day).slice(5);}catch(e){}
+  if(!ds){const t=new Date(Date.now()+day*86400000);ds=(t.getMonth()+1)+'-'+t.getDate();}
   const rank=flowRank(secs,day);
   if(!rank.length)return '数据还没准备好，刷新一下再看。';
   const top=rank.slice(0,3);
