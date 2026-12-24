@@ -2330,7 +2330,7 @@ function renderSecSprint(analyzed,mode){
    3) 到期用真实涨跌自动核对：预估前3板块真实涨幅均值 > 全市场板块中位数 = 命中；
    4) 胜率偏低时用真实跟踪数据自动网格调参（验证不通过则回退），越用越准 */
 const FLOW_FC_KEY='FUND_FLOW_FC', FLOW_ACT_KEY='FUND_FLOW_ACT', FLOW_W_KEY='FUND_FLOW_W';
-const FLOW_BASE_W={1:{a:0.60,c:3.0,m:0,e:1.0,f:-4,g:0},2:{a:0.50,c:0,m:2.2,e:0.9,f:-7,g:8},3:{a:0.42,c:0,m:2.0,e:0.8,f:-10,g:14}};
+const FLOW_BASE_W={1:{a:0.4,c:0,m:-1,e:0.6,f:0,g:8},2:{a:0.2,c:0,m:-1,e:1.2,f:-7,g:8},3:{a:0,c:0,m:-1,e:0,f:0,g:0}};
 function flowW(day){
   try{const lw=JSON.parse(localStorage.getItem(FLOW_W_KEY)||'null');if(lw&&lw.W&&lw.W[day])return lw.W[day];}catch(e){}
   try{if(typeof FLOW_BT!=='undefined'&&FLOW_BT&&FLOW_BT.final&&FLOW_BT.final.W&&FLOW_BT.final.W[day])return FLOW_BT.final.W[day];}catch(e){}
@@ -2423,7 +2423,7 @@ function retuneFlowLive(){
     const evalw=(W)=>{let hit=0;rows.forEach(r=>{const top=r.snap.map(s=>({s,v:flowScore(s,day,W)})).sort((x,y)=>y.v-x.v).slice(0,3);const mean=top.reduce((t,o)=>t+(r.act[o.s.name]||0),0)/Math.max(1,top.length);if(mean>r.mkt)hit++;});return hit/rows.length*100;};
     const curR=evalw(cur);
     let best=null;
-    for(const aa of [0.2,0.4,0.6])for(const cc of [0,1.5,3])for(const mm of [-1,0,1,2])for(const ee of [0.6,0.9,1.2])for(const ff of [-7,-4,0])for(const gg of [0,8,14]){
+    for(const aa of [0,0.2,0.4,0.6])for(const cc of [0,1.5,3])for(const mm of [-2,-1,0,1,2])for(const ee of [0.6,0.9,1.2])for(const ff of [-7,-4,0])for(const gg of [0,8,14]){
       const W={a:aa,c:cc,m:mm,e:ee,f:ff,g:gg};const r=evalw(W);if(!best||r>best.r)best={W,r};
     }
     if(best&&rows.length>=8&&best.r>=curR+8&&best.r>=55){out[day]=best.W;improved=true;}
@@ -3234,7 +3234,9 @@ function renderDeepAnalysis(pts){
 
 /* ===== 基金详情 ===== */
 async function openDetail(code){
-  const f=ALL_DATA.find(x=>x.code===code);
+  let f=ALL_DATA.find(x=>x.code===code);
+  // 兜底：最新净值还没拉到时，用内置快照先展示（字段同构），避免「点了没反应」
+  if(!f&&SNAPSHOT&&SNAPSHOT.data){const s=SNAPSHOT.data.find(x=>x.code===code);if(s)f=markPullback([s])[0];}
   if(!f)return;
   const modal=S('detailModal');modal.classList.remove('hidden');
   const _fpDrop=S('searchDrop');if(_fpDrop)_fpDrop.classList.remove('show');
