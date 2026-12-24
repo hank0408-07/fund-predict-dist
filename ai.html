@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreeAI Radar · AI 免费额度与签到监测台</title>
+<style>
+:root{
+  --bg:#0a0d14; --bg2:#101522; --card:#141b2b; --card2:#1a2336;
+  --line:#263149; --text:#e9eef8; --muted:#8e9cb8; --dim:#64728f;
+  --accent:#3ddbd9; --accent2:#8b7dff; --gold:#ffc857; --red:#ff5d73; --green:#39d98a;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+html[data-theme="light"]{
+  --bg:#f3f6fb; --bg2:#e9eef7; --card:#ffffff; --card2:#f6f8fc;
+  --line:#d9e1ee; --text:#141c2e; --muted:#5a6882; --dim:#8794ab;
+  --accent:#00a8a6; --accent2:#6b5ce7; --gold:#d99300; --red:#e03e56; --green:#12a763;
+  --shadow:0 8px 24px rgba(20,30,60,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+img{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 60px}
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hd{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.3px}
+.logo .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);animation:pulse 2.2s infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.8)}}
+.logo small{font-weight:500;color:var(--muted);font-size:11px;display:block;letter-spacing:1px;text-transform:uppercase}
+.hd-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#041214;border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.1);color:#041214}
+.btn.ghost{background:transparent}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.sm{padding:5px 9px;font-size:11px;border-radius:7px}
+.btn.on{border-color:var(--green);color:var(--green)}
+.hero{padding:28px 0 18px}
+.hero h1{font-size:26px;letter-spacing:-.5px;margin-bottom:6px}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:13px;max-width:840px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-20px;top:-20px;width:70px;height:70px;border-radius:50%;background:var(--accent);opacity:.06}
+.stat .k{color:var(--muted);font-size:11px;letter-spacing:.6px;text-transform:uppercase}
+.stat .v{font-size:28px;font-weight:800;margin-top:4px;line-height:1.2}
+.stat .s{color:var(--dim);font-size:11px;margin-top:4px}
+.stat.hl .v{color:var(--gold)}
+.stat.ok .v{color:var(--green)}
+.banner{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:12px;padding:11px 15px;margin-bottom:16px;font-size:13px}
+.banner .tag{background:var(--gold);color:#1a1200;font-weight:800;font-size:11px;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.banner.done{background:var(--card);border-color:var(--line)}
+.banner.done .tag{background:var(--green);color:#042012}
+.banner .spacer{flex:1}
+.route{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
+.search{flex:1;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 12px;outline:none}
+.search:focus{border-color:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--muted);font-weight:600}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#041214}
+select.sort{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:.18s;position:relative}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));transform:translateY(-2px);box-shadow:var(--shadow)}
+.card.claimed{opacity:.78}
+.card.urgent{border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
+.card-top{display:flex;align-items:flex-start;gap:9px}
+.avatar{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none;color:#061015;background:var(--accent)}
+.avatar.v2{background:var(--accent2);color:#fff}
+.avatar.v3{background:var(--gold)}
+.avatar.v4{background:var(--green)}
+.titles{min-width:0;flex:1}
+.titles h3{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titles .sub{font-size:11px;color:var(--dim)}
+.badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.wait{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.badge.done{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);border-color:color-mix(in srgb,var(--green) 35%,transparent)}
+.badge.free{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.badge.p1{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.reward{font-size:17px;font-weight:800;color:var(--accent);letter-spacing:-.2px}
+.card.claimed .reward{color:var(--muted)}
+.desc{font-size:12px;color:var(--muted);line-height:1.55}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dim);background:var(--card2);border-radius:8px;padding:7px 9px}
+.meta b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:700}
+.cd{color:var(--gold);font-variant-numeric:tabular-nums}
+.path{font-size:11px;color:var(--dim);display:flex;gap:5px;align-items:flex-start}
+.path i{font-style:normal;color:var(--accent2)}
+.card-actions{display:flex;gap:6px;margin-top:auto;padding-top:2px;flex-wrap:wrap}
+.card-actions .btn{flex:1;text-align:center}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-mask.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;width:100%;max-width:620px;max-height:90vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.modal h2{font-size:18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.modal h2 button{background:none;border:none;font-size:22px;color:var(--muted);line-height:1}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700}
+.field input,.field select,.field textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+.field textarea{min-height:66px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{background:var(--card2);border-radius:9px;padding:9px 11px;margin-bottom:8px;font-size:12px}
+.kv b{display:block;color:var(--muted);font-size:10px;letter-spacing:.4px;margin-bottom:2px}
+.kv a{word-break:break-all}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#041214;font-weight:700;padding:9px 18px;border-radius:9px;opacity:0;pointer-events:none;transition:.22s;z-index:80;font-size:13px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:21px}.wrap{padding:0 14px 40px}.hd{padding:12px 14px}.row2{grid-template-columns:1fr}.hd-actions{width:100%;margin-left:0}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05070f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HANK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="src/pro.min.css?v=20261224-pro">
+<script defer src="src/pro.js?v=20261224-pro"></script>
+<script defer src="src/guard.js?v=20261224-g1"></script>
+</head>
+<body>
+<script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
+<script>/*SW_CLEAN_V1*/(function(){try{if(/transcribe\.html$/.test(location.pathname))return;if(!navigator.serviceWorker)return;if(sessionStorage.getItem("sw_clean_v1"))return;if(navigator.serviceWorker.controller&&window.crossOriginIsolated===true){sessionStorage.setItem("sw_clean_v1","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()}).catch(function(){});}}catch(e){}})();</script>
+<header>
+  <div class="hd">
+    <div class="logo"><span class="dot"></span><div>FreeAI Radar<small>免费额度 · 签到监测台</small></div></div>
+    <div class="hd-actions">
+      <button class="btn" id="btnNotify" title="开启浏览器到点提醒">🔔 提醒</button>
+      <button class="btn" id="btnTheme">🌙 主题</button>
+      <button class="btn" id="btnData">💾 数据</button>
+      <button class="btn primary" id="btnAdd">+ 加平台</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>别再漏领 <span>免费 Token</span></h1>
+    <p>把各家 AI 的签到、每日额度、刷新窗口全摊在一张表上。自动按北京时间归零每日待领、实时倒计时、一键直达、连签留痕。规则变了直接点卡片改，别死记。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat hl"><div class="k">今日待领</div><div class="v" id="stWait">0</div><div class="s" id="stWaitSub">今天还没动手</div></div>
+    <div class="stat ok"><div class="k">今日已领 / 打卡</div><div class="v" id="stDone">0</div><div class="s" id="stStreak">连续签到 0 天</div></div>
+    <div class="stat"><div class="k">常驻免费通道</div><div class="v" id="stFree">0</div><div class="s">不用签到也能白嫖</div></div>
+    <div class="stat"><div class="k">下一次刷新</div><div class="v" id="stNext" style="font-size:20px">--:--:--</div><div class="s" id="stNextName">等待计算</div></div>
+  </div>
+
+  <div class="banner" id="banner">
+    <span class="tag" id="bannerTag">今日待办</span>
+    <div id="bannerText">加载中…</div>
+    <div class="spacer"></div>
+    <div class="route" id="bannerRoute"></div>
+  </div>
+
+  <div class="toolbar">
+    <input class="search" id="q" placeholder="搜平台 / 模型 / 规则关键词…">
+    <div class="chips" id="chips">
+      <button class="chip active" data-f="all">全部</button>
+      <button class="chip" data-f="wait">今日待领</button>
+      <button class="chip" data-f="sign">每日签到</button>
+      <button class="chip" data-f="daily">每日额度</button>
+      <button class="chip" data-f="rolling">滚动刷新</button>
+      <button class="chip" data-f="always">常驻免费</button>
+    </div>
+    <select class="sort" id="sort">
+      <option value="smart">智能排序</option>
+      <option value="prio">优先级</option>
+      <option value="name">名称</option>
+      <option value="cd">倒计时最近</option>
+    </select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <span>数据核对：2026-12-23 · 各平台额度随时改，卡片可直接编辑 · 状态存本机浏览器 localStorage</span>
+    <span>免费额度以各平台 App 内显示为准，本页负责不漏领、不忘记、卡准点</span>
+  </footer>
+</div>
+
+<div class="modal-mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var KEY = "freeai_radar_v1";
+var CHECK_AT = "2026-12-23";
+
+var SEED = [
+  {
+    id:"doubao", name:"豆包工作 / 豆包电脑版", vendor:"字节跳动", short:"豆", color:"",
+    kind:"sign", group:"sign", prio:1,
+    reward:"+200 额度/日 · 周一翻倍",
+    quota:"连签 30 天累计 8800 额度；里程碑 500/2000/5000 再送 200/500/1300；新用户首登电脑版送 30 天体验",
+    mech:"每日签到领额度，赠送额度立即生效且优先扣减，有效期 30 天；普通对话/联网搜索本身不限次，高级功能每日有免费次数",
+    path:"电脑版左下角签到弹窗，或点头像 → 侧边栏「免费用豆包」",
+    url:"https://www.doubao.com/work",
+    reset:"daily", resetAt:"00:00", notice:"北京时间自然日 0 点重置；非付费用户赠送额度不能用于生视频和 Pro 模型；0.01 倍率模型（豆包 2.1 Lite、DeepSeek V4.1 Flash）几乎不烧额度",
+    tags:"签到,额度,办公"
+  },
+  {
+    id:"qwenwork", name:"千问办公 QwenWork", vendor:"阿里巴巴", short:"千", color:"v3",
+    kind:"sign", group:"sign", prio:1,
+    reward:"+100 积分/日 · 每月 1 日 +100",
+    quota:"注册赠 2000 积分（90 天有效）；标准版 200/日、高级版 300/日；新户另赠 300；邀请好友每人 200 最多 2000",
+    mech:"每日登录送积分；标准模式个人订阅会员不限量免费（忙时排队）；全档位支持标准模式免费畅用",
+    path:"千问办公网页端 / 桌面端 / 钉钉端，登录即领",
+    url:"https://qianwen.com",
+    reset:"daily", resetAt:"00:00", notice:"电商从业者认证可免费领 98 元标准版月会员（至 12-31）；先认证再激活桌面端，顺序反了只给基础版",
+    tags:"签到,积分,办公"
+  },
+  {
+    id:"workbuddy", name:"WorkBuddy · Buddy加油站", vendor:"腾讯", short:"W", color:"v2",
+    kind:"sign", group:"sign", prio:1,
+    reward:"+100 积分/日",
+    quota:"免费体验版每月 500 基础积分；混元 Hy4 flash 限免至 2026-12-31 且有每日免费额度",
+    mech:"客户端每日签到领积分，连签有额外奖励；Buddy One 关联账号另送 100 积分",
+    path:"客户端左下角头像 → Buddy加油站 → 每日签到",
+    url:"https://www.workbuddy.cn",
+    reset:"daily", resetAt:"00:00", notice:"生成图片、视频等任务仍会消耗积分；QClaw 老用户迁移可领 1000 积分（有效期 1 个月）",
+    tags:"签到,积分,混元"
+  },
+  {
+    id:"yuanbao", name:"腾讯元宝", vendor:"腾讯", short:"元", color:"v2",
+    kind:"sign", group:"sign", prio:2,
+    reward:"每日签到 + 任务积分",
+    quota:"个人版全功能免费、无付费档、不设公开配额",
+    mech:"签到 + AI提问3次 + AI写作 + AI绘图，积分可兑 QQ / 腾讯视频 / QQ音乐会员",
+    path:"App → 我的 → 福利中心",
+    url:"https://yuanbao.tencent.com",
+    reset:"daily", resetAt:"00:00", notice:"高峰期会排队；任务积分每天刷新",
+    tags:"签到,积分,任务"
+  },
+  {
+    id:"zcode", name:"智谱 ZCode 每日 3 亿 Token", vendor:"智谱 AI", short:"Z", color:"v4",
+    kind:"sign", group:"sign", prio:1,
+    reward:"每日 3 亿 Token（300M）",
+    quota:"按官网定价约合每天 300~840 元调用量；一晚高强度跑（56 轮）约烧 2.2 亿",
+    mech:"19:00 起在客户端左下角活动卡片领取，23:00–次日 09:00 可用，限 GLM-5.3-Flash，仅 ZCode 客户端内",
+    path:"ZCode ≥3.16.3 → 19:00 后左下角活动卡片领取 → 通道切 Global Building → 模型选 GLM-5.3-Flash",
+    url:"https://zcode.z.ai/cn",
+    reset:"daily", resetAt:"19:00", notice:"19:00 领 ≠ 19:00 能用，中间空 4 小时；领完必须切通道+选模型，否则照常扣费；额度导不出客户端，并发上限 3",
+    tags:"签到,token,编程,限时窗口"
+  },
+  {
+    id:"bigmodel", name:"智谱 BigModel 免费 API", vendor:"智谱 AI", short:"API", color:"v4",
+    kind:"always", group:"always", prio:1,
+    reward:"Flash 系列永久免费 · 无 Token 总量上限",
+    quota:"GLM-4.7-Flash（200K）、GLM-4.6V-Flash、GLM-4V-Flash、GLM-4.1V-Thinking-Flash、GLM-Z1-Flash、CogView-3-Flash、CogVideoX-Flash",
+    mech:"定价为免费，OpenAI 兼容，直接创建 API Key 调用；有并发限制，无每日总量上限",
+    path:"open.bigmodel.cn → 个人中心 → API Keys → Base URL https://open.bigmodel.cn/api/paas/v4",
+    url:"https://open.bigmodel.cn",
+    reset:"always", resetAt:"", notice:"模型概览页仍列 GLM-4.5-Flash 免费但定价页已无；做好实名准备；免费模型有并发限速",
+    tags:"API,永久免费,token"
+  },
+  {
+    id:"wenxin", name:"文心（原文心一言）", vendor:"百度", short:"文", color:"v3",
+    kind:"daily", group:"daily", prio:2,
+    reward:"每日 50 次对话 · 全面免费",
+    quota:"2025-04-01 起全面免费，站内无会员入口；单次输入 ≤2000 字符；文心 5.1 全员开放",
+    mech:"自然日 0 点重置，不按小时；高算力生图/生视频按能量值扣减",
+    path:"wenxin.baidu.com 直接开聊，不用登录；登录可同步历史",
+    url:"https://wenxin.baidu.com",
+    reset:"daily", resetAt:"00:00", notice:"10 秒内 8 条这类高频触发排队；50 次/日来自第三方整理，以 App「我的权益」为准",
+    tags:"每日额度,对话,免费"
+  },
+  {
+    id:"qwenapp", name:"千问 App（通义千问）", vendor:"阿里巴巴", short:"问", color:"v3",
+    kind:"daily", group:"daily", prio:2,
+    reward:"工作助理 ~13 次/日 · 视频 ~10 额度/日",
+    quota:"聊天、点外卖/订票/政务等生活办事全免费；工作助理每日约 13 次，Wan 3.0 视频每日约 10 额度",
+    mech:"次日自然日刷新；会员额度按 5 小时 / 7 天 / 月三层同时扣，任何一层用完即停",
+    path:"qianwen.com 或千问 App，输入框上方选「工作助理」",
+    url:"https://qianwen.com",
+    reset:"daily", resetAt:"00:00", notice:"文字对话会被随机抽样去标识化用于模型评测，App 内无开关，需写信 privacy_zx@service.alibaba.com 申请退出",
+    tags:"每日额度,生活办事,视频"
+  },
+  {
+    id:"chatgpt", name:"ChatGPT Free", vendor:"OpenAI", short:"G", color:"v4",
+    kind:"rolling", group:"rolling", prio:3,
+    reward:"即时文本对话不限量",
+    quota:"默认 GPT-5.6 Luna 无限量文本；文件上传、生图、语音、数据分析、深度研究各自独立限额；免费版新增 Think 按钮",
+    mech:"文本无次数上限（防滥用约束）；工具类限额约 5 小时滚动窗口，到顶后界面直接显示恢复时间",
+    path:"chatgpt.com；限额恢复时间看界面提示",
+    url:"https://chatgpt.com",
+    reset:"rolling5h", resetAt:"", notice:"「无限」只指即时/低推理模式，切高推理档或生图仍扣共享额度；部分国家免费版显示广告",
+    tags:"滚动窗口,文本无限,海外"
+  },
+  {
+    id:"claude", name:"Claude Free", vendor:"Anthropic", short:"C", color:"v3",
+    kind:"rolling", group:"rolling", prio:3,
+    reward:"5 小时 + 每周双层限额",
+    quota:"含网络搜索、文件、Artifacts、Design/Slides/Docs/Sheets/Whiteboards；假日双倍活动 2026-12-22 03:00 ~ 2027-01-04 08:00（Pro/Max/Ultra/Team 按 50% 计入）",
+    mech:"5 小时滚动窗口 + 每周上限双层计费；老订阅用户有 1 次额度重置卡，设置 › 使用情况里手动重置",
+    path:"claude.ai；重置卡在 设置 › 使用情况",
+    url:"https://claude.ai",
+    reset:"rolling5h", resetAt:"", notice:"双倍活动不含 API；Max ≥31 天送 Guest Pass（好友免费体验 7 天 Pro）",
+    tags:"滚动窗口,假日双倍,海外"
+  },
+  {
+    id:"gemini", name:"Gemini Free", vendor:"Google", short:"Gm", color:"v2",
+    kind:"rolling", group:"rolling", prio:3,
+    reward:"按算力计 · 约 5 小时滚动刷新",
+    quota:"Nano Banana Pro 免费用户每天最多 3 张图；AI Studio 另有一套 RPM/TPM/RPD 配额",
+    mech:"不算条数，复杂度/模型/功能/对话长度都计入；约 5 小时滚动刷新，另叠加每周上限",
+    path:"gemini.google.com › 设置 › 用量限额",
+    url:"https://gemini.google.com",
+    reset:"rolling5h", resetAt:"", notice:"Google AI Plus/Pro/Ultra 分别约为免费档 2×/4×/20× 用量",
+    tags:"滚动窗口,生图,海外"
+  },
+  {
+    id:"deepseek", name:"DeepSeek", vendor:"深度求索", short:"D", color:"v2",
+    kind:"daily", group:"daily", prio:2,
+    reward:"默认免费 · 用完可选付费",
+    quota:"网页/App 默认免费；2026-12-21 起推出按量付费（参考 API 价格，闲时减半），免费额度数字官方未公布",
+    mech:"11 月起展示对话用量与折算金额；出现每日额度提示后等恢复，单次输入上限约 4 万字",
+    path:"chat.deepseek.com；API 在 platform.deepseek.com",
+    url:"https://chat.deepseek.com",
+    reset:"daily", resetAt:"00:00", notice:"默认免费，别手滑开按量付费；长材料输入 1 万 + 输出 5000 按 API 约 0.06~0.225 元",
+    tags:"每日额度,对话,API"
+  },
+  {
+    id:"perplexity", name:"Perplexity Free", vendor:"Perplexity", short:"P", color:"",
+    kind:"daily", group:"daily", prio:3,
+    reward:"Quick 搜索基本不限 · Pro 搜索 3~5 次/日",
+    quota:"研究查询 1 次/月、每日 3 个文件上传；无高级模型/生图/Comet Agent",
+    mech:"Pro 搜索每日重置，研究查询每月重置，文件上传每日重置",
+    path:"perplexity.ai",
+    url:"https://www.perplexity.ai",
+    reset:"daily", resetAt:"00:00", notice:"官方口径冲突：定价表写 Pro 搜索 3 次/日，帮助中心写 5 次/日，以账号实际提示为准",
+    tags:"每日额度,搜索,海外"
+  },
+  {
+    id:"kimi", name:"Kimi Free", vendor:"月之暗面", short:"K", color:"v2",
+    kind:"rolling", group:"rolling", prio:3,
+    reward:"聊天免费 · 深度研究按 Token 额度",
+    quota:"Free 档不含 Kimi Code；深度研究/PPT/Agent 共享 token 额度；12-23 新政取消老套餐周限制并统一重置一周额度",
+    path:"kimi.com；App / Kimi Work / Kimi Code 同账号同步",
+    mech:"新套餐 Plus 及以上仅保留滚动 5 小时限额、不设周限；免费档按基础 token 额度",
+    url:"https://www.kimi.com",
+    reset:"rolling5h", resetAt:"", notice:"K3.2 Flash token 额度数倍于 K2.8 / K3.1 Pro；复杂任务优先 Flash 省额度",
+    tags:"滚动窗口,深度研究,办公"
+  },
+  {
+    id:"copilot", name:"Microsoft Copilot Free", vendor:"微软", short:"M", color:"v2",
+    kind:"rolling", group:"rolling", prio:4,
+    reward:"聊天 + 生图 + 语音（有上限，不公布数字）",
+    quota:"网页/Win/Mac/iOS/Android/Edge 免费；Word/Excel/PPT/Outlook 内置 Copilot 需 Microsoft 365 个人版及以上",
+    mech:"到限直接显示恢复时刻（如 check back at 8:00 PM）或「明天」；微软不公布具体次数",
+    path:"copilot.microsoft.com",
+    url:"https://copilot.microsoft.com",
+    reset:"rolling5h", resetAt:"", notice:"网传「每天 300 次聊天 / 15 次 Boosts」是 Copilot Pro 停售前旧规则，现行页面已无",
+    tags:"滚动窗口,海外,微软"
+  },
+  {
+    id:"grok", name:"Grok Free", vendor:"xAI", short:"X", color:"v4",
+    kind:"rolling", group:"rolling", prio:4,
+    reward:"免费档 Chat / Voice（官方未公布条数）",
+    quota:"官方仅写「在宽裕的限额内免费」，无可见计数器；联网 / X 搜索受限；xAI Console 新账号少量 API 试用金",
+    mech:"Chat 与 Voice 两套独立限额，按各自时间表重置；付费侧每周共享用量池",
+    path:"grok.com 或 x.com 侧边栏；API 在 console.x.ai",
+    url:"https://grok.com",
+    reset:"rolling5h", resetAt:"", notice:"网传「每 2 小时 10 条」源自 2024-12 用户帖，非官方口径",
+    tags:"滚动窗口,海外,xAI"
+  }
+];
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function bjNow(){return new Date(Date.now()+8*3600*1000);}
+function bjDate(ts){var d=new Date(ts+8*3600*1000);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
+function bjDayDiff(a,b){var da=bjDate(a).split("-"),db=bjDate(b).split("-");return Math.round((Date.UTC(+db[0],+db[1]-1,+db[2])-Date.UTC(+da[0],+da[1]-1,+da[2]))/86400000);}
+function pad(n){return String(n).padStart(2,"0");}
+function fmtHM(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60);return pad(h)+":"+pad(m)+":"+pad(s);}
+function nextResetTs(p){
+  var now=Date.now(), d=bjNow();
+  if(p.reset==="always")return null;
+  if(p.reset==="rolling5h"){
+    var st=load().logs[p.id];
+    return st&&st.last?st.last+5*3600*1000:null;
+  }
+  var hh=parseInt((p.resetAt||"00:00").split(":")[0],10)||0;
+  var mm=parseInt((p.resetAt||"00:00").split(":")[1],10)||0;
+  var t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),hh-8,mm,0,0);
+  if(t<=now)t+=86400000;
+  return t;
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw)return {custom:[],logs:{},theme:"dark",notify:false,notifiedOn:"",edited:{}};
+    var o=JSON.parse(raw);
+    return {custom:o.custom||[],logs:o.logs||{},theme:o.theme||"dark",notify:!!o.notify,notifiedOn:o.notifiedOn||"",edited:o.edited||{}};
+  }catch(e){return {custom:[],logs:{},theme:"dark",notify:false,notifiedOn:"",edited:{}};}
+}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){toast("存储写入失败，浏览器可能禁用了本地存储");}}
+function allPlatforms(){
+  var s=load();
+  return SEED.map(function(p){return Object.assign({},p,s.edited[p.id]||{});}).concat(s.custom);
+}
+function statusOf(p){
+  var s=load(), log=s.logs[p.id]||{};
+  if(p.reset==="always")return {state:"free",claimed:false,streak:0};
+  if(p.reset==="rolling5h")return {state:"rolling",claimed:false,streak:log.streak||0};
+  var today=bjDate(Date.now());
+  var claimedToday=log.last&&bjDate(log.last)===today;
+  return {state:claimedToday?"done":"wait",claimed:!!claimedToday,streak:log.streak||0,last:log.last||null};
+}
+function claim(id){
+  var s=load(), log=s.logs[id]||{}, now=Date.now();
+  if(log.last&&bjDayDiff(log.last,now)===1)log.streak=(log.streak||0)+1;
+  else if(!log.last||bjDate(log.last)!==bjDate(now))log.streak=1;
+  log.last=now; log.total=(log.total||0)+1;
+  log.best=Math.max(log.best||0,log.streak||1);
+  s.logs[id]=log; save(s); render();
+  toast("已打卡 · 连签 "+log.streak+" 天");
+}
+function undoClaim(id){
+  var s=load(), log=s.logs[id];
+  if(log){delete s.logs[id];save(s);render();toast("已撤销今日打卡");}
+}
+function toast(msg){
+  var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},2300);
+}
+var FILTER="all", QUERY="", SORT="smart";
+
+function render(){
+  var s=load(), list=allPlatforms();
+  document.documentElement.setAttribute("data-theme",s.theme||"dark");
+  document.getElementById("btnTheme").textContent=s.theme==="light"?"☀️ 浅色":"🌙 深色";
+  document.getElementById("btnNotify").classList.toggle("on",!!s.notify);
+  document.getElementById("btnNotify").textContent=s.notify?"🔔 提醒已开":"🔔 提醒";
+
+  var wait=0,done=0,free=0,totalStreak=0;
+  list.forEach(function(p){
+    var st=statusOf(p);
+    if(st.state==="wait")wait++;
+    if(st.claimed)done++;
+    if(st.state==="free")free++;
+    if(s.logs[p.id]&&s.logs[p.id].best)totalStreak=Math.max(totalStreak,s.logs[p.id].best);
+  });
+  document.getElementById("stWait").textContent=wait;
+  document.getElementById("stWaitSub").textContent=wait?"今天还有 "+wait+" 个口子没领":"今日全清，干净";
+  document.getElementById("stDone").textContent=done;
+  document.getElementById("stStreak").textContent="最高连签 "+totalStreak+" 天 · 累计打卡 "+Object.keys(s.logs).length+" 项";
+  document.getElementById("stFree").textContent=free;
+
+  var banner=document.getElementById("banner"), btag=document.getElementById("bannerTag"),
+      btext=document.getElementById("bannerText"), broute=document.getElementById("bannerRoute");
+  var urgent=list.filter(function(p){return statusOf(p).state==="wait"&&p.prio<=1;});
+  if(wait===0){
+    banner.classList.add("done");btag.textContent="今日清空";
+    btext.textContent="该领的全领了。明天北京时间 0 点自动重置，智谱 ZCode 19:00 另有 3 亿 Token。";
+    broute.textContent="";
+  }else{
+    banner.classList.remove("done");btag.textContent="今日待办 "+wait+" 项";
+    btext.textContent="优先序列："+(urgent.length?urgent.map(function(p){return p.name.split(" ")[0];}).join(" → "):"按下方卡片逐个清")+"。ZCode 记得 19:00 领、23:00 才生效。";
+    broute.textContent="核对 "+CHECK_AT;
+  }
+
+  var next=null,nextName="";
+  list.forEach(function(p){
+    var t=nextResetTs(p);
+    if(t!=null&&(next==null||t<next)){next=t;nextName=p.name;}
+  });
+  document.getElementById("stNextName").textContent=nextName||"无倒计时";
+  document.getElementById("stNext").textContent=next?fmtHM(Math.max(0,Math.floor((next-Date.now())/1000))):"常驻";
+  document.getElementById("stNext").dataset.ts=next||"";
+
+  var q=QUERY.trim().toLowerCase();
+  var shown=list.filter(function(p){
+    var st=statusOf(p);
+    if(FILTER==="wait"&&st.state!=="wait")return false;
+    if(FILTER==="sign"&&p.group!=="sign")return false;
+    if(FILTER==="daily"&&p.group!=="daily")return false;
+    if(FILTER==="rolling"&&p.group!=="rolling")return false;
+    if(FILTER==="always"&&p.group!=="always")return false;
+    if(q){
+      var hay=[p.name,p.vendor,p.reward,p.quota,p.mech,p.path,p.notice,p.tags,p.url].join(" ").toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  var prioRank={wait:0,rolling:1,free:2,done:3};
+  shown.sort(function(a,b){
+    if(SORT==="name")return a.name.localeCompare(b.name,"zh");
+    if(SORT==="prio")return (a.prio-b.prio)||(prioRank[statusOf(a).state]-prioRank[statusOf(b).state]);
+    if(SORT==="cd"){
+      var x=nextResetTs(a)||9e15,y=nextResetTs(b)||9e15;return x-y;
+    }
+    var sa=statusOf(a),sb=statusOf(b);
+    return (prioRank[sa.state]-prioRank[sb.state])||(a.prio-b.prio)||a.name.localeCompare(b.name,"zh");
+  });
+
+  var grid=document.getElementById("grid");
+  if(!shown.length){grid.innerHTML='<div class="empty">没有匹配的平台。换个关键词，或点右上角「+ 加平台」自己录一条。</div>';return;}
+  grid.innerHTML=shown.map(function(p){
+    var st=statusOf(p);
+    var badge=st.state==="wait"?'<span class="badge wait">今日待领</span>'
+      :st.state==="done"?'<span class="badge done">已领 ✓</span>'
+      :st.state==="free"?'<span class="badge free">常驻免费</span>'
+      :'<span class="badge free">滚动窗口</span>';
+    var prio=p.prio<=1?'<span class="badge p1">高优先</span>':"";
+    var cd="";
+    if(p.reset==="always")cd="无需等待，直接调用";
+    else if(p.reset==="rolling5h"){
+      var rt=nextResetTs(p);
+      cd=rt?"窗口刷新 <b class=\"cd\" data-cd=\""+rt+"\">"+fmtHM(Math.max(0,Math.floor((rt-Date.now())/1000)))+"</b>":"滚动 <b>5 小时</b>，以平台提示为准";
+    }else{
+      var nt=nextResetTs(p);
+      cd="下次重置 <b class=\"cd\" data-cd=\""+nt+"\">"+fmtHM(Math.max(0,Math.floor((nt-Date.now())/1000)))+"</b> · "+(p.resetAt||"00:00");
+    }
+    var extra=p.custom?'<button class="btn sm ghost" data-act="del" data-id="'+esc(p.id)+'">删除</button>':"";
+    return '<div class="card '+(st.claimed?"claimed ":"")+(st.state==="wait"&&p.prio<=1?"urgent":"")+'">'
+      +'<div class="card-top"><div class="avatar '+(p.color||"")+'">'+esc(p.short||p.name.slice(0,1))+'</div>'
+      +'<div class="titles"><h3>'+esc(p.name)+'</h3><div class="sub">'+esc(p.vendor)+' · '+esc(groupName(p.group))+'</div></div>'
+      +'<div class="badges">'+prio+badge+'</div></div>'
+      +'<div class="reward">'+esc(p.reward)+'</div>'
+      +'<div class="desc">'+esc(p.mech)+'</div>'
+      +'<div class="meta"><span>'+cd+'</span>'+(st.claimed?'<span>· 连签 <b>'+st.streak+'</b> 天</span>':"")+'</div>'
+      +'<div class="path"><i>入口</i><span>'+esc(p.path)+'</span></div>'
+      +'<div class="card-actions">'
+      +'<a class="btn" href="'+esc(p.url)+'" target="_blank" rel="noopener">直达 ↗</a>'
+      +(p.reset==="always"?"":(st.claimed?'<button class="btn on" data-act="undo" data-id="'+esc(p.id)+'">已领 ✓</button>':'<button class="btn primary" data-act="claim" data-id="'+esc(p.id)+'">打卡已领</button>'))
+      +'<button class="btn" data-act="detail" data-id="'+esc(p.id)+'">详情</button>'
+      +'<button class="btn" data-act="edit" data-id="'+esc(p.id)+'">改</button>'
+      +extra+'</div></div>';
+  }).join("");
+}
+function groupName(g){return {sign:"每日签到",daily:"每日额度",rolling:"滚动刷新",always:"常驻免费"}[g]||"自定义";}
+
+function tick(){
+  var now=Date.now();
+  document.querySelectorAll("[data-cd]").forEach(function(el){
+    var ts=+el.getAttribute("data-cd");
+    if(ts)el.textContent=fmtHM(Math.max(0,Math.floor((ts-now)/1000)));
+  });
+  var top=document.getElementById("stNext"),ts=+top.dataset.ts;
+  if(ts)top.textContent=fmtHM(Math.max(0,Math.floor((ts-now)/1000)));
+  checkNotify();
+}
+function checkNotify(){
+  var s=load();
+  if(!s.notify||!("Notification" in window)||Notification.permission!=="granted")return;
+  var today=bjDate(Date.now());
+  if(s.notifiedOn===today)return;
+  var wait=allPlatforms().filter(function(p){return statusOf(p).state==="wait"&&p.prio<=1;});
+  if(!wait.length)return;
+  try{
+    new Notification("FreeAI Radar · 今日免费额度待领",{body:wait.length+" 项高优先待领："+wait.map(function(p){return p.name.split(" ")[0];}).join("、")});
+    s.notifiedOn=today;save(s);
+  }catch(e){}
+}
+
+function openModal(html){
+  document.getElementById("modal").innerHTML=html;
+  document.getElementById("mask").classList.add("show");
+}
+function closeModal(){document.getElementById("mask").classList.remove("show");}
+function findP(id){return allPlatforms().filter(function(p){return p.id===id;})[0];}
+
+function showDetail(id){
+  var p=findP(id);if(!p)return;
+  var st=statusOf(p),log=load().logs[id]||{};
+  openModal('<h2>'+esc(p.name)+'<button data-close="1">×</button></h2>'
+    +'<div class="kv"><b>可领 / 免费额度</b>'+esc(p.reward)+'</div>'
+    +'<div class="kv"><b>规则明细</b>'+esc(p.quota)+'</div>'
+    +'<div class="kv"><b>机制</b>'+esc(p.mech)+'</div>'
+    +'<div class="kv"><b>操作路径</b>'+esc(p.path)+'</div>'
+    +'<div class="kv"><b>坑 / 注意</b>'+esc(p.notice)+'</div>'
+    +'<div class="kv"><b>刷新规则</b>'+esc(groupName(p.group))+' · '+(p.resetAt||p.reset)+' · 状态：'+esc(st.state)+(log.last?' · 上次打卡 '+new Date(log.last).toLocaleString('zh-CN'):'')+(log.total?' · 累计 '+log.total+' 次':'')+'</div>'
+    +'<div class="kv"><b>官方入口</b><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.url)+' ↗</a></div>'
+    +'<div class="modal-actions"><button class="btn danger" data-act="resetseed" data-id="'+esc(p.id)+'">恢复默认规则</button><button class="btn" data-close="1">关闭</button><a class="btn primary" href="'+esc(p.url)+'" target="_blank" rel="noopener">直达 ↗</a></div>');
+}
+
+function showEdit(id){
+  var p=id?findP(id):{name:"",vendor:"",short:"",color:"",group:"sign",prio:2,reward:"",quota:"",mech:"",path:"",url:"https://",reset:"daily",resetAt:"00:00",notice:"",tags:""};
+  if(!p)return;
+  openModal('<h2>'+(id?"编辑平台规则":"添加新平台")+'<button data-close="1">×</button></h2>'
+    +'<form id="pform"><input type="hidden" name="id" value="'+esc(id||"")+'">'
+    +'<div class="row2"><div class="field"><label>平台名 *</label><input name="name" required value="'+esc(p.name)+'"></div>'
+    +'<div class="field"><label>厂商</label><input name="vendor" value="'+esc(p.vendor)+'"></div></div>'
+    +'<div class="row2"><div class="field"><label>图标短字</label><input name="short" maxlength="3" value="'+esc(p.short||"")+'"></div>'
+    +'<div class="field"><label>图标配色</label><select name="color"><option value="">青</option><option value="v2" '+(p.color==="v2"?"selected":"")+'>紫</option><option value="v3" '+(p.color==="v3"?"selected":"")+'>金</option><option value="v4" '+(p.color==="v4"?"selected":"")+'>绿</option></select></div></div>'
+    +'<div class="field"><label>可领奖励 / 额度摘要 *</label><input name="reward" required value="'+esc(p.reward)+'" placeholder="例：+100 积分/日"></div>'
+    +'<div class="row2"><div class="field"><label>分类</label><select name="group"><option value="sign" '+(p.group==="sign"?"selected":"")+'>每日签到</option><option value="daily" '+(p.group==="daily"?"selected":"")+'>每日额度</option><option value="rolling" '+(p.group==="rolling"?"selected":"")+'>滚动刷新</option><option value="always" '+(p.group==="always"?"selected":"")+'>常驻免费</option></select></div>'
+    +'<div class="field"><label>优先级（1 最高）</label><select name="prio"><option value="1" '+(p.prio==1?"selected":"")+'>1 高</option><option value="2" '+(p.prio==2?"selected":"")+'>2 中</option><option value="3" '+(p.prio==3?"selected":"")+'>3 低</option><option value="4" '+(p.prio==4?"selected":"")+'>4 备选</option></select></div></div>'
+    +'<div class="row2"><div class="field"><label>重置类型</label><select name="reset"><option value="daily" '+(p.reset==="daily"?"selected":"")+'>每日（北京时间）</option><option value="rolling5h" '+(p.reset==="rolling5h"?"selected":"")+'>5 小时滚动</option><option value="always" '+(p.reset==="always"?"selected":"")+'>常驻免费</option></select></div>'
+    +'<div class="field"><label>每日重置时刻（北京时间）</label><input name="resetAt" value="'+esc(p.resetAt||"00:00")+'" placeholder="00:00 或 19:00"></div></div>'
+    +'<div class="field"><label>规则明细</label><textarea name="quota">'+esc(p.quota)+'</textarea></div>'
+    +'<div class="field"><label>机制</label><textarea name="mech">'+esc(p.mech)+'</textarea></div>'
+    +'<div class="field"><label>操作路径</label><input name="path" value="'+esc(p.path)+'"></div>'
+    +'<div class="field"><label>官方入口 URL</label><input name="url" type="url" value="'+esc(p.url)+'"></div>'
+    +'<div class="field"><label>坑 / 注意事项</label><textarea name="notice">'+esc(p.notice)+'</textarea></div>'
+    +'<div class="field"><label>搜索标签（逗号分隔）</label><input name="tags" value="'+esc(p.tags)+'"></div>'
+    +'<div class="modal-actions"><button type="button" class="btn" data-close="1">取消</button><button type="submit" class="btn primary">保存</button></div></form>');
+}
+
+function showData(){
+  var s=load();
+  openModal('<h2>数据管理<button data-close="1">×</button></h2>'
+    +'<div class="kv"><b>当前数据</b>自定义平台 '+s.custom.length+' 个 · 打卡记录 '+Object.keys(s.logs).length+' 条 · 规则改动 '+Object.keys(s.edited).length+' 条</div>'
+    +'<div class="kv"><b>到点提醒</b>浏览器通知在每天首次打开且存在高优先待领时弹出一次；页面开着时每 30 秒检查一次。北京时间每日 0 点自动重置待领状态。</div>'
+    +'<div class="kv"><b>关于「监测」</b>浏览器免登录读不到各平台账户余额（跨域 + 登录态限制）。本页把刷新窗口、倒计时、待领归零、到点提醒、直达入口和连签记录全自动化；额度数字以各平台 App 内为准，规则变了点卡片「改」直接修。</div>'
+    +'<div class="modal-actions">'
+    +'<button class="btn" id="btnExport">导出 JSON</button>'
+    +'<button class="btn" id="btnImport">导入 JSON</button>'
+    +'<input type="file" id="fileImport" accept="application/json" style="display:none">'
+    +'<button class="btn danger" id="btnResetAll">清空全部本地数据</button>'
+    +'<button class="btn" data-close="1">关闭</button></div>');
+}
+
+document.getElementById("grid").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var act=b.dataset.act,id=b.dataset.id;
+  if(act==="claim")claim(id);
+  else if(act==="undo")undoClaim(id);
+  else if(act==="detail")showDetail(id);
+  else if(act==="edit")showEdit(id);
+  else if(act==="del"){
+    var s=load();s.custom=s.custom.filter(function(p){return p.id!==id;});delete s.logs[id];save(s);render();toast("已删除自定义平台");
+  }else if(act==="resetseed"){
+    var s2=load();delete s2.edited[id];save(s2);closeModal();render();toast("已恢复默认规则");
+  }
+});
+document.getElementById("modal").addEventListener("click",function(e){
+  if(e.target.dataset.close)closeModal();
+});
+document.getElementById("mask").addEventListener("click",function(e){
+  if(e.target.id==="mask")closeModal();
+});
+document.getElementById("modal").addEventListener("submit",function(e){
+  if(e.target.id!=="pform")return;
+  e.preventDefault();
+  var f=new FormData(e.target),o={};
+  f.forEach(function(v,k){o[k]=String(v).trim();});
+  o.prio=parseInt(o.prio,10)||2;
+  var s=load(), eid=o.id;
+  delete o.id;
+  if(eid){
+    if(s.custom.some(function(p){return p.id===eid;})){
+      s.custom=s.custom.map(function(p){return p.id===eid?Object.assign({},p,o):p;});
+    }else{
+      s.edited[eid]=o;
+    }
+  }else{
+    o.id="c_"+Date.now().toString(36);
+    o.custom=true;
+    if(!o.short)o.short=o.name.slice(0,1);
+    if(!o.url)o.url="https://";
+    s.custom.push(o);
+  }
+  save(s);closeModal();render();toast("已保存");
+});
+document.getElementById("modal").addEventListener("click",function(e){
+  if(e.target.id==="btnExport"){
+    var blob=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="freeai-radar-"+bjDate(Date.now())+".json";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);toast("已导出");
+  }else if(e.target.id==="btnImport"){
+    document.getElementById("fileImport").click();
+  }else if(e.target.id==="btnResetAll"){
+    if(confirm("清空所有自定义平台、规则改动和打卡记录？")){
+      localStorage.removeItem(KEY);render();closeModal();toast("已清空");
+    }
+  }
+});
+document.getElementById("modal").addEventListener("change",function(e){
+  if(e.target.id!=="fileImport")return;
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      if(!o||typeof o!=="object")throw new Error("bad");
+      save({custom:o.custom||[],logs:o.logs||{},theme:load().theme,notify:!!o.notify,notifiedOn:o.notifiedOn||"",edited:o.edited||{}});
+      closeModal();render();toast("导入成功");
+    }catch(err){toast("文件格式不对");}
+  };
+  r.readAsText(f);
+});
+
+document.getElementById("chips").addEventListener("click",function(e){
+  var c=e.target.closest(".chip");if(!c)return;
+  FILTER=c.dataset.f;
+  document.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("active",x===c);});
+  render();
+});
+document.getElementById("q").addEventListener("input",function(e){QUERY=e.target.value;render();});
+document.getElementById("sort").addEventListener("change",function(e){SORT=e.target.value;render();});
+document.getElementById("btnAdd").addEventListener("click",function(){showEdit("");});
+document.getElementById("btnData").addEventListener("click",showData);
+document.getElementById("btnTheme").addEventListener("click",function(){
+  var s=load();s.theme=s.theme==="light"?"dark":"light";save(s);render();
+});
+document.getElementById("btnNotify").addEventListener("click",function(){
+  var s=load();
+  if(s.notify){s.notify=false;save(s);render();toast("提醒已关");return;}
+  if(!("Notification" in window)){toast("当前浏览器不支持系统通知");return;}
+  Notification.requestPermission().then(function(p){
+    if(p==="granted"){s.notify=true;s.notifiedOn="";save(s);render();checkNotify();toast("提醒已开，到点弹通知");}
+    else toast("通知权限被拒，浏览器地址栏里手动放行");
+  });
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+
+render();
+setInterval(tick,1000);
+</script>
+
+<div style="position:fixed;left:14px;bottom:14px;z-index:999;display:flex;gap:8px;flex-wrap:wrap">
+<a href="index.html" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:#141b2b;border:1px solid #263149;color:#3ddbd9;font:600 12px/1 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4)">← 返回 XHQ 基金预测</a>
+<a href="weather.html" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:#141b2b;border:1px solid #263149;color:#3ddbd9;font:600 12px/1 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4)">🌦️ 天气</a>
+<a href="transcribe.html?v=20261224e" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:#141b2b;border:1px solid #263149;color:#3ddbd9;font:600 12px/1 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4)">🎙️ 转文字</a>
+<a href="https://cozy-eclair-9f21df.netlify.app/" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:#141b2b;border:1px solid #263149;color:#3ddbd9;font:600 12px/1 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4)">📚 一键学习</a>
+</div>
+</body>
+</html>
