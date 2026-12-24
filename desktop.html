@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>HANK | 电脑版 · 桌面投研工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.min.css?v=20261224-pages">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HANK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box}
+body{font-family:'Inter',-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:0;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.dk-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 82% -10%,rgba(109,139,255,.28),transparent 60%),
+    radial-gradient(700px 480px at 8% 12%,rgba(157,123,255,.16),transparent 62%),
+    radial-gradient(800px 600px at 50% 110%,rgba(47,212,160,.08),transparent 60%),
+    #05070f}
+.dk-bg::after{content:"";position:absolute;inset:0;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(circle at 50% 30%,#000 0%,transparent 72%);-webkit-mask-image:radial-gradient(circle at 50% 30%,#000 0%,transparent 72%)}
+.dk-page{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 24px 56px}
+.dk-nav{display:flex;align-items:center;gap:12px;height:74px}
+.dk-nav .b{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.dk-nav .b img{width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.16)}
+.dk-nav .b b{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:.16em;font-size:16px}
+.dk-nav .sp{flex:1}
+.dk-nav a.lk{font-size:13px;color:var(--mut);text-decoration:none;padding:8px 12px;border-radius:9px}
+.dk-nav a.lk:hover{color:#fff;background:rgba(255,255,255,.06)}
+.dk-nav a.lk.on{color:#fff;background:rgba(124,147,255,.16);box-shadow:inset 0 0 0 1px rgba(124,147,255,.36)}
+.dk-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:46px;align-items:center;padding:54px 0 30px}
+.dk-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;color:#a9bcff;background:rgba(124,147,255,.12);border:1px solid rgba(124,147,255,.3);margin-bottom:20px}
+.dk-hero h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:56px;line-height:1.05;letter-spacing:.01em;margin:0 0 8px;font-weight:700;color:#fff}
+.dk-hero h1 em{font-style:normal;background:linear-gradient(120deg,#8aa2ff,#c3a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dk-hero .lead{font-size:15.5px;line-height:1.9;color:var(--mut);margin:14px 0 26px;max-width:520px}
+.dk-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.dk-btn{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.dk-btn:active{transform:scale(.98)}
+.dk-btn.pri{color:#fff;background:linear-gradient(135deg,#6d8bff,#9d7bff);box-shadow:0 12px 30px rgba(109,139,255,.42),inset 0 1px 0 rgba(255,255,255,.25)}
+.dk-btn.pri:hover{box-shadow:0 14px 36px rgba(109,139,255,.56)}
+.dk-btn.sec{color:#dfe6ff;background:rgba(255,255,255,.055);border:1px solid var(--line)}
+.dk-btn.sec:hover{border-color:rgba(124,147,255,.5);background:rgba(124,147,255,.1)}
+.dk-tip{font-size:12.5px;color:var(--mut);line-height:1.8;min-height:22px}
+.dk-tip.ok{color:#5ee6a8}
+.dk-guide{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:rgba(94,230,168,.07);border:1px solid rgba(94,230,168,.28);font-size:13px;line-height:1.9;color:#d7ffe9;max-width:560px}
+.dk-guide.show{display:block}
+.dk-guide b{color:#5ee6a8}
+/* 右侧：桌面窗口示意 */
+.dk-window{border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0a0e1c;box-shadow:0 34px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03),inset 0 1px 0 rgba(255,255,255,.06);transform:perspective(1400px) rotateY(-7deg) rotateX(2deg);transition:transform .4s}
+.dk-window:hover{transform:perspective(1400px) rotateY(-2deg) rotateX(0deg)}
+.dk-bar{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07)}
+.dk-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57;display:block}
+.dk-bar i:nth-child(2){background:#febc2e}.dk-bar i:nth-child(3){background:#28c840}
+.dk-bar span{flex:1;text-align:center;font-size:11.5px;color:var(--mut);background:rgba(255,255,255,.05);border-radius:7px;padding:4px 10px;margin:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-shot{display:flex;height:330px}
+.dk-side{width:132px;background:rgba(255,255,255,.025);border-right:1px solid rgba(255,255,255,.06);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.dk-side div{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);padding:8px 9px;border-radius:8px}
+.dk-side div.on{color:#fff;background:rgba(124,147,255,.18);box-shadow:inset 0 0 0 1px rgba(124,147,255,.34)}
+.dk-main{flex:1;padding:16px 16px 0;overflow:hidden}
+.dk-main h4{margin:0 0 4px;font-size:15px;color:#fff}
+.dk-main p{margin:0 0 12px;font-size:11px;color:var(--mut)}
+.dk-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.dk-kpi{padding:11px 11px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.dk-kpi small{display:block;font-size:9.5px;color:var(--mut);letter-spacing:.06em;margin-bottom:6px}
+.dk-kpi b{font-family:'Space Grotesk',monospace;font-size:17px;color:#fff}
+.dk-kpi b.up{color:#ff5d78}.dk-kpi b.dn{color:#2fd4a0}
+.dk-rows{display:flex;flex-direction:column;gap:7px}
+.dk-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);font-size:11.5px}
+.dk-row em{font-style:normal;color:#dfe6ff;font-weight:600;flex:0 0 92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-row .bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.dk-row .bar u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6d8bff,#ff5d78)}
+.dk-row .val{font-family:'Space Grotesk',monospace;font-weight:700;color:#ff8095;flex:0 0 52px;text-align:right}
+.dk-row .val.g{color:#3fe0b0}
+/* 通用区块 */
+.dk-sec{padding-top:46px}
+.dk-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.dk-h h2{font-size:24px;font-weight:800;margin:0;letter-spacing:.01em}
+.dk-h p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.dk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dk-card{padding:22px 22px 20px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));border:1px solid var(--line);transition:transform .2s,border-color .2s,box-shadow .2s}
+.dk-card:hover{transform:translateY(-3px);border-color:rgba(124,147,255,.36);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.dk-card .ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:14px;background:linear-gradient(160deg,rgba(124,147,255,.3),rgba(124,147,255,.08));border:1px solid rgba(124,147,255,.3)}
+.dk-card b{display:block;font-size:15.5px;margin-bottom:7px;color:#f4f6ff}
+.dk-card p{margin:0;font-size:12.8px;line-height:1.85;color:var(--mut)}
+.dk-mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dk-mod{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:15px;background:rgba(255,255,255,.035);border:1px solid var(--line);text-decoration:none;color:#e7ebff;transition:border-color .2s,background .2s,transform .2s}
+.dk-mod:hover{border-color:rgba(124,147,255,.45);background:rgba(124,147,255,.09);transform:translateY(-2px)}
+.dk-mod i{font-style:normal;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(124,147,255,.14);border:1px solid rgba(124,147,255,.24);flex-shrink:0}
+.dk-mod b{display:block;font-size:13.5px}
+.dk-mod small{display:block;font-size:10.5px;color:var(--mut);margin-top:2px}
+.dk-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:st}
+.dk-step{position:relative;padding:24px 22px 20px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.dk-step .n{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#6d8bff,#9d7bff);margin-bottom:12px}
+.dk-step b{display:block;font-size:15px;margin-bottom:7px}
+.dk-step p{margin:0;font-size:12.8px;line-height:1.85;color:var(--mut)}
+.dk-step code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;color:#cfd9ff}
+.dk-spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dk-spec div{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.dk-spec small{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--mut);margin-bottom:6px}
+.dk-spec b{font-size:14px;color:#eef1fa}
+.dk-foot{margin-top:54px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font-size:11.5px;color:rgba(255,255,255,.38);line-height:1.9}
+@media (max-width:980px){
+  .dk-hero{grid-template-columns:1fr;gap:30px;padding-top:34px}
+  .dk-hero h1{font-size:42px}
+  .dk-window{transform:none}
+  .dk-grid,.dk-steps{grid-template-columns:1fr 1fr}
+  .dk-mods,.dk-spec{grid-template-columns:1fr 1fr}
+  .dk-nav a.lk.hide-m{display:none}
+}
+@media (max-width:620px){
+  .dk-page{padding:0 16px 44px}
+  .dk-hero h1{font-size:34px}
+  .dk-grid,.dk-steps{grid-template-columns:1fr}
+  .dk-shot{height:270px}
+  .dk-side{display:none}
+  .dk-nav a.lk{padding:7px 8px;font-size:12px}
+  .dk-nav a.lk.hide-s{display:none}
+}
+</style>
+</head>
+<body data-pro="off">
+<script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
+<div class="dk-bg"></div>
+<div class="dk-page">
+  <nav class="dk-nav">
+    <a class="b" href="index.html"><img src="icon-192.png" alt="HANK"><b>HANK</b></a>
+    <span class="sp"></span>
+    <a class="lk" href="index.html">基金估值</a>
+    <a class="lk hide-m" href="crypto.html">虚拟货币</a>
+    <a class="lk hide-m" href="xhq.html">XHQ AI</a>
+    <a class="lk hide-s" href="app.html">📲 手机版</a>
+    <a class="lk on" href="desktop.html">💻 电脑版</a>
+  </nav>
+
+  <section class="dk-hero">
+    <div>
+      <div class="dk-pill">🖥️ HANK DESKTOP · 电脑版</div>
+      <h1>HANK <em>电脑版</em><br>专业桌面投研工作台</h1>
+      <p class="lead">为电脑大屏打造：宽屏专业布局、独立应用窗口、任务栏与开始菜单图标。和手机 App 一样，<b style="color:#dfe6ff">每次打开直接加载线上网站</b>——网站更新，电脑版立即同步，无需重装。</p>
+      <div class="dk-actions">
+        <button class="dk-btn pri" id="dkInstall" type="button">🖥️ 一键安装为电脑应用</button>
+        <a class="dk-btn sec" href="#dkGuide">📖 安装步骤</a>
+        <a class="dk-btn sec" href="app.html">📲 手机版 App</a>
+      </div>
+      <div class="dk-tip" id="dkTip">支持 Windows 10/11 与 macOS，使用 Chrome 或 Edge 浏览器安装；不占磁盘空间，无需下载安装包。</div>
+      <div class="dk-guide" id="dkGuideBox"></div>
+    </div>
+
+    <div class="dk-window" aria-hidden="true">
+      <div class="dk-bar"><i></i><i></i><i></i><span>HANK · 电脑版 — hank0408-07.github.io/fund-predict</span></div>
+      <div class="dk-shot">
+        <div class="dk-side">
+          <div class="on">🧭 基金估值</div>
+          <div>🔮 展望推荐</div>
+          <div>📈 行情榜单</div>
+          <div>⭐ 自选持仓</div>
+          <div>🪙 虚拟货币</div>
+          <div>🧠 XHQ AI</div>
+          <div>🌦️ 今日天气</div>
+        </div>
+        <div class="dk-main">
+          <h4>🧭 今日投资建议</h4>
+          <p>盘中实时估值 · 每 20 秒自动刷新 · 数据与网站实时同步</p>
+          <div class="dk-kpis">
+            <div class="dk-kpi"><small>实时估值覆盖</small><b>2127 只</b></div>
+            <div class="dk-kpi"><small>平均估算涨跌</small><b class="up">+1.26%</b></div>
+            <div class="dk-kpi"><small>估值刷新</small><b class="dn">20s</b></div>
+          </div>
+          <div class="dk-rows">
+            <div class="dk-row"><em>示例 · 宽基指数</em><div class="bar"><u style="width:72%"></u></div><span class="val">+1.82%</span></div>
+            <div class="dk-row"><em>示例 · 科技成长</em><div class="bar"><u style="width:58%"></u></div><span class="val">+1.45%</span></div>
+            <div class="dk-row"><em>示例 · 医药消费</em><div class="bar"><u style="width:44%"></u></div><span class="val g">+0.96%</span></div>
+            <div class="dk-row"><em>示例 · 红利价值</em><div class="bar"><u style="width:30%"></u></div><span class="val g">+0.41%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-h"><div><h2>电脑版能做什么</h2><p>同一个 HANK，更大更专业的桌面体验</p></div></div>
+    <div class="dk-grid">
+      <div class="dk-card"><div class="ic">🖥️</div><b>宽屏专业布局</b><p>针对电脑大屏重新排版：顶部全站导航、更宽的行情列表与更舒展的卡片间距，一屏掌握更多基金与行情信息。</p></div>
+      <div class="dk-card"><div class="ic">🪟</div><b>独立应用窗口</b><p>安装后拥有独立窗口与任务栏、开始菜单图标，没有浏览器地址栏和标签页干扰，Alt+Tab 直接切换。</p></div>
+      <div class="dk-card"><div class="ic">🔄</div><b>与网站实时同步</b><p>直接加载线上网站，不打包网页副本。网站一更新功能与数据，电脑版下次打开立即生效，无需重新安装。</p></div>
+      <div class="dk-card"><div class="ic">⚡</div><b>盘中估值 20 秒刷新</b><p>基金实时估值、批量估算、虚拟货币 20 个币种智能分析，与手机版、网页版使用同一套最新引擎。</p></div>
+      <div class="dk-card"><div class="ic">🔒</div><b>数据留在本机</b><p>自选持仓、登录状态、天气城市等保存在本机应用内，不上传第三方服务器。</p></div>
+      <div class="dk-card"><div class="ic">📡</div><b>离线可打开</b><p>联网时自动缓存最新页面，断网或信号差时可回退到上次缓存，恢复联网后自动拉取最新内容。</p></div>
+    </div>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-h"><div><h2>全功能模块</h2><p>点击任意模块直达对应页面</p></div></div>
+    <div class="dk-mods">
+      <a class="dk-mod" href="index.html"><i>🧭</i><span><b>基金估值</b><small>2127 只实时估值</small></span></a>
+      <a class="dk-mod" href="outlook.html"><i>🔮</i><span><b>展望推荐</b><small>下周行情预测</small></span></a>
+      <a class="dk-mod" href="rank.html"><i>📈</i><span><b>行情榜单</b><small>涨跌排行</small></span></a>
+      <a class="dk-mod" href="my.html"><i>⭐</i><span><b>自选持仓</b><small>我的关注</small></span></a>
+      <a class="dk-mod" href="crypto.html"><i>🪙</i><span><b>虚拟货币</b><small>20 币种智能分析</small></span></a>
+      <a class="dk-mod" href="xhq.html"><i>🧠</i><span><b>XHQ 自研 AI</b><small>AI 投研助手</small></span></a>
+      <a class="dk-mod" href="ai.html"><i>🤖</i><span><b>AI 额度</b><small>额度与用量</small></span></a>
+      <a class="dk-mod" href="weather.html"><i>🌦️</i><span><b>今日天气</b><small>生活建议</small></span></a>
+      <a class="dk-mod" href="transcribe.html"><i>🎙️</i><span><b>音视频转文字</b><small>本地 Whisper 转写</small></span></a>
+      <a class="dk-mod" href="dsh-lab.html"><i>⚡</i><span><b>DSH 能力</b><small>实验室</small></span></a>
+      <a class="dk-mod" href="app.html"><i>📲</i><span><b>手机版 App</b><small>安卓 APK 下载</small></span></a>
+      <a class="dk-mod" href="desktop.html"><i>💻</i><span><b>电脑版</b><small>当前页面</small></span></a>
+    </div>
+  </section>
+
+  <section class="dk-sec" id="dkGuide">
+    <div class="dk-h"><div><h2>安装电脑版（约 10 秒）</h2><p>Chrome / Edge 自带「安装为应用」，无需下载 exe，不占磁盘空间</p></div></div>
+    <div class="dk-steps">
+      <div class="dk-step"><div class="n">1</div><b>点击「一键安装为电脑应用」</b><p>本页用 Chrome 或 Edge 打开时，浏览器会弹出安装确认框，点「安装」即可；如果没弹出，看下一步。</p></div>
+      <div class="dk-step"><div class="n">2</div><b>也可从浏览器菜单手动安装</b><p>Chrome：地址栏右侧的 <code>🖵 安装</code> 图标，或 ⋮ →「投放、保存和共享」→「将页面作为应用安装…」。<br>Edge：右上角 ⋯ →「应用」→「将此站点作为应用安装」。</p></div>
+      <div class="dk-step"><div class="n">3</div><b>从桌面 / 开始菜单打开 HANK</b><p>启动后是独立窗口，任务栏和开始菜单（macOS 为程序坞与启动台）都会出现 HANK 动漫图标。之后网站更新内容自动同步。</p></div>
+    </div>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-h"><div><h2>系统要求</h2><p>几乎任何电脑都能用</p></div></div>
+    <div class="dk-spec">
+      <div><small>操作系统</small><b>Windows 10 / 11 · macOS 12+</b></div>
+      <div><small>浏览器</small><b>Chrome / Edge 最新版</b></div>
+      <div><small>磁盘占用</small><b>约 2 MB（无安装包）</b></div>
+      <div><small>内容更新</small><b>打开即最新 · 自动同步</b></div>
+    </div>
+  </section>
+
+  <div class="dk-foot">
+    <span>© 2026 HANK · 电脑版</span>
+    <span>基金 / 虚拟货币等行情与预测内容仅供研究参考，不构成投资建议 · 加密货币波动极大，投资需谨慎</span>
+  </div>
+</div>
+<script>
+(function(){
+  var standalone=false;
+  try{ standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true; }catch(e){}
+  var btn=document.getElementById('dkInstall'), tip=document.getElementById('dkTip'), box=document.getElementById('dkGuideBox');
+  var ua=navigator.userAgent||'';
+  var isEdge=/Edg\//.test(ua), isChrome=/Chrome\//.test(ua)&&!/Edg\//.test(ua);
+  function guideHtml(){
+    var name=isEdge?'Edge':(isChrome?'Chrome':'Chrome / Edge');
+    var html='<b>'+name+' 安装方法：</b><br>';
+    if(isEdge){
+      html+='1. 点浏览器右上角 <b>⋯</b> →「<b>应用</b>」→「<b>将此站点作为应用安装</b>」；<br>2. 在弹窗中点「<b>安装</b>」，勾选「创建桌面快捷方式」；<br>3. 桌面 / 任务栏 / 开始菜单出现 HANK 图标即可打开。';
+    }else if(isChrome){
+      html+='1. 看地址栏右侧是否有 <b>安装图标（🖵）</b>，有就直接点它 →「安装」；<br>2. 或点右上角 <b>⋮</b> →「<b>投放、保存和共享</b>」→「<b>将页面作为应用安装…</b>」→「安装」；<br>3. 桌面 / 任务栏 / 开始菜单出现 HANK 图标即可打开。';
+    }else{
+      html+='请在电脑上使用 Chrome 或 Edge 打开本页，再点「一键安装为电脑应用」；或使用浏览器菜单里的「安装应用 / 将此站点作为应用安装」。';
+    }
+    return html;
+  }
+  function showGuide(){ box.innerHTML=guideHtml(); box.classList.add('show'); }
+  if(standalone){
+    tip.textContent='✓ 你正在使用 HANK 电脑版应用窗口';
+    tip.classList.add('ok');
+    btn.style.display='none';
+  }
+  btn.addEventListener('click',function(){
+    var p=window.__hankInstallPrompt;
+    if(p&&typeof p.prompt==='function'){
+      try{
+        p.prompt();
+        p.userChoice.then(function(c){
+          if(c&&c.outcome==='accepted'){ tip.textContent='✓ 安装完成，请从桌面 / 开始菜单打开 HANK'; tip.classList.add('ok'); }
+          else { tip.textContent='已取消安装，可随时再点一次，或按下方步骤手动安装。'; }
+          window.__hankInstallPrompt=null;
+        }).catch(function(){});
+      }catch(e){ showGuide(); }
+      return;
+    }
+    showGuide();
+  });
+  window.addEventListener('hank:installready',function(){
+    if(standalone)return;
+    btn.textContent='🖥️ 一键安装为电脑应用';
+    tip.textContent='浏览器已准备好，点一下按钮并确认「安装」即可。';
+    tip.classList.remove('ok');
+    box.classList.remove('show');
+  });
+  window.addEventListener('hank:installed',function(){
+    tip.textContent='✓ 安装完成，请从桌面 / 开始菜单打开 HANK'; tip.classList.add('ok');
+  });
+  if(!window.__hankInstallPrompt&&!/Android|iPhone|iPad|Mobile/i.test(ua)){
+    tip.textContent='未检测到一键安装入口：请按「安装步骤」用 Chrome / Edge 菜单安装为应用。';
+  }
+})();
+</script>
+<script defer src="src/guard.js?v=20261224-g1"></script>
+</body>
+</html>
