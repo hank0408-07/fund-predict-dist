@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
 <meta http-equiv="X-Frame-Options" content="DENY">
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.min.css?v=20261224-pages">
+<link rel="stylesheet" href="src/style.css?v=20261224-pages">
 <style>
 .wx-wrap{max-width:920px;margin:0 auto;padding:18px 16px 56px}
 .wx-hero-title{text-align:center;margin:6px 0 4px}
@@ -77,7 +77,7 @@
 <meta name="apple-mobile-web-app-title" content="HANK">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="src/pro.min.css?v=20261224-pro">
+<link rel="stylesheet" href="src/pro.css?v=20261224-pro">
 <script defer src="src/pro.js?v=20261224-pro"></script>
 <script defer src="src/guard.js?v=20261224-g1"></script>
 </head>
@@ -85,7 +85,7 @@
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
 <script>/*SW_CLEAN_V1*/(function(){try{if(/transcribe\.html$/.test(location.pathname))return;if(!navigator.serviceWorker)return;if(sessionStorage.getItem("sw_clean_v1"))return;if(navigator.serviceWorker.controller&&window.crossOriginIsolated===true){sessionStorage.setItem("sw_clean_v1","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()}).catch(function(){});}}catch(e){}})();</script>
 <div class="wx-wrap">
-  
+  <!-- 全站导航 -->
   <div class="tabbar glass" id="sitenav">
     <a class="tab" href="index.html"><span class="tab-ico">🧭</span><span class="tab-txt">投资建议</span></a>
     <a class="tab" href="outlook.html"><span class="tab-ico">🔮</span><span class="tab-txt">展望推荐</span></a>
