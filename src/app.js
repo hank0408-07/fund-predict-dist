@@ -1190,12 +1190,26 @@ const DEV_CLOUD_DEFAULT={
   key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtwc3V6bHdjaGZ2cHBtamtneHZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NTQ4NzUsImV4cCI6MjExMzQzMDg3NX0.6qL2VaVX4_QhTiKEDvVumSEyXAcLOIlOnpjlSfpMJ34'
 };
 
+function hashStr(s){
+  let h1=0x811c9dc5>>>0,h2=0x1000193>>>0;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=Math.imul(h2+c+(i+1),2654435761)>>>0}
+  return ('00000000'+h1.toString(16)).slice(-8)+('00000000'+h2.toString(16)).slice(-8);
+}
+/* 设备指纹：同一台机器（系统+设备类型+屏幕+平台+时区）固定不变，清缓存/换浏览器也不会变 */
+function devFpOf(x){
+  const sc=String(x.screen||'').split('x').map(Number).filter(n=>n>0).sort((a,b)=>b-a).join('x');
+  return [x.os||'',x.kind||'',sc,x.platform||'',x.tz||''].join('|');
+}
+function devFp(){
+  const u=parseUA();
+  return devFpOf({os:u.os,kind:u.kind,screen:(screen.width||0)+'x'+(screen.height||0),platform:navigator.platform||'',tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||''});
+}
 function devId(){
   let id=localStorage.getItem(DEV_ID_KEY);
   if(!id){
-    const rnd=(crypto.getRandomValues?Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>x.toString(16).padStart(2,'0')).join(''):Math.random().toString(36).slice(2,18));
-    id='dev_'+rnd;
-    localStorage.setItem(DEV_ID_KEY,id);
+    // 用设备指纹派生固定设备号：清掉缓存/换浏览器也还是同一台，不会再堆新记录
+    id='dev_'+hashStr(devFp());
+    try{localStorage.setItem(DEV_ID_KEY,id)}catch(e){}
   }
   return id;
 }
@@ -1252,6 +1266,7 @@ function writeDevLog(list){
 }
 /* 登录成功后记录一条（同一设备同一会话只更新时间，不重复堆记录） */
 async function recordDeviceLogin(user){
+  if(navigator&&navigator.webdriver)return null;   // 无头/自动化测试不写入设备列表
   const id=devId();
   const u=parseUA();
   const ip=await fetchIP();
@@ -1259,6 +1274,7 @@ async function recordDeviceLogin(user){
   const list=readDevLog();
   const rec={
     id,
+    fp:devFp(),
     user_name:user||'hank',
     ip:ip||'未获取',
     os:u.os,
@@ -1381,13 +1397,14 @@ function devItemHTML(x,isCur){
   const onTag=on?'<span class="di-tag on">● 在线</span>':'<span class="di-tag off">○ 离线</span>';
   const meTag=isCur?'<span class="di-tag">本机</span>':'';
   const cnt=(x.count||1)>1?(' · 登录 '+(x.count||1)+' 次'):'';
+  const mg=(x._n||1)>1?(' · 已合并 '+(x._n)+' 条历史记录'):'';
   return '<div class="dev-item'+(isCur?' cur':'')+(on?' live':'')+'">'
     +'<div class="di-ico">'+icon+'</div>'
     +'<div class="di-main">'
       +'<div class="di-title">'+esc(title)+onTag+meTag+'</div>'
       +'<div class="di-meta">账号 '+esc(x.user_name||x.user||'hank')+'</div>'
       +'<div class="di-meta">IP '+esc(x.ip||'未获取')+' · '+esc(x.screen||'')+(x.dpr&&x.dpr!==1?' @'+x.dpr+'x':'')+'</div>'
-      +'<div class="di-meta">首次 '+esc(fmtTime(x.first))+' · '+(on?'当前在线':'最近 '+esc(fmtTime(x.last)))+esc(cnt)+'</div>'
+      +'<div class="di-meta">首次 '+esc(fmtTime(x.first))+' · '+(on?'当前在线':'最近 '+esc(fmtTime(x.last)))+esc(cnt)+esc(mg)+'</div>'
       +'<div class="di-meta">'+esc(x.tz||'')+(x.lang?(' · '+esc(x.lang)):'')+' · ID '+esc(String(x.id||'').slice(0,14))+'</div>'
     +'</div>'
     +'</div>';
@@ -1424,21 +1441,38 @@ async function renderDevices(){
         if(!old||(x.last||0)>(old.last||0))map[k]={...old,...x,id:k};
       });
       rows=Object.values(map).sort((a,b)=>(b.last||0)-(a.last||0));
-      cloudNote=' · 云端已合并 '+cloud.length+' 条';
+      cloudNote=' · 云端 '+cloud.length+' 条已同步';
     }else if(cloud&&cloud.error){
       cloudNote=' · 云端读取失败：'+cloud.error;
     }
   }
+  // 同一台机器因清缓存/换浏览器/App升级会留下多个设备号：按设备指纹再合并成一条
+  const dmap={};
+  rows.forEach(x=>{
+    const k=devFpOf(x);
+    const old=dmap[k];
+    if(!old){dmap[k]={...x,_ids:[x.id],_n:1};return}
+    const newer=(x.last||0)>(old.last||0);
+    const base=newer?{...old,...x}:{...old};
+    base.id=newer?x.id:old.id;
+    base.first=Math.min(old.first||x.first||0,x.first||0)||old.first||x.first;
+    base.last=Math.max(old.last||0,x.last||0);
+    base.count=(old.count||1)+(x.count||1);
+    base._ids=old._ids.concat([x.id]);
+    base._n=(old._n||1)+1;
+    dmap[k]=base;
+  });
+  rows=Object.values(dmap).sort((a,b)=>(b.last||0)-(a.last||0));
   if(sum){
     const online=rows.filter(x=>(Date.now()-(x.last||0))<DEV_ONLINE_MS).length;
-    const others=rows.filter(x=>x.id!==me).length;
+    const others=rows.filter(x=>!(x._ids||[x.id]).includes(me)).length;
     sum.textContent='共 '+rows.length+' 台设备 · 在线 '+online+' · 离线 '+(rows.length-online)+' · 其它设备 '+others+' 台'+cloudNote;
   }
   if(!rows.length){
     box.innerHTML='<div style="color:var(--mut);font-size:12px">还没有记录。下次登录会自动记一条。</div>';
     return;
   }
-  box.innerHTML=rows.map(x=>devItemHTML(x,x.id===me)).join('');
+  box.innerHTML=rows.map(x=>devItemHTML(x,(x._ids||[x.id]).includes(me))).join('');
 }
 function openDevices(){
   S('devicesPanel').classList.remove('hidden');
@@ -2132,6 +2166,38 @@ function renderSecSprint(analyzed,mode){
   renderBtChip(mode==='week'?'btChipW':'btChip',mode==='week');
 }
 
+/* ===== 三天资金流向预估：明天 / 后天 / 大后天 ===== */
+function flowRank(secs,day){
+  return (secs||[]).map(s=>{
+    const m=Number(s.medC5)||0,d=Number(s.medChg)||0,b=Number(s.breadth)||0,base=Number(s.sc)||0;
+    const hot=Math.max(0,d-5);                 // 今天涨太急 → 后面的回调压力逐日变大
+    const overheat=m>=6?1:0;                   // 5日已涨多 → 追高意愿逐日衰减
+    const dip=(m<=-2&&b>=0.2&&d>=-3)?1:0;      // 超跌企稳 → 逐日轮动补涨的概率变大
+    let v;
+    if(day===1)v=base*0.60+Math.max(-8,Math.min(8,d))*3.0+b*20-hot*4;
+    else if(day===2)v=base*0.50+Math.max(-10,Math.min(10,m))*2.2+b*18-hot*7-overheat*6+dip*8;
+    else v=base*0.42+Math.max(-10,Math.min(10,m))*2.0+b*16-hot*10-overheat*10+dip*14;
+    return {s,v:Math.round(v*10)/10};
+  }).sort((a,b)=>b.v-a.v);
+}
+function flowSentence(secs,day){
+  const lbl={1:'明天',2:'后天',3:'大后天'}[day];
+  const t=new Date(Date.now()+day*86400000),ds=(t.getMonth()+1)+'-'+t.getDate();
+  const rank=flowRank(secs,day);
+  if(!rank.length)return '数据还没准备好，刷新一下再看。';
+  const top=rank.slice(0,3);
+  const nm=x=>(SEC_ICON[x.name]||'📊')+x.name;
+  if(top[0].v<45)return '预估 '+ds+'（'+lbl+'）资金没有明确主线，大概率继续观望，别急着追。';
+  const L=top[0].s.leader;
+  let out='预估 '+ds+'（'+lbl+'）资金大概率往 '+top.map(r=>nm(r.s)).join('、')+' 流'+(L?'，里面可重点看「'+(NICK[L.code]||L.full)+'」':'')+'。';
+  if(day===1)out+='依据：今天的势头和上涨家数最直接，短线资金惯性。';
+  else if(day===2)out+='依据：5日动量延续，但今天冲太猛的板块开始分化、资金会挑还有空间的。';
+  else out+='依据：轮动到补涨/超跌反弹的概率变大，涨太急的板块降温。';
+  const avoid=rank.filter(r=>((Number(r.s.medChg)>=7)||r.s.bv==='先别买')).slice(-3).reverse();
+  if(avoid.length)out+='⚠️ 资金可能从 '+avoid.map(r=>nm(r.s)).join('、')+' 撤出，先别追。';
+  return out;
+}
+
 /* ===== 今日投资建议与方向：全部由最新净值现算，每天自动更新 ===== */
 function renderAdvice(analyzed){
   const box=S('adviceBody');if(!box)return;
@@ -2173,7 +2239,7 @@ function renderAdvice(analyzed){
   const rows=[['📅','这些建议基于哪天的数据',dd+' 收盘的数据（今天的净值晚上才公布，出来后刷新就自动更新成最新一天的）'],
     ['🌡️',dd+' 行情怎么样','<b style="color:'+tc+'">'+dd+' 那天 '+upCheng+' 成的基金在涨，市场'+tw+'（温度 '+temp+'°）</b>。收盘后算的下周看涨意愿 '+medProb+'%。'],
     ['⚡','盘中实时估算',liveOn?('已按 <b>'+latestGztS+'</b> 的盘中估值刷新全站涨跌幅（全市场估算中位 <b style="color:'+(medLive>=0?'#ff5e7e':'#4dd4ac')+'">'+pct(medLive)+'</b>，'+upN+' 只在涨）。收盘后自动切回净值口径。'):'现在是收盘时段，页面显示最新净值；下个交易日开盘后自动切盘中实时估值。'],
-    ['🧭','钱往哪流',dir],['💰','现在怎么操作',op],
+    ['🧭','预估明天钱往哪里流',flowSentence(secs,1)],['🗓️','预估后天钱往哪里流',flowSentence(secs,2)],['📆','预估大后天钱往哪里流',flowSentence(secs,3)],['💰','现在怎么操作',op],
     ['📊','冲分榜的真实战绩',btOk?('过去 '+BT.w+' 周按榜买第1名：赢 '+BT.win+'/'+BT.w+' 周，次周中位 '+pct(BT.med)+'，平均 '+pct(BT.avg)+'，最惨 '+pct(BT.worst)+'。'+(BT.lmed!=null?'单独买榜内「最强」基金，次周中位 '+pct(BT.lmed)+'。':'')+'<b>当买入信号历史平均是亏的，当观察清单才有用。</b>'):'回测数据生成中，明天刷新就有'],
     ['🛑','买错了怎么办','跌 4% 无条件撤，不补仓、不摊平；冲分榜历史最惨一周 '+pct(BT?BT.worst:-8.69)+'，所以一个板块最多投 2 成仓，别满仓赌一个方向。'],
     ['🖐️','手里有基金的怎么办',hold],['⚠️','注意什么',risk],['📦','仓位建议',pos],
@@ -2647,9 +2713,11 @@ function renderBacktestStats(){
   try{
     const bt=JSON.parse(localStorage.getItem(BACKTEST_KEY)||'null');
     const settled=(bt&&bt.history||[]).filter(x=>x.won===true||x.won===false).slice(-30);
-    if(settled.length){const won=settled.filter(x=>x.won).length;
-      el.textContent='近'+settled.length+'次已兑现看涨信号 '+won+'/'+settled.length+' ('+Math.round(won/settled.length*100)+'%)';}
-    else el.textContent='信号跟踪中，等待次日净值兑现';
+    if(settled.length){
+      const won=settled.filter(x=>x.won).length;
+      const rate=won/settled.length*100;
+      el.innerHTML='🎯 预测胜率 <b style="color:'+(rate>=50?'#ff5e7e':'#4dd4ac')+'">'+rate.toFixed(1)+'%</b>（近 '+settled.length+' 次已兑现：'+won+' 胜 / '+(settled.length-won)+' 负）';
+    }else el.textContent='🎯 预测胜率：暂无已兑现样本，次日净值出来后自动统计';
   }catch(e){}
 }
 
