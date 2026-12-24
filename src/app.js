@@ -1266,7 +1266,7 @@ function writeDevLog(list){
 }
 /* 登录成功后记录一条（同一设备同一会话只更新时间，不重复堆记录） */
 async function recordDeviceLogin(user){
-  if(navigator&&navigator.webdriver)return null;   // 无头/自动化测试不写入设备列表
+  if((navigator&&navigator.webdriver)||/HeadlessChrome/.test(navigator.userAgent||''))return null;   // 无头/自动化测试不写入设备列表
   const id=devId();
   const u=parseUA();
   const ip=await fetchIP();
@@ -1274,7 +1274,6 @@ async function recordDeviceLogin(user){
   const list=readDevLog();
   const rec={
     id,
-    fp:devFp(),
     user_name:user||'hank',
     ip:ip||'未获取',
     os:u.os,
@@ -1403,7 +1402,7 @@ function devItemHTML(x,isCur){
     +'<div class="di-main">'
       +'<div class="di-title">'+esc(title)+onTag+meTag+'</div>'
       +'<div class="di-meta">账号 '+esc(x.user_name||x.user||'hank')+'</div>'
-      +'<div class="di-meta">IP '+esc(x.ip||'未获取')+' · '+esc(x.screen||'')+(x.dpr&&x.dpr!==1?' @'+x.dpr+'x':'')+'</div>'
+      +'<div class="di-meta">IP '+esc(x.ip||'未获取')+' · '+esc(x.screen||'')+(x.dpr&&x.dpr!==1?' @'+(Math.round(x.dpr*100)/100)+'x':'')+'</div>'
       +'<div class="di-meta">首次 '+esc(fmtTime(x.first))+' · '+(on?'当前在线':'最近 '+esc(fmtTime(x.last)))+esc(cnt)+esc(mg)+'</div>'
       +'<div class="di-meta">'+esc(x.tz||'')+(x.lang?(' · '+esc(x.lang)):'')+' · ID '+esc(String(x.id||'').slice(0,14))+'</div>'
     +'</div>'
