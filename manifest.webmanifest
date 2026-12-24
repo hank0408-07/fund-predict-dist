@@ -1,18 +1,1 @@
-{
-  "name": "HANK",
-  "short_name": "HANK",
-  "description": "HANK · 基金实时估值、行情榜单、虚拟货币、天气与转文字一站式工作台",
-  "lang": "zh-CN",
-  "id": "./index.html",
-  "start_url": "./index.html?source=pwa",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#05070f",
-  "theme_color": "#05070f",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
-}
+ewogICJuYW1lIjogIkhBTksiLAogICJzaG9ydF9uYW1lIjogIkhBTksiLAogICJkZXNjcmlwdGlvbiI6ICJIQU5LIMK3IOWfuumHkeWunuaXtuS8sOWAvOOAgeihjOaDheamnOWNleOAgeiZmuaLn+i0p+W4geOAgeWkqeawlOS4jui9rOaWh+Wtl+S4gOermeW8j+W3peS9nOWPsCIsCiAgImxhbmciOiAiemgtQ04iLAogICJpZCI6ICIuL2luZGV4Lmh0bWwiLAogICJzdGFydF91cmwiOiAiLi9pbmRleC5odG1sP3NvdXJjZT1wd2EiLAogICJzY29wZSI6ICIuLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgIm9yaWVudGF0aW9uIjogInBvcnRyYWl0IiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjMDUwNzBmIiwKICAidGhlbWVfY29sb3IiOiAiIzA1MDcwZiIsCiAgImljb25zIjogWwogICAgeyAic3JjIjogImljb24tMTkyLnBuZyIsICJzaXplcyI6ICIxOTJ4MTkyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAiYW55IiB9LAogICAgeyAic3JjIjogImljb24tNTEyLnBuZyIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAiYW55IiB9LAogICAgeyAic3JjIjogImljb24tbWFza2FibGUtNTEyLnBuZyIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInB1cnBvc2UiOiAibWFza2FibGUiIH0KICBdCn0K
