@@ -1,0 +1,133 @@
+/* HANK Service Worker (merged coi-sw.js)
+   Part 1 — COOP/COEP for SharedArrayBuffer: ONLY applied to /transcribe.html navigations.
+            All other pages NEVER get COEP/COOP headers (so cross-origin fund/crypto APIs keep working).
+   Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
+            always shows the SAME content as the live website (no stale version). Cache is only
+            used as an offline fallback. */
+const HANK_VER = 'hank-v3';
+const HANK_CACHE = 'hank-shell-' + HANK_VER;
+const HANK_CORE = [
+  './', './index.html', './outlook.html', './rank.html', './my.html',
+  './ai.html', './crypto.html', './weather.html', './transcribe.html', './app.html',
+  './desktop.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './anime-bg3.jpg', './src/pro.css', './src/pro.js',
+  './src/style.css', './src/app.js', './src/data.js', './src/crypto.js', './src/lab.js'
+];
+let coepCredentialless = false;
+
+if (typeof window === 'undefined') {
+  self.addEventListener('install', (event) => {
+    event.waitUntil((async () => {
+      try {
+        const c = await caches.open(HANK_CACHE);
+        await Promise.all(HANK_CORE.map(async (u) => {
+          try {
+            const r = await fetch(u, { cache: 'no-store' });
+            if (r && r.ok) await c.put(u, r);
+          } catch (e) {}
+        }));
+      } catch (e) {}
+      await self.skipWaiting();
+    })());
+  });
+
+  self.addEventListener('activate', (event) => {
+    event.waitUntil((async () => {
+      try {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys.filter((k) => k.indexOf('hank-shell-') === 0 && k !== HANK_CACHE).map((k) => caches.delete(k))
+        );
+      } catch (e) {}
+      await self.clients.claim();
+    })());
+  });
+
+  function withCoep(response) {
+    if (response.status === 0) return response;
+    const newHeaders = new Headers(response.headers);
+    if (coepCredentialless) {
+      newHeaders.set('Cross-Origin-Embedder-Policy', 'credentialless');
+    } else {
+      newHeaders.set('Cross-Origin-Embedder-Policy', 'require-corp');
+    }
+    newHeaders.set('Cross-Origin-Opener-Policy', 'same-origin');
+    newHeaders.delete('Cross-Origin-Embedder-Policy-Report-Only');
+    newHeaders.delete('Cross-Origin-Opener-Policy-Report-Only');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: newHeaders,
+    });
+  }
+
+  self.addEventListener('fetch', (event) => {
+    const req = event.request;
+    if (req.method !== 'GET') return;
+    if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
+    let u;
+    try { u = new URL(req.url); } catch (e) { return; }
+    if (u.origin !== self.location.origin) return; // cross-origin: let the browser handle it directly
+
+    // ---- transcribe.html: add COOP/COEP, offline fallback to cache ----
+    if (req.mode === 'navigate' && /\/transcribe\.html$/.test(u.pathname)) {
+      event.respondWith(
+        fetch(req).then((response) => withCoep(response)).catch((e) => {
+          console.warn(e);
+          return caches.match(req, { ignoreSearch: true }).then((r) => (r ? withCoep(r) : Response.error()));
+        })
+      );
+      return;
+    }
+
+    // ---- everything else (HANK app shell + data): network-first, cache fallback offline ----
+    const cacheKey = req.mode === 'navigate' ? (u.origin + u.pathname) : req;
+    event.respondWith(
+      fetch(req).then((response) => {
+        try {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(HANK_CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
+          }
+        } catch (e) {}
+        return response;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => {
+        if (r) return r;
+        if (req.mode === 'navigate') return caches.match('./index.html');
+        return Response.error();
+      }))
+    );
+  });
+} else {
+  (() => {
+    const reloadedBySelf = window.sessionStorage.getItem('coiReloadedBySelf');
+    if (reloadedBySelf) window.sessionStorage.removeItem('coiReloadedBySelf');
+    const ua = navigator.userAgent || '';
+    coepCredentialless = /Chrome\//.test(ua) && !/Edg\//.test(ua);
+    const coi = {
+      shouldRegister: () => !reloadedBySelf,
+      shouldDeregister: () => false,
+      doReload: () => {
+        window.sessionStorage.setItem('coiReloadedBySelf', 'true');
+        window.location.reload();
+      },
+      quiet: true,
+      ...((window.coi) || {}),
+    };
+    if (window.crossOriginIsolated === true) return;
+    if (!coi.shouldRegister()) return;
+    if (!window.isSecureContext) return;
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.register(window.document.currentScript.src).then(
+        (registration) => {
+          if (registration.active && !navigator.serviceWorker.controller) {
+            coi.doReload();
+          }
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (window.crossOriginIsolated !== true) coi.doReload();
+          });
+        },
+        (err) => { console.warn('coi sw register failed', err); }
+      );
+    }
+  })();
+}
