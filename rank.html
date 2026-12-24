@@ -1,0 +1,261 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05070f">
+<title>XHQ | 行情榜单</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.min.css?v=20261224-pages">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05070f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HANK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="src/pro.min.css?v=20261224-pro">
+<script defer src="src/pro.js?v=20261224-pro"></script>
+<script defer src="src/guard.js?v=20261224-g1"></script>
+</head>
+<body>
+<script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
+<script>/*SW_CLEAN_V1*/(function(){try{if(/transcribe\.html$/.test(location.pathname))return;if(!navigator.serviceWorker)return;if(sessionStorage.getItem("sw_clean_v1"))return;if(navigator.serviceWorker.controller&&window.crossOriginIsolated===true){sessionStorage.setItem("sw_clean_v1","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()}).catch(function(){});}}catch(e){}})();</script>
+<button class="track-btn" onclick="showAnalytics()" title="埋点统计">📊</button>
+    <div class="pull-indicator" id="pullInd"><div class="pi-inner" id="pullIcon">↓</div></div>
+
+<div class="wrap">
+  
+  <div id="loginView" class="view">
+    <div class="login-wrap">
+      <div class="login-card glass">
+        <div class="login-logo">📈</div>
+        <h1 class="grad xhq-title">XHQ</h1>
+        <p class="sub">登录以解锁下周行情预测系统</p>
+
+        <div class="avatar-row">
+          <div class="avatar-preview" id="avatarPreview">👤</div>
+          <div class="avatar-tip">
+            <b>上传头像（可选）</b><br>
+            不传也能登录
+          </div>
+        </div>
+        <label class="upload-btn" style="display:block;margin:6px 0 16px">📷 点击上传头像<input type="file" id="avatarFile" accept="image/*"></label>
+
+        <div class="field"><span class="ico">🔒</span><input id="passInput" type="password" autocomplete="current-password" spellcheck="false" placeholder="请输入密码"></div>
+        <button class="primary-btn" id="loginBtn">进入系统 →</button>
+        <div class="forgot" id="forgotBtn">忘记密码？</div>
+        <div class="err-msg" id="loginErr"></div>
+        <div class="login-foot">数据实时更新 · 仅供研究参考 · 默认不采集任何行为数据</div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="mainView" class="view hidden">
+    <div class="topbar glass">
+      <div class="nav-avatar" id="navAvatar">🚀</div>
+      <div><div class="nav-user" id="navUser">研究员</div><div class="nav-sub">欢迎回来，预测系统已就绪</div></div>
+      <button class="ghost-btn" id="devicesBtn" title="设备管理">🖥️ 设备</button>
+      <button class="ghost-btn" id="logoutBtn">退出登录</button>
+    </div>
+
+        <div class="hero">
+      <h1 class="grad xhq-title">XHQ</h1>
+      <div class="sub">行情速览 · 涨幅榜 / 跌幅榜 / 回调 / 修复</div>
+    </div>
+    <div class="live-clock">
+      <span class="ck-time" id="liveClock">--:--:--</span>
+      <span class="ck-nav" id="liveNavDate">净值日 --</span>
+    </div>
+    <div class="status" id="status">准备分析…</div>
+
+    
+    <div class="tabbar glass" id="sitenav">
+      <a class="tab" href="index.html"><span class="tab-ico">🧭</span><span class="tab-txt">投资建议</span></a>
+      <a class="tab" href="outlook.html"><span class="tab-ico">🔮</span><span class="tab-txt">展望推荐</span></a>
+      <a class="tab active" href="rank.html"><span class="tab-ico">📈</span><span class="tab-txt">行情榜单</span></a>
+      <a class="tab" href="my.html"><span class="tab-ico">⭐</span><span class="tab-txt">自选持仓</span></a>
+      <a class="tab" href="crypto.html"><span class="tab-ico">🪙</span><span class="tab-txt">虚拟货币</span></a>
+      <a class="tab" href="ai.html"><span class="tab-ico">🤖</span><span class="tab-txt">AI额度</span></a>
+    <a class="tab" href="weather.html"><span class="tab-ico">🌦️</span><span class="tab-txt">天气</span></a>
+    <a class="tab" href="transcribe.html?v=20261224e"><span class="tab-ico">🎙️</span><span class="tab-txt">转文字</span></a>
+    <a class="tab" href="https://cozy-eclair-9f21df.netlify.app/"><span class="tab-ico">📚</span><span class="tab-txt">一键学习</span></a>
+    <a class="tab" href="app.html"><span class="tab-ico">📲</span><span class="tab-txt">下载App</span></a>
+</div>
+
+<div class="tab-panel" id="panel-up">
+      <div class="card glass">
+        <h2>📈 最新涨幅榜 TOP20</h2>
+        <div class="desc">今天涨得最猛的单支基金，点一下看走势，长按加自选。</div>
+        <div id="upList"><div class="load"><div class="spin"></div>正在排名…</div></div>
+      </div>
+    </div>
+<div class="tab-panel" id="panel-down">
+      <div class="card glass">
+        <h2>📉 最新跌幅榜 TOP20</h2>
+        <div class="desc">今天跌得最多的单支基金，跌多了可能就是低吸机会。</div>
+        <div id="downList"><div class="load"><div class="spin"></div>正在排名…</div></div>
+      </div>
+    </div>
+<div class="tab-panel" id="panel-pull">
+      <div class="card glass pull-card">
+        <h2>⚠️ 大概率回调</h2>
+        <div class="desc">这些涨得最急，下周可能回落，先别买，等跌下来再看。</div>
+        <div id="pullList"><div class="load"><div class="spin"></div>正在排查…</div></div>
+      </div>
+    </div>
+<div class="tab-panel" id="panel-fix">
+      <div class="card glass">
+        <h2>💚 大概率修复</h2>
+        <div class="desc">这些最近跌得比较多，可能反弹修复，适合低吸关注。</div>
+        <div id="fixList"><div class="load"><div class="spin"></div>正在寻找超跌机会…</div></div>
+      </div>
+    </div>
+
+    <button class="primary-btn" id="recalcBtn">🔄 刷新一下</button>
+    <div class="foot">
+      基金数据：天天基金每日净值 + 21日历史走势 · 虚拟货币数据：Binance / Gate.io 公共行情<br>
+      模型：动量回归 × 连续性 × 回调风险 · 仅供研究参考，不构成投资建议 · 基金与币市均有风险，投资需谨慎
+    </div>
+  </div>
+
+
+<div id="devicesPanel" class="modal hidden">
+  <div class="modal-box glass" style="max-width:520px">
+    <div class="modal-head">
+      <h3>🖥️ 登录设备</h3>
+      <span class="modal-close" onclick="S('devicesPanel').classList.add('hidden')">✕</span>
+    </div>
+    <div id="devSummary" style="font-size:12px;color:var(--mut);margin-bottom:10px"></div>
+    <div id="devList" class="dev-list"><div style="color:var(--mut);font-size:12px">加载中…</div></div>
+    <div class="dev-foot">
+      <button class="ghost-btn" id="devRefresh">刷新</button>
+    </div>
+    <div class="dev-tip">
+      说明：已内置云端记录（Supabase 免费表），<b>任何设备登录都会上报</b>，这里能直接看到全部设备。<br>
+      <b>● 在线</b>＝该设备此刻正打开着本站（30 秒一次心跳，90 秒内没心跳就转离线）；<b>○ 离线</b>＝没在访问。<br>
+      设备<b>退出登录</b>后会从列表里消失。留空使用内置云端；填 <code>-</code> 可关闭云端。
+    </div>
+    <div class="dev-cloud">
+      <label>云端记录地址（留空=内置）</label>
+      <input id="devCloudUrl" placeholder="留空=默认云端；填 - 关闭">
+      <label>anon key（留空=内置）</label>
+      <input id="devCloudKey" placeholder="已内置密钥（留空即用内置）">
+      <button class="primary-btn" id="devCloudSave" style="margin-top:10px">保存并同步</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="chartModal" class="modal hidden">
+  <div class="modal-box glass">
+    <div class="modal-head"><h3 id="chartTitle">净值走势</h3><span id="chartClose" class="modal-close">✕</span></div>
+    <div class="modal-meta" id="chartMeta"></div>
+    <canvas id="chartCanvas" width="700" height="300" class="chart-canvas"></canvas>
+    <div class="chart-legend">近21个交易日 · 前复权收盘价</div>
+  </div>
+</div>
+
+<div id="holdModal" class="modal hidden">
+  <div class="modal-box glass">
+    <div class="modal-head"><h3>记一笔持仓</h3><span id="holdClose" class="modal-close">✕</span></div>
+    <div class="hold-form">
+      <label>基金</label><input id="holdCode" placeholder="基金代码，如 sh518880">
+      <label>买入价</label><input id="holdPrice" type="number" step="0.001" placeholder="买入时的净值">
+      <label>份额/金额</label><input id="holdQty" type="number" step="0.01" placeholder="持有份额">
+      <button class="primary-btn" id="holdSave">保存</button>
+    </div>
+  </div>
+</div>
+
+
+
+<div id="analyticsPanel" class="modal hidden">
+  <div class="modal-box glass" style="max-width:400px">
+    <div class="modal-head"><span class="modal-close" onclick="S('analyticsPanel').classList.add('hidden')">✕</span></div>
+    <h2 style="margin-bottom:14px">📊 埋点统计</h2>
+    <div id="analyticsContent" style="font-size:13px;line-height:1.8;color:var(--mut)">
+      加载中...
+    </div>
+    <button onclick="clearAnalytics()" style="margin-top:14px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer">清除记录</button>
+  </div>
+</div>
+
+<div id="detailModal" class="modal hidden">
+  <div class="modal-box detail-box glass">
+    <div class="modal-head"><span class="modal-close" id="detailClose">✕</span></div>
+    <div class="detail-head">
+      <div><div class="detail-name" id="dName">--</div><div class="detail-code" id="dCode">--</div></div>
+      <div style="text-align:right"><div class="detail-price" id="dPrice">--</div><div id="dChg" style="font-size:14px;font-weight:700">--</div></div>
+    </div>
+    <canvas id="dChart" width="640" height="220" class="chart-canvas"></canvas>
+    <div class="tech-panel hidden" id="techPanel">
+      <div class="tech-head"><span>📐 技术面分析</span><span class="tech-signal" id="techSignal">--</span></div>
+      <div class="tech-prob" id="techProb"></div>
+      <div class="tech-grid" id="techGrid"></div>
+      <div class="tech-desc" id="techDesc"></div>
+    </div>
+    <div class="deep-panel" id="deepPanel">
+      <div class="deep-head" id="deepToggle"><span>🧬 深度风险分析</span><span class="deep-range" id="deepRange">--</span><span class="deep-arrow" id="deepArrow">▾</span></div>
+      <div class="deep-body" id="deepBody">
+        <div class="deep-sub">收益 · 风险 · 回撤指标</div>
+        <div class="deep-grid" id="deepGrid"></div>
+        <div class="deep-sub">月度收益热力图（近 24 月）</div>
+        <div class="deep-heat" id="deepHeat"></div>
+        <div class="deep-sub">滚动收益率 <span class="deep-roll-note" id="deepRollNote"></span></div>
+        <canvas id="rollCanvas" width="640" height="150" class="chart-canvas"></canvas>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-cell"><div class="lab" id="dProbLab">下周看涨概率</div><div class="val" id="dProb">--</div></div>
+      <div class="detail-cell"><div class="lab">近5日涨跌</div><div class="val" id="dC5">--</div></div>
+      <div class="detail-cell"><div class="lab">回调风险</div><div class="val" id="dPull">--</div></div>
+      <div class="detail-cell"><div class="lab">所属板块</div><div class="val" id="dSec">--</div></div>
+      <div class="detail-cell"><div class="lab">三个月趋势</div><div class="val" id="dM3">--</div></div>
+      <div class="detail-cell"><div class="lab">买入建议</div><div class="val" id="dBuy">--</div></div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-fav" id="dFavBtn">⭐ 加入自选</button>
+      <button class="btn-hold" id="dHoldBtn">💰 记持仓</button>
+    </div>
+  </div>
+</div>
+
+
+</div>
+
+
+
+<div class="menu-overlay" id="menuOverlay"></div>
+<div class="fund-menu" id="fundMenu">
+  <div class="menu-item" data-action="chart"><span class="menu-icon">📈</span><span>看走势</span></div>
+  <div class="menu-item" data-action="fav"><span class="menu-icon">⭐</span><span>加自选</span></div>
+  <div class="menu-item" data-action="hold"><span class="menu-icon">💰</span><span>记持仓</span></div>
+  <div class="menu-item" data-action="compare"><span class="menu-icon">🔀</span><span>对比</span></div>
+  <div class="menu-item" data-action="share"><span class="menu-icon">📤</span><span>分享</span></div>
+</div>
+
+
+<script src="src/data.js"></script>
+<script src="src/app.js?v=20261224-speed2"></script>
+<script>
+/* tab 栏横向滚动：鼠标滚轮在 tab 栏上时转为左右滑动（到两端则放行给页面） */
+(function(){
+  var tb=document.getElementById('tabbar');if(!tb)return;
+  tb.addEventListener('wheel',function(e){
+    if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+    if(tb.scrollWidth<=tb.clientWidth)return;
+    var before=tb.scrollLeft;tb.scrollLeft+=e.deltaY;
+    if(tb.scrollLeft!==before)e.preventDefault();
+  },{passive:false});
+})();
+</script>
+</body>
+</html>
