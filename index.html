@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.css?v=20261224-pages">
+<link rel="stylesheet" href="src/style.min.css?v=20261224-pages">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@
     <div class="pull-indicator" id="pullInd"><div class="pi-inner" id="pullIcon">↓</div></div>
 
 <div class="wrap">
-  <!-- ========== 登录页 ========== -->
+  
   <div id="loginView" class="view">
     <div class="login-wrap">
       <div class="login-card glass">
@@ -57,7 +57,7 @@
     </div>
   </div>
 
-  <!-- ========== 主界面 ========== -->
+  
   <div id="mainView" class="view hidden">
     <div class="topbar glass">
       <div class="nav-avatar" id="navAvatar">🚀</div>
@@ -76,7 +76,7 @@
     </div>
     <div class="status" id="status">准备分析…</div>
 
-    <!-- 智能搜索 -->
+    
     <div class="search-wrap">
       <span class="search-ico">🔍</span>
       <input class="search-box" id="searchInput" placeholder="搜基金名称或代码，如 161725 / 白酒 / 医疗" autocomplete="off">
@@ -90,9 +90,25 @@
       <div class="stat glass"><div class="num" style="color:var(--warn)" id="statDown">--</div><div class="lab">大回调预警</div></div>
     </div>
 
+    
+    <div class="card glass rt-card" id="rtCard">
+      <div class="rt-head">
+        <div><div class="rt-title">⚡ 当天实时涨幅 <span class="rt-mode" id="rtMode">○ 收盘净值</span></div>
+        <div class="rt-stamp" id="rtStamp">正在连接实时行情…</div></div>
+        <button class="rt-ref" id="rtRefresh" title="立即刷新">↻</button>
+      </div>
+      <div class="rt-tabs">
+        <button class="rt-tab active" data-rtfocus="all">全市场涨幅榜</button>
+        <button class="rt-tab" data-rtfocus="fav">⭐ 自选</button>
+        <button class="rt-tab" data-rtfocus="hold">💰 持仓</button>
+      </div>
+      <div class="rt-list" id="rtList"><div class="rt-empty">正在拉取当天实时涨幅…</div></div>
+      <div class="rt-foot">盘中每 15 秒自动刷新 · 收盘后显示最新净值涨幅 · 点任意基金看详情</div>
+    </div>
 
 
-    <!-- 市场情绪 -->
+
+    
     <div class="card glass" id="emoCard">
       <div class="emo-header">
         <div>
@@ -108,7 +124,7 @@
       <div class="emo-labels"><span>恐慌</span><span>悲观</span><span>中性</span><span>贪婪</span><span>狂热</span></div>
       <div id="backtestStats" style="font-size:11px;color:var(--mut);margin-top:6px;text-align:center"></div>
     </div>
-    <!-- 全站导航 -->
+    
     <div class="tabbar glass" id="sitenav">
       <a class="tab active" href="index.html"><span class="tab-ico">🧭</span><span class="tab-txt">投资建议</span></a>
       <a class="tab" href="outlook.html"><span class="tab-ico">🔮</span><span class="tab-txt">展望推荐</span></a>
@@ -139,7 +155,7 @@
     </div>
   </div>
 
-<!-- 设备管理面板 -->
+
 <div id="devicesPanel" class="modal hidden">
   <div class="modal-box glass" style="max-width:520px">
     <div class="modal-head">
@@ -166,7 +182,7 @@
   </div>
 </div>
 
-<!-- 走势图弹层 -->
+
 <div id="chartModal" class="modal hidden">
   <div class="modal-box glass">
     <div class="modal-head"><h3 id="chartTitle">净值走势</h3><span id="chartClose" class="modal-close">✕</span></div>
@@ -175,7 +191,7 @@
     <div class="chart-legend">近21个交易日 · 前复权收盘价</div>
   </div>
 </div>
-<!-- 持仓输入弹层 -->
+
 <div id="holdModal" class="modal hidden">
   <div class="modal-box glass">
     <div class="modal-head"><h3>记一笔持仓</h3><span id="holdClose" class="modal-close">✕</span></div>
@@ -189,7 +205,7 @@
 </div>
 
 
-<!-- 埋点统计面板（开发者用） -->
+
 <div id="analyticsPanel" class="modal hidden">
   <div class="modal-box glass" style="max-width:400px">
     <div class="modal-head"><span class="modal-close" onclick="S('analyticsPanel').classList.add('hidden')">✕</span></div>
@@ -200,7 +216,7 @@
     <button onclick="clearAnalytics()" style="margin-top:14px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer">清除记录</button>
   </div>
 </div>
-<!-- 基金详情弹层 -->
+
 <div id="detailModal" class="modal hidden">
   <div class="modal-box detail-box glass">
     <div class="modal-head"><span class="modal-close" id="detailClose">✕</span></div>
@@ -245,7 +261,7 @@
 </div>
 
 
-<!-- 长按快捷菜单 -->
+
 <div class="menu-overlay" id="menuOverlay"></div>
 <div class="fund-menu" id="fundMenu">
   <div class="menu-item" data-action="chart"><span class="menu-icon">📈</span><span>看走势</span></div>
@@ -257,7 +273,8 @@
 
 
 <script src="src/data.js"></script>
-<script src="src/app.js?v=20261225-speed4"></script>
+<script src="src/app.js?v=20261225-speed5"></script>
+<script src="src/realtime.js?v=20261225-rt1"></script>
 <script>
 /* tab 栏横向滚动：鼠标滚轮在 tab 栏上时转为左右滑动（到两端则放行给页面） */
 (function(){
