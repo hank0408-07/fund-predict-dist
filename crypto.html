@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>XHQ | 虚拟货币预测</title>
+<link rel="stylesheet" href="src/style.min.css?v=20261223-crypto2">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05070f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HANK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="src/pro.min.css?v=20261224-pro">
+<script defer src="src/pro.js?v=20261224-pro"></script>
+<script defer src="src/guard.js?v=20261224-g1"></script>
+</head>
+<body>
+<script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
+<script>/*SW_CLEAN_V1*/(function(){try{if(/transcribe\.html$/.test(location.pathname))return;if(!navigator.serviceWorker)return;if(sessionStorage.getItem("sw_clean_v1"))return;if(navigator.serviceWorker.controller&&window.crossOriginIsolated===true){sessionStorage.setItem("sw_clean_v1","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()}).catch(function(){});}}catch(e){}})();</script>
+
+
+<div class="gate" id="crGate">
+  <div class="gate-box glass" id="crGateBox">
+    <div class="gate-lock">🔒</div>
+    <h1>虚拟货币 · 预测分析</h1>
+    <p class="gate-sub">独立分析页面，请输入访问密码后进入</p>
+    <form id="crGateForm" autocomplete="off">
+      <input type="password" id="crGateInput" class="gate-input" placeholder="请输入密码" autocomplete="off" maxlength="32">
+      <div class="gate-err" id="crGateErr"></div>
+      <button type="submit" class="primary-btn gate-btn">进入分析页</button>
+    </form>
+    <a class="gate-back" href="index.html">← 返回基金首页</a>
+  </div>
+</div>
+
+
+<div class="cr-page hidden" id="panel-crypto">
+  <div class="cr-wrap">
+    <div class="cr-topbar">
+      <a class="cr-back" href="index.html">← 基金首页</a>
+      <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
+      <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
+      <span class="cr-top-badge">研究参考</span>
+    </div>
+
+    <div class="card glass">
+      <div class="desc">数据来自 Binance 公共行情接口（备用 Gate.io），取 20 个主流币种最近 120 天日线，用<b>趋势 × 动量 × MACD / RSI / KDJ / BOLL × 量能</b>规则模型现算未来 7 日看涨概率与回调风险，每 90 秒自动刷新。纯前端计算，仅供参考，不构成投资建议。</div>
+      <div class="cr-toolbar">
+        <div class="cr-status" id="crStatus"><span class="cr-dot cr-dot-load"></span>进入页面后自动拉取行情…</div>
+        <button class="ghost-btn cr-refresh" id="crRefresh">刷新</button>
+      </div>
+      <div class="cr-stats">
+        <div class="cr-stat"><b id="crUp" style="color:var(--hot)">--</b><span>看涨信号</span></div>
+        <div class="cr-stat"><b id="crDown" style="color:var(--cool)">--</b><span>看跌信号</span></div>
+        <div class="cr-stat"><b id="crWarn" style="color:var(--warn)">--</b><span>大回调预警</span></div>
+        <div class="cr-stat"><b id="crAvg" class="grad">--</b><span>平均看涨概率</span></div>
+      </div>
+      <div class="cr-emo">
+        <div class="cr-emo-top"><span>币圈市场情绪</span><b id="crEmoVal">--</b></div>
+        <div class="cr-emo-bar"><div class="cr-emo-fill" id="crEmoFill"></div></div>
+        <div class="cr-emo-labs"><span>极度恐慌</span><span>恐慌</span><span>中性</span><span>贪婪</span><span>极度贪婪</span></div>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <h3 class="cr-h3">📊 币种预测排行 <span class="cr-h3-sub">点任意一行看 K 线与技术面详情</span></h3>
+      <div class="cr-chips" id="crSort">
+        <span class="cr-chip active" data-sort="prob">按看涨概率</span>
+        <span class="cr-chip" data-sort="chg24">按24h涨跌</span>
+        <span class="cr-chip" data-sort="chg7">按7日涨跌</span>
+        <span class="cr-chip" data-sort="risk">按回调风险</span>
+      </div>
+      <div id="crList"><div class="load"><div class="spin"></div>正在等待加载行情…</div></div>
+    </div>
+
+    <div class="card glass">
+      <h3 class="cr-h3">💡 今日模型结论</h3>
+      <div id="crAdvice"><div class="load" style="padding:10px">加载行情后自动生成…</div></div>
+    </div>
+
+    <div class="foot">
+      虚拟货币数据：Binance / Gate.io 公共行情 · 模型：趋势 × 动量 × 技术指标 × 量能<br>
+      仅供研究参考，不构成投资建议 · 加密货币波动极大，投资需谨慎
+    </div>
+  </div>
+</div>
+
+
+<div id="crModal" class="modal hidden">
+  <div class="modal-box glass cr-modal-box">
+    <div class="modal-head"><h3 id="crModalTitle">--</h3><span class="modal-close" id="crModalClose">✕</span></div>
+    <div class="cr-mhead">
+      <div>
+        <div class="cr-mprice" id="crMPrice">--</div>
+        <div class="cr-mchg" id="crMChg">--</div>
+      </div>
+      <div class="cr-mprob">
+        <div id="crMProb">--</div>
+        <div class="cr-mprob-lab">未来 7 日看涨概率</div>
+      </div>
+    </div>
+    <canvas id="crChart" width="680" height="290" class="chart-canvas cr-chart"></canvas>
+    <div class="cr-mlegend"><span><i style="background:#f0b429"></i>MA20</span><span><i style="background:#7c93ff"></i>MA60</span><span><i style="background:#ff5e7e"></i>涨</span><span><i style="background:#4dd4ac"></i>跌</span><span>近 70 日 · 日线</span></div>
+    <div class="cr-mgrid" id="crMGrid"></div>
+    <div class="cr-madvice" id="crMAdvice"></div>
+    <div class="cr-mfoot">模型：趋势 × 动量 × MACD / RSI / KDJ / BOLL × 量能，纯前端规则打分，仅供研究参考，不构成投资建议。</div>
+  </div>
+</div>
+
+<script src="src/crypto.js?v=20261224-crypto4"></script>
+<script>
+(function(){
+  var KEY='CRYPTO_UNLOCK_V1';
+  var form=document.getElementById('crGateForm'),
+      input=document.getElementById('crGateInput'),
+      err=document.getElementById('crGateErr'),
+      box=document.getElementById('crGateBox'),
+      gate=document.getElementById('crGate'),
+      page=document.getElementById('panel-crypto'),
+      lockBtn=document.getElementById('crLockBtn');
+  function unlock(){
+    gate.classList.add('hidden');
+    page.classList.remove('hidden');
+    window.dispatchEvent(new Event('crypto:unlock'));
+  }
+  // 本机已输入过正确密码 → 直接进入，不再显示密码门
+  var remembered=false;
+  try{ remembered=!!localStorage.getItem(KEY); }catch(e){}
+  if(remembered){ unlock(); }
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(input.value.trim()==='070408'){
+      try{ localStorage.setItem(KEY,'1'); }catch(e){}
+      unlock();
+    }else{
+      err.textContent='密码错误';
+      input.value='';
+      input.focus();
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+    }
+  });
+  if(lockBtn){
+    lockBtn.addEventListener('click',function(){
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      location.reload();
+    });
+  }
+})();
+</script>
+</body>
+</html>
