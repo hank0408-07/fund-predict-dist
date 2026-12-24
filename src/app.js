@@ -2379,7 +2379,7 @@ function recordFlowForecasts(secs){
     const id=base+'|'+day;if(has.has(id))return;
     const rank=flowRank(secs,day);
     const top=rank.slice(0,3).map(r=>r.s.name);
-    const avoid=rank.filter(r=>((Number(r.s.medChg)>=7)||r.s.bv==='先别买')&&!top.some(t=>t.s.name===r.s.name)).slice(-3).map(r=>r.s.name);
+    const avoid=rank.filter(r=>((Number(r.s.medChg)>=7)||r.s.bv==='先别买')&&!top.includes(r.s.name)).slice(-3).map(r=>r.s.name);
     f.items.push({id,base,day,target:flowAddDays(base,day),top,avoid,made:Date.now(),
       snap:secs.map(s=>({name:s.name,sc:Math.round((Number(s.sc)||0)*10)/10,medC5:Math.round((Number(s.medC5)||0)*100)/100,medChg:Math.round((Number(s.medChg)||0)*100)/100,breadth:Math.round((Number(s.breadth)||0)*1000)/1000}))});
   });
