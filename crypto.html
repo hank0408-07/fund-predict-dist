@@ -1,14 +1,14 @@
 ﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
 <meta http-equiv="X-Frame-Options" content="DENY">
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>XHQ | 虚拟货币预测</title>
-<link rel="stylesheet" href="src/style.min.css?v=20261223-crypto2">
+<link rel="stylesheet" href="src/style.css?v=20261223-crypto2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="HANK">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="src/pro.min.css?v=20261224-pro">
+<link rel="stylesheet" href="src/pro.css?v=20261224-pro">
 <script defer src="src/pro.js?v=20261224-pro"></script>
 <script defer src="src/guard.js?v=20261224-g1"></script>
 </head>
@@ -24,7 +24,7 @@
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
 <script>/*SW_CLEAN_V1*/(function(){try{if(/transcribe\.html$/.test(location.pathname))return;if(!navigator.serviceWorker)return;if(sessionStorage.getItem("sw_clean_v1"))return;if(navigator.serviceWorker.controller&&window.crossOriginIsolated===true){sessionStorage.setItem("sw_clean_v1","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()}).catch(function(){});}}catch(e){}})();</script>
 
-
+<!-- 密码访问门 -->
 <div class="gate" id="crGate">
   <div class="gate-box glass" id="crGateBox">
     <div class="gate-lock">🔒</div>
@@ -39,7 +39,7 @@
   </div>
 </div>
 
-
+<!-- 分析页主体（密码正确后显示） -->
 <div class="cr-page hidden" id="panel-crypto">
   <div class="cr-wrap">
     <div class="cr-topbar">
@@ -91,7 +91,7 @@
   </div>
 </div>
 
-
+<!-- 虚拟货币详情弹层 -->
 <div id="crModal" class="modal hidden">
   <div class="modal-box glass cr-modal-box">
     <div class="modal-head"><h3 id="crModalTitle">--</h3><span class="modal-close" id="crModalClose">✕</span></div>
@@ -113,7 +113,7 @@
   </div>
 </div>
 
-<script src="src/crypto.js?v=20261224-crypto4"></script>
+<script src="src/crypto.js?v=20261224-crypto5"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V1';
