@@ -66,6 +66,13 @@
       <button class="ghost-btn" id="logoutBtn">退出登录</button>
     </div>
 
+    <!-- 养基宝式搜索入口 banner -->
+    <button class="search-banner glass" id="searchBanner" type="button">
+      <span class="sb-ico">🔍</span>
+      <span class="sb-txt">搜索基金名称 / 代码，如 161725 · 白酒 · 医疗</span>
+      <span class="sb-hot">🔥 热门</span>
+    </button>
+
     <div class="hero">
       <h1 class="grad xhq-title">XHQ</h1>
       <div class="sub">AI 动量模型 · 每日净值分析 <span id="fundTotal">--</span> 只主流基金</div>
@@ -138,6 +145,25 @@
     <a class="tab" href="https://cozy-eclair-9f21df.netlify.app/"><span class="tab-ico">📚</span><span class="tab-txt">一键学习</span></a>
     <a class="tab" href="dsh-lab.html"><span class="tab-ico">⚡</span><span class="tab-txt">DSH能力</span></a>
     <a class="tab" href="app.html"><span class="tab-ico">📲</span><span class="tab-txt">下载App</span></a>
+</div>
+
+<!-- 养基宝式全屏搜索弹层 -->
+<div id="searchModal" class="modal hidden search-modal">
+  <div class="sm-box">
+    <div class="sm-top">
+      <div class="sm-field">
+        <span class="sm-ico">🔍</span>
+        <input id="smInput" class="sm-input" placeholder="输入基金名称或 6 位代码" autocomplete="off">
+        <span class="sm-clear" id="smClear">✕</span>
+      </div>
+      <span class="sm-cancel" id="smCancel">取消</span>
+    </div>
+    <div class="sm-hot" id="smHot">
+      <div class="sm-sec">🔥 热门基金</div>
+      <div class="sm-chips" id="smChips"></div>
+    </div>
+    <div class="sm-results" id="smResults"></div>
+  </div>
 </div>
 
 <div class="tab-panel" id="panel-advice">
@@ -276,6 +302,7 @@
 <script src="src/flowdata.js?v=20261225-f1"></script>
 <script src="src/app.js?v=20261225-speed6"></script>
 <script src="src/realtime.js?v=20261225-rt1"></script>
+<script src="src/search.js?v=20261225-s1"></script>
 <script>
 /* tab 栏横向滚动：鼠标滚轮在 tab 栏上时转为左右滑动（到两端则放行给页面） */
 (function(){
