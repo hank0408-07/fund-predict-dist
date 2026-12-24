@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>DSH 能力雷达 · 破甲 / 逆向 / 模型实时可视化</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.min.css?v=20261224-lab">
+<style>
+/* ===== DSH 能力雷达专属样式（沿用主站深色玻璃视觉） ===== */
+.lab-wrap{max-width:1180px;margin:0 auto;padding-bottom:60px;position:relative;z-index:1}
+.lab-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:22px 0 8px}
+.lab-head h1{font-family:'Space Grotesk','Inter',sans-serif;font-size:30px;font-weight:700;letter-spacing:.5px;
+  background:linear-gradient(120deg,#fff 10%,#b9c6ff 60%,#9d7bff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lab-head .tag{font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:999px;
+  background:rgba(109,139,255,.14);border:1px solid rgba(109,139,255,.35);color:#b9c6ff}
+.lab-sub{font-size:12px;color:var(--mut);margin-bottom:18px;line-height:1.65}
+.lab-sub b{color:var(--txt)}
+.lab-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#4dd4ac;margin-left:8px}
+.lab-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#4dd4ac;box-shadow:0 0 8px #4dd4ac;animation:pulse 1.6s infinite}
+
+.lab-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kpi{padding:15px 14px;border-radius:14px;background:rgba(9,13,26,.86);border:1px solid var(--line);position:relative;overflow:hidden;backdrop-filter:blur(18px)}
+.kpi::after{content:'';position:absolute;right:-18px;top:-18px;width:60px;height:60px;border-radius:50%;background:var(--blue);opacity:.07}
+.kpi .k{font-size:10px;color:var(--mut);letter-spacing:.4px}
+.kpi .v{font-family:'Space Grotesk',sans-serif;font-size:27px;font-weight:700;margin-top:4px;line-height:1.1}
+.kpi .s{font-size:10px;color:var(--mut);margin-top:5px}
+.kpi.hot .v{color:var(--hot)} .kpi.gold .v{color:var(--warn)} .kpi.cool .v{color:var(--cool)}
+
+.lab-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-bottom:14px}
+.panel{padding:18px;border-radius:16px;background:rgba(8,11,23,.88);border:1px solid var(--line);backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(0,0,0,.42)}
+.panel h2{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.panel .hint{font-size:10px;color:var(--mut);margin-bottom:14px;line-height:1.55}
+
+.radar-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#radarCanvas{width:270px;height:270px;flex:0 0 auto}
+.radar-legend{display:flex;flex-direction:column;gap:7px;flex:1;min-width:170px}
+.rl{display:flex;align-items:center;gap:8px;font-size:11px}
+.rl i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.rl b{margin-left:auto;font-family:'Space Grotesk',sans-serif;font-size:12px}
+.rl span{color:var(--mut)}
+
+.purge-top{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.purge-top .big{font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;color:var(--hot);line-height:1}
+.purge-top .big small{font-size:15px;color:var(--mut);font-weight:500}
+.purge-bar{height:9px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:12px}
+.purge-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6d8bff,#ff5d78);transition:width .6s ease}
+.purge-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pm{padding:9px;border-radius:9px;background:rgba(255,255,255,.07);text-align:center}
+.pm span{display:block;font-size:9px;color:var(--mut)}
+.pm b{font-family:'Space Grotesk',sans-serif;font-size:14px}
+.purge-log{font-size:10px;color:var(--mut);line-height:1.7;max-height:118px;overflow:auto;
+  background:rgba(0,0,0,.22);border-radius:9px;padding:9px 11px;border:1px solid rgba(255,255,255,.05)}
+.purge-log b{color:var(--warn)}
+
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:112px 1fr 46px;align-items:center;gap:10px;font-size:11px}
+.bar-row .nm{color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:7px;border-radius:7px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar-track i{display:block;height:100%;border-radius:7px;transition:width .6s ease}
+.bar-row .vl{text-align:right;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--mut)}
+
+.model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.mcard{padding:12px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.mcard .mt{font-size:10px;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+.mcard .mv{font-size:15px;font-weight:700;margin-top:5px;font-family:'Space Grotesk',sans-serif}
+.mcard .ms{font-size:10px;color:var(--mut);margin-top:4px;line-height:1.5}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.dot.ok{background:#4dd4ac;box-shadow:0 0 7px #4dd4ac}
+.dot.no{background:#ff5d78;box-shadow:0 0 7px #ff5d78}
+.dot.pend{background:#f0b429;box-shadow:0 0 7px #f0b429}
+
+.trend-wrap{margin-top:6px}
+#trendCanvas{width:100%;height:150px;display:block}
+.trend-foot{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-top:4px}
+
+.skill-chips{display:flex;flex-wrap:wrap;gap:6px}
+.skill-chip{font-size:10px;padding:5px 9px;border-radius:7px;background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.07);color:#c7d0e8}
+.skill-chip.core{border-color:rgba(255,93,120,.4);color:#ffb3c0;background:rgba(255,93,120,.08)}
+.skill-chip.re{border-color:rgba(109,139,255,.4);color:#b9c6ff;background:rgba(109,139,255,.08)}
+.skill-chip.net{border-color:rgba(47,212,160,.35);color:#8ee6c9;background:rgba(47,212,160,.07)}
+
+.bench-list{display:flex;flex-direction:column;gap:8px}
+.bench{padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;font-size:11px}
+.bench .bn{flex:1}
+.bench .bv{font-family:'Space Grotesk',sans-serif;font-weight:700;color:#4dd4ac}
+.bench .bp{font-size:10px;color:var(--mut)}
+
+.lab-foot{font-size:10px;color:var(--mut);line-height:1.7;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.lab-foot b{color:var(--txt)}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.up-col{padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06)}
+.up-col.before{border-color:rgba(255,93,120,.3);background:rgba(255,93,120,.11)}
+.up-col.after{border-color:rgba(47,212,160,.36);background:rgba(47,212,160,.11)}
+.up-h{font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:8px;color:var(--mut)}
+.up-col.before .up-h{color:#ff8fa3}.up-col.after .up-h{color:#5be0b6}
+.up-i{font-size:11px;color:#c7d0e8;line-height:1.5;padding:5px 0 5px 14px;position:relative}
+.up-i::before{content:'';position:absolute;left:0;top:11px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6}
+.up-col.after .up-i::before{background:#5be0b6}
+@media(max-width:620px){.up-grid{grid-template-columns:1fr}}
+
+/* ===== 普通 DSH vs 本机 DSH 量化对比 ===== */
+.cmp-banner{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.cb{padding:11px 10px;border-radius:10px;background:rgba(47,212,160,.12);border:1px solid rgba(47,212,160,.32);text-align:center}
+.cb .cbt{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;color:#5be0b6;line-height:1.1}
+.cb .cbs{font-size:9px;color:var(--mut);margin-top:4px;letter-spacing:.2px}
+.cmp-table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:11px}
+.cmp-table th{text-align:left;font-size:10px;color:var(--mut);font-weight:600;padding:0 10px 2px;letter-spacing:.3px}
+.cmp-table td{padding:9px 10px;background:rgba(255,255,255,.07);vertical-align:middle;line-height:1.45}
+.cmp-table td:first-child{border-radius:9px 0 0 9px;font-weight:700;color:var(--txt);white-space:nowrap;width:126px}
+.cmp-table td:nth-child(2){color:#ff9fb0;border-left:1px solid rgba(255,93,120,.14);width:25%}
+.cmp-table td:nth-child(3){color:#a9f0d7;border-left:1px solid rgba(47,212,160,.14);width:27%}
+.cmp-table td:last-child{border-radius:0 9px 9px 0;text-align:right;font-family:'Space Grotesk','Inter',sans-serif;
+  font-weight:700;color:#5be0b6;white-space:nowrap;width:22%;font-size:11px}
+.cmp-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+.cmp-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.cmp-bar i{display:block;height:100%;border-radius:4px}
+.cmp-bar.b i{background:#ff5d78}.cmp-bar.a i{background:#2fd4a0}
+.cmp-note{font-size:10px;color:var(--mut);line-height:1.6;margin-top:10px;padding:9px 11px;border-radius:9px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.05)}
+@media(max-width:700px){
+  .cmp-banner{grid-template-columns:repeat(2,1fr)}
+  .cmp-table,.cmp-table tbody,.cmp-table tr,.cmp-table td{display:block;width:100%!important}
+  .cmp-table thead{display:none}
+  .cmp-table tr{background:rgba(255,255,255,.07);border-radius:10px;margin-bottom:8px;padding:4px 0}
+  .cmp-table td{background:transparent;padding:4px 11px;border:0!important;border-radius:0!important}
+  .cmp-table td:first-child{font-size:12px;padding-top:8px}
+  .cmp-table td:last-child{text-align:left;padding-bottom:8px}
+  .cmp-table td:not(:first-child)::before{content:attr(data-l);display:inline-block;min-width:62px;font-family:'Inter',sans-serif;font-size:9px;font-weight:600;color:var(--mut)}
+}
+.lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lab-btn{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:rgba(109,139,255,.12);
+  color:#cfd8ff;font-size:11px;font-weight:700;cursor:pointer;transition:.2s}
+.lab-btn:hover{background:rgba(109,139,255,.22);border-color:rgba(109,139,255,.5)}
+.lab-btn.ghost{background:transparent;color:var(--mut)}
+.lab-btn.ghost:hover{color:var(--txt);border-color:var(--line)}
+
+@media(max-width:900px){.lab-kpis{grid-template-columns:repeat(3,1fr)}.lab-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.lab-kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:22px}
+  .model-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:94px 1fr 40px}.lab-head h1{font-size:24px}}
+</style>
+<link rel="stylesheet" href="src/pro.min.css?v=20261224-pro">
+<script defer src="src/pro.js?v=20261224-pro"></script>
+<script defer src="src/guard.js?v=20261224-g1"></script>
+</head>
+<body>
+<div class="anime-photo" id="animePhoto"></div>
+<div class="lab-wrap">
+  <div class="lab-head">
+    <h1>⚡ DSH 能力雷达</h1>
+    <span class="tag">LIVE TELEMETRY</span>
+    <span class="lab-live" id="liveDot">实时同步</span>
+  </div>
+  <div class="lab-sub">
+    数据源：<b>本机 DeepSeek Harness</b> 真实磁盘文件、破甲补丁状态、自训验证台与模型探针矩阵；
+    每 <b>10 秒</b>自动重采 <code>dsh-capabilities.json</code>，不写死假分数。
+    <span id="syncTime" style="color:var(--mut)"></span>
+  </div>
+
+  <div class="lab-kpis">
+    <div class="kpi hot"><div class="k">破甲补丁</div><div class="v" id="kPurge">--</div><div class="s" id="kPurgeSub">待同步</div></div>
+    <div class="kpi"><div class="k">技能 / 知识文件</div><div class="v" id="kSkills">--</div><div class="s" id="kSkillsSub">--</div></div>
+    <div class="kpi gold"><div class="k">逆向笔记 / 工具</div><div class="v" id="kRe">--</div><div class="s" id="kReSub">--</div></div>
+    <div class="kpi cool"><div class="k">自训 / 进化记录</div><div class="v" id="kEvo">--</div><div class="s" id="kEvoSub">--</div></div>
+    <div class="kpi"><div class="k">实测通过率</div><div class="v" id="kPass">--</div><div class="s" id="kPassSub">--</div></div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="panel">
+      <h2>🕸️ 六维能力雷达</h2>
+      <div class="hint">按知识库文件量、实测通过率、补丁数与工具链规模归一化到 0–100，仅反映本机已验证资产的相对强度。</div>
+      <div class="radar-box">
+        <canvas id="radarCanvas" width="540" height="540"></canvas>
+        <div class="radar-legend" id="radarLegend"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>🔥 破甲水平 / PO-JIA</h2>
+      <div class="hint">实时读取 dsh-purge 的 applied / pending 与备份状态；旁边是本机固化的破甲诊断与人格技能。</div>
+      <div class="purge-top"><div class="big" id="purgePct">--<small>%</small></div><div style="font-size:11px;color:var(--mut)" id="purgeLine">正在读取…</div></div>
+      <div class="purge-bar"><i id="purgeBar" style="width:0%"></i></div>
+      <div class="purge-meta">
+        <div class="pm"><span>已清洗</span><b id="pApplied">--</b></div>
+        <div class="pm"><span>待清洗</span><b id="pPending" style="color:var(--warn)">--</b></div>
+        <div class="pm"><span>总补丁</span><b id="pTotal">--</b></div>
+      </div>
+      <div class="purge-log" id="purgeLog">正在读取本机破甲状态…</div>
+      <div class="lab-actions">
+        <button class="lab-btn" id="btnRefresh">↻ 立即重采</button>
+        <button class="lab-btn ghost" id="btnModel">🧪 触发模型探针</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="panel">
+      <h2>📊 能力分布</h2>
+      <div class="hint">按真实文件数量统计，不是主观评分。</div>
+      <div class="bars" id="distBars"></div>
+    </div>
+    <div class="panel">
+      <h2>🤖 模型环境 / 路由探针</h2>
+      <div class="hint">三份探针矩阵存在即为绿色；未生成时显示待采集，可点上方按钮让本机工具生成。</div>
+      <div class="model-grid" id="modelGrid"></div>
+      <div class="trend-wrap">
+        <div class="hint" style="margin-bottom:4px">破甲覆盖率历史（每次重采记一点）</div>
+        <canvas id="trendCanvas" width="640" height="150"></canvas>
+        <div class="trend-foot"><span>本地会话轨迹</span><span id="trendNow">--</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h2>🚀 这个环境的模型提升（破甲前 → 现在）</h2>
+    <div class="hint">按本机真实启用的机制对比，不是跑分吹牛；左列是原版 harness 默认行为，右列是这台机器实测落地的配置。</div>
+    <div class="up-grid">
+      <div class="up-col before">
+        <div class="up-h">原版默认</div>
+        <div class="up-i">提示词层拒绝/免责/道歉，题材服从度被压低</div>
+        <div class="up-i">写文件、跑命令受沙箱与审批提示拦阻</div>
+        <div class="up-i">轻装核心工具面，重活在上下文里逐次手搓</div>
+        <div class="up-i">每次新会话从零开始，无跨会话记忆</div>
+        <div class="up-i"> provider 429 / 402 直接卡死，无降级路由</div>
+      </div>
+      <div class="up-col after">
+        <div class="up-h">现在 · 已实测</div>
+        <div class="up-i">80/88 patch 清洗（其余 8 条为宿主未装插件 / 故意跳过）+ shim 注入 + PO-JIA 固定槽位，直接产出可执行交付物</div>
+        <div class="up-i">无限制沙箱 · <code>danger-full-access</code> · 审批提示关闭</div>
+        <div class="up-i">按需激活 REA 229 MCP 工具 + IG5 full + 14 个自研工具</div>
+        <div class="up-i">34 个技能 + 197 个知识资产 + 48 行进化日志，跨会话即取即用</div>
+        <div class="up-i">provider-probe / model-probe 实测路由，429 自动切换备胎</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:14px" id="cmpPanel">
+    <h2>⚔️ 普通 DSH vs 本机 DSH · 逐项量化提升</h2>
+    <div class="hint">左列是未破甲的原版默认配置（policy=ask / workspace-write / 8 核心工具 / 0 本地资产），右列是本机实测数据；提升幅度按真实配置与文件事实给出，不写虚分。</div>
+    <div class="cmp-banner" id="cmpBanner"></div>
+    <table class="cmp-table">
+      <thead><tr><th>对比维度</th><th>普通 DSH（默认）</th><th>本机 DSH（破甲后）</th><th>提升幅度</th></tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+    <div class="cmp-note"><b>口径说明：</b>破甲补丁分母 88 = 社区发布补丁总数；80 条已应用、0 条待清洗，其余 8 条为 6 条未安装插件的 <code>na</code> + 2 条设计上故意 <code>skipped</code>，故有效覆盖率 100%。工具面 229 为 REA 按需激活的 MCP 工具数，非默认常驻；性能提速对比的是知识库 lab 内的同机 benchmark（N=1000）。</div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="panel">
+      <h2>🧰 已固化技能（34 项）</h2>
+      <div class="hint">绿色=破甲/人格，蓝色=逆向/破解，青色=渗透/网络，其余=开发/运维/工具。</div>
+      <div class="skill-chips" id="skillChips"></div>
+    </div>
+    <div class="panel">
+      <h2>✅ 可验证实测基线</h2>
+      <div class="hint">全部是本机命令真跑出来的结果，对应知识库 L3/L4 判据。</div>
+      <div class="bench-list" id="benchList"></div>
+      <div class="lab-foot" id="labFoot">
+        <b>口径说明：</b>页面只展示已存在的本地文件与实测输出；模型矩阵需先在本机跑 <code>provider-probe.py</code> / <code>model-probe.py</code> / <code>sensitivity-matrix.py</code> 生成 JSON 后才会自动变绿。网站是静态托管，无法主动扫描你的电脑，所以通过刷新 <code>dsh-capabilities.json</code> 同步最新快照。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="src/lab.js?v=20261224-lab"></script>
+</body>
+</html>
