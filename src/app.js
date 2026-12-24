@@ -2346,7 +2346,7 @@ function flowRank(secs,day){
   const W=flowW(day);
   return (secs||[]).map(s=>({s,v:Math.round(flowScore(s,day,W)*10)/10})).sort((a,b)=>b.v-a.v);
 }
-function flowFullDate(x){let d=x&&x.navDate?String(x.navDate):'';if(!d)return '';if(/^d{4}-d{2}-d{2}$/.test(d))return d;if(/^d{2}-d{2}$/.test(d))return new Date().getFullYear()+'-'+d;return '';}
+function flowFullDate(x){let d=x&&x.navDate?String(x.navDate):'';if(!d)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;if(/^\d{2}-\d{2}$/.test(d))return new Date().getFullYear()+'-'+d;return '';}
 function flowAddDays(ds,n){const d=new Date(ds+'T00:00:00');let c=0;while(c<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)c++;}const p=x=>(x<10?'0':'')+x;return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
 function flowActLoad(){try{return JSON.parse(localStorage.getItem(FLOW_ACT_KEY)||'null')||{days:{}}}catch(e){return {days:{}}}}
 function flowActSave(a){const ks=Object.keys(a.days).sort();while(ks.length>60){delete a.days[ks.shift()]}try{localStorage.setItem(FLOW_ACT_KEY,JSON.stringify(a))}catch(e){}}
