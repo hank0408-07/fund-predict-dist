@@ -1,4 +1,4 @@
-/* HANK · PRO LAYER (2026-12-24): 全站统一顶部导航 + 页脚 + 桌面端增强 */
+﻿/* HANK · PRO LAYER (2026-12-24): 全站统一顶部导航 + 页脚 + 桌面端增强 */
 (function () {
   if (window.__HANK_PRO__) return;
   window.__HANK_PRO__ = true;
@@ -60,6 +60,28 @@
       body.appendChild(foot);
 
       body.classList.add('pro');
+
+      /* 养基宝式固定底部 Tab 栏（手机端）：点击切页，active 高亮当前页 */
+      try {
+        var isCur = function (h) {
+          var f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+          if (f === '' || f === 'fund-predict') f = 'index.html';
+          return h.toLowerCase().split('?')[0] === f;
+        };
+        var tabs = [
+          ['index.html', '🧭', '首页'],
+          ['rank.html', '📈', '榜单'],
+          ['outlook.html', '🔮', '展望'],
+          ['my.html', '⭐', '自选'],
+          ['crypto.html', '🪙', '币圈']
+        ];
+        var bar = document.createElement('nav');
+        bar.className = 'bottom-tab';
+        bar.innerHTML = tabs.map(function (t) {
+          return '<a href="' + t[0] + '"' + (isCur(t[0]) ? ' class="on"' : '') + '><span class="bt-ico">' + t[1] + '</span><span class="bt-txt">' + t[2] + '</span></a>';
+        }).join('');
+        document.body.appendChild(bar);
+      } catch (e) {}
       var mb = document.getElementById('proMenuBtn'), mn = document.getElementById('proMnav');
       if (mb && mn) {
         mb.addEventListener('click', function () { mn.classList.toggle('open'); });
