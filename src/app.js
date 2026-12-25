@@ -1862,7 +1862,10 @@ async function refreshEstimatesOnly(silent){
     S('status').innerHTML='<span style="color:#4dd4ac">⚡ 盘中实时估值 '+((latest||'').slice(11,16)||'')+' · 全部 '+nAll+' 只（官方 '+(nAll-nPx)+' · 板块估算 '+nPx+'）· 每20秒自动刷新</span>';
   }else if(!estActiveNow()){
     const nNav=ALL_DATA.filter(isTodayNav).length;
-    S('status').innerHTML='<span style="color:#4dd4ac">✓ 已收盘 · 当日净值 '+nNav+'/'+ALL_DATA.length+' 只 · 净值日 '+esc(dayLabel())+' · 已暂停盘中估算 · '+new Date().toLocaleTimeString('zh-CN')+'</span>';
+    const latestNav=dayLabel();
+    const todayNav=todayStr2().slice(5);
+    const navWord=(nNav>0?'当日净值':'最新净值日 '+esc(latestNav)+' 净值')+' '+nNav+'/'+ALL_DATA.length+' 只';
+    S('status').innerHTML='<span style="color:#4dd4ac">✓ 已收盘 · '+navWord+(nNav?'':'（'+todayNav+' 净值待公布）')+' · 已暂停盘中估算 · '+new Date().toLocaleTimeString('zh-CN')+'</span>';
   }
 }
 async function go(force){
@@ -1968,7 +1971,7 @@ async function fetchLive(showStatus,force){
       const nG=D0.filter(x=>x.gz!=null&&x.gzt).length;const nGx=D0.filter(x=>x.gzp).length;
       const nNav=D0.filter(isTodayNav).length;
       const stMain=!estActiveNow()
-        ?('✓ 已收盘 · 当日净值 '+nNav+'/'+D0.length+' 只 · 净值日 '+esc(dayLabel())+' · 已暂停盘中估算')
+        ?('✓ 已收盘 · '+(nNav?'当日净值 ':'最新净值日 '+esc(dayLabel())+' 净值 ')+nNav+'/'+D0.length+' 只 · 净值日 '+esc(dayLabel())+' · 已暂停盘中估算')
         :('✓ 最新净值 '+(r0.touched||0)+'/'+_base.length+' 只 · 净值日 '+esc(dayLabel())+(nG?(' · ⚡ 盘中估值 '+latestG.slice(11,16)+' · 全部 '+nG+' 只（官方 '+(nG-nGx)+' · 板块估算 '+nGx+'）'):''));
       S('status').innerHTML='<span style="color:#4dd4ac">'+stMain+' · '+new Date().toLocaleTimeString('zh-CN')+'</span>';
       paintNavDate();
