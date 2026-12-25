@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.css?v=20261224-pages">
+<link rel="stylesheet" href="src/style.min.css?v=20261225-fold1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@
     <div class="pull-indicator" id="pullInd"><div class="pi-inner" id="pullIcon">↓</div></div>
 
 <div class="wrap">
-  <!-- ========== 登录页 ========== -->
+  
   <div id="loginView" class="view">
     <div class="login-wrap">
       <div class="login-card glass">
@@ -57,7 +57,7 @@
     </div>
   </div>
 
-  <!-- ========== 主界面 ========== -->
+  
   <div id="mainView" class="view hidden">
     <div class="topbar glass">
       <div class="nav-avatar" id="navAvatar">🚀</div>
@@ -76,7 +76,7 @@
     </div>
     <div class="status" id="status">准备分析…</div>
 
-    <!-- 全站导航 -->
+    
     <div class="tabbar glass" id="sitenav">
       <a class="tab" href="ai.html"><span class="tab-ico">🤖</span><span class="tab-txt">AI额度</span></a>
     <a class="tab" href="weather.html"><span class="tab-ico">🌦️</span><span class="tab-txt">天气</span></a>
@@ -84,6 +84,11 @@
     <a class="tab" href="https://cozy-eclair-9f21df.netlify.app/"><span class="tab-ico">📚</span><span class="tab-txt">一键学习</span></a>
     <a class="tab" href="app.html"><span class="tab-ico">📲</span><span class="tab-txt">下载App</span></a>
 </div>
+
+<div class="card glass" id="secCenter" style="cursor:pointer">
+        <h2>🛡️ 安全中心</h2>
+        <div class="desc">网站安全守护 · 登录防爆破 / CSP 防注入 / 外链白名单 / 登录态防篡改。点这里查看安全评分与实时防护日志。</div>
+      </div>
 
 <div class="tab-panel" id="panel-fav">
       <div class="card glass">
@@ -109,7 +114,7 @@
     </div>
   </div>
 
-<!-- 设备管理面板 -->
+
 <div id="devicesPanel" class="modal hidden">
   <div class="modal-box glass" style="max-width:520px">
     <div class="modal-head">
@@ -136,7 +141,7 @@
   </div>
 </div>
 
-<!-- 走势图弹层 -->
+
 <div id="chartModal" class="modal hidden">
   <div class="modal-box glass">
     <div class="modal-head"><h3 id="chartTitle">净值走势</h3><span id="chartClose" class="modal-close">✕</span></div>
@@ -145,7 +150,7 @@
     <div class="chart-legend">近21个交易日 · 前复权收盘价</div>
   </div>
 </div>
-<!-- 持仓输入弹层 -->
+
 <div id="holdModal" class="modal hidden">
   <div class="modal-box glass">
     <div class="modal-head"><h3>记一笔持仓</h3><span id="holdClose" class="modal-close">✕</span></div>
@@ -159,7 +164,7 @@
 </div>
 
 
-<!-- 埋点统计面板（开发者用） -->
+
 <div id="analyticsPanel" class="modal hidden">
   <div class="modal-box glass" style="max-width:400px">
     <div class="modal-head"><span class="modal-close" onclick="S('analyticsPanel').classList.add('hidden')">✕</span></div>
@@ -170,7 +175,7 @@
     <button onclick="clearAnalytics()" style="margin-top:14px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer">清除记录</button>
   </div>
 </div>
-<!-- 基金详情弹层 -->
+
 <div id="detailModal" class="modal hidden">
   <div class="modal-box detail-box glass">
     <div class="modal-head"><span class="modal-close" id="detailClose">✕</span></div>
@@ -215,7 +220,7 @@
 </div>
 
 
-<!-- 长按快捷菜单 -->
+
 <div class="menu-overlay" id="menuOverlay"></div>
 <div class="fund-menu" id="fundMenu">
   <div class="menu-item" data-action="chart"><span class="menu-icon">📈</span><span>看走势</span></div>
@@ -229,6 +234,13 @@
 <script src="src/data.js"></script>
 <script src="src/flowdata.js?v=20261225-f2"></script>
 <script src="src/app.js?v=20261225-speed7"></script>
+<script>
+/* 安全中心：点卡片打开守护面板 */
+(function(){
+  var sc=document.getElementById('secCenter');if(!sc)return;
+  sc.onclick=function(){var b=document.getElementById('hgBadge');if(b)b.click();};
+})();
+</script>
 <script>
 /* tab 栏横向滚动：鼠标滚轮在 tab 栏上时转为左右滑动（到两端则放行给页面） */
 (function(){
