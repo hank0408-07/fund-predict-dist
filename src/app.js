@@ -2094,7 +2094,7 @@ function renderWatch(analyzed){
   // 全板块动态盯盘：用冲刺榜同款评分，所有板块（含白酒/半导体/光伏/券商等）都进来，按能买>分高排
   const list=calcSectorSprint(analyzed,'next');
   const liveOn=(ALL_DATA||[]).some(x=>x.gzt&&estFresh(x.gzt));
-  const chgLab=liveOn?'今日估算':'当日';
+  const chgLab=liveOn?('实时估值 '+todayStr2().slice(5)+' '):('净值 '+(dayLabel()||'--')+' ');
   let h='';
   list.forEach((sm,i)=>{
     const rep=sm.leader||(analyzed.find(x=>x.sec===sm.name)||{});
@@ -2359,7 +2359,7 @@ function renderSecSprint(analyzed,mode){
   const list=calcSectorSprint(analyzed,mode);
   if(!list.length){box.innerHTML='<div class="load" style="color:#8892b8">板块数据还没准备好，点下方刷新一下</div>';return}
   const liveOn=(ALL_DATA||[]).some(x=>x.gzt&&estFresh(x.gzt));
-  const chgLab=liveOn?'今日盘中估算':'净值日';
+  const chgLab=liveOn?('实时估值 '+todayStr2().slice(5)+' '):('净值 '+(dayLabel()||'--')+' ');
   let h='';
   list.forEach((s,i)=>{
     const chance=s.sc>=70?'波动强':s.sc>=60?'偏强':s.sc>=50?'一般':'偏弱';
@@ -2684,11 +2684,14 @@ function renderRank(analyzed,type){
     const fullName=f.full||NICK[f.code]||f.code;
     const rk=i===0?'r1':i===1?'r2':i===2?'r3':'';
     const cls=f.chg>=0?'#ff5e7e':'#4dd4ac';
+    const fTag=chgAsOf(f);
+    const fPx=(fTag.live&&f.gsz!=null&&Number(f.gsz)>0)?Number(f.gsz):Number(f.price);
+    const fPxLab=fTag.live?(fTag.kind==='proxy'?'估算价':'估值'):'净值';
     h+='<div class="item" data-code="'+f.code+'" style="animation-delay:'+(i*30)+'ms"><div class="rank '+rk+'">'+(i+1)+'</div>'+
       '<div class="info"><div class="fname" style="font-size:13px">'+fullName+(f.chg>4?'<span class="badge b-hot">猛涨</span>':'')+'</div>'+
-      '<div class="fdesc">'+f.code+' · 现价 '+Number(f.price).toFixed(3)+' · 下周概率 '+f.prob+'%</div></div>'+
+      '<div class="fdesc">'+f.code+' · '+fPxLab+' '+fPx.toFixed(3)+' · 下周概率 '+f.prob+'%</div></div>'+
       '<div class="probbox"><div class="prob" style="color:'+cls+'">'+(f.chg>=0?'+':'')+f.chg.toFixed(2)+'%</div>'+
-      '<div class="plabel">'+esc(chgAsOf(f).kindLabel)+(isUp?'涨幅':'跌幅')+' · '+esc(chgAsOf(f).date)+'</div></div></div>';
+      '<div class="plabel">'+esc(fTag.kindLabel)+(isUp?'涨幅':'跌幅')+' · '+esc(fTag.date)+'</div></div></div>';
   });
   const el=S(isUp?'upList':'downList');
   el.innerHTML=h||'<div class="fav-empty">今天没有'+(isUp?'上涨':'下跌')+'的基金</div>';
@@ -2703,14 +2706,15 @@ function renderFav(){
   let h='';
   fav.forEach((f,i)=>{
     const now=ALL_DATA.find(x=>x.code===f.code);
-    const price=now?now.price:f.price;
+    const fTag=chgAsOf(now||f);
+    const price=(now&&fTag.live&&now.gsz!=null&&Number(now.gsz)>0)?Number(now.gsz):(now?now.price:f.price);
     const chg=now?now.chg:f.chg;
     const chgCls=chg>0?'color:#ff5e7e':chg<0?'color:#4dd4ac':'color:#8892b8';
     h+='<div class="item" data-code="'+esc(f.code)+'"><div class="info"><div class="fname">'+esc(f.nick||f.code)+'</div>'+
       '<div class="fdesc">'+esc(f.code)+' · 点看走势</div></div>'+
       '<div class="probbox"><div class="prob" style="font-size:15px;'+chgCls+'">'+Number(price).toFixed(3)+'</div>'+
       '<div class="plabel" style="'+chgCls+'">'+pct(chg)+'</div>'+
-      '<div class="plabel" style="font-size:9.5px;color:#8892b8">'+esc(chgAsOf(now||f).label)+'</div>'+
+      '<div class="plabel" style="font-size:9.5px;color:#8892b8">'+esc(fTag.label)+'</div>'+
       '<span class="hold-del" data-delfav="'+esc(f.code)+'">移除</span></div></div>';
   });
   S('favList').innerHTML=h;
@@ -3106,10 +3110,12 @@ function doSearch(q){
   drop.innerHTML=hits.map(f=>{
     const chg=f.chg>0?'color:#ff5e7e':f.chg<0?'color:#4dd4ac':'color:#8892b8';
     const probC=f.prob>=60?'color:#ff5e7e':f.prob>=45?'color:#5b9dff':'color:#8892b8';
+    const fTag=chgAsOf(f);
     return '<div class="search-item" data-scode="'+esc(f.code)+'">'+
       '<div><div class="search-item-name">'+esc(f.nick)+'<span class="search-item-code"> '+esc(f.code)+'</span></div>'+
       '<div style="font-size:10px;color:#8892b8;margin-top:2px">'+esc(f.sec||'综合')+' · 3月'+(f.m3>=0?'+':'')+f.m3+'%</div></div>'+
       '<div class="search-item-meta"><div style="'+chg+';font-weight:700">'+pct(f.chg)+'</div>'+
+      '<div style="font-size:9px;color:#8892b8;margin-top:1px">'+esc(fTag.label)+'</div>'+
       '<div style="'+probC+';font-size:10px">看涨'+f.prob+'%</div></div></div>';
   }).join('');
   drop.classList.add('show');
