@@ -101,7 +101,7 @@
   function rowHTML(x){
     const c=cls(x.chg);
     const badge=x.live?(x.est?'<span class="rt-live rt-est">估算</span>':'<span class="rt-live">实时</span>'):'<span class="rt-nav">净值</span>';
-    const t=x.live?(x.gzt||'').slice(11,16):(x.pdate||'').slice(5);
+    const t=x.live?(x.gzt||'').slice(5,16):(x.pdate||'').slice(5);
     return '<div class="rt-row '+c+'" data-code="'+esc(x.code)+'"><div class="rt-name">'+esc(x.name||x.code)+
       '<div class="rt-sub">'+esc(x.code)+' · '+badge+' '+esc(t)+'</div></div>'+
       '<div class="rt-val '+c+'">'+pct(x.chg)+'<div class="rt-gsz">'+Number(x.gsz||0).toFixed(4)+'</div></div></div>';
