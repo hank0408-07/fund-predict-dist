@@ -2737,10 +2737,22 @@ function drawRadar(secs){
   }catch(e){console.warn('drawRadar失败',e)}
 }
 
+/* 榜单净值时效闸门：剔除长期停更的旧净值基金（如 navDate 停在 10-23），避免污染涨幅榜 */
+function rankFreshCutoff(){
+  const d=expectedNavDate(new Date());
+  for(let i=0;i<3;i++){
+    d.setDate(d.getDate()-1);
+    while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1);
+  }
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
 function renderRank(analyzed,type){
   const isUp=type==='up';
-  const list=analyzed.filter(x=>isUp?x.chg>0:x.chg<0)
-                     .sort((a,b)=>isUp?b.chg-a.chg:a.chg-b.chg).slice(0,20);
+  const cutoff=rankFreshCutoff();
+  const raw=analyzed.filter(x=>isUp?x.chg>0:x.chg<0);
+  let pool=raw.filter(x=>{const t=chgAsOf(x);return t.live||(x.navDate&&navFullDate(x.navDate)>=cutoff)});
+  if(pool.length<5)pool=raw;
+  const list=pool.sort((a,b)=>isUp?b.chg-a.chg:a.chg-b.chg).slice(0,20);
   let h='';
   list.forEach((f,i)=>{
     const fullName=f.full||NICK[f.code]||f.code;
