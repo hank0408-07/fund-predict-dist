@@ -9,6 +9,15 @@
   if(!root)return;
   document.documentElement.classList.add('has-intro');
 
+  // 基金总数动态读取真实快照，避免写死旧数字（2127 → 4000+）
+  var FUND_COUNT=4000;
+  try{
+    var n=(typeof SNAPSHOT!=='undefined'&&SNAPSHOT&&SNAPSHOT.data&&SNAPSHOT.data.length)||0;
+    if(!n&&typeof ALL_DATA!=='undefined'&&ALL_DATA&&ALL_DATA.length)n=ALL_DATA.length;
+    if(n>0)FUND_COUNT=n;
+  }catch(e){}
+  var FUND_TXT=FUND_COUNT.toLocaleString('en-US');
+
   var stars='';
   for(var i=0;i<22;i++){
     var l=(4+((i*37)%92)),t=(4+((i*53)%90)),d=((i*17)%10)/10;
@@ -26,7 +35,7 @@
       '<div class="in-aim"></div>'+
     '</div>'+
     '<div class="in-hud tl"><span>SYS // QUANT ENGINE</span><b>HANK · v3.0</b><em id="inHudA">INITIALIZING CORE…</em></div>'+
-    '<div class="in-hud tr"><span>MARKET FEED</span><b>2127 ASSETS</b><em id="inHudB">LINK · STANDBY</em></div>'+
+    '<div class="in-hud tr"><span>MARKET FEED</span><b>'+FUND_TXT+' ASSETS</b><em id="inHudB">LINK · STANDBY</em></div>'+
     '<div class="in-hud bl"><span>NEURAL SIGNAL</span><div class="in-spec" id="inSpec"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><em>AI PREDICT · ACTIVE</em></div>'+
     '<div class="in-hud br"><span>DATA INTEGRITY</span><b id="inPctBig">00%</b><em>ENCRYPTED · OK</em></div>'+
     '<div class="in-stage" id="inStage"><i></i><b>01 / CORE BOOT</b><span>正在唤醒自研量化引擎</span></div>'+
@@ -35,7 +44,7 @@
       '<div class="in-hank" data-text="HANK"><span>H</span><span>A</span><span>N</span><span>K</span></div>'+
       '<div class="in-sub">自研量化分析系统</div>'+
       '<div class="in-divider"><i></i><b>◈</b><i></i></div>'+
-      '<div class="in-chips"><span class="in-chip">AI 智能预测</span><span class="in-chip">2127 只全市场</span><span class="in-chip">实时估值</span><span class="in-chip">智能风控</span></div>'+
+      '<div class="in-chips"><span class="in-chip">AI 智能预测</span><span class="in-chip">'+FUND_TXT+' 只全市场</span><span class="in-chip">实时估值</span><span class="in-chip">智能风控</span></div>'+
       '<div class="in-tag">科技改变未来 · <em>DATA DRIVES FUTURE</em></div>'+
     '</div>'+
     '<div class="in-bar"><i></i><span class="in-pct" id="inPct">00%</span></div>'+
@@ -137,7 +146,7 @@
     if(pctEl)pctEl.textContent=(p<10?'0':'')+p+'%';
     if(bigEl)bigEl.textContent=(p<10?'0':'')+p+'%';
     if(p<22&&hudA)hudA.textContent='INITIALIZING CORE…';
-    else if(p<48&&hudA)hudA.textContent='LOADING 2127 FUNDS';
+    else if(p<48&&hudA)hudA.textContent='LOADING '+FUND_TXT+' FUNDS';
     else if(p<78&&hudA)hudA.textContent='CALIBRATING AI MODEL';
     else if(hudA)hudA.textContent='CORE · ONLINE';
     if(p<35&&hudB)hudB.textContent='LINK · STANDBY';
@@ -151,7 +160,7 @@
   var steps=[
     [520,function(){
       root.classList.add('p1');
-      if(stageEl){stageEl.innerHTML='<i></i><b>02 / SYSTEM LOAD</b><span>接入 2127 只全市场基金数据</span>';stageEl.classList.add('sw')}
+      if(stageEl){stageEl.innerHTML='<i></i><b>02 / SYSTEM LOAD</b><span>接入 '+FUND_TXT+' 只全市场基金数据</span>';stageEl.classList.add('sw')}
     }],
     [1650,function(){
       root.classList.add('p2');
