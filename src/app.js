@@ -1097,10 +1097,17 @@ const S=(id)=>document.getElementById(id);
 /* ===== 登录系统 ===== */
 let avatar='';
 const AUTH_KEY='FUND_PRO_AUTH';
-const CACHE_KEY='FUND_PRO_CACHE2', CACHE_VER=2;
+const CACHE_KEY='FUND_PRO_CACHE2', CACHE_VER=3;
 let _pullingFull=false;
-let _HIST={};   // 本地历史净值序列缓存 {code:{d:最新日期,c:[最近40个净值]}}，用于每日增量重算
+let _HIST={};   // 本地历史净值序列缓存 {code:{d:最新日期,c:[最近40个净值]}}，用于每日增量重算（启动时用 SNAPSHOT.hist 铺底）
+try{if(typeof SNAPSHOT!=='undefined'&&SNAPSHOT&&SNAPSHOT.hist)_HIST=Object.assign({},SNAPSHOT.hist)}catch(e){}
 try{if(localStorage.getItem('FUND_PRO_CACHE')!==null)localStorage.removeItem('FUND_PRO_CACHE')}catch(e){}
+// 4000 只后缓存体积接近 localStorage 上限：写满时自动去掉 hist 再存（页面会用 SNAPSHOT.hist 兜底）
+function saveCache(obj){
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify(obj));return true}catch(e){}
+  try{const o2=Object.assign({},obj);delete o2.hist;localStorage.setItem(CACHE_KEY,JSON.stringify(o2));return true}catch(e){}
+  return false;
+}
 
 function renderAvatar(el,av){
   if(av&&av.startsWith('data:image/')){el.innerHTML='<img src="'+esc(av)+'" alt="头像">'}
@@ -1693,18 +1700,30 @@ function fillEstimateProxy(arr){
   return n;
 }
 async function batchEstimates(codes,onProg){
-  const map={},B=50;
+  // 实测单批 500 只可全部返回（>500 会被截断），500 只×8 并发比 50 只×24 并发更快
+  const map={},B=500;
   const batches=[];
   for(let i=0;i<codes.length;i+=B)batches.push(codes.slice(i,i+B));
-  // 并发拉取（原来串行 43 批，盘中每 60 秒都要等很久）
-  const CONC=24;let cursor=0;let done=0;
+  const CONC=8;let cursor=0;let done=0;
+  async function pullOne(b){
+    try{
+      const r=await fetch(EST_API+b.join(','));
+      if(r.ok){const j=await r.json();const rows=(j&&j.data)||[];if(rows.length)return rows}
+    }catch(e){}
+    return null;
+  }
   async function worker(){
     while(cursor<batches.length){
       const b=batches[cursor++];
-      try{
-        const r=await fetch(EST_API+b.join(','));
-        if(r.ok){const j=await r.json();(j&&j.data||[]).forEach(x=>{if(x&&x.FCODE)map[x.FCODE]=x})}
-      }catch(e){}
+      let rows=await pullOne(b);
+      if(!rows){ // 大批量失败时退回 100 只小批重试，避免整段净值缺失
+        rows=[];
+        for(let i=0;i<b.length;i+=100){
+          const part=await pullOne(b.slice(i,i+100));
+          if(part)rows=rows.concat(part);
+        }
+      }
+      rows.forEach(x=>{if(x&&x.FCODE)map[x.FCODE]=x});
       done+=b.length;
       if(onProg)onProg(Math.min(done,codes.length),codes.length);
     }
@@ -1817,13 +1836,13 @@ function kickHistory(base){
       const hn=Object.keys(_HIST).length;
       if(hn-lastSave>=80){
         lastSave=hn;
-        try{const cc=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(cc){cc.hist=_HIST;cc.data=(ALL_DATA||base);cc.t=Date.now();cc.day=todayStr2();cc.partial=false;cc.ver=CACHE_VER;localStorage.setItem(CACHE_KEY,JSON.stringify(cc))}}catch(e){}
+        try{const cc=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(cc){cc.hist=_HIST;cc.data=(ALL_DATA||base);cc.t=Date.now();cc.day=todayStr2();cc.partial=false;cc.ver=CACHE_VER;saveCache(cc)}}catch(e){}
       }
     }
   }
   Promise.all(Array.from({length:CONC},()=>worker())).then(()=>{
     _pullingFull=false;
-    try{const cc=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(cc){cc.hist=_HIST;cc.data=(ALL_DATA||base);cc.t=Date.now();cc.day=todayStr2();cc.partial=false;cc.ver=CACHE_VER;localStorage.setItem(CACHE_KEY,JSON.stringify(cc))}}catch(e){}
+    try{const cc=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(cc){cc.hist=_HIST;cc.data=(ALL_DATA||base);cc.t=Date.now();cc.day=todayStr2();cc.partial=false;cc.ver=CACHE_VER;saveCache(cc)}}catch(e){}
     try{paintUniverse(markPullback(ALL_DATA||base),true);paintNavDate();}catch(e){}
   }).catch(()=>{_pullingFull=false});
 }
@@ -1928,12 +1947,13 @@ async function fetchLive(showStatus,force){
     // ===== 最快主链路：批量接口(50只/次) 2~10 秒把全市场净值/净值日/日涨跌刷到最新，不再逐只拉历史 =====
     let _c0=null,_c0raw=null;
     try{_c0raw=JSON.parse(localStorage.getItem(CACHE_KEY)||'null')}catch(e){}
-    if(_c0raw&&_c0raw.hist&&typeof _c0raw.hist==='object')_HIST=_c0raw.hist;
-    if(_c0raw&&_c0raw.ver===CACHE_VER)_c0=_c0raw;
+    // 快照内置 4000 只 40 日历史：先铺底，再用同版本缓存里的历史覆盖（旧版缓存历史直接丢弃）
+    if(typeof SNAPSHOT!=='undefined'&&SNAPSHOT&&SNAPSHOT.hist)_HIST=Object.assign({},SNAPSHOT.hist);
+    if(_c0raw&&_c0raw.ver===CACHE_VER){_c0=_c0raw;if(_c0raw.hist&&typeof _c0raw.hist==='object')_HIST=Object.assign(_HIST,_c0raw.hist)}
     const _base=(_c0&&_c0.data&&_c0.data.length>=800)?_c0.data.map(x=>({...x})):(SNAPSHOT.data||[]).map(x=>({...x}));
     ensureExtraFunds(_base);
     if(_base.length){
-      if(showStatus)S('status').textContent='⚡ 正在同步最新净值（批量 50 只/次）…';
+      if(showStatus)S('status').textContent='⚡ 正在同步最新净值（高速批量 500 只/次）…';
       applySec(_base);
       const est0=await batchEstimates(_base.map(x=>x.code));
       const r0=mergeValuation(_base,est0);
@@ -1943,7 +1963,7 @@ async function fetchLive(showStatus,force){
       const D0=markPullback(_base);
       paintUniverse(D0,true);
       NAV_DATE='';
-      try{localStorage.setItem(CACHE_KEY,JSON.stringify({ver:CACHE_VER,t:Date.now(),day:todayStr2(),partial:false,phase:(new Date().getHours()>=20?'eod':'intraday'),data:D0,hist:_HIST}))}catch(e){}
+      saveCache({ver:CACHE_VER,t:Date.now(),day:todayStr2(),partial:false,phase:(new Date().getHours()>=20?'eod':'intraday'),data:D0,hist:_HIST});
       const latestG=D0.map(x=>x.gzt).filter(Boolean).sort().pop()||'';
       const nG=D0.filter(x=>x.gz!=null&&x.gzt).length;const nGx=D0.filter(x=>x.gzp).length;
       const nNav=D0.filter(isTodayNav).length;
