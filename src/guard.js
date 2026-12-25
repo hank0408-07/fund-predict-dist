@@ -1,4 +1,4 @@
-/* HANK · 网站安全守护系统 (2026-12-24)
+﻿/* HANK · 网站安全守护系统 (2026-12-24)
    零依赖，全站统一加载；覆盖：暴力破解限速 / 控制台篡改检测 / 异常外链拦截 /
    CSP 违规上报 / 安全态势面板 / 会话心跳与来源审计。 */
 (function () {
@@ -183,7 +183,7 @@
     '.hg-badge{position:fixed;left:16px;bottom:16px;z-index:99991;display:flex;align-items:center;gap:6px;' +
     'height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(47,212,160,.35);' +
     'background:rgba(8,12,24,.86);backdrop-filter:blur(14px);color:#eef1fa;font:600 12px/1 Inter,sans-serif;' +
-    'cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45)}' +
+    'cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45)}@media (max-width:959px){.hg-badge{display:none}}' +
     '.hg-dot{width:7px;height:7px;border-radius:50%;background:#2fd4a0;box-shadow:0 0 8px #2fd4a0}' +
     '.hg-panel{position:fixed;left:16px;bottom:60px;z-index:99992;width:min(380px,calc(100vw - 32px));max-height:min(72vh,620px);' +
     'overflow:auto;display:none;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.1);' +
