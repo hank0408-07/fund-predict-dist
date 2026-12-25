@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.min.css?v=20261225-intro3">
+<link rel="stylesheet" href="src/style.min.css?v=20261226-intro3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,37 +61,8 @@
 </style>
 </head>
 <body>
-<div id="bootIntro"><div class="in-grid"></div><div class="in-stars"><i style="left:8%;top:22%;animation-delay:.2s"></i><i style="left:15%;top:64%;animation-delay:1.1s"></i><i style="left:22%;top:38%;animation-delay:.6s"></i><i style="left:30%;top:78%;animation-delay:1.8s"></i><i style="left:38%;top:16%;animation-delay:.9s"></i><i style="left:55%;top:82%;animation-delay:.4s"></i><i style="left:63%;top:20%;animation-delay:1.5s"></i><i style="left:72%;top:56%;animation-delay:.7s"></i><i style="left:80%;top:30%;animation-delay:1.3s"></i><i style="left:87%;top:70%;animation-delay:.3s"></i><i style="left:92%;top:44%;animation-delay:2s"></i><i style="left:5%;top:50%;animation-delay:1.7s"></i><i style="left:45%;top:10%;animation-delay:2.3s"></i><i style="left:68%;top:88%;animation-delay:1s"></i></div><div class="in-scan"></div><div class="in-pulse"></div><div class="in-ring r1"></div><div class="in-ring r2"></div><div class="in-ring r3"></div><div class="in-ring r4"></div><div class="in-hud tl">SYS<b>HANK · v3</b></div><div class="in-hud br">QUANT<b>REALTIME</b></div><div class="in-logo"><div class="in-hank"><span>H</span><span>A</span><span>N</span><span>K</span></div><div class="in-sub">自研量化分析系统</div><div class="in-chips"><span class="in-chip">AI 智能预测</span><span class="in-chip">2127 只全市场</span><span class="in-chip">实时估值</span><span class="in-chip">智能风控</span></div><div class="in-tag">科技改变未来 · <em>DATA DRIVES FUTURE</em></div><div class="in-bar"><i></i></div></div><div class="in-flash"></div></div></div>
-<script>
-/* 进入动画 v2：HANK 自研系统 · 科技改变未来（sessionStorage 会话内只放一次） */
-(function(){
-  try{
-    var k="hank_intro_v1";
-    if(sessionStorage.getItem(k)){
-      var _b=document.getElementById("bootIntro");if(_b)_b.remove();return;
-    }
-    sessionStorage.setItem(k,"1");document.documentElement.classList.add("has-intro");
-  }catch(e){}
-  var v=document.getElementById("bootIntro");
-  if(!v)return;
-  var t0=Date.now();
-  var iv=setInterval(function(){
-    if(Date.now()-t0<4800)return;
-    clearInterval(iv);
-    v.classList.add("out");
-    var iv2=setInterval(function(){
-      if(Date.now()-t0<5400)return;
-      clearInterval(iv2);
-      v.classList.add("gone");
-      var iv3=setInterval(function(){
-        if(Date.now()-t0<7400)return;
-        clearInterval(iv3);
-        v.remove();document.documentElement.classList.remove("has-intro");
-      },250);
-    },250);
-  },250);
-})();
-</script>
+<div id="bootIntro"></div>
+<script src="src/intro.js?v=20261226-intro3"></script>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
 <div class="ap-wrap">
   <a class="ap-back" href="index.html">← 返回 HANK 工作台</a>
