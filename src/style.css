@@ -54,65 +54,175 @@ body{
   border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
 .live-clock .ck-nav.warn{color:#ffb457;border-color:rgba(255,180,87,.45);background:rgba(255,180,87,.08)}
 
-/* ===== 进入动画（bootIntro）===== */
+/* ===== 进入动画 v3（电影级分阶段叙事 + canvas 星尘场）===== */
 html.has-intro{overflow:hidden}
-#bootIntro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 42%,#0c1330 0%,#05070f 62%);display:flex;align-items:center;justify-content:center;overflow:hidden}
-#bootIntro.gone{opacity:0;pointer-events:none;transform:scale(1.08);filter:blur(14px);transition:opacity .8s ease,transform .8s ease,filter .8s ease}
-#bootIntro .in-grid{position:absolute;inset:-40%;
-  background-image:linear-gradient(rgba(124,147,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(124,147,255,.09) 1px,transparent 1px);
-  background-size:44px 44px;transform:perspective(520px) rotateX(58deg) translateY(12%) scale(1.6);
-  animation:inGridFlow 3.2s linear infinite;opacity:.55;
-  mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 72%)}
-@keyframes inGridFlow{from{background-position:0 0}to{background-position:0 44px}}
-#bootIntro .in-stars{position:absolute;inset:0;pointer-events:none}
+#bootIntro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 43%,#0d1636 0%,#060914 48%,#03050b 100%);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+#bootIntro.gone{opacity:0;pointer-events:none;transform:scale(1.06);filter:blur(16px);transition:opacity .9s ease,transform .9s ease,filter .9s ease}
+#bootIntro #inCanvas{position:absolute;inset:0;z-index:1;pointer-events:none}
+#bootIntro .in-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 43%,transparent 32%,rgba(3,5,11,.72) 100%)}
+#bootIntro .in-beams{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#bootIntro .in-beams i{position:absolute;top:-40%;width:24vw;height:180%;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(124,147,255,.07),transparent);filter:blur(18px);animation:inBeam 5s ease-in-out infinite}
+#bootIntro .in-beams i:nth-child(1){left:12%;animation-delay:0s}
+#bootIntro .in-beams i:nth-child(2){right:10%;animation-delay:-2.5s;transform:rotate(-16deg)}
+@keyframes inBeam{0%,100%{opacity:.25;transform:rotate(18deg) translateX(-6%)}50%{opacity:.85;transform:rotate(18deg) translateX(10%)}}
+
+/* 透视网格 */
+#bootIntro .in-grid{position:absolute;inset:-45%;z-index:1;
+  background-image:linear-gradient(rgba(124,147,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(124,147,255,.12) 1px,transparent 1px);
+  background-size:52px 52px;transform:perspective(480px) rotateX(62deg) translateY(14%) scale(1.6);
+  animation:inGridFlow 2.4s linear infinite;opacity:.5;
+  mask-image:radial-gradient(ellipse at 50% 42%,#000 22%,transparent 68%);-webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 22%,transparent 68%)}
+@keyframes inGridFlow{from{background-position:0 0}to{background-position:0 52px}}
+
+/* 核心装置：能量核 + 冲击波 + 5 层轨道 + 六边形 + 准星 */
+#bootIntro .in-core{position:absolute;left:50%;top:43%;width:0;height:0;z-index:2;pointer-events:none}
+#bootIntro .in-pulse{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);
+  box-shadow:0 0 32px 10px rgba(124,147,255,.6);animation:inGP 1.7s ease-out infinite}
+@keyframes inGP{0%{width:8px;height:8px;opacity:.95}100%{width:620px;height:620px;opacity:0}}
+#bootIntro .in-shock{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);
+  border:1px solid rgba(157,123,255,.7);animation:inShock 1.7s ease-out infinite .35s}
+@keyframes inShock{0%{width:10px;height:10px;opacity:.8;border-width:2px}100%{width:560px;height:560px;opacity:0;border-width:.5px}}
+#bootIntro .in-ring{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%)}
+#bootIntro .in-ring.r1{width:176px;height:176px;border:1px solid rgba(124,147,255,.16);border-top:2px solid rgba(157,123,255,.95);animation:inSpin 2.2s linear infinite}
+#bootIntro .in-ring.r2{width:260px;height:260px;border:1px dashed rgba(47,212,160,.3);border-bottom:2px solid rgba(47,212,160,.9);animation:inSpin 3.2s linear infinite reverse}
+#bootIntro .in-ring.r3{width:350px;height:350px;border:1px solid rgba(124,147,255,.12);border-left:2px solid rgba(124,147,255,.75);animation:inSpin 4.4s linear infinite}
+#bootIntro .in-ring.r4{width:440px;height:440px;border:1px solid rgba(124,147,255,.07)}
+#bootIntro .in-ring.r4::before{content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3px;border-radius:50%;
+  background:#2fd4a0;box-shadow:0 0 14px 3px rgba(47,212,160,.8);animation:inSpin 3.4s linear infinite}
+#bootIntro .in-ring.r5{width:528px;height:528px;border:1px dashed rgba(157,123,255,.08);animation:inSpin 8s linear infinite reverse}
+#bootIntro .in-ring.r5::after{content:"";position:absolute;right:-4px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;
+  background:#9d7bff;box-shadow:0 0 12px 2px rgba(157,123,255,.75)}
+@keyframes inSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#bootIntro .in-hex{position:absolute;left:0;top:0;width:210px;height:210px;transform:translate(-50%,-50%);opacity:.42;animation:inHexSpin 16s linear infinite}
+#bootIntro .in-hex svg{width:100%;height:100%;fill:none;stroke:rgba(124,147,255,.55);stroke-width:.8}
+#bootIntro .in-hex svg polygon:nth-child(2){stroke:rgba(47,212,160,.4);stroke-dasharray:5 9}
+@keyframes inHexSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#bootIntro .in-aim{position:absolute;left:0;top:0;width:14px;height:14px;transform:translate(-50%,-50%);
+  border:1px solid rgba(255,255,255,.7);border-radius:50%;box-shadow:0 0 18px rgba(124,147,255,.8);animation:inAim 1.8s ease-in-out infinite}
+@keyframes inAim{0%,100%{transform:translate(-50%,-50%) scale(.7);opacity:.6}50%{transform:translate(-50%,-50%) scale(1.35);opacity:1}}
+#bootIntro.out .in-core{animation:inCoreOut .7s ease-in both}
+@keyframes inCoreOut{to{transform:scale(1.9);opacity:0;filter:blur(10px)}}
+
+/* 四角 HUD 遥测 */
+#bootIntro .in-hud{position:absolute;z-index:3;font:500 9px/1.65 'Space Grotesk',ui-monospace,monospace;letter-spacing:1.6px;
+  color:rgba(124,147,255,.6);opacity:0;animation:inHud .6s ease both .25s}
+#bootIntro .in-hud.tl{top:6%;left:5%;text-align:left}
+#bootIntro .in-hud.tr{top:6%;right:5%;text-align:right;color:rgba(47,212,160,.6)}
+#bootIntro .in-hud.bl{bottom:6%;left:5%;text-align:left}
+#bootIntro .in-hud.br{bottom:6%;right:5%;text-align:right}
+#bootIntro .in-hud span{display:block;font-size:8px;opacity:.7}
+#bootIntro .in-hud b{display:block;font-size:19px;letter-spacing:2px;color:#dfe6ff;font-weight:700;margin:2px 0}
+#bootIntro .in-hud.tr b,#bootIntro .in-hud.br b{color:#2fd4a0}
+#bootIntro .in-hud em{display:block;font-style:normal;font-size:8px;color:rgba(157,123,255,.85)}
+@keyframes inHud{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#bootIntro .in-spec{display:flex;align-items:flex-end;gap:2px;height:22px;margin:4px 0 3px}
+#bootIntro .in-spec i{display:block;width:3px;height:30%;background:linear-gradient(0deg,#7c93ff,#2fd4a0);border-radius:1px;transition:height .11s linear}
+
+/* 主叙事内容（分阶段揭示） */
+#bootIntro .in-logo{position:relative;z-index:4;text-align:center;padding:0 18px}
+#bootIntro .in-kicker{display:flex;align-items:center;justify-content:center;gap:12px;opacity:0;
+  font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.35em;color:rgba(157,123,255,.9);margin-bottom:18px}
+#bootIntro .in-kicker i{display:block;width:26px;height:1px;background:linear-gradient(90deg,transparent,#9d7bff)}
+#bootIntro .in-kicker i:last-child{background:linear-gradient(90deg,#9d7bff,transparent)}
+#bootIntro.p1 .in-kicker{animation:inFadeUp .6s ease both .05s}
+
+#bootIntro .in-hank{position:relative;font:800 clamp(48px,12vw,82px)/1 'Space Grotesk','Inter',sans-serif;
+  letter-spacing:.42em;text-indent:.42em;opacity:0}
+#bootIntro.p1 .in-hank{opacity:1}
+#bootIntro .in-hank::after{content:attr(data-text);position:absolute;inset:0;letter-spacing:.42em;text-indent:.42em;
+  background:linear-gradient(110deg,transparent 36%,rgba(255,255,255,.95) 50%,transparent 64%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  mix-blend-mode:screen;animation:inGlint 2.4s ease-in-out infinite .9s;pointer-events:none}
+@keyframes inGlint{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+#bootIntro .in-hank span{display:inline-block;opacity:0;
+  background:linear-gradient(160deg,#fff 10%,#b9c6ff 48%,#7c93ff 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 24px rgba(124,147,255,.55))}
+#bootIntro.p1 .in-hank span{animation:inChar .62s cubic-bezier(.16,.9,.28,1.35) both}
+#bootIntro.p1 .in-hank span:nth-child(1){animation-delay:.08s}
+#bootIntro.p1 .in-hank span:nth-child(2){animation-delay:.2s}
+#bootIntro.p1 .in-hank span:nth-child(3){animation-delay:.32s}
+#bootIntro.p1 .in-hank span:nth-child(4){animation-delay:.44s}
+@keyframes inChar{0%{opacity:0;transform:translateY(-44px) rotateX(80deg) scale(.8)}65%{opacity:1;transform:translateY(4px) rotateX(-8deg) scale(1.04)}100%{opacity:1;transform:none}}
+
+#bootIntro .in-sub{margin-top:14px;font:600 12px/1.8 'Inter',sans-serif;color:#a6b1d6;
+  letter-spacing:.55em;text-indent:.55em;opacity:0}
+#bootIntro.p1 .in-sub{animation:inSub .75s ease both .62s}
+@keyframes inSub{from{opacity:0;letter-spacing:1.2em;filter:blur(6px)}to{opacity:.95;letter-spacing:.55em;filter:none}}
+
+#bootIntro .in-divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 0;width:min(280px,72vw);opacity:0}
+#bootIntro .in-divider i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(124,147,255,.5),transparent)}
+#bootIntro .in-divider b{font-size:12px;color:#2fd4a0;text-shadow:0 0 12px rgba(47,212,160,.8)}
+#bootIntro.p2 .in-divider{animation:inFadeUp .55s ease both .05s}
+
+#bootIntro .in-chips{margin-top:22px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:0 8px}
+#bootIntro .in-chip{position:relative;overflow:hidden;padding:9px 17px;border-radius:999px;
+  border:1px solid rgba(124,147,255,.34);background:linear-gradient(120deg,rgba(124,147,255,.1),rgba(47,212,160,.05));
+  font:600 11px/1 'Inter',sans-serif;color:#d5dfff;letter-spacing:1.6px;opacity:0;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#bootIntro .in-chip::before{content:"";position:absolute;left:-120%;top:0;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);animation:inChipSweep 3s ease-in-out infinite}
+@keyframes inChipSweep{0%,70%{left:-120%}100%{left:160%}}
+#bootIntro.p2 .in-chip{animation:inChip .55s cubic-bezier(.2,.85,.3,1.15) both,inChipGlow 2.4s ease-in-out infinite 1.2s}
+#bootIntro.p2 .in-chip:nth-child(1){animation-delay:.12s}
+#bootIntro.p2 .in-chip:nth-child(2){animation-delay:.24s}
+#bootIntro.p2 .in-chip:nth-child(3){animation-delay:.36s}
+#bootIntro.p2 .in-chip:nth-child(4){animation-delay:.48s}
+@keyframes inChip{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes inChipGlow{0%,100%{box-shadow:0 0 0 rgba(124,147,255,0)}50%{box-shadow:0 0 18px rgba(124,147,255,.3)}}
+#bootIntro.p3 .in-chip{border-color:rgba(47,212,160,.42);color:#eafff7}
+
+#bootIntro .in-tag{margin-top:30px;font:700 15px/1.5 'Space Grotesk','Inter',sans-serif;color:#eef1fa;
+  letter-spacing:.32em;text-indent:.32em;opacity:0}
+#bootIntro .in-tag em{font-style:normal;background:linear-gradient(90deg,#7c93ff,#2fd4a0,#9d7bff);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#bootIntro.p3 .in-tag{animation:inTag .9s cubic-bezier(.2,.8,.3,1) both .05s}
+@keyframes inTag{from{opacity:0;letter-spacing:.75em;filter:blur(8px)}to{opacity:1;letter-spacing:.32em;filter:none}}
+@keyframes inFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* 阶段叙事条（核心上方切换） */
+#bootIntro .in-stage{position:absolute;z-index:4;left:50%;top:calc(43% + 118px);transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:220px;opacity:0;pointer-events:none;
+  animation:inFadeUp .5s ease both .15s}
+#bootIntro .in-stage i{width:36px;height:1px;background:linear-gradient(90deg,transparent,#2fd4a0,transparent);margin-bottom:5px}
+#bootIntro .in-stage b{font:700 10px/1.4 'Space Grotesk',monospace;letter-spacing:.24em;color:#2fd4a0;text-shadow:0 0 12px rgba(47,212,160,.5)}
+#bootIntro .in-stage span{font:400 10px/1.5 'Inter',sans-serif;letter-spacing:.14em;color:#8f9bc0}
+#bootIntro .in-stage.sw{animation:inStageSw .45s ease}
+@keyframes inStageSw{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+#bootIntro.p1 .in-stage{animation:inFadeUp .5s ease both}
+
+/* 底部加载条 + 百分比 */
+#bootIntro .in-bar{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);z-index:4;
+  width:min(330px,62vw);height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:visible;opacity:0;animation:inHud .5s ease both .3s}
+#bootIntro .in-bar i{display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,#7c93ff,#9d7bff,#2fd4a0);box-shadow:0 0 12px rgba(124,147,255,.8);
+  animation:inLoad 5.2s cubic-bezier(.25,.6,.4,1) both .1s}
+@keyframes inLoad{to{width:100%}}
+#bootIntro .in-pct{position:absolute;right:0;top:-20px;font:600 10px/1 'Space Grotesk',monospace;color:#9fb0ee;letter-spacing:1px}
+
+/* 星点 + 收尾白闪 */
+#bootIntro .in-stars{position:absolute;inset:0;z-index:2;pointer-events:none}
 #bootIntro .in-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfd8ff;opacity:0;animation:inStar 3.2s ease-in-out infinite}
 @keyframes inStar{0%{opacity:0;transform:translateY(12px)}30%{opacity:.9}70%{opacity:.35}100%{opacity:0;transform:translateY(-26px)}}
-#bootIntro .in-pulse{position:absolute;left:50%;top:44%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 24px 8px rgba(124,147,255,.5);animation:inGP 1.6s ease-out infinite}
-@keyframes inGP{0%{width:8px;height:8px;opacity:.9}100%{width:520px;height:520px;opacity:0}}
-#bootIntro .in-ring{position:absolute;left:50%;top:44%;border-radius:50%;transform:translate(-50%,-50%)}
-#bootIntro .in-ring.r1{width:150px;height:150px;border:1px solid rgba(124,147,255,.2);border-top:2px solid rgba(157,123,255,.95);animation:inSpin 2.4s linear infinite}
-#bootIntro .in-ring.r2{width:230px;height:230px;border:1px dashed rgba(47,212,160,.35);border-bottom:2px solid rgba(47,212,160,.85);animation:inSpin 3.4s linear infinite reverse}
-#bootIntro .in-ring.r3{width:320px;height:320px;border:1px solid rgba(124,147,255,.14);border-left:2px solid rgba(124,147,255,.7);animation:inSpin 4.6s linear infinite}
-#bootIntro .in-ring.r4{width:395px;height:395px;border:1px solid rgba(124,147,255,.08)}
-#bootIntro .in-ring.r4::before{content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#2fd4a0;box-shadow:0 0 12px 3px rgba(47,212,160,.75);animation:inSpin 3.6s linear infinite}
-@keyframes inSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-#bootIntro .in-logo{position:relative;z-index:3;text-align:center;animation:inRise .9s cubic-bezier(.2,.8,.25,1) both .15s}
-@keyframes inRise{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
-#bootIntro .in-hank{font:800 clamp(46px,12vw,76px)/1 'Space Grotesk','Inter',sans-serif;letter-spacing:.42em;text-indent:.42em;
-  background:linear-gradient(110deg,#8a7bff 20%,#fff 40%,#fff 50%,#b9c6ff 65%,#8a7bff 85%);background-size:220% 100%;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 0 26px rgba(124,147,255,.5));animation:inShine 2.6s ease-in-out infinite}
-@keyframes inShine{0%{background-position:110% 0}55%,100%{background-position:-40% 0}}
-#bootIntro .in-hank span{display:inline-block;opacity:0;animation:inChar .55s cubic-bezier(.2,.9,.3,1.4) both}
-#bootIntro .in-hank span:nth-child(1){animation-delay:.3s}#bootIntro .in-hank span:nth-child(2){animation-delay:.42s}
-#bootIntro .in-hank span:nth-child(3){animation-delay:.54s}#bootIntro .in-hank span:nth-child(4){animation-delay:.66s}
-@keyframes inChar{from{opacity:0;transform:translateY(-34px) rotateX(70deg)}to{opacity:1;transform:none}}
-#bootIntro .in-sub{margin-top:14px;font:600 12px/1.8 'Inter',sans-serif;color:#8992ae;letter-spacing:.5em;text-indent:.5em;opacity:0;animation:inSub .7s ease both 1s}
-@keyframes inSub{from{opacity:0;letter-spacing:1.1em}to{opacity:.9;letter-spacing:.5em}}
-#bootIntro .in-chips{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 20px}
-#bootIntro .in-chip{padding:8px 16px;border-radius:999px;border:1px solid rgba(124,147,255,.32);background:rgba(124,147,255,.08);
-  font:600 12px/1 'Inter',sans-serif;color:#c6d0f5;letter-spacing:2px;opacity:0;animation:inChip .5s ease both,inChipGlow 2.4s ease-in-out infinite 2.2s}
-#bootIntro .in-chip:nth-child(1){animation-delay:.75s}#bootIntro .in-chip:nth-child(2){animation-delay:.95s}
-#bootIntro .in-chip:nth-child(3){animation-delay:1.15s}#bootIntro .in-chip:nth-child(4){animation-delay:1.35s}
-@keyframes inChip{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes inChipGlow{0%,100%{box-shadow:0 0 0 rgba(124,147,255,0)}50%{box-shadow:0 0 16px rgba(124,147,255,.35)}}
-#bootIntro .in-tag{margin-top:34px;font:700 15px/1 'Space Grotesk','Inter',sans-serif;color:#eef1fa;letter-spacing:.35em;text-indent:.35em;opacity:0;animation:inTag .8s ease both 1.9s}
-#bootIntro .in-tag em{font-style:normal;background:linear-gradient(90deg,#7c93ff,#2fd4a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-@keyframes inTag{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.35em}}
-#bootIntro .in-hud{position:absolute;font:600 10px/1.9 'Space Grotesk',monospace;color:rgba(124,147,255,.55);letter-spacing:1px;text-align:left}
-#bootIntro .in-hud.tl{top:7%;left:6%;animation:inHud .6s ease both .5s}
-#bootIntro .in-hud.br{bottom:7%;right:6%;text-align:right;color:rgba(47,212,160,.55);animation:inHud .6s ease both 1.3s}
-#bootIntro .in-hud b{display:block;font-size:14px;color:#c6d0f5;font-weight:700}
-#bootIntro .in-hud.br b{color:#2fd4a0}
-@keyframes inHud{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-#bootIntro .in-bar{position:absolute;bottom:11%;left:50%;transform:translateX(-50%);width:min(300px,64vw);height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
-#bootIntro .in-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c93ff,#9d7bff,#2fd4a0);animation:inLoad 4.6s cubic-bezier(.3,.6,.4,1) both .2s}
-@keyframes inLoad{to{width:100%}}
-#bootIntro .in-scan{position:absolute;inset:0;background:linear-gradient(transparent 0%,rgba(124,147,255,.04) 50%,transparent 100%);background-size:100% 220px;animation:inScan 2.8s linear infinite;pointer-events:none}
-@keyframes inScan{from{background-position:0 -220px}to{background-position:0 calc(100% + 220px)}}
-#bootIntro .in-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-#bootIntro.out .in-flash{animation:inFlash .5s ease both}
-@keyframes inFlash{0%{opacity:0}30%{opacity:.85}100%{opacity:0}}
+#bootIntro .in-flash{position:absolute;inset:0;z-index:9;background:#eef3ff;opacity:0;pointer-events:none}
+#bootIntro.out .in-flash{animation:inFlash .65s ease both}
+@keyframes inFlash{0%{opacity:0}35%{opacity:.88}100%{opacity:0}}
+
+@media (max-width:760px){
+  #bootIntro .in-core{top:34%}
+  #bootIntro .in-ring.r1{width:132px;height:132px}#bootIntro .in-ring.r2{width:196px;height:196px}
+  #bootIntro .in-ring.r3{width:264px;height:264px}#bootIntro .in-ring.r4{width:332px;height:332px}
+  #bootIntro .in-ring.r5{width:396px;height:396px}#bootIntro .in-hex{width:158px;height:158px}
+  #bootIntro .in-hud.tr,#bootIntro .in-hud.bl{display:none}
+  #bootIntro .in-hud b{font-size:15px}
+  #bootIntro .in-logo{margin-top:6%}
+  #bootIntro .in-chip{font-size:10px;padding:7px 12px;letter-spacing:1px}
+  #bootIntro .in-tag{font-size:12px;letter-spacing:.2em;text-indent:.2em}
+  #bootIntro .in-bar{bottom:7%}
+}
 
 /* ===== 设备管理面板 ===== */
 .dev-list{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
