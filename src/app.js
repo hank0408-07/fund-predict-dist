@@ -2812,6 +2812,7 @@ function renderFav(){
       '<span class="hold-del" data-delfav="'+esc(f.code)+'">移除</span></div></div>';
   });
   S('favList').innerHTML=h;
+  bindItemEvents('favList');
 }
 function toggleFav(code,nick){
   let fav=getLS(FAV_KEY,[]);
@@ -2838,13 +2839,14 @@ function renderHold(){
     const val=price*x.qty,cost=x.price*x.qty,pl=val-cost,plpct=cost?(pl/cost*100):0;
     totalCost+=cost;totalVal+=val;
     const plCls=pl>=0?'color:#ff5e7e':'color:#4dd4ac';
-    h+='<div class="hold-item"><div class="hold-info"><div class="hold-name">'+esc(x.nick||x.code)+'</div>'+
-      '<div class="hold-sub">成本'+x.price.toFixed(3)+' × '+x.qty+' = ¥'+cost.toFixed(0)+'</div></div>'+
+    h+='<div class="hold-item" data-code="'+esc(x.code)+'"><div class="hold-info"><div class="hold-name">'+esc(x.nick||x.code)+'</div>'+
+      '<div class="hold-sub">成本'+x.price.toFixed(3)+' × '+x.qty+' = ¥'+cost.toFixed(0)+' · 点看走势</div></div>'+
       '<div style="text-align:right"><div style="font-size:13px;font-weight:700;'+plCls+'">'+(pl>=0?'+':'')+'¥'+pl.toFixed(0)+'</div>'+
       '<div class="hold-sub" style="'+plCls+'">'+(plpct>=0?'+':'')+plpct.toFixed(1)+'%</div></div>'+
       '<span class="hold-del" data-delhold="'+i+'">✕</span></div>';
   });
   S('holdList').innerHTML=h;
+  bindItemEvents('holdList');
   const tp=totalVal-totalCost,tpp=costPct(totalCost,totalVal);
   S('holdSummary').innerHTML='总投入 ¥'+totalCost.toFixed(0)+' · 现值 ¥'+totalVal.toFixed(0)+
     ' · <span style="color:'+(tp>=0?'#ff5e7e':'#4dd4ac')+'">总盈亏 '+(tp>=0?'+':'')+'¥'+tp.toFixed(0)+' ('+(tpp>=0?'+':'')+tpp.toFixed(1)+'%)</span>';
