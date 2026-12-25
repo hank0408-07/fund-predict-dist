@@ -2040,7 +2040,7 @@ function renderTop(analyzed){
   top.forEach((f,i)=>{
     const rk=i===0?'r1':i===1?'r2':i===2?'r3':'';
     const nick=NICK[f.code]||f.full;
-    const hot=(f.chg>2?'<span class="badge b-hot">'+dayLabel()+'涨'+pct(f.chg)+'</span>':'')+buyStatusTag(f);
+    const hot=(f.chg>2?'<span class="badge b-hot">'+esc(chgAsOf(f).badge)+'涨'+pct(f.chg)+'</span>':'')+buyStatusTag(f);
     const pc=f.prob>=65?'p-hi':f.prob>=55?'p-mi':'p-lo';
     const v=f.prob>=70?'下周很可能涨':f.prob>=60?'下周偏涨':f.prob>=50?'涨跌各半':'暂时观望';
     const bigPull=f.pb&&f.pb.level==='big';
@@ -2056,7 +2056,7 @@ function renderTop(analyzed){
     }
     const bc=canBuy?'buy-yes':'buy-no';
     h+='<div class="item" data-code="'+f.code+'" style="animation-delay:'+(i*40)+'ms"><div class="rank '+rk+'">'+(i+1)+'</div>'+
-      '<div class="info"><div class="fname">'+nick+hot+'</div><div class="fdesc">'+f.full+' · '+dayLabel()+' '+pct(f.chg)+' · 近5日'+pct(f.c5)+' · '+v+'</div></div>'+
+      '<div class="info"><div class="fname">'+nick+hot+'</div><div class="fdesc">'+f.full+' · '+esc(chgAsOf(f).label)+' '+pct(f.chg)+' · 近5日'+pct(f.c5)+' · '+v+'</div></div>'+
       '<div class="probbox"><div class="prob '+pc+'">'+f.prob+'%</div><div class="plabel">下周看涨概率</div>'+
       '<div class="buy-tag '+bc+'">'+buy+'</div>'+(buyHint?'<div class="buy-hint">'+buyHint+'</div>':'')+
       '<div class="bar"><i style="width:'+f.prob+'%"></i></div></div></div>';
@@ -2071,7 +2071,7 @@ function renderFix(analyzed){
   fix.forEach((f,i)=>{
     const nick=NICK[f.code]||f.full;
     h+='<div class="item" data-code="'+f.code+'" style="animation-delay:'+(i*40)+'ms"><div class="rank '+(i===0?'r1':i===1?'r2':i===2?'r3':'')+'">'+(i+1)+'</div>'+
-      '<div class="info"><div class="fname">'+nick+'</div><div class="fdesc">'+f.code+' · '+dayLabel()+' '+pct(f.chg)+'</div></div>'+
+      '<div class="info"><div class="fname">'+nick+'</div><div class="fdesc">'+f.code+' · '+esc(chgAsOf(f).label)+' '+pct(f.chg)+'</div></div>'+
       '<div class="probbox"><div class="prob" style="color:#5b9dff">修复中</div><div class="plabel">近5日 '+f.c5.toFixed(1)+'%</div></div></div>';
   });
   S('fixList').innerHTML=h||'<div class="load" style="color:#8892b8">最近没有明显超跌的，暂时没啥好修复的</div>';bindItemEvents('fixList');
@@ -2085,7 +2085,7 @@ function renderBuy(analyzed){
     const nick=NICK[f.code]||f.full;
     const chgCls=f.chg>0?'color:#ff5e7e':f.chg<0?'color:#4dd4ac':'color:#8892b8';
     h+='<div class="item" data-code="'+f.code+'" style="animation-delay:'+(i*40)+'ms"><div class="rank '+(i===0?'r1':i===1?'r2':i===2?'r3':'')+'">'+(i+1)+'</div>'+
-      '<div class="info"><div class="fname">'+nick+buyStatusTag(f)+'</div><div class="fdesc">'+f.code+' · '+dayLabel()+' '+pct(f.chg)+'</div></div>'+
+      '<div class="info"><div class="fname">'+nick+buyStatusTag(f)+'</div><div class="fdesc">'+f.code+' · '+esc(chgAsOf(f).label)+' '+pct(f.chg)+'</div></div>'+
       '<div class="probbox"><div class="prob" style="color:#4dd4ac">推荐买</div><div class="plabel">下周概率 '+f.prob+'%</div></div></div>';
   });
   S('buyList').innerHTML=h||'<div class="load" style="color:#8892b8">今天没有特别合适的，建议观望</div>';bindItemEvents('buyList');
@@ -2688,7 +2688,7 @@ function renderRank(analyzed,type){
       '<div class="info"><div class="fname" style="font-size:13px">'+fullName+(f.chg>4?'<span class="badge b-hot">猛涨</span>':'')+'</div>'+
       '<div class="fdesc">'+f.code+' · 现价 '+Number(f.price).toFixed(3)+' · 下周概率 '+f.prob+'%</div></div>'+
       '<div class="probbox"><div class="prob" style="color:'+cls+'">'+(f.chg>=0?'+':'')+f.chg.toFixed(2)+'%</div>'+
-      '<div class="plabel">'+dayLabel()+(isUp?'涨幅':'跌幅')+'</div></div></div>';
+      '<div class="plabel">'+esc(chgAsOf(f).kindLabel)+(isUp?'涨幅':'跌幅')+' · '+esc(chgAsOf(f).date)+'</div></div></div>';
   });
   const el=S(isUp?'upList':'downList');
   el.innerHTML=h||'<div class="fav-empty">今天没有'+(isUp?'上涨':'下跌')+'的基金</div>';
@@ -2710,6 +2710,7 @@ function renderFav(){
       '<div class="fdesc">'+esc(f.code)+' · 点看走势</div></div>'+
       '<div class="probbox"><div class="prob" style="font-size:15px;'+chgCls+'">'+Number(price).toFixed(3)+'</div>'+
       '<div class="plabel" style="'+chgCls+'">'+pct(chg)+'</div>'+
+      '<div class="plabel" style="font-size:9.5px;color:#8892b8">'+esc(chgAsOf(now||f).label)+'</div>'+
       '<span class="hold-del" data-delfav="'+esc(f.code)+'">移除</span></div></div>';
   });
   S('favList').innerHTML=h;
@@ -2838,6 +2839,18 @@ function buyStatusTag(f){
 }
 // 统一净值日期标签：优先用数据里的真实净值日，避免周末显示"今日"
 let NAV_DATE='';
+/* 涨跌幅日期口径：按该数值的真实来源标注（今日实时估值 / 今日板块估算 / 净值日），不再拿全局净值日冒充 */
+function chgAsOf(x){
+  const td=(typeof todayStr2==='function'?todayStr2():'');
+  const gzt=x&&x.gzt?String(x.gzt):'';
+  if(x&&x.gz!=null&&isFinite(Number(x.gz))&&gzt&&td&&gzt.slice(0,10)===td){
+    const d=gzt.slice(5,10),hm=gzt.slice(11,16);
+    if(x.gzp)return {kind:'proxy',kindLabel:'板块估算',live:true,date:d,hm:'',label:'板块估算 '+d,full:'板块估算 '+d,badge:'估算'};
+    return {kind:'live',kindLabel:'实时估值',live:true,date:d,hm:hm,label:'实时估值 '+d,full:'实时估值 '+d+(hm?' '+hm:''),badge:'实时估值'};
+  }
+  const nd=x&&x.navDate?String(x.navDate).slice(-5):(dayLabel()||'--');
+  return {kind:'nav',kindLabel:'净值',live:false,date:nd,hm:'',label:'净值 '+nd,full:'净值日 '+nd,badge:'净值 '+nd};
+}
 function dayLabel(){
   if(NAV_DATE)return NAV_DATE;
   const arr=(ALL_DATA&&ALL_DATA.length)?ALL_DATA:((SNAPSHOT&&SNAPSHOT.data)||[]);
@@ -3309,9 +3322,11 @@ async function openDetail(code){
   const _fpDrop=S('searchDrop');if(_fpDrop)_fpDrop.classList.remove('show');
   S('dName').textContent=f.nick||f.full||code;
   S('dCode').textContent=code+' · '+(f.full||'');
-  S('dPrice').textContent=f.price.toFixed(3);
+  const chgTag=chgAsOf(f);
+  const livePx=(chgTag.live&&f.gsz!=null&&Number(f.gsz)>0)?Number(f.gsz):Number(f.price);
+  S('dPrice').textContent=livePx.toFixed(3);
   S('dPrice').style.color=f.chg>0?'#ff5e7e':f.chg<0?'#4dd4ac':'#e8ecff';
-  S('dChg').textContent=dayLabel()+' '+pct(f.chg);
+  S('dChg').textContent=esc(chgTag.full)+' '+pct(f.chg);
   S('dChg').style.color=f.chg>0?'#ff5e7e':f.chg<0?'#4dd4ac':'#8892b8';
   S('dProb').textContent=f.prob+'%';
   S('dProb').style.color=f.prob>=60?'#ff5e7e':f.prob>=45?'#5b9dff':'#8892b8';
@@ -3336,7 +3351,7 @@ async function openDetail(code){
     setLS(FAV_KEY,fav);renderFav();
   };
   S('dHoldBtn').onclick=()=>{
-    S('holdCode').value=code;S('holdPrice').value=f.price;S('holdQty').value='';
+    S('holdCode').value=code;S('holdPrice').value=livePx;S('holdQty').value='';
     S('holdModal').classList.remove('hidden');
   };
 
