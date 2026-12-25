@@ -19,6 +19,7 @@
 <meta name="apple-mobile-web-app-title" content="HANK">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
 body{font-family:'Inter',-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:0;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
@@ -272,7 +273,9 @@ body{font-family:'Inter',-apple-system,"PingFang SC","Microsoft YaHei",sans-seri
     var p=window.__hankInstallPrompt;
     if(p&&typeof p.prompt==='function'){
       try{
-        p.prompt();
+        var fired=false;
+  p.prompt().then(function(){fired=true;}).catch(function(){if(!fired)showGuide();});
+  if(!fired)setTimeout(function(){if(!fired&&window.__hankInstallPrompt===p){window.__hankInstallPrompt=null;showGuide();}},600);
         p.userChoice.then(function(c){
           if(c&&c.outcome==='accepted'){ tip.textContent='✓ 安装完成，请从桌面 / 开始菜单打开 HANK'; tip.classList.add('ok'); }
           else { tip.textContent='已取消安装，可随时再点一次，或按下方步骤手动安装。'; }
