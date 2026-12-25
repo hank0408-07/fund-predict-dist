@@ -326,11 +326,22 @@
   }catch(e){}
   var v=document.getElementById("bootIntro");
   if(!v)return;
-  setTimeout(function(){
+  var t0=Date.now();
+  var iv=setInterval(function(){
+    if(Date.now()-t0<4800)return;
+    clearInterval(iv);
     v.classList.add("out");
-    setTimeout(function(){v.classList.add("gone")},600);
-    setTimeout(function(){v.remove();document.documentElement.classList.remove("has-intro")},2000);
-  },4800);
+    var iv2=setInterval(function(){
+      if(Date.now()-t0<5400)return;
+      clearInterval(iv2);
+      v.classList.add("gone");
+      var iv3=setInterval(function(){
+        if(Date.now()-t0<7400)return;
+        clearInterval(iv3);
+        v.remove();document.documentElement.classList.remove("has-intro");
+      },250);
+    },250);
+  },250);
 })();
 </script>
 <script>
