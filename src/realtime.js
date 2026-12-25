@@ -6,7 +6,6 @@
 */
 (function(){
   const EST_API='https://fundcomapi.tiantianfunds.com/mm/newCore/FundValuationLast?FIELDS=FCODE,GSZZL,GZTIME,GSZ,NAV,PDATE,NAVCHGRT&FCODES=';
-  const RANK_API='https://fundmobapi.eastmoney.com/FundMNewApi/FundMNValuationList?plat=Android&product=EFund&Version=1&deviceid=1&pageIndex=1&pageSize=30';
   const state={map:{},rank:[],ts:0,timer:null,loading:false,focus:'all',expanded:false};
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -101,13 +100,8 @@
     if(state.loading)return;
     state.loading=true;
     const codes=collectCodes();
-    const [m,r]=await Promise.all([
-      fetchCodes(codes),
-      fetch(RANK_API).then(r=>r.ok?r.json():null).then(j=>j&&j.Datas||[]).catch(()=>[])
-    ]);
-    state.rank=r;
-    // 榜单接口字段：GZTIME 常是纯日期，GSZZL 才是当日实时涨幅；NAV 留空以免误当净值
-    r.forEach(x=>{if(x&&x.FCODE&&!m[x.FCODE])m[x.FCODE]={FCODE:x.FCODE,NAV:null,PDATE:x.GZTIME,GSZZL:x.GSZZL,GSZ:x.GSZ,GZTIME:x.GZTIME}});
+    const m=await fetchCodes(codes);
+    state.rank=[];
     const prev=state.map;
     const next={};
     Object.keys(m).forEach(c=>{
