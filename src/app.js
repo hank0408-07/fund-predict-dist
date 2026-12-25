@@ -1650,7 +1650,7 @@ function fillEstimateProxy(arr){
     const k=x.sec||'综合';
     const baseG=(secGz[k]!=null?secGz[k]:mktGz);if(baseG==null)return;
     const sv=Number(secVol[k])||0, v=Number(x.vol)||0;
-    const beta=(v>0&&sv>0)?Math.max(0,Math.min(2,v/sv)):0;
+    const beta=(v>0&&sv>0)?Math.max(0,Math.min(2,v/sv)):1;
     const val=Math.round(baseG*beta*100)/100;
     x.gz=val;x.gsz=Math.round((Number(x.price)||0)*(1+val/100)*10000)/10000;x.gzt=stamp;x.gzp=1;
     x.chg=val;
@@ -1996,6 +1996,7 @@ async function fetchLive(showStatus,force){
       const est=await estP;
       const liveN=mergeEstimates(analyzed,est);
       applySec(analyzed);
+      fillEstimateProxy(analyzed);
       try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),day:todayStr2(),partial:false,phase:(new Date().getHours()>=20?'eod':'intraday'),data:analyzed}))}catch(e){}
       const D=markPullback(analyzed);
       if(S('statFunds'))animNum(S('statFunds'),D.length);
