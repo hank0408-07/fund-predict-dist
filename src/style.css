@@ -1,4 +1,4 @@
-:root{
+﻿:root{
   /* 克制深色系：近黑底 + 单一靛蓝强调色，拒绝彩虹渐变 */
   --bg:#05070f; --bg2:#0a0e1c; --card:rgba(255,255,255,.038); --line:rgba(255,255,255,.085);
   --txt:#eef1fa; --mut:#8992ae; --hot:#ff5d78; --warn:#f0b429; --cool:#2fd4a0; --blue:#7c93ff;
@@ -53,6 +53,47 @@ body{
 .live-clock .ck-nav{font-size:11px;color:var(--mut);padding:2px 8px;border-radius:999px;
   border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
 .live-clock .ck-nav.warn{color:#ffb457;border-color:rgba(255,180,87,.45);background:rgba(255,180,87,.08)}
+
+/* ===== 进入动画（bootIntro）===== */
+html.has-intro{overflow:hidden}
+#bootIntro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 42%,#0c1330 0%,#05070f 62%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#bootIntro.gone{opacity:0;pointer-events:none;transition:opacity .6s ease}
+#bootIntro .in-grid{position:absolute;inset:-40%;
+  background-image:linear-gradient(rgba(124,147,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(124,147,255,.09) 1px,transparent 1px);
+  background-size:44px 44px;transform:perspective(520px) rotateX(58deg) translateY(12%) scale(1.6);
+  animation:inGridFlow 3.2s linear infinite;opacity:.55;
+  mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 72%)}
+@keyframes inGridFlow{from{background-position:0 0}to{background-position:0 44px}}
+#bootIntro .in-pulse{position:absolute;left:50%;top:44%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 24px 8px rgba(124,147,255,.5);animation:inGP 1.6s ease-out infinite}
+@keyframes inGP{0%{width:8px;height:8px;opacity:.9}100%{width:420px;height:420px;opacity:0}}
+#bootIntro .in-ring{position:absolute;left:50%;top:44%;border-radius:50%;border:1px solid rgba(124,147,255,.35);transform:translate(-50%,-50%)}
+#bootIntro .in-ring.r1{width:150px;height:150px;border-top-color:rgba(157,123,255,.9);animation:inSpin 2.4s linear infinite}
+#bootIntro .in-ring.r2{width:230px;height:230px;border-bottom-color:rgba(47,212,160,.7);animation:inSpin 3.4s linear infinite reverse}
+#bootIntro .in-ring.r3{width:320px;height:320px;border-left-color:rgba(124,147,255,.55);animation:inSpin 4.6s linear infinite}
+@keyframes inSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#bootIntro .in-logo{position:relative;z-index:3;text-align:center;animation:inRise .9s cubic-bezier(.2,.8,.25,1) both .15s}
+@keyframes inRise{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
+#bootIntro .in-hank{font:800 clamp(46px,12vw,76px)/1 'Space Grotesk','Inter',sans-serif;letter-spacing:.42em;text-indent:.42em;
+  background:linear-gradient(135deg,#fff 15%,#b9c6ff 50%,#8a7bff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 22px rgba(124,147,255,.45))}
+#bootIntro .in-sub{margin-top:14px;font:600 12px/1.8 'Inter',sans-serif;color:#8992ae;letter-spacing:.5em;text-indent:.5em}
+#bootIntro .in-chips{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 20px}
+#bootIntro .in-chip{padding:8px 16px;border-radius:999px;border:1px solid rgba(124,147,255,.32);background:rgba(124,147,255,.08);
+  font:600 12px/1 'Inter',sans-serif;color:#c6d0f5;letter-spacing:2px;opacity:0;animation:inChip .5s ease both}
+#bootIntro .in-chip:nth-child(1){animation-delay:.75s}#bootIntro .in-chip:nth-child(2){animation-delay:.95s}
+#bootIntro .in-chip:nth-child(3){animation-delay:1.15s}#bootIntro .in-chip:nth-child(4){animation-delay:1.35s}
+@keyframes inChip{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#bootIntro .in-tag{margin-top:34px;font:700 15px/1 'Space Grotesk','Inter',sans-serif;color:#eef1fa;letter-spacing:.35em;text-indent:.35em;opacity:0;animation:inTag .8s ease both 1.7s}
+#bootIntro .in-tag em{font-style:normal;background:linear-gradient(90deg,#7c93ff,#2fd4a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes inTag{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.35em}}
+#bootIntro .in-bar{position:absolute;bottom:11%;left:50%;transform:translateX(-50%);width:min(300px,64vw);height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+#bootIntro .in-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c93ff,#9d7bff,#2fd4a0);animation:inLoad 2.6s cubic-bezier(.3,.6,.4,1) both .2s}
+@keyframes inLoad{to{width:100%}}
+#bootIntro .in-scan{position:absolute;inset:0;background:linear-gradient(transparent 0%,rgba(124,147,255,.04) 50%,transparent 100%);background-size:100% 220px;animation:inScan 2.8s linear infinite;pointer-events:none}
+@keyframes inScan{from{background-position:0 -220px}to{background-position:0 calc(100% + 220px)}}
+#bootIntro .in-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#bootIntro.out .in-flash{animation:inFlash .5s ease both}
+@keyframes inFlash{0%{opacity:0}30%{opacity:.85}100%{opacity:0}}
 
 /* ===== 设备管理面板 ===== */
 .dev-list{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
