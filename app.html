@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
@@ -12,13 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.min.css?v=20261226-intro3">
+<link rel="stylesheet" href="src/style.css?v=20261226-intro3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HANK">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 .ap-wrap{max-width:760px;margin:0 auto;padding:28px 18px 72px;position:relative;z-index:2}
 .ap-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 20px 26px;border-radius:26px;background:linear-gradient(160deg,rgba(94,140,255,.16),rgba(255,255,255,.03) 55%);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -157,7 +158,9 @@
     var p = window.__hankInstallPrompt;
     if (p && typeof p.prompt === 'function') {
       try {
-        p.prompt();
+        var fired=false;
+    p.prompt().then(function(){fired=true;}).catch(function(){if(!fired)showGuide();});
+    if(!fired)setTimeout(function(){if(!fired&&window.__hankInstallPrompt===p){window.__hankInstallPrompt=null;showGuide();}},600);
         p.userChoice.then(function(c){
           if (c && c.outcome === 'accepted') { setInstalled(); }
           else { tip.textContent = '已取消网页版安装。要装安卓 App 请点上方蓝色按钮下载 APK。'; }
