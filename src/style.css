@@ -143,11 +143,12 @@ body{
 .nav-sub{font-size:11px;color:var(--mut);margin-top:2px}
 .ghost-btn{margin-left:auto;padding:8px 15px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--mut);font-size:12px;cursor:pointer;transition:.2s}
 .ghost-btn:hover{color:var(--txt);border-color:rgba(124,147,255,.4);background:rgba(124,147,255,.08)}
-.hero{text-align:center;padding:18px 0 4px}
+.hero{text-align:center;padding:10px 0 2px}
 .hero h1{font-size:30px;font-weight:800;letter-spacing:1px}
-.xhq-title{font-family:'Space Grotesk','Inter',sans-serif;font-size:52px!important;font-weight:700!important;letter-spacing:14px!important;line-height:1.05;text-indent:14px;background:linear-gradient(135deg,#ffffff 10%,#b9c6ff 55%,#8a7bff 100%)!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;background-clip:text!important;text-shadow:none!important}
-.hero .sub{color:var(--mut);font-size:12px;margin-top:10px;letter-spacing:.3px}
-.status{text-align:center;font-size:11px;color:var(--mut);min-height:16px;margin:8px 0 14px;font-family:'Space Grotesk',monospace;letter-spacing:.2px}
+.xhq-title{font-family:'Space Grotesk','Inter',sans-serif;font-size:34px!important;font-weight:700!important;letter-spacing:9px!important;line-height:1.05;text-indent:9px;background:linear-gradient(135deg,#ffffff 10%,#b9c6ff 55%,#8a7bff 100%)!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;background-clip:text!important;text-shadow:none!important}
+.hero .sub{color:var(--mut);font-size:12px;margin-top:6px;letter-spacing:.3px}
+.status{text-align:center;font-size:11px;color:var(--mut);min-height:16px;margin:6px 0 10px;font-family:'Space Grotesk',monospace;letter-spacing:.2px}
+.live-clock{margin:2px 0 4px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .stat{padding:16px 8px;text-align:center;transition:transform .2s,border-color .2s}
 .stat:hover{transform:translateY(-2px);border-color:rgba(124,147,255,.3)}
@@ -407,7 +408,7 @@ body.light .skeleton{background:linear-gradient(90deg,rgba(0,0,0,.04) 25%,rgba(0
 
   /* 标题靠左，给右上的人物脸腾出位置；时钟也收拢到左侧 */
   .hero{text-align:left;padding:10px 2px 0}
-  .xhq-title{font-size:42px!important;letter-spacing:10px!important;text-indent:10px}
+  .xhq-title{font-size:28px!important;letter-spacing:7px!important;text-indent:7px}
   .hero .sub{max-width:228px;margin-top:7px;font-size:11px;line-height:1.55;color:#aab3cc;
     text-shadow:0 1px 7px #05070f,0 0 12px rgba(5,7,15,.95)}
   .live-clock{justify-content:flex-start;gap:7px;margin:9px 0 0}
@@ -568,3 +569,144 @@ a.tab{text-decoration:none;color:inherit}
 #sitenav{flex-wrap:wrap;overflow-x:visible;justify-content:center;gap:10px}
 #sitenav .tab{flex:1 1 116px;max-width:190px}
 @media(max-width:560px){#sitenav{gap:8px}#sitenav .tab{flex:1 1 90px;min-width:90px}}
+
+/* ===== 当天实时涨幅看板（养基宝同款） ===== */
+.rt-card{padding:16px 16px 12px;margin:14px 0}
+.rt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rt-title{font-size:15px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.rt-mode{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;background:rgba(47,212,160,.14);color:var(--cool);letter-spacing:0}
+.rt-stamp{font-size:11px;color:var(--mut);margin-top:5px;font-variant-numeric:tabular-nums}
+.rt-ref{width:32px;height:32px;flex:0 0 32px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-size:17px;cursor:pointer;transition:.2s}
+.rt-ref:hover{background:rgba(124,147,255,.2);border-color:var(--blue)}
+.rt-tabs{display:flex;gap:6px;margin:12px 0 8px}
+.rt-tab{flex:1;padding:7px 0;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
+.rt-tab.active{background:linear-gradient(120deg,rgba(109,139,255,.22),rgba(157,123,255,.22));border-color:rgba(124,147,255,.45);color:var(--txt)}
+.rt-list{max-height:420px;overflow-y:auto;scrollbar-width:thin}
+.rt-list.folded{max-height:274px;overflow:hidden}
+.rt-more{display:block;width:100%;margin-top:8px;padding:8px 0;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--mut);font:600 12px/1 Inter,sans-serif;cursor:pointer;transition:.18s}
+.rt-more:hover{background:rgba(255,255,255,.08);color:var(--txt)}
+/* 投资建议折叠 */
+.adv-card h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.adv-arrow{font-size:14px;color:var(--mut);transition:transform .22s}
+.adv-card.open .adv-arrow{transform:rotate(180deg)}
+.adv-wrap.hidden{display:none}
+.rt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:.18s}
+.rt-row:hover{padding-left:8px}
+.rt-row.up{background:linear-gradient(90deg,rgba(255,93,120,.09),rgba(255,93,120,.015) 75%)}
+.rt-row.down{background:linear-gradient(90deg,rgba(47,212,160,.09),rgba(47,212,160,.015) 75%)}
+.rt-row:hover{filter:brightness(1.25)}
+.rt-name{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-row.up .rt-name{color:#ffb9c6}
+.rt-row.down .rt-name{color:#93ecd5}
+.rt-row.flat .rt-name{color:var(--mut)}
+.rt-sub{font-size:10.5px;color:var(--mut);margin-top:3px;display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.rt-live,.rt-nav{font-size:9.5px;padding:1px 5px;border-radius:4px;font-weight:600}
+.rt-live{background:rgba(47,212,160,.16);color:var(--cool)}
+.rt-live.rt-est{background:rgba(124,147,255,.18);color:#a8b8ff}
+.rt-nav{background:rgba(255,255,255,.08);color:var(--mut)}
+.rt-val{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.rt-val.up{color:var(--hot)}.rt-val.down{color:var(--cool)}.rt-val.flat{color:var(--mut)}
+.rt-gsz{font-size:10.5px;font-weight:500;color:var(--mut);margin-top:2px}
+.rt-empty{text-align:center;padding:26px 0;color:var(--mut);font-size:12px}
+.rt-foot{font-size:10.5px;color:var(--mut);text-align:center;margin-top:9px;opacity:.8}
+@media(max-width:520px){
+  .rt-card{padding:13px 12px 10px;margin:12px 0}
+  .rt-list{max-height:340px}
+  .rt-title{font-size:13.5px}
+}
+
+/* ===== 养基宝式搜索入口 banner + 全屏搜索弹层 ===== */
+.search-banner{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;margin:2px 0 14px;
+  border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left;
+  font-family:inherit;color:var(--mut);font-size:13px;transition:.2s;backdrop-filter:blur(var(--glass-blur))}
+.search-banner:hover{border-color:rgba(124,147,255,.4);background:rgba(255,255,255,.055)}
+.search-banner:active{transform:scale(.985)}
+.search-banner .sb-ico{font-size:16px}
+.search-banner .sb-txt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.search-banner .sb-hot{font-size:11px;font-weight:700;color:var(--warn);white-space:nowrap}
+
+.search-modal{align-items:flex-start;justify-content:center;padding:0;background:rgba(4,6,12,.94);backdrop-filter:blur(20px);z-index:200}
+.sm-box{width:100%;max-width:640px;min-height:100dvh;padding:calc(78px + env(safe-area-inset-top)) 16px 24px;display:flex;flex-direction:column}
+.sm-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sm-field{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;padding:11px 14px}
+.sm-field:focus-within{border-color:rgba(124,147,255,.55);box-shadow:0 0 0 3px rgba(109,139,255,.14)}
+.sm-ico{font-size:15px}
+.sm-input{flex:1;border:none;outline:none;background:transparent;color:var(--txt);font-size:15px;font-family:inherit}
+.sm-input::placeholder{color:#7b84a0}
+.sm-clear{display:none;font-size:13px;color:var(--mut);cursor:pointer;padding:2px 4px}
+.sm-clear.show{display:block}
+.sm-cancel{font-size:14px;color:var(--blue);cursor:pointer;white-space:nowrap;font-weight:600}
+.sm-hot{margin-bottom:10px}
+.sm-sec{font-size:12px;font-weight:700;color:var(--mut);margin:6px 0 10px;letter-spacing:.5px}
+.sm-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sm-chip{padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  font-size:12.5px;font-weight:600;color:var(--txt);cursor:pointer;transition:.18s;white-space:nowrap}
+.sm-chip:hover{background:rgba(124,147,255,.16);border-color:rgba(124,147,255,.4)}
+.sm-chip b{font-weight:700;margin-left:2px}
+.sm-chip.sm-up b{color:var(--hot)} .sm-chip.sm-dn b{color:var(--cool)}
+.sm-results{flex:1}
+.sm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 4px;
+  border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:.15s}
+.sm-row:hover,.sm-row:active{background:rgba(255,255,255,.045)}
+.sm-name{font-size:14px;font-weight:600}
+.sm-sub{font-size:11px;color:var(--mut);margin-top:3px}
+.sm-r{text-align:right;flex-shrink:0}
+.sm-chg{font-size:14px;font-weight:700}
+.sm-live{font-style:normal;font-size:9px;padding:1px 5px;border-radius:5px;background:rgba(47,212,160,.16);
+  color:var(--cool);border:1px solid rgba(47,212,160,.4);vertical-align:1px;margin-left:2px}
+.sm-px{font-size:10.5px;color:var(--mut);margin-top:2px;font-family:'Space Grotesk',monospace}
+.sm-empty{padding:44px 0;text-align:center;color:var(--mut);font-size:13px}
+body.light .sm-field{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.12)}
+body.light .search-modal{background:rgba(240,242,250,.94)}
+body.light .sm-chip{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1)}
+@media (max-width:560px){.sm-box{padding-left:13px;padding-right:13px}.search-banner{padding:12px 14px}}
+
+/* ===== 手机端 App 化（养基宝手感）：底部安全区 + 吸底导航 + 触感反馈 ===== */
+@media (max-width:760px){
+  body{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  /* 手机端用养基宝式搜索 banner，旧的下拉搜索框藏掉避免重复 */
+  .search-wrap{display:none}
+  .tabbar{position:sticky;top:8px;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+  .tab:active{transform:scale(.94);background:rgba(124,147,255,.14)}
+  .card,.stat,.emo-card,.rt-card{border-radius:18px}
+  .rt-row:active{background:rgba(124,147,255,.1)}
+  .primary-btn:active{transform:scale(.97)}
+  .ghost-btn:active{transform:scale(.94)}
+  .search-banner{border-radius:15px;background:rgba(8,11,23,.82)}
+  .rt-ref{width:34px;height:34px}
+}
+@media (max-width:380px){
+  .search-banner{font-size:12px;padding:11px 12px}
+  .sm-chip{padding:7px 11px;font-size:12px}
+}
+
+/* ===== 养基宝式固定底部 Tab 栏（手机端，pro.js 注入）===== */
+.bottom-tab{display:none}
+@media (max-width:959px){
+  .bottom-tab{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;
+    background:rgba(5,7,15,.92);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+    border-top:1px solid var(--line);
+    box-shadow:0 -8px 30px rgba(0,0,0,.45);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bottom-tab a{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:6px 0 4px;border-radius:12px;text-decoration:none;
+    color:var(--mut);transition:transform .15s,color .15s;
+  }
+  .bottom-tab a:active{transform:scale(.92)}
+  .bottom-tab .bt-ico{font-size:19px;line-height:1;filter:grayscale(1) opacity(.75);transition:filter .15s}
+  .bottom-tab .bt-txt{font-size:10.5px;font-weight:600;letter-spacing:.06em}
+  .bottom-tab a.on{color:#fff;background:radial-gradient(60% 90% at 50% 0%,rgba(124,147,255,.18),transparent)}
+  .bottom-tab a.on .bt-ico{filter:none;transform:translateY(-1px)}
+  .bottom-tab a.on .bt-txt{color:#fff;text-shadow:0 0 12px rgba(124,147,255,.6)}
+  /* 底部栏占位：页面滚到底不被遮 */
+  .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .pro-foot{margin-bottom:0;padding-bottom:calc(24px + env(safe-area-inset-bottom) + 60px)}
+  /* 手机端藏掉旧的全站导航条，页面干净像 App */
+  .tabbar#sitenav{display:none}
+}
