@@ -11,7 +11,7 @@
 <title>XHQ | 自选与持仓</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="src/style.css?v=20261225-pages2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
@@ -23,6 +23,9 @@
 <link rel="stylesheet" href="src/pro.css?v=20261224-pro">
 <script defer src="src/pro.js?v=20261224-pro"></script>
 <script defer src="src/guard.js?v=20261224-g1"></script>
+<link rel="preload" as="script" href="src/data.js?v=20261226-f4000" fetchpriority="high">
+<link rel="preload" as="script" href="src/flowdata.js?v=20261225-f2">
+<link rel="preload" as="script" href="src/app.js?v=20261226-f4000">
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
