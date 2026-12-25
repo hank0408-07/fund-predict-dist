@@ -75,6 +75,16 @@
       if(x.GSZZL==null&&x.NAV!=null&&prev[c]&&prev[c].nav!=null&&Number(prev[c].nav)>0)x._prevNav=Number(prev[c].nav);
       state.map[c]=normalize(x,c,prev[c]||(x._prevNav?{nav:x._prevNav}:null));
     });
+    // 全市场覆盖：app.js 已把 2134 只都算出了今日盘中估值（官方或同板块代理），这里直接并入，黄金 QDII 等未在首批列表里的基金也能拿到今日估值
+    try{
+      const all=(typeof ALL_DATA!=='undefined'&&ALL_DATA)||[];
+      all.forEach(f=>{
+        if(!f||!f.code)return;
+        if(f.gz==null||!f.gzt||String(f.gzt).slice(0,10)!==today())return;
+        const cur=state.map[f.code];
+        if(!cur||!cur.live||cur.est)state.map[f.code]=normalize(m[f.code]||{},f.code,prev[f.code]);
+      });
+    }catch(e){}
     state.ts=Date.now();state.loading=false;render();
   }
   function sortedList(){
@@ -90,9 +100,9 @@
   }
   function rowHTML(x){
     const c=cls(x.chg);
-    const badge=x.live?'<span class="rt-live">实时</span>':'<span class="rt-nav">净值</span>';
+    const badge=x.live?(x.est?'<span class="rt-live rt-est">估算</span>':'<span class="rt-live">实时</span>'):'<span class="rt-nav">净值</span>';
     const t=x.live?(x.gzt||'').slice(11,16):(x.pdate||'').slice(5);
-    return '<div class="rt-row" data-code="'+esc(x.code)+'"><div class="rt-name">'+esc(x.name||x.code)+
+    return '<div class="rt-row '+c+'" data-code="'+esc(x.code)+'"><div class="rt-name">'+esc(x.name||x.code)+
       '<div class="rt-sub">'+esc(x.code)+' · '+badge+' '+esc(t)+'</div></div>'+
       '<div class="rt-val '+c+'">'+pct(x.chg)+'<div class="rt-gsz">'+Number(x.gsz||0).toFixed(4)+'</div></div></div>';
   }
@@ -103,7 +113,7 @@
     const ups=arr.filter(x=>Number(x.chg)>0).length,dns=arr.filter(x=>Number(x.chg)<0).length,liveN=arr.filter(x=>x.live).length;
     const stamp=$('rtStamp');
     if(stamp)stamp.textContent=(state.ts?new Date(state.ts).toLocaleTimeString('zh-CN',{hour12:false}):'--:--:--')+
-      ' · 涨 '+ups+' / 跌 '+dns+(liveN?' · 盘中实时 '+liveN+' 只':' · 净值口径');
+      ' · 涨 '+ups+' / 跌 '+dns+(liveN?' · 盘中估值 '+liveN+' 只':' · 净值口径');
     const badge=$('rtMode');
     if(badge)badge.textContent=isTrading()?'● 盘中实时':'○ 收盘净值';
   }
