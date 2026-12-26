@@ -69,21 +69,12 @@
     </div>
 
     <div class="card glass f-panel">
-      <h3 class="cr-h3">⚡ 实时开合约推荐 <span class="cr-h3-sub">15m 均值回归 · 严格信号才出单 · 胜率实时逐笔回测</span></h3>
-      <div class="f-winbar">
-        <div class="f-wbox"><b id="fWinRate" class="f-big">--</b><span>实时回测胜率</span></div>
-        <div class="f-wbox"><b id="fWinN" class="f-sub">--</b><span>回测样本量</span></div>
-        <div class="f-wbox"><b id="fRoll" class="f-sub">--</b><span>滚动胜率区间</span></div>
-        <div class="f-wbox"><b id="fEV" class="f-ev">--</b><span>每笔期望（含手续费）</span></div>
-      </div>
+      <h3 class="cr-h3">⚡ 现在开哪个合约 <span class="cr-h3-sub">每 60 秒自动更新</span></h3>
       <div class="cr-toolbar">
         <div class="f-status" id="fStatus"><span class="cr-dot cr-dot-load"></span>等待拉取合约行情…</div>
         <button class="ghost-btn cr-refresh" id="fRefresh">刷新</button>
       </div>
-      <div class="f-head-row"><span>即时开单信号 <b id="fCount">--</b></span><span>TP 0.8×ATR · SL 2.0×ATR · 持仓 ≤6h</span></div>
       <div id="fRecs"><div class="load"><div class="spin"></div>正在拉取合约行情与历史 K 线…</div></div>
-      <div class="f-watch"><span>候补观察（未达阈值）：</span><div id="fWatch"></div></div>
-      <div class="f-note">胜率算法：每次刷新把同一套开单规则在 19 个币种最新 1000 根 15m 真实 K 线上逐笔模拟（下一根开盘进场、先止损后止盈、超时收盘平仓、双边 0.05% taker 手续费），实时统计胜率与滚动区间；不写死、不预测。高胜率来自小止盈大止损，单笔期望可能仍为负，请严格控制仓位，合约有爆仓风险。</div>
     </div>
     </div>
 
