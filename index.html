@@ -6,13 +6,13 @@
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <title>XHQ | 基金预测</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="src/style.min.css?v=20261226-holdfix">
+<link rel="stylesheet" href="src/style.css?v=20261226-holdfix2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,9 +24,9 @@
 <link rel="stylesheet" href="src/pro.css?v=20261224-pro">
 <script defer src="src/pro.js?v=20261224-pro"></script>
 <script defer src="src/guard.js?v=20261224-g1"></script>
-<link rel="preload" as="script" href="src/data.js" fetchpriority="high">
+<link rel="preload" as="script" href="src/data.js?v=20261226-f5000" fetchpriority="high">
 <link rel="preload" as="script" href="src/flowdata.js?v=20261225-f2">
-<link rel="preload" as="script" href="src/app.js?v=20261226-holdfix">
+<link rel="preload" as="script" href="src/app.js?v=20261226-holdfix2">
 <link rel="preload" as="script" href="src/realtime.js?v=20261225-rt4">
 <link rel="preload" as="script" href="src/search.js?v=20261225-s1">
 <link rel="preload" as="script" href="src/intro.js?v=20261226-intro4">
@@ -39,7 +39,7 @@
     <div class="pull-indicator" id="pullInd"><div class="pi-inner" id="pullIcon">↓</div></div>
 
 <div class="wrap">
-  
+  <!-- ========== 登录页 ========== -->
   <div id="loginView" class="view">
     <div class="login-wrap">
       <div class="login-card glass">
@@ -65,7 +65,7 @@
     </div>
   </div>
 
-  
+  <!-- ========== 主界面 ========== -->
   <div id="mainView" class="view hidden">
     <div class="topbar glass">
       <div class="nav-avatar" id="navAvatar">🚀</div>
@@ -74,7 +74,7 @@
       <button class="ghost-btn" id="logoutBtn">退出登录</button>
     </div>
 
-    
+    <!-- 养基宝式搜索入口 banner -->
     <button class="search-banner glass" id="searchBanner" type="button">
       <span class="sb-ico">🔍</span>
       <span class="sb-txt">搜索基金名称 / 代码，如 161725 · 白酒 · 医疗</span>
@@ -91,7 +91,7 @@
     </div>
     <div class="status" id="status">准备分析…</div>
 
-    
+    <!-- 智能搜索 -->
     <div class="search-wrap">
       <span class="search-ico">🔍</span>
       <input class="search-box" id="searchInput" placeholder="搜基金名称或代码，如 161725 / 白酒 / 医疗" autocomplete="off">
@@ -105,7 +105,7 @@
       <div class="stat glass"><div class="num" style="color:var(--warn)" id="statDown">--</div><div class="lab">大回调预警</div></div>
     </div>
 
-    
+    <!-- 养基宝同款：当天实时涨幅看板 -->
     <div class="card glass rt-card" id="rtCard">
       <div class="rt-head">
         <div><div class="rt-title">⚡ 当天实时涨幅 <span class="rt-mode" id="rtMode">○ 收盘净值</span></div>
@@ -124,7 +124,7 @@
 
 
 
-    
+    <!-- 市场情绪 -->
     <div class="card glass" id="emoCard">
       <div class="emo-header">
         <div>
@@ -140,7 +140,7 @@
       <div class="emo-labels"><span>恐慌</span><span>悲观</span><span>中性</span><span>贪婪</span><span>狂热</span></div>
       <div id="backtestStats" style="font-size:11px;color:var(--mut);margin-top:6px;text-align:center"></div>
     </div>
-    
+    <!-- 全站导航 -->
     <div class="tabbar glass" id="sitenav">
       <a class="tab" href="ai.html"><span class="tab-ico">🤖</span><span class="tab-txt">AI额度</span></a>
     <a class="tab" href="xhq.html"><span class="tab-ico">🧠</span><span class="tab-txt">XHQ自研AI</span></a>
@@ -151,7 +151,7 @@
     <a class="tab" href="app.html"><span class="tab-ico">📲</span><span class="tab-txt">下载App</span></a>
 </div>
 
-
+<!-- 养基宝式全屏搜索弹层 -->
 <div id="searchModal" class="modal hidden search-modal">
   <div class="sm-box">
     <div class="sm-top">
@@ -187,7 +187,7 @@
     </div>
   </div>
 
-
+<!-- 设备管理面板 -->
 <div id="devicesPanel" class="modal hidden">
   <div class="modal-box glass" style="max-width:520px">
     <div class="modal-head">
@@ -214,7 +214,7 @@
   </div>
 </div>
 
-
+<!-- 走势图弹层 -->
 <div id="chartModal" class="modal hidden">
   <div class="modal-box glass">
     <div class="modal-head"><h3 id="chartTitle">净值走势</h3><span id="chartClose" class="modal-close">✕</span></div>
@@ -223,7 +223,7 @@
     <div class="chart-legend">近21个交易日 · 前复权收盘价</div>
   </div>
 </div>
-
+<!-- 持仓输入弹层 -->
 <div id="holdModal" class="modal hidden">
   <div class="modal-box glass">
     <div class="modal-head"><h3>记一笔持仓</h3><span id="holdClose" class="modal-close">✕</span></div>
@@ -237,7 +237,7 @@
 </div>
 
 
-
+<!-- 埋点统计面板（开发者用） -->
 <div id="analyticsPanel" class="modal hidden">
   <div class="modal-box glass" style="max-width:400px">
     <div class="modal-head"><span class="modal-close" onclick="S('analyticsPanel').classList.add('hidden')">✕</span></div>
@@ -248,7 +248,7 @@
     <button onclick="clearAnalytics()" style="margin-top:14px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer">清除记录</button>
   </div>
 </div>
-
+<!-- 基金详情弹层 -->
 <div id="detailModal" class="modal hidden">
   <div class="modal-box detail-box glass">
     <div class="modal-head"><span class="modal-close" id="detailClose">✕</span></div>
@@ -293,7 +293,7 @@
 </div>
 
 
-
+<!-- 长按快捷菜单 -->
 <div class="menu-overlay" id="menuOverlay"></div>
 <div class="fund-menu" id="fundMenu">
   <div class="menu-item" data-action="chart"><span class="menu-icon">📈</span><span>看走势</span></div>
@@ -304,9 +304,9 @@
 </div>
 
 
-<script src="src/data.js"></script>
+<script src="src/data.js?v=20261226-f5000"></script>
 <script src="src/flowdata.js?v=20261225-f2"></script>
-<script src="src/app.js?v=20261226-holdfix"></script>
+<script src="src/app.js?v=20261226-holdfix2"></script>
 <script src="src/realtime.js?v=20261225-rt4"></script>
 <script src="src/search.js?v=20261225-s1"></script>
 <script>
