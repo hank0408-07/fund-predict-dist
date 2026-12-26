@@ -947,3 +947,6 @@ body.light .sm-chip{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1)}
 .f-winrow b{font-size:12px}
 .f-summary{margin:14px 0 12px;padding:10px 14px;border-radius:11px;background:rgba(47,212,160,.08);border:1px solid rgba(47,212,160,.22);font-size:12.5px;color:#c8e9dd;line-height:1.6}
 .f-summary b{color:#8fe3c8;font-weight:800}
+.f-tf{font-size:10px;color:var(--mut);padding:3px 8px;border-radius:999px;border:1px solid var(--line);margin-left:4px}
+.f-soon{display:inline-block;margin-top:8px;color:#c8e9dd;font-size:12px}
+.f-soon b{color:#8fe3c8;font-size:13px}
