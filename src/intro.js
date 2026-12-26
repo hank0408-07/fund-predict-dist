@@ -9,7 +9,7 @@
   if(!root)return;
   document.documentElement.classList.add('has-intro');
 
-  // 基金总数动态读取真实快照，避免写死旧数字（2127 → 4000+）
+  // 基金总数动态读取真实快照，避免写死旧数字（2127 → 5000+）
   var FUND_COUNT=4000;
   try{
     var n=(typeof SNAPSHOT!=='undefined'&&SNAPSHOT&&SNAPSHOT.data&&SNAPSHOT.data.length)||0;
