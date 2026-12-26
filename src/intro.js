@@ -1,22 +1,33 @@
-/* HANK Cinematic Boot Intro v3 — canvas 星尘场 + 3D 轨道核心 + 分阶段叙事 + HUD 遥测 */
+/* HANK Cinematic Boot Intro v5 — 首帧即显示 + 约 2 秒收尾 + 等待主应用就绪 */
 (function(){
-  var KEY='hank_intro_v3';
-  try{
-    if(sessionStorage.getItem(KEY)){var old=document.getElementById('bootIntro');if(old)old.remove();return;}
-    sessionStorage.setItem(KEY,'1');
-  }catch(e){}
+  var KEY='hank_intro_v5', SEEN='hank_intro_seen_v5', SKIP_MS=12*3600*1000;
   var root=document.getElementById('bootIntro');
   if(!root)return;
+  try{
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var seen=Number(localStorage.getItem(SEEN)||0);
+    if(reduce||sessionStorage.getItem(KEY)||(seen&&Date.now()-seen<SKIP_MS)){root.remove();return;}
+    sessionStorage.setItem(KEY,'1');
+    localStorage.setItem(SEEN,String(Date.now()));
+  }catch(e){}
   document.documentElement.classList.add('has-intro');
 
-  // 基金总数动态读取真实快照，避免写死旧数字（2127 → 5000+）
-  var FUND_COUNT=4000;
-  try{
-    var n=(typeof SNAPSHOT!=='undefined'&&SNAPSHOT&&SNAPSHOT.data&&SNAPSHOT.data.length)||0;
-    if(!n&&typeof ALL_DATA!=='undefined'&&ALL_DATA&&ALL_DATA.length)n=ALL_DATA.length;
-    if(n>0)FUND_COUNT=n;
-  }catch(e){}
-  var FUND_TXT=FUND_COUNT.toLocaleString('en-US');
+  // 引导脚本已前移到 data.js 之前，先显示占位；拿到真实快照后在退出前刷新数字
+  var FUND_COUNT=0, FUND_TXT='全市场';
+  function syncFundCount(){
+    try{
+      var n=(typeof SNAPSHOT!=='undefined'&&SNAPSHOT&&SNAPSHOT.data&&SNAPSHOT.data.length)||0;
+      if(!n&&typeof ALL_DATA!=='undefined'&&ALL_DATA&&ALL_DATA.length)n=ALL_DATA.length;
+      if(n>0){
+        FUND_COUNT=n; FUND_TXT=n.toLocaleString('en-US');
+        var a=document.getElementById('inAssets'), c=document.getElementById('inChipAll');
+        if(a)a.textContent=FUND_TXT+' ASSETS';
+        if(c)c.textContent=FUND_TXT+' 只全市场';
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
 
   var stars='';
   for(var i=0;i<22;i++){
@@ -35,7 +46,7 @@
       '<div class="in-aim"></div>'+
     '</div>'+
     '<div class="in-hud tl"><span>SYS // QUANT ENGINE</span><b>HANK · v3.0</b><em id="inHudA">INITIALIZING CORE…</em></div>'+
-    '<div class="in-hud tr"><span>MARKET FEED</span><b>'+FUND_TXT+' ASSETS</b><em id="inHudB">LINK · STANDBY</em></div>'+
+    '<div class="in-hud tr"><span>MARKET FEED</span><b id="inAssets">全市场行情</b><em id="inHudB">LINK · STANDBY</em></div>'+
     '<div class="in-hud bl"><span>NEURAL SIGNAL</span><div class="in-spec" id="inSpec"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><em>AI PREDICT · ACTIVE</em></div>'+
     '<div class="in-hud br"><span>DATA INTEGRITY</span><b id="inPctBig">00%</b><em>ENCRYPTED · OK</em></div>'+
     '<div class="in-stage" id="inStage"><i></i><b>01 / CORE BOOT</b><span>正在唤醒自研量化引擎</span></div>'+
@@ -44,7 +55,7 @@
       '<div class="in-hank" data-text="HANK"><span>H</span><span>A</span><span>N</span><span>K</span></div>'+
       '<div class="in-sub">自研量化分析系统</div>'+
       '<div class="in-divider"><i></i><b>◈</b><i></i></div>'+
-      '<div class="in-chips"><span class="in-chip">AI 智能预测</span><span class="in-chip">'+FUND_TXT+' 只全市场</span><span class="in-chip">实时估值</span><span class="in-chip">智能风控</span></div>'+
+      '<div class="in-chips"><span class="in-chip">AI 智能预测</span><span class="in-chip" id="inChipAll">全市场覆盖</span><span class="in-chip">实时估值</span><span class="in-chip">智能风控</span></div>'+
       '<div class="in-tag">科技改变未来 · <em>DATA DRIVES FUTURE</em></div>'+
     '</div>'+
     '<div class="in-bar"><i></i><span class="in-pct" id="inPct">00%</span></div>'+
@@ -53,6 +64,7 @@
 
   var cv=document.getElementById('inCanvas'),ctx=cv&&cv.getContext('2d');
   var W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2),raf=0,t0=Date.now();
+  var outStarted=false,outStart=0,done=false,finishing=false,tl=0,hudIv=0,waitIv=0;
   var mobile=Math.min(window.innerWidth,window.innerHeight)<760;
   var N=mobile?68:130, P=[], RAIN=[], WAVES=[];
   function resize(){
@@ -81,8 +93,8 @@
     var el=Date.now()-t0, cx=W/2, cy=H*0.43;
     ctx.clearRect(0,0,W,H);
     // 冲击波（开场奇点爆发 + 阶段切换）
-    if(el<1100&&WAVES.length<2)WAVES.push({t:el,max:Math.max(W,H)*0.9});
-    if(el>1900&&el<2000&&WAVES.length<3)WAVES.push({t:el,max:Math.max(W,H)*0.7});
+    if(el<550&&WAVES.length<2)WAVES.push({t:el,max:Math.max(W,H)*0.9});
+    if(el>650&&el<750&&WAVES.length<3)WAVES.push({t:el,max:Math.max(W,H)*0.7});
     for(var wi=WAVES.length-1;wi>=0;wi--){
       var w=WAVES[wi],age=(el-w.t)/900;
       if(age>=1){WAVES.splice(wi,1);continue}
@@ -92,7 +104,7 @@
       ctx.lineWidth=1.6*(1-age)+.4;ctx.stroke();
     }
     // 数据雨
-    if(el>700){
+    if(el>300){
       RAIN.forEach(function(r){
         r.y+=r.sp;if(r.y-r.len>H){r.y=-r.len;r.x=Math.random()*W}
         var g=ctx.createLinearGradient(r.x,r.y-r.len,r.x,r.y);
@@ -104,8 +116,8 @@
     var pts=[];
     for(var i=0;i<P.length;i++){
       var p=P[i];
-      p.a+=p.sp*(el>5200?4:1);
-      var rr=p.r*(el>5200?Math.max(.05,1-(el-5200)/900):1);
+      p.a+=p.sp*(outStarted?5:1);
+      var rr=p.r*(outStarted?Math.max(.05,1-(Date.now()-outStart)/650):1);
       var x=cx+Math.cos(p.a)*rr*p.z, y=cy+Math.sin(p.a)*rr*p.z*0.82;
       var tw=.55+.45*Math.sin(el*.003+p.ph);
       pts.push({x:x,y:y,c:p.hue,s:p.sz*p.z,tw:tw});
@@ -125,7 +137,7 @@
       }
     }
     // 中心能量核
-    if(el<5600){
+    if(!done){
       var pulse=.5+.5*Math.sin(el*.005);
       var gr=ctx.createRadialGradient(cx,cy,0,cx,cy,mobile?150:230);
       gr.addColorStop(0,'rgba(157,123,255,'+(.14+pulse*.08).toFixed(3)+')');
@@ -141,46 +153,70 @@
   var pctEl=document.getElementById('inPct'),bigEl=document.getElementById('inPctBig');
   var hudA=document.getElementById('inHudA'),hudB=document.getElementById('inHudB');
   var bars=document.querySelectorAll('#inSpec i');
-  var hudIv=setInterval(function(){
-    var el=Date.now()-t0,p=Math.min(100,Math.round(el/53));
+  hudIv=setInterval(function(){
+    var el=Date.now()-t0,p=Math.min(100,Math.round(el/13));
     if(pctEl)pctEl.textContent=(p<10?'0':'')+p+'%';
     if(bigEl)bigEl.textContent=(p<10?'0':'')+p+'%';
-    if(p<22&&hudA)hudA.textContent='INITIALIZING CORE…';
-    else if(p<48&&hudA)hudA.textContent='LOADING '+FUND_TXT+' FUNDS';
-    else if(p<78&&hudA)hudA.textContent='CALIBRATING AI MODEL';
+    if(p<25&&hudA)hudA.textContent='INITIALIZING CORE…';
+    else if(p<58&&hudA)hudA.textContent='LOADING MARKET FEED';
+    else if(p<82&&hudA)hudA.textContent='CALIBRATING AI MODEL';
     else if(hudA)hudA.textContent='CORE · ONLINE';
     if(p<35&&hudB)hudB.textContent='LINK · STANDBY';
     else if(p<70&&hudB)hudB.textContent='SYNC · REALTIME';
     else if(hudB)hudB.textContent='SYNC · 100%';
     for(var i=0;i<bars.length;i++)bars[i].style.height=(18+Math.random()*82).toFixed(0)+'%';
-  },110);
+  },80);
 
-  // 分阶段叙事时间轴
+  function ready(){
+    var p=location.pathname.split('/').pop()||'index.html';
+    return p==='app.html'||window.__HANK_READY__===true;
+  }
+  function cleanup(){
+    if(done)return; done=true;
+    clearInterval(hudIv);clearInterval(waitIv);clearInterval(tl);cancelAnimationFrame(raf);
+    root.remove();document.documentElement.classList.remove('has-intro');
+  }
+  function playOut(){
+    if(done||outStarted)return;
+    outStarted=true;outStart=Date.now();
+    syncFundCount();
+    root.classList.add('out');
+    setTimeout(function(){root.classList.add('gone');},180);
+    setTimeout(cleanup,560);
+  }
+  function finish(){
+    if(finishing||done)return;
+    finishing=true;clearInterval(tl);
+    if(ready()){playOut();return;}
+    var waited=0;
+    waitIv=setInterval(function(){
+      waited+=100;
+      if(ready()||waited>=5000){clearInterval(waitIv);playOut();}
+    },100);
+  }
+  root.addEventListener('pointerdown',finish,{once:true,passive:true});
+
+  // 分阶段叙事时间轴（首帧立即启动，阶段切换更紧凑）
   var stageEl=document.getElementById('inStage');
   var steps=[
-    [520,function(){
+    [60,function(){
       root.classList.add('p1');
-      if(stageEl){stageEl.innerHTML='<i></i><b>02 / SYSTEM LOAD</b><span>接入 '+FUND_TXT+' 只全市场基金数据</span>';stageEl.classList.add('sw')}
+      if(stageEl){stageEl.innerHTML='<i></i><b>02 / SYSTEM LOAD</b><span>接入全市场基金数据</span>';stageEl.classList.add('sw')}
     }],
-    [1650,function(){
+    [330,function(){
       root.classList.add('p2');
       if(stageEl){stageEl.innerHTML='<i></i><b>03 / SIGNAL SYNC</b><span>AI 预测模型与实时估值校准中</span>';stageEl.classList.add('sw')}
     }],
-    [2950,function(){
+    [680,function(){
       root.classList.add('p3');
       if(stageEl){stageEl.innerHTML='<i></i><b>04 / READY</b><span>科技改变未来 · 系统就绪</span>';stageEl.classList.add('sw')}
     }],
-    [5200,function(){root.classList.add('out')}],
-    [5850,function(){root.classList.add('gone')}],
-    [6900,function(){
-      clearInterval(hudIv);cancelAnimationFrame(raf);
-      root.remove();document.documentElement.classList.remove('has-intro');
-    }]
+    [1250,function(){finish();}]
   ];
   var si=0;
-  var tl=setInterval(function(){
+  tl=setInterval(function(){
     var el=Date.now()-t0;
     while(si<steps.length&&el>=steps[si][0])steps[si++][1]();
     if(si>=steps.length)clearInterval(tl);
-  },100);
+  },60);
 })();
