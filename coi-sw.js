@@ -4,7 +4,7 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v6';
+const HANK_VER = 'hank-v7';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
 const HANK_CORE = [
   './', './index.html', './outlook.html', './rank.html', './my.html',
