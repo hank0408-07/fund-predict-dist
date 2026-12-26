@@ -3690,3 +3690,4 @@ try{
     if(localStorage.getItem(AUTH_SIGN_KEY)!==hex){localStorage.removeItem(AUTH_KEY);localStorage.removeItem(AUTH_SIGN_KEY);}
   }).catch(()=>{})}
 }catch(e){}
+try{window.__HANK_READY__=true;}catch(e){}
