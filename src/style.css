@@ -58,7 +58,7 @@ body{
 html.has-intro{overflow:hidden}
 #bootIntro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 43%,#0d1636 0%,#060914 48%,#03050b 100%);
   display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
-#bootIntro.gone{opacity:0;pointer-events:none;transform:scale(1.06);filter:blur(16px);transition:opacity .9s ease,transform .9s ease,filter .9s ease}
+#bootIntro.gone{opacity:0;pointer-events:none;transform:scale(1.06);filter:blur(16px);transition:opacity .32s ease,transform .32s ease,filter .32s ease}
 #bootIntro #inCanvas{position:absolute;inset:0;z-index:1;pointer-events:none}
 #bootIntro .in-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(ellipse at 50% 43%,transparent 32%,rgba(3,5,11,.72) 100%)}
@@ -103,7 +103,7 @@ html.has-intro{overflow:hidden}
 #bootIntro .in-aim{position:absolute;left:0;top:0;width:14px;height:14px;transform:translate(-50%,-50%);
   border:1px solid rgba(255,255,255,.7);border-radius:50%;box-shadow:0 0 18px rgba(124,147,255,.8);animation:inAim 1.8s ease-in-out infinite}
 @keyframes inAim{0%,100%{transform:translate(-50%,-50%) scale(.7);opacity:.6}50%{transform:translate(-50%,-50%) scale(1.35);opacity:1}}
-#bootIntro.out .in-core{animation:inCoreOut .7s ease-in both}
+#bootIntro.out .in-core{animation:inCoreOut .32s ease-in both}
 @keyframes inCoreOut{to{transform:scale(1.9);opacity:0;filter:blur(10px)}}
 
 /* 四角 HUD 遥测 */
@@ -127,7 +127,7 @@ html.has-intro{overflow:hidden}
   font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.35em;color:rgba(157,123,255,.9);margin-bottom:18px}
 #bootIntro .in-kicker i{display:block;width:26px;height:1px;background:linear-gradient(90deg,transparent,#9d7bff)}
 #bootIntro .in-kicker i:last-child{background:linear-gradient(90deg,#9d7bff,transparent)}
-#bootIntro.p1 .in-kicker{animation:inFadeUp .6s ease both .05s}
+#bootIntro.p1 .in-kicker{animation:inFadeUp .3s ease both .02s}
 
 #bootIntro .in-hank{position:relative;font:800 clamp(48px,12vw,82px)/1 'Space Grotesk','Inter',sans-serif;
   letter-spacing:.42em;text-indent:.42em;opacity:0}
@@ -135,28 +135,28 @@ html.has-intro{overflow:hidden}
 #bootIntro .in-hank::after{content:attr(data-text);position:absolute;inset:0;letter-spacing:.42em;text-indent:.42em;
   background:linear-gradient(110deg,transparent 36%,rgba(255,255,255,.95) 50%,transparent 64%);background-size:250% 100%;
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  mix-blend-mode:screen;animation:inGlint 2.4s ease-in-out infinite .9s;pointer-events:none}
+  mix-blend-mode:screen;animation:inGlint 1.1s ease-in-out infinite .25s;pointer-events:none}
 @keyframes inGlint{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
 #bootIntro .in-hank span{display:inline-block;opacity:0;
   background:linear-gradient(160deg,#fff 10%,#b9c6ff 48%,#7c93ff 100%);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 0 24px rgba(124,147,255,.55))}
-#bootIntro.p1 .in-hank span{animation:inChar .62s cubic-bezier(.16,.9,.28,1.35) both}
-#bootIntro.p1 .in-hank span:nth-child(1){animation-delay:.08s}
-#bootIntro.p1 .in-hank span:nth-child(2){animation-delay:.2s}
-#bootIntro.p1 .in-hank span:nth-child(3){animation-delay:.32s}
-#bootIntro.p1 .in-hank span:nth-child(4){animation-delay:.44s}
+#bootIntro.p1 .in-hank span{animation:inChar .32s cubic-bezier(.16,.9,.28,1.35) both}
+#bootIntro.p1 .in-hank span:nth-child(1){animation-delay:.02s}
+#bootIntro.p1 .in-hank span:nth-child(2){animation-delay:.07s}
+#bootIntro.p1 .in-hank span:nth-child(3){animation-delay:.12s}
+#bootIntro.p1 .in-hank span:nth-child(4){animation-delay:.17s}
 @keyframes inChar{0%{opacity:0;transform:translateY(-44px) rotateX(80deg) scale(.8)}65%{opacity:1;transform:translateY(4px) rotateX(-8deg) scale(1.04)}100%{opacity:1;transform:none}}
 
 #bootIntro .in-sub{margin-top:14px;font:600 12px/1.8 'Inter',sans-serif;color:#a6b1d6;
   letter-spacing:.55em;text-indent:.55em;opacity:0}
-#bootIntro.p1 .in-sub{animation:inSub .75s ease both .62s}
+#bootIntro.p1 .in-sub{animation:inSub .32s ease both .22s}
 @keyframes inSub{from{opacity:0;letter-spacing:1.2em;filter:blur(6px)}to{opacity:.95;letter-spacing:.55em;filter:none}}
 
 #bootIntro .in-divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 0;width:min(280px,72vw);opacity:0}
 #bootIntro .in-divider i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(124,147,255,.5),transparent)}
 #bootIntro .in-divider b{font-size:12px;color:#2fd4a0;text-shadow:0 0 12px rgba(47,212,160,.8)}
-#bootIntro.p2 .in-divider{animation:inFadeUp .55s ease both .05s}
+#bootIntro.p2 .in-divider{animation:inFadeUp .3s ease both .02s}
 
 #bootIntro .in-chips{margin-top:22px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:0 8px}
 #bootIntro .in-chip{position:relative;overflow:hidden;padding:9px 17px;border-radius:999px;
@@ -166,11 +166,11 @@ html.has-intro{overflow:hidden}
 #bootIntro .in-chip::before{content:"";position:absolute;left:-120%;top:0;width:60%;height:100%;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);animation:inChipSweep 3s ease-in-out infinite}
 @keyframes inChipSweep{0%,70%{left:-120%}100%{left:160%}}
-#bootIntro.p2 .in-chip{animation:inChip .55s cubic-bezier(.2,.85,.3,1.15) both,inChipGlow 2.4s ease-in-out infinite 1.2s}
-#bootIntro.p2 .in-chip:nth-child(1){animation-delay:.12s}
-#bootIntro.p2 .in-chip:nth-child(2){animation-delay:.24s}
-#bootIntro.p2 .in-chip:nth-child(3){animation-delay:.36s}
-#bootIntro.p2 .in-chip:nth-child(4){animation-delay:.48s}
+#bootIntro.p2 .in-chip{animation:inChip .3s cubic-bezier(.2,.85,.3,1.15) both,inChipGlow 1.2s ease-in-out infinite .55s}
+#bootIntro.p2 .in-chip:nth-child(1){animation-delay:.04s}
+#bootIntro.p2 .in-chip:nth-child(2){animation-delay:.08s}
+#bootIntro.p2 .in-chip:nth-child(3){animation-delay:.12s}
+#bootIntro.p2 .in-chip:nth-child(4){animation-delay:.16s}
 @keyframes inChip{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes inChipGlow{0%,100%{box-shadow:0 0 0 rgba(124,147,255,0)}50%{box-shadow:0 0 18px rgba(124,147,255,.3)}}
 #bootIntro.p3 .in-chip{border-color:rgba(47,212,160,.42);color:#eafff7}
@@ -179,36 +179,36 @@ html.has-intro{overflow:hidden}
   letter-spacing:.32em;text-indent:.32em;opacity:0}
 #bootIntro .in-tag em{font-style:normal;background:linear-gradient(90deg,#7c93ff,#2fd4a0,#9d7bff);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#bootIntro.p3 .in-tag{animation:inTag .9s cubic-bezier(.2,.8,.3,1) both .05s}
+#bootIntro.p3 .in-tag{animation:inTag .34s cubic-bezier(.2,.8,.3,1) both .02s}
 @keyframes inTag{from{opacity:0;letter-spacing:.75em;filter:blur(8px)}to{opacity:1;letter-spacing:.32em;filter:none}}
 @keyframes inFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* 阶段叙事条（核心上方切换） */
 #bootIntro .in-stage{position:absolute;z-index:4;left:50%;top:calc(43% + 118px);transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;gap:2px;min-width:220px;opacity:0;pointer-events:none;
-  animation:inFadeUp .5s ease both .15s}
+  animation:inFadeUp .3s ease both .05s}
 #bootIntro .in-stage i{width:36px;height:1px;background:linear-gradient(90deg,transparent,#2fd4a0,transparent);margin-bottom:5px}
 #bootIntro .in-stage b{font:700 10px/1.4 'Space Grotesk',monospace;letter-spacing:.24em;color:#2fd4a0;text-shadow:0 0 12px rgba(47,212,160,.5)}
 #bootIntro .in-stage span{font:400 10px/1.5 'Inter',sans-serif;letter-spacing:.14em;color:#8f9bc0}
-#bootIntro .in-stage.sw{animation:inStageSw .45s ease}
+#bootIntro .in-stage.sw{animation:inStageSw .25s ease}
 @keyframes inStageSw{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
-#bootIntro.p1 .in-stage{animation:inFadeUp .5s ease both}
+#bootIntro.p1 .in-stage{animation:inFadeUp .3s ease both}
 
 /* 底部加载条 + 百分比 */
 #bootIntro .in-bar{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);z-index:4;
-  width:min(330px,62vw);height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:visible;opacity:0;animation:inHud .5s ease both .3s}
+  width:min(330px,62vw);height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:visible;opacity:0;animation:inHud .3s ease both .1s}
 #bootIntro .in-bar i{display:block;height:100%;width:0;border-radius:2px;
   background:linear-gradient(90deg,#7c93ff,#9d7bff,#2fd4a0);box-shadow:0 0 12px rgba(124,147,255,.8);
-  animation:inLoad 5.2s cubic-bezier(.25,.6,.4,1) both .1s}
+  animation:inLoad 1.18s cubic-bezier(.25,.6,.4,1) both .03s}
 @keyframes inLoad{to{width:100%}}
 #bootIntro .in-pct{position:absolute;right:0;top:-20px;font:600 10px/1 'Space Grotesk',monospace;color:#9fb0ee;letter-spacing:1px}
 
 /* 星点 + 收尾白闪 */
 #bootIntro .in-stars{position:absolute;inset:0;z-index:2;pointer-events:none}
-#bootIntro .in-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfd8ff;opacity:0;animation:inStar 3.2s ease-in-out infinite}
+#bootIntro .in-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfd8ff;opacity:0;animation:inStar 1.5s ease-in-out infinite}
 @keyframes inStar{0%{opacity:0;transform:translateY(12px)}30%{opacity:.9}70%{opacity:.35}100%{opacity:0;transform:translateY(-26px)}}
 #bootIntro .in-flash{position:absolute;inset:0;z-index:9;background:#eef3ff;opacity:0;pointer-events:none}
-#bootIntro.out .in-flash{animation:inFlash .65s ease both}
+#bootIntro.out .in-flash{animation:inFlash .3s ease both}
 @keyframes inFlash{0%{opacity:0}35%{opacity:.88}100%{opacity:0}}
 
 @media (max-width:760px){
