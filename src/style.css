@@ -6,7 +6,7 @@
   --glass-blur:24px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{min-height:100%}
+html,body{min-height:100%;touch-action:manipulation}
 body{
   font-family:'Inter',-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg);color:var(--txt);padding:16px;position:relative;overflow-x:hidden;
@@ -528,6 +528,7 @@ body.light .skeleton{background:linear-gradient(90deg,rgba(0,0,0,.04) 25%,rgba(0
 /* 弹层 */
 .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
 .modal.hidden{display:none!important}
+#holdModal{z-index:120}
 .modal-box{width:100%;max-width:620px;padding:20px;max-height:90vh;overflow:auto}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .modal-head h3{font-size:18px}
