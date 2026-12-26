@@ -934,3 +934,14 @@ body.light .sm-chip{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1)}
   .f-wbox .f-big{font-size:24px}
   .f-card{padding:14px}
 }
+
+/* 极简开单卡片 */
+.f-first{font-size:11px;font-weight:800;color:#fff;padding:3px 10px;border-radius:999px;background:var(--acc)}
+.f-idx{font-size:11px;color:var(--mut);padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.f-bigcoin{font-size:24px!important;letter-spacing:-.5px}
+.f-levels>div{padding:13px 14px}
+.f-levels span{font-size:11px}
+.f-levels b{font-size:17px}
+.f-levels .f-lev{color:#b9c6ff;font-size:19px}
+.f-winrow{margin-top:13px}
+.f-winrow b{font-size:12px}
