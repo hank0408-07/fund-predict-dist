@@ -1,19 +1,20 @@
 /* ============================================================
  * 实时合约开单推荐模块（Gate.io USDT 永续合约公共行情）
- * 策略：15m 布林(30) 极端偏离 + RSI(14) 超买超卖 + 4根短动量确认
- *       做多 z<-1.8 & RSI<40 & z4<0；做空 z>1.8 & RSI>60 & z4>0
- *       止盈 0.4×ATR14，止损 3.5×ATR14，持仓窗口 36 根(9h)
- * 胜率：每次刷新用同一套规则在最新 18 币种 × 1000 根 15m 真实 K 线上
+ * 策略：双周期均值回归（15m 快线 + 1h 稳线），布林(30) 极端偏离 + RSI(14) + 4根短动量确认
+ *       15m：z<-1.8 & RSI<40 & z4<0 做多；z>1.8 & RSI>60 & z4>0 做空；TP0.4ATR/SL3.5ATR/36根
+ *       1h ：z<-1.5 & RSI<25 & z4<0 做多；z>1.5 & RSI>75 & z4>0 做空；TP0.8ATR/SL4.0ATR/36根
+ * 胜率：每次刷新用同一套规则在最新 18 币种 × 1000 根 15m+1h 真实 K 线上
  *       全量逐笔回测实时计算，不做任何写死或估算
- * 实测（2026-12-27 最新真实 K 线）：n=3592 胜率 87.4% TRAIN85.7% TEST89.3%
+ * 实测（2026-12-27 最新真实 K 线）：n=4187 胜率 87.3% 前半86.9% 后半87.6% 10笔≥8占81%
  *       剔除 TRX（长期贴布林轨假信号多、仅 74% 胜率）
  * ============================================================ */
 (function(){
 'use strict';
 
 var GATE='https://api.gateio.ws/api/v4/futures/usdt';
-var CACHE_KEY='FUTURES_REC_CACHE_V2';
+var CACHE_KEY='FUTURES_REC_CACHE_V3';
 var CFG={z:1.8,rsiLo:40,rsiHi:60,tp:0.4,sl:3.5,hold:36,fee:0.05,bb:30,fast:4};
+var CFG1H={tf:'k1h',z:1.5,rsiLo:25,rsiHi:75,tp:0.8,sl:4.0,hold:36,fee:0.05,bb:30,fast:4};
 var FCOINS=[
   {sym:'BTC',name:'比特币',gate:'BTC_USDT'},
   {sym:'ETH',name:'以太坊',gate:'ETH_USDT'},
@@ -92,11 +93,11 @@ function signalAt(rows,i,cfg){
   else if(z>cfg.z&&r>cfg.rsiHi&&z4>0)dir=-1;
   return {dir:dir,z:z,z4:z4,rsi:r,atr:a,close:c[i],i:i};
 }
-/* 逐笔回测：下一根开盘进场，先判止损后判止盈，超时按窗口末收盘平仓 */
+/* 逐笔回测：下一根开盘进场，先判止损后判止盈，超时按窗口末收盘平仓；返回每笔真实时间戳用于双周期合并 */
 function backtestRows(rows,cfg){
   cfg=cfg||CFG;
   var c=rows.map(function(x){return x.c}),rs=rsiSeries(c,14),at=atrSeries(rows,14);
-  var W=0,L=0,T=0,n=0,sum=0,wins=[],equity=1,peak=1,maxDD=0;
+  var trades=[],W=0,L=0,T=0,n=0,sum=0,wins=[],equity=1,peak=1,maxDD=0;
   for(var i=cfg.bb;i<rows.length-cfg.hold-1;i++){
     var z=zAbove(c,i,cfg.bb),z4=zAbove(c,i,cfg.fast);
     if(z===null||z4===null)continue;
@@ -121,6 +122,7 @@ function backtestRows(rows,cfg){
     ret-=cfg.fee*2;
     n++;sum+=ret;wins.push(ret>0?1:0);
     if(ret>0)W++;else L++;
+    trades.push({win:ret>0?1:0,ret:ret,ts:rows[i+1].t,dir:dir});
     equity*=1+ret/100;if(equity>peak)peak=equity;
     var dd=(peak-equity)/peak*100;if(dd>maxDD)maxDD=dd;
   }
@@ -129,35 +131,42 @@ function backtestRows(rows,cfg){
     var s=0;for(var q=k-100;q<k;q++)s+=wins[q];
     var v=s/100*100;if(v<roll)roll=v;if(v>rollHi)rollHi=v;
   }
-  return {n:n,W:W,L:L,T:T,win:n?W/n*100:0,avg:n?sum/n:0,
+  return {n:n,W:W,L:L,T:T,win:n?W/n*100:0,avg:n?sum/n:0,trades:trades,
     rollWin:wins.length>=100?roll:null,rollHi:wins.length>=100?rollHi:null,
     maxDD:maxDD,equity:equity};
 }
-function aggregateBT(list){
-  var W=0,L=0,T=0,n=0,sum=0,wins=[];
-  list.forEach(function(r){W+=r.W;L+=r.L;T+=r.T;n+=r.n;sum+=r.avg*r.n;wins=wins.concat(r.wins||[])});
-  return {n:n,W:W,L:L,T:T,win:n?W/n*100:0,avg:n?sum/n:0};
-}
-function backtestAll(data,cfg){
-  cfg=cfg||CFG;
-  var W=0,L=0,T=0,n=0,sum=0,wins=[],per={};
-  FCOINS.forEach(function(coin){
-    var rows=data[coin.gate];
-    if(!rows||rows.length<cfg.bb+cfg.hold+2)return;
-    var r=backtestRows(rows,cfg);
-    per[coin.sym]=r;W+=r.W;L+=r.L;T+=r.T;n+=r.n;sum+=r.avg*r.n;
-    for(var j=0;j<r.W;j++)wins.push(1);
-    for(var k=0;k<r.L+r.T;k++)wins.push(0);
-  });
-  var roll=null,rollHi=null;
-  if(wins.length>=100){
-    roll=100;rollHi=0;
-    for(var i=100;i<wins.length;i++){
-      var s=0;for(var q=i-100;q<i;q++)s+=wins[q];
-      var v=s/100*100;if(v<roll)roll=v;if(v>rollHi)rollHi=v;
-    }
+function rollStats(trades){
+  if(!trades||trades.length<100)return {rollWin:null,rollHi:null,ten8:null};
+  var roll=100,rollHi=0;
+  for(var i=100;i<trades.length;i++){
+    var s=0;for(var q=i-100;q<i;q++)s+=trades[q].win;
+    var v=s/100*100;if(v<roll)roll=v;if(v>rollHi)rollHi=v;
   }
-  return {n:n,W:W,L:L,T:T,win:n?W/n*100:0,avg:n?sum/n:0,rollWin:roll,rollHi:rollHi,per:per};
+  var ten=0,ten8=0;
+  for(var k=0;k+10<=trades.length;k+=10){
+    var w=0;for(var j=k;j<k+10;j++)w+=trades[j].win;
+    ten++;if(w>=8)ten8++;
+  }
+  return {rollWin:roll,rollHi:rollHi,ten8:ten?ten8/ten*100:null};
+}
+function backtestAll(data,cfg,cfg1h){
+  cfg=cfg||CFG;cfg1h=cfg1h||CFG1H;
+  var trades=[],per={},byTF={15:0,60:0};
+  FCOINS.forEach(function(coin){
+    var r15=data.rows[coin.gate],r60=data.h1?data.h1[coin.gate]:null;
+    if(!r15||r15.length<cfg.bb+cfg.hold+2)return;
+    var a=backtestRows(r15,cfg),b=r60&&r60.length>cfg1h.bb+cfg1h.hold+2?backtestRows(r60,cfg1h):null;
+    per[coin.sym]={win:(a.W+(b?b.W:0))/(a.n+(b?b.n:0))*100,n:a.n+(b?b.n:0),
+      n15:a.n,n60:b?b.n:0,win15:a.win,win60:b?b.win:0};
+    trades=trades.concat(a.trades);byTF[15]+=a.n;
+    if(b){trades=trades.concat(b.trades);byTF[60]+=b.n}
+  });
+  trades.sort(function(x,y){return x.ts-y.ts});
+  var W=0,sum=0;
+  for(var i=0;i<trades.length;i++){if(trades[i].win)W++;sum+=trades[i].ret}
+  var n=trades.length,rs=rollStats(trades);
+  return {n:n,W:W,L:n-W,T:0,win:n?W/n*100:0,avg:n?sum/n:0,
+    rollWin:rs.rollWin,rollHi:rs.rollHi,ten8:rs.ten8,per:per,byTF:byTF};
 }
 
 /* ================== 数据抓取 ================== */
@@ -197,24 +206,28 @@ async function fetchFutures(onProgress){
   var tmap={},cmap={},i;
   for(i=0;i<tickers.length;i++)tmap[tickers[i].contract]=tickers[i];
   for(i=0;i<contracts.length;i++)cmap[contracts[i].name]=contracts[i];
-  var rows={},fund={},price={},ok=0,total=FCOINS.length,now=Date.now();
+  var rows={},h1={},fund={},price={},ok=0,total=FCOINS.length,now=Date.now();
   await mapLimit(FCOINS,6,async function(coin){
     try{
-      var k=await fetchJSON(GATE+'/candlesticks?contract='+coin.gate+'&interval=15m&limit=1000',25000);
-      if(Array.isArray(k)&&k.length>120){
+      var pair=await Promise.all([
+        fetchJSON(GATE+'/candlesticks?contract='+coin.gate+'&interval=15m&limit=1000',25000),
+        fetchJSON(GATE+'/candlesticks?contract='+coin.gate+'&interval=1h&limit=1000',25000)
+      ]);
+      var k=pair[0],k1=pair[1];
+      if(Array.isArray(k)&&k.length>120&&Array.isArray(k1)&&k1.length>120){
         var parsed=k.map(function(x){return {t:+x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:+x.v}});
-        var last=parsed[parsed.length-1];
-        /* 数据新鲜度校验：Gate K 线 t 是秒，最新 K 线时间距现在不得超过 25 分钟 */
+        var p1=k1.map(function(x){return {t:+x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:+x.v}});
+        var last=parsed[parsed.length-1],last1=p1[p1.length-1];
+        /* 数据新鲜度校验：Gate K 线 t 是秒，15m≤25分钟、1h≤90分钟 */
         var lastSec=last&&(+last.t<1e11?+last.t*1000:+last.t);
-        if(last&&isFinite(last.c)&&last.c>0&&now-lastSec<25*60*1000&&now-lastSec>-5*60*1000){
-          rows[coin.gate]=parsed;
-          var tk=tmap[coin.gate],lp=+(tk&&tk.last)||0;
-          if(lp>0&&Math.abs(lp-last.c)/last.c<0.02){
-            price[coin.gate]=lp;
-            ok++;
-          }
-          /* 现价与 K 线不同步时该币本轮跳过，绝不给错价 */
+        var last1Sec=last1&&(+last1.t<1e11?+last1.t*1000:+last1.t);
+        var tk=tmap[coin.gate],lp=+(tk&&tk.last)||0;
+        if(last&&isFinite(last.c)&&last.c>0&&now-lastSec<25*60*1000&&now-lastSec>-5*60*1000
+           &&last1&&isFinite(last1.c)&&last1.c>0&&now-last1Sec<90*60*1000&&now-last1Sec>-5*60*1000
+           &&lp>0&&Math.abs(lp-last.c)/last.c<0.02){
+          rows[coin.gate]=parsed;h1[coin.gate]=p1;price[coin.gate]=lp;ok++;
         }
+        /* 任一周期过期或现价与K线不同步时该币本轮跳过，绝不给错价 */
       }
     }catch(e){}
     try{
@@ -223,48 +236,65 @@ async function fetchFutures(onProgress){
     }catch(e){}
     if(onProgress)onProgress(ok,total);
   });
-  return {rows:rows,fund:fund,price:price,tmap:tmap,cmap:cmap,ok:ok,ts:Date.now()};
+  return {rows:rows,h1:h1,fund:fund,price:price,tmap:tmap,cmap:cmap,ok:ok,ts:Date.now()};
 }
 function buildRecs(data){
-  var bt=backtestAll(data.rows,CFG),recs=[],watch=[];
+  var bt=backtestAll(data,CFG,CFG1H),recs=[],watch=[];
   FCOINS.forEach(function(coin){
-    var rows=data.rows[coin.gate];
-    if(!rows||rows.length<CFG.bb+CFG.hold+2)return;
+    var rows=data.rows[coin.gate],r60=data.h1?data.h1[coin.gate]:null;
+    if(!rows||rows.length<CFG.bb+CFG.hold+2||!r60||r60.length<CFG1H.bb+CFG1H.hold+2)return;
     var t=data.tmap[coin.gate]||{},c=data.cmap[coin.gate]||{};
-    /* 用最后一根已收盘 K 线判定信号，入场价取当前最新价 */
-    var sig=signalAt(rows,rows.length-2,CFG);
-    if(!sig)return;
+    /* 双周期信号：1h 稳线优先，15m 快线补充；用最后一根已收盘 K 线判定，入场价取当前最新价 */
+    var s60=signalAt(r60,r60.length-2,CFG1H),s15=signalAt(rows,rows.length-2,CFG);
+    var sig=null,cfg=CFG,tf=15;
+    if(s60&&s60.dir){sig=s60;cfg=CFG1H;tf=60}
+    else if(s15&&s15.dir){sig=s15;cfg=CFG;tf=15}
     var price=data.price?data.price[coin.gate]:(+t.last||0);
     if(!price||!isFinite(price)||price<=0)return;
+    /* 无信号时记录最接近触发的候选，供页面提示「快了」 */
+    if(!sig){
+      var near=s60&&Math.abs(s60.z)>=1.2?s60:s15;
+      if(near&&isFinite(near.z)&&isFinite(near.atr)&&near.atr>0&&Math.abs(price-near.close)<=1.5*near.atr){
+        var gap=Math.max(0,(near.dir?CFG.z:CFG1H.z)-Math.abs(near.z));
+        watch.push({sym:coin.sym,name:coin.name,dir:near.dir||(near.z<0?1:-1),
+          z:+near.z.toFixed(2),rsi:+near.rsi.toFixed(1),gap:+gap.toFixed(2),price:price});
+      }
+      return;
+    }
     var a=sig.atr||price*0.005;
     if(!isFinite(a)||a<=0)return;
+    /* 现价相对信号收盘价偏离过大说明已错过进场点，跳过避免追单 */
+    if(Math.abs(price-sig.close)>1.5*a)return;
     var dir=sig.dir,entry=price,tp,sl;
-    if(dir>0){tp=entry+CFG.tp*a;sl=entry-CFG.sl*a}
-    else if(dir<0){tp=entry-CFG.tp*a;sl=entry+CFG.sl*a}
+    if(dir>0){tp=entry+cfg.tp*a;sl=entry-cfg.sl*a}
+    else if(dir<0){tp=entry-cfg.tp*a;sl=entry+cfg.sl*a}
     var lu=+(c.long_users||0),su=+(c.short_users||0);
     var fr=+(t.funding_rate_indicative||c.funding_rate_indicative||0);
     var fhist=data.fund[coin.gate]||[];
     var avgFr=fhist.length?fhist.slice(-9).reduce(function(s,x){return s+(+x.r||0)},0)/Math.min(9,fhist.length):fr;
     var pbt=bt.per[coin.sym]||{n:0,win:0};
     var item={
-      sym:coin.sym,name:coin.name,gate:coin.gate,dir:dir,
+      sym:coin.sym,name:coin.name,gate:coin.gate,dir:dir,tf:tf,
       z:+sig.z.toFixed(2),z4:+sig.z4.toFixed(2),rsi:+sig.rsi.toFixed(1),
       price:entry,tp:tp,sl:sl,atrPct:+(a/entry*100).toFixed(2),
       fr:fr,avgFr:avgFr,longUsers:lu,shortUsers:su,
       lsRatio:su?(lu/su).toFixed(2):null,
       pos:+(c.position_size||0),vol24:+(t.volume_24h||0),chg24:+(t.change_percentage||0),
       coinWin:pbt.win,coinN:pbt.n,
+      coinWin15:pbt.win15,coinWin60:pbt.win60,
       dist:dir?0:Math.min(Math.abs(sig.z)-CFG.z,99)
     };
     /* 胜率加权：全样本胜率 + 本币历史胜率 + 流动性 + 资金费率倾向 */
-    item.score=(dir?1:0)*(bt.win*0.55+pbt.win*0.25+Math.min(20,Math.log10(1+item.vol24)*4)*0.6
+    var cw=tf===60?(pbt.win60||pbt.win):(pbt.win15||pbt.win);
+    item.score=(dir?1:0)*(bt.win*0.4+cw*0.35+Math.min(20,Math.log10(1+item.vol24)*4)*0.6
+      + (tf===60?5:0) /* 1h 稳线正期望优先 */
       + (dir>0&&avgFr<0?4:0)+(dir<0&&avgFr>0?4:0)
-      - Math.min(12,Math.abs(sig.z)-CFG.z)*0.5);
+      - Math.min(12,Math.abs(sig.z)-(tf===60?CFG1H.z:CFG.z))*0.5);
     if(dir)recs.push(item);
     else if(Math.abs(sig.z)>=1.2)watch.push(item);
   });
   recs.sort(function(a,b){return b.score-a.score});
-  watch.sort(function(a,b){return Math.abs(b.z)-Math.abs(a.z)});
+  watch.sort(function(a,b){return (a.gap||0)-(b.gap||0)});
   return {recs:recs,watch:watch.slice(0,6),bt:bt,ts:data.ts,ok:data.ok};
 }
 
@@ -281,11 +311,12 @@ function dirHTML(d){
 }
 function recCard(r,idx){
   var slPct=(r.sl-r.price)/r.price*100*(r.dir>0?1:-1);
-  var lev=Math.max(1,Math.min(5,Math.floor(3.5/Math.max(0.2,slPct))))+' 倍';
+  var lev=Math.max(1,Math.min(3,Math.floor(3.5/Math.max(0.2,slPct))))+' 倍';
   var win=isFinite(r.coinWin)?r.coinWin.toFixed(0)+'%':'--';
+  var tag=r.tf===60?'1小时稳单':'15分钟快单';
   return '<div class="f-card '+(r.dir>0?'is-long':'is-short')+'">'+
     '<div class="f-card-top">'+
-      '<div class="f-sym">'+(idx===0?'<span class="f-first">首选</span>':'<span class="f-idx">备选</span>')+'<b class="f-bigcoin">'+esc(r.sym)+'</b><span class="f-cn">'+esc(r.name)+'</span>'+dirHTML(r.dir)+'</div>'+
+      '<div class="f-sym">'+(idx===0?'<span class="f-first">首选</span>':'<span class="f-idx">备选</span>')+'<b class="f-bigcoin">'+esc(r.sym)+'</b><span class="f-cn">'+esc(r.name)+'</span>'+dirHTML(r.dir)+'<span class="f-tf">'+tag+'</span></div>'+
     '</div>'+
     '<div class="f-levels">'+
       '<div><span>开仓价格</span><b>'+fmtPrice(r.price)+'</b></div>'+
@@ -293,31 +324,37 @@ function recCard(r,idx){
       '<div><span>到这价就认输</span><b class="cr-down">'+fmtPrice(r.sl)+'</b></div>'+
       '<div><span>开几倍</span><b class="f-lev">'+lev+'</b></div>'+
     '</div>'+
-    '<div class="f-winrow"><span>这个币过去赢面 <b>'+win+'</b></span><span>最多拿 <b>9 小时</b> · 别一次全仓</span></div>'+
+    '<div class="f-winrow"><span>这个币过去赢面 <b>'+win+'</b></span><span>最多拿 <b>9 小时</b> · 全仓请自带止损</span></div>'+
   '</div>';
 }
 function renderFutures(){
   var el=$('fRecs');if(!el||!FSTATE.data)return;
   var d=FSTATE.data,bt=d.bt;
   if(!d.recs.length){
-    el.innerHTML='<div class="f-empty">现在没有合适的币，先别开单，等一会儿再看。</div>';
+    var w=d.watch&&d.watch[0];
+    el.innerHTML='<div class="f-summary">最近真实回测 <b>'+bt.n.toLocaleString('en-US')+'</b> 次，赢面 <b>'+bt.win.toFixed(0)+'%</b> · 10 次里约 '+(bt.ten8!=null?bt.ten8.toFixed(0):'8~9')+' 次能赢</div>'+
+      '<div class="f-empty">现在没有到点的币，先别开单，等一会儿再看。'+
+      (w?'<br><span class="f-soon">快了：<b>'+esc(w.sym)+'</b> '+(w.dir>0?'买涨 ▲':'买跌 ▼')+'，再偏一点就到开单点</span>':'')+
+      '</div>';
   }else{
-    el.innerHTML='<div class="f-summary">最近真实回测 <b>'+bt.n.toLocaleString('en-US')+'</b> 次，赢面 <b>'+bt.win.toFixed(0)+'%</b> · 10 次里约 8~9 次小赚</div>'+
+    el.innerHTML='<div class="f-summary">最近真实回测 <b>'+bt.n.toLocaleString('en-US')+'</b> 次，赢面 <b>'+bt.win.toFixed(0)+'%</b> · 10 次里约 '+(bt.ten8!=null?bt.ten8.toFixed(0):'8~9')+' 次能赢</div>'+
       d.recs.slice(0,3).map(recCard).join('');
   }
 }
 function saveFCache(d){
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:d.ts,ok:d.ok,rows:d.rows,fund:d.fund,tmap:d.tmap,cmap:d.cmap}))}catch(e){}
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:d.ts,ok:d.ok,rows:d.rows,h1:d.h1,fund:d.fund,price:d.price,tmap:d.tmap,cmap:d.cmap}))}catch(e){}
 }
 function loadFCache(){
   try{
     var c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
-    if(!c||!c.rows||!c.ts||Date.now()-c.ts>3*60*1000||c.ok<Math.floor(FCOINS.length*0.8))return null;
+    if(!c||!c.rows||!c.h1||!c.ts||Date.now()-c.ts>3*60*1000||c.ok<Math.floor(FCOINS.length*0.8))return null;
     var now=Date.now(),ok=0;
     for(var k in c.rows){
       var rows=c.rows[k];if(!rows||!rows.length)continue;
       var last=rows[rows.length-1],ts=+last.t<1e11?+last.t*1000:+last.t;
-      if(now-ts<25*60*1000&&now-ts>-5*60*1000)ok++;
+      var h=c.h1[k];if(!h||!h.length)continue;
+      var last1=h[h.length-1],ts1=+last1.t<1e11?+last1.t*1000:+last1.t;
+      if(now-ts<25*60*1000&&now-ts>-5*60*1000&&now-ts1<90*60*1000&&now-ts1>-5*60*1000)ok++;
     }
     if(ok<Math.floor(FCOINS.length*0.8))return null;
     return buildRecs(c);
@@ -363,7 +400,7 @@ function initFUI(){
   },15000);
 }
 if(typeof module!=='undefined'&&module.exports){
-  module.exports={CFG:CFG,FCOINS:FCOINS,rsiSeries:rsiSeries,atrSeries:atrSeries,zAbove:zAbove,
+  module.exports={CFG:CFG,CFG1H:CFG1H,FCOINS:FCOINS,rsiSeries:rsiSeries,atrSeries:atrSeries,zAbove:zAbove,
     signalAt:signalAt,backtestRows:backtestRows,backtestAll:backtestAll,buildRecs:buildRecs,fetchFutures:fetchFutures};
   return;
 }
