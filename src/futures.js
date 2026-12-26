@@ -257,54 +257,31 @@ function fStatus(html,cls){
   el.innerHTML=html;
 }
 function dirHTML(d){
-  return d>0?'<span class="f-dir long">▲ 做多 LONG</span>':'<span class="f-dir short">▼ 做空 SHORT</span>';
+  return d>0?'<span class="f-dir long">买涨 ▲</span>':'<span class="f-dir short">买跌 ▼</span>';
 }
 function recCard(r,idx){
-  var rr=(CFG.sl/CFG.tp).toFixed(2);
-  var frCls=r.fr>0?'cr-up':'cr-down';
-  var ls=r.lsRatio?'<span>多空人数 <b>'+esc(r.lsRatio)+'</b></span>':'';
+  var lev=r.atrPct>=0.8?'2 倍':r.atrPct>=0.35?'3 倍':'5 倍';
+  var win=r.coinN>=30?r.coinWin.toFixed(0)+'%':(r.coinWin.toFixed(0)+'%');
   return '<div class="f-card '+(r.dir>0?'is-long':'is-short')+'">'+
     '<div class="f-card-top">'+
-      '<div class="f-sym"><span class="f-idx">#'+(idx+1)+'</span><b>'+esc(r.sym)+'</b><span class="f-cn">'+esc(r.name)+'</span>'+dirHTML(r.dir)+'</div>'+
-      '<div class="f-score">推荐分 <b>'+r.score.toFixed(1)+'</b></div>'+
+      '<div class="f-sym">'+(idx===0?'<span class="f-first">首选</span>':'<span class="f-idx">备选</span>')+'<b class="f-bigcoin">'+esc(r.sym)+'</b><span class="f-cn">'+esc(r.name)+'</span>'+dirHTML(r.dir)+'</div>'+
     '</div>'+
     '<div class="f-levels">'+
-      '<div><span>入场价</span><b>'+fmtPrice(r.price)+'</b></div>'+
-      '<div><span>止盈 TP ('+CFG.tp+'×ATR)</span><b class="cr-up">'+fmtPrice(r.tp)+'</b></div>'+
-      '<div><span>止损 SL ('+CFG.sl+'×ATR)</span><b class="cr-down">'+fmtPrice(r.sl)+'</b></div>'+
-      '<div><span>盈亏比</span><b>1 : '+rr+'</b></div>'+
+      '<div><span>开仓价格</span><b>'+fmtPrice(r.price)+'</b></div>'+
+      '<div><span>到这价就卖</span><b class="cr-up">'+fmtPrice(r.tp)+'</b></div>'+
+      '<div><span>到这价就认输</span><b class="cr-down">'+fmtPrice(r.sl)+'</b></div>'+
+      '<div><span>开几倍</span><b class="f-lev">'+lev+'</b></div>'+
     '</div>'+
-    '<div class="f-meta">'+
-      '<span>布林Z <b>'+r.z+'</b></span>'+
-      '<span>RSI14 <b>'+r.rsi+'</b></span>'+
-      '<span>ATR波幅 <b>'+r.atrPct+'%</b></span>'+
-      '<span>资金费率 <b class="'+frCls+'">'+pct(r.fr*100,4)+'</b></span>'+
-      '<span>24h <b class="'+(r.chg24>=0?'cr-up':'cr-down')+'">'+pct(r.chg24)+'</b></span>'+
-      ls+
-    '</div>'+
-    '<div class="f-winrow"><span>本币历史回测胜率 <b>'+r.coinWin.toFixed(1)+'%</b>（'+r.coinN+' 笔）</span>'+
-      '<span>建议杠杆 <b>2~3×</b> · 单笔风险 ≤1%</span></div>'+
+    '<div class="f-winrow"><span>这个币过去赢面 <b>'+win+'</b></span><span>最多拿 <b>6 小时</b> · 别一次全仓</span></div>'+
   '</div>';
 }
 function renderFutures(){
   var el=$('fRecs');if(!el||!FSTATE.data)return;
   var d=FSTATE.data,bt=d.bt;
-  var wr=bt.win,wrCls=wr>=65?'good':wr>=55?'mid':'low';
-  var wEl=$('fWinRate');if(wEl){wEl.textContent=wr.toFixed(1)+'%';wEl.className='f-big '+wrCls}
-  var nEl=$('fWinN');if(nEl)nEl.textContent=bt.n+' 笔实盘规则逐笔回测 · 胜 '+bt.W+' / 负 '+bt.L+' / 超时 '+bt.T;
-  var rEl=$('fRoll');if(rEl)rEl.textContent=bt.rollWin!=null?('近100笔滚动 '+bt.rollWin.toFixed(0)+'%~'+(bt.rollHi||0).toFixed(0)+'%'):'滚动样本不足';
-  var evEl=$('fEV');if(evEl){evEl.textContent=(bt.avg>=0?'+':'')+bt.avg.toFixed(3)+'% / 笔（含双边手续费）';evEl.className='f-ev '+(bt.avg>=0?'cr-up':'cr-down')}
-  var cntEl=$('fCount');if(cntEl)cntEl.textContent=d.recs.length+' 个即时信号';
   if(!d.recs.length){
-    el.innerHTML='<div class="f-empty">当前 19 个主流永续合约均未触发严格开单条件（布林 Z ≥ '+CFG.z+' + RSI 极值 + 短动量确认）。<br>空仓等待比乱开单更值钱，下面列出最接近触发的候补币种。</div>';
+    el.innerHTML='<div class="f-empty">现在没有合适的币，先别开单，等一会儿再看。</div>';
   }else{
-    el.innerHTML=d.recs.map(recCard).join('');
-  }
-  var wl=$('fWatch');
-  if(wl){
-    wl.innerHTML=d.watch.length?d.watch.map(function(r){
-      return '<span class="f-wchip" data-gate="'+esc(r.gate)+'">'+esc(r.sym)+' <b class="'+(r.z>0?'cr-up':'cr-down')+'">Z '+r.z+'</b> · RSI '+r.rsi+' · '+(r.z>0?'偏空':'偏多')+'</span>';
-    }).join(''):'<span class="f-empty-mini">暂无接近触发的候补</span>';
+    el.innerHTML=d.recs.slice(0,3).map(recCard).join('');
   }
 }
 function saveFCache(d){
@@ -321,18 +298,18 @@ function loadFutures(force){
   if(FLOAD)return FLOAD;
   FLOAD=(async function(){
     try{
-      fStatus('<span class="cr-dot cr-dot-load"></span>正在拉取 Gate.io 永续合约行情与 15m 历史 K 线…');
+      fStatus('<span class="cr-dot cr-dot-load"></span>正在看行情…');
       var data=await fetchFutures(function(ok,total){
-        fStatus('<span class="cr-dot cr-dot-load"></span>已拉取 '+ok+'/'+total+' 个合约的 1000 根 15m K 线…');
+        fStatus('<span class="cr-dot cr-dot-load"></span>正在看行情 '+ok+'/'+total+'…');
       });
       if(!data.ok)throw new Error('合约行情源暂不可达');
       var res=buildRecs(data);
       FSTATE.data=res;FSTATE.loadedAt=Date.now();
       saveFCache(data);
       renderFutures();
-      fStatus('<span class="cr-dot cr-dot-ok"></span>已更新 '+fmtClock(res.ts)+' · '+data.ok+' 个合约 · 胜率由 '+res.bt.n+' 笔逐笔回测实时算出 · 每 60 秒自动刷新','ok');
+      fStatus('<span class="cr-dot cr-dot-ok"></span>刚更新 '+fmtClock(res.ts)+' · 每 60 秒自动更新','ok');
     }catch(e){
-      fStatus('<span class="cr-dot cr-dot-err"></span>刷新失败：'+esc(e&&e.message||'网络错误')+'，'+(FSTATE.data?'当前显示上次结果':'稍后自动重试'),'err');
+      fStatus('<span class="cr-dot cr-dot-err"></span>行情暂时没连上，'+(FSTATE.data?'先看刚才的结果':'稍后自动再试'),'err');
     }
   })().finally(function(){FLOAD=null});
   return FLOAD;
