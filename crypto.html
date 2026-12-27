@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>XHQ | 虚拟货币预测</title>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261227-fast1'">
+<link rel="stylesheet" href="src/style.css" onerror="this.onerror=null;this.href='src/style.css'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,15 +18,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261227-fast1'">
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<link rel="stylesheet" href="src/pro.css" onerror="this.onerror=null;this.href='src/pro.css'">
+<script defer src="src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
 <script>/*SW_CLEAN_V1*/(function(){try{if(/transcribe\.html$/.test(location.pathname))return;if(!navigator.serviceWorker)return;if(sessionStorage.getItem("sw_clean_v1"))return;if(navigator.serviceWorker.controller&&window.crossOriginIsolated===true){sessionStorage.setItem("sw_clean_v1","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()}).catch(function(){});}}catch(e){}})();</script>
 
-<!-- 密码访问门 -->
+
 <div class="gate" id="crGate">
   <div class="gate-box glass" id="crGateBox">
     <div class="gate-lock">🔒</div>
@@ -41,7 +41,7 @@
   </div>
 </div>
 
-<!-- 分析页主体（密码正确后显示） -->
+
 <div class="cr-page hidden" id="panel-crypto">
   <div class="cr-wrap">
     <div class="cr-topbar">
@@ -52,7 +52,7 @@
     </div>
 
     <div class="card glass">
-      <div class="desc">数据来自 Binance 公共行情接口（备用 Gate.io），取 20 个主流币种最近 120 天日线，用<b>趋势 × 动量 × MACD / RSI / KDJ / BOLL × 量能</b>规则模型现算未来 7 日看涨概率与回调风险，每 90 秒自动刷新。纯前端计算，仅供参考，不构成投资建议。</div>
+      <div class="desc">数据来自 Binance 公共行情接口（备用 Gate.io），取 75 个主流币种最近 120 天日线，用<b>趋势 × 动量 × MACD / RSI / KDJ / BOLL × 量能</b>规则模型现算未来 7 日看涨概率与回调风险，每 90 秒自动刷新。纯前端计算，仅供参考，不构成投资建议。</div>
       <div class="cr-toolbar">
         <div class="cr-status" id="crStatus"><span class="cr-dot cr-dot-load"></span>进入页面后自动拉取行情…</div>
         <button class="ghost-btn cr-refresh" id="crRefresh">刷新</button>
@@ -102,7 +102,7 @@
   </div>
 </div>
 
-<!-- 虚拟货币详情弹层 -->
+
 <div id="crModal" class="modal hidden">
   <div class="modal-box glass cr-modal-box">
     <div class="modal-head"><h3 id="crModalTitle">--</h3><span class="modal-close" id="crModalClose">✕</span></div>
@@ -124,8 +124,8 @@
   </div>
 </div>
 
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261227-fast1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261227-fast1&quot;><\/script>')"></script>
+<script src="src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js&quot;><\/script>')"></script>
+<script src="src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js&quot;><\/script>')"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V1';
