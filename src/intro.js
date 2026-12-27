@@ -1,10 +1,18 @@
-/* HANK Cinematic Boot Intro v5 — 首帧即显示 + 约 2 秒收尾 + 等待主应用就绪 */
+/* HANK Cinematic Boot Intro v6 — 仅首次进入软件时播放 + 约 4 秒完整动画 */
 (function(){
   var root=document.getElementById('bootIntro');
   if(!root)return;
   try{
     var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce){root.remove();return;}
+  }catch(e){}
+  // 只在首次进入软件/新会话时播放；站内点击首页或切换页面不再重复
+  try{
+    var seen=sessionStorage.getItem('hank_intro_seen_v6');
+    var ref=document.referrer||'', internal=false;
+    try{ internal=!!ref&&new URL(ref).origin===location.origin; }catch(e){}
+    if(seen||internal){root.remove();return;}
+    sessionStorage.setItem('hank_intro_seen_v6','1');
   }catch(e){}
   document.documentElement.classList.add('has-intro');
 
@@ -89,8 +97,8 @@
     var el=Date.now()-t0, cx=W/2, cy=H*0.43;
     ctx.clearRect(0,0,W,H);
     // 冲击波（开场奇点爆发 + 阶段切换）
-    if(el<550&&WAVES.length<2)WAVES.push({t:el,max:Math.max(W,H)*0.9});
-    if(el>650&&el<750&&WAVES.length<3)WAVES.push({t:el,max:Math.max(W,H)*0.7});
+    if(el<750&&WAVES.length<2)WAVES.push({t:el,max:Math.max(W,H)*0.9});
+    if(el>1800&&el<1960&&WAVES.length<3)WAVES.push({t:el,max:Math.max(W,H)*0.7});
     for(var wi=WAVES.length-1;wi>=0;wi--){
       var w=WAVES[wi],age=(el-w.t)/900;
       if(age>=1){WAVES.splice(wi,1);continue}
@@ -113,7 +121,7 @@
     for(var i=0;i<P.length;i++){
       var p=P[i];
       p.a+=p.sp*(outStarted?5:1);
-      var rr=p.r*(outStarted?Math.max(.05,1-(Date.now()-outStart)/650):1);
+      var rr=p.r*(outStarted?Math.max(.05,1-(Date.now()-outStart)/950):1);
       var x=cx+Math.cos(p.a)*rr*p.z, y=cy+Math.sin(p.a)*rr*p.z*0.82;
       var tw=.55+.45*Math.sin(el*.003+p.ph);
       pts.push({x:x,y:y,c:p.hue,s:p.sz*p.z,tw:tw});
@@ -150,7 +158,7 @@
   var hudA=document.getElementById('inHudA'),hudB=document.getElementById('inHudB');
   var bars=document.querySelectorAll('#inSpec i');
   hudIv=setInterval(function(){
-    var el=Date.now()-t0,p=Math.min(100,Math.round(el/13));
+    var el=Date.now()-t0,p=Math.min(100,Math.round(el/31));
     if(pctEl)pctEl.textContent=(p<10?'0':'')+p+'%';
     if(bigEl)bigEl.textContent=(p<10?'0':'')+p+'%';
     if(p<25&&hudA)hudA.textContent='INITIALIZING CORE…';
@@ -177,8 +185,8 @@
     outStarted=true;outStart=Date.now();
     syncFundCount();
     root.classList.add('out');
-    setTimeout(function(){root.classList.add('gone');},180);
-    setTimeout(cleanup,560);
+    setTimeout(function(){root.classList.add('gone');},280);
+    setTimeout(cleanup,950);
   }
   function finish(){
     if(finishing||done)return;
@@ -195,19 +203,19 @@
   // 分阶段叙事时间轴（首帧立即启动，阶段切换更紧凑）
   var stageEl=document.getElementById('inStage');
   var steps=[
-    [60,function(){
+    [100,function(){
       root.classList.add('p1');
       if(stageEl){stageEl.innerHTML='<i></i><b>02 / SYSTEM LOAD</b><span>接入全市场基金数据</span>';stageEl.classList.add('sw')}
     }],
-    [330,function(){
+    [950,function(){
       root.classList.add('p2');
       if(stageEl){stageEl.innerHTML='<i></i><b>03 / SIGNAL SYNC</b><span>AI 预测模型与实时估值校准中</span>';stageEl.classList.add('sw')}
     }],
-    [680,function(){
+    [1900,function(){
       root.classList.add('p3');
       if(stageEl){stageEl.innerHTML='<i></i><b>04 / READY</b><span>科技改变未来 · 系统就绪</span>';stageEl.classList.add('sw')}
     }],
-    [1250,function(){finish();}]
+    [3100,function(){finish();}]
   ];
   var si=0;
   tl=setInterval(function(){
