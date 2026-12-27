@@ -12,7 +12,7 @@
 
 var GATE='https://api.gateio.ws/api/v4/futures/usdt';
 var CACHE_KEY='FUTURES_REC_CACHE_V9',DISP_KEY='FUTURES_DISP_CACHE_V2';
-var KLINE_LIM=100,KLINE_CON=40,INC_LIM=30,INC_CON=40,CACHE_TTL_MS=90*60*1000;
+var KLINE_LIM=100,KLINE_CON=24,INC_LIM=30,INC_CON=24,CACHE_TTL_MS=90*60*1000;
 var CFG={z:1.6,rsiLo:40,rsiHi:65,tp:0.4,sl:3.5,hold:36,fee:0.05,bb:30,fast:4};
 var CFG1H={tf:'k1h',z:1.2,rsiLo:25,rsiHi:75,tp:0.8,sl:4.0,hold:36,fee:0.05,bb:30,fast:4};
 var MIN_COIN_WIN=78;
@@ -262,8 +262,8 @@ async function fetchMeta(){
   var pairs=await mapLimit(FCOINS,20,async function(coin){
     try{
       var r=await Promise.all([
-        fetchJSON(GATE+'/tickers?contract='+coin.gate,6000,2),
-        fetchJSON(GATE+'/contracts/'+coin.gate,6000,2)
+        fetchJSON(GATE+'/tickers?contract='+coin.gate,4000,2),
+        fetchJSON(GATE+'/contracts/'+coin.gate,4000,2)
       ]);
       var tk=Array.isArray(r[0])?r[0][0]:null,ct=r[1];
       if(tk&&ct&&ct.name)return [coin.gate,tk,ct];
@@ -311,8 +311,8 @@ async function fetchFutures(onProgress){
         var lastSec=last&&(+last.t<1e11?+last.t*1000:+last.t);
         var last1Sec=last1&&(+last1.t<1e11?+last1.t*1000:+last1.t);
         var tk=tmap[coin.gate],lp=+(tk&&tk.last)||0;
-        if(last&&isFinite(last.c)&&last.c>0&&now-lastSec<25*60*1000&&now-lastSec>-5*60*1000
-           &&last1&&isFinite(last1.c)&&last1.c>0&&now-last1Sec<90*60*1000&&now-last1Sec>-5*60*1000
+        if(last&&isFinite(last.c)&&last.c>0&&now-lastSec<15*60*1000&&now-lastSec>-5*60*1000
+           &&last1&&isFinite(last1.c)&&last1.c>0&&now-last1Sec<75*60*1000&&now-last1Sec>-5*60*1000
            &&lp>0&&Math.abs(lp-last.c)/last.c<0.02){
           rows[coin.gate]=parsed;h1[coin.gate]=p1;price[coin.gate]=lp;ok++;
         }
