@@ -4,9 +4,9 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v18-contracts';
+const HANK_VER = 'hank-v20-contracts';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
-const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@986fd045a3e45f52a8938390444b2371e3af3e0b/crypto.html';
+const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@2bb0c4a33fac395a9253d58bc2239e5bbcf7479e/crypto.html';
 function pinnedHtmlResponse(text) {
   return new Response(text, {
     status: 200,
@@ -15,8 +15,8 @@ function pinnedHtmlResponse(text) {
 }
 const PINNED_ASSETS = {
   './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@75713048bee4bdb1641662cd68859cb115477658/src/crypto-snapshot.js',
-  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ccfa714d6e10ab597c67b694841af3baf33d11b8/src/futures.js',
-  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ccfa714d6e10ab597c67b694841af3baf33d11b8/src/crypto.js',
+  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@bf477cc367587f0cd314103bcf0fae099c035004/src/futures.js',
+  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@bf477cc367587f0cd314103bcf0fae099c035004/src/crypto.js',
 };
 const HANK_CORE = [
   './', './index.html', './outlook.html', './rank.html', './my.html',
@@ -38,9 +38,21 @@ if (typeof window === 'undefined') {
           } catch (e) {}
         }));
         // 锁定已验收的虚拟币页面，避免 main 分支被其它任务覆盖后回退旧版
+        let mainHtml = '', pinnedHtml = '';
+        try {
+          const mr = await fetch('./crypto.html', { cache: 'no-store' });
+          if (mr && mr.ok) mainHtml = await mr.text();
+        } catch (e) {}
         try {
           const r = await fetch(PINNED_CRYPTO_URL, { cache: 'no-store' });
-          if (r && r.ok) await c.put('./crypto.html', pinnedHtmlResponse(await r.text()));
+          if (r && r.ok) {
+            pinnedHtml = await r.text();
+            await c.put('./crypto.html', pinnedHtmlResponse(pinnedHtml));
+          }
+        } catch (e) {}
+        try {
+          const diff = mainHtml !== pinnedHtml ? '1' : '0';
+          await c.put(new Request(self.registration.scope + '__pin_diff__'), new Response(diff));
         } catch (e) {}
         await Promise.all(Object.keys(PINNED_ASSETS).map(async (k) => {
           try {
@@ -55,21 +67,30 @@ if (typeof window === 'undefined') {
 
   self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
+      let hadOldCache = false, pinDiff = false;
       try {
         const keys = await caches.keys();
+        hadOldCache = keys.some((k) => k.indexOf('hank-shell-') === 0 && k !== HANK_CACHE);
         await Promise.all(
           keys.filter((k) => k.indexOf('hank-shell-') === 0 && k !== HANK_CACHE).map((k) => caches.delete(k))
         );
       } catch (e) {}
-      await self.clients.claim();
       try {
-        const cls = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        for (const client of cls) {
-          if (/\/crypto\.html(\?|$)/.test(client.url)) {
-            try { client.navigate(client.url); } catch (e) {}
-          }
-        }
+        const c = await caches.open(HANK_CACHE);
+        const m = await c.match(self.registration.scope + '__pin_diff__');
+        if (m) pinDiff = (await m.text()) === '1';
       } catch (e) {}
+      await self.clients.claim();
+      if (hadOldCache || pinDiff) {
+        try {
+          const cls = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+          for (const client of cls) {
+            if (/\/crypto\.html(\?|$)/.test(client.url)) {
+              try { client.navigate(client.url); } catch (e) {}
+            }
+          }
+        } catch (e) {}
+      }
     })());
   });
 
