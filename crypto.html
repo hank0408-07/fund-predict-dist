@@ -8,7 +8,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>XHQ | 虚拟货币预测</title>
-<link rel="stylesheet" href="src/style.css?v=20261227-f1">
+<link rel="stylesheet" href="src/style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,15 +17,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="src/pro.css?v=20261224-pro">
-<script defer src="src/pro.js?v=20261224-pro"></script>
-<script defer src="src/guard.js?v=20261224-g1"></script>
+<link rel="stylesheet" href="src/pro.css">
+<script defer src="src/pro.js"></script>
+<script defer src="src/guard.js"></script>
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
 <script>/*SW_CLEAN_V1*/(function(){try{if(/transcribe\.html$/.test(location.pathname))return;if(!navigator.serviceWorker)return;if(sessionStorage.getItem("sw_clean_v1"))return;if(navigator.serviceWorker.controller&&window.crossOriginIsolated===true){sessionStorage.setItem("sw_clean_v1","1");navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()}).catch(function(){});}}catch(e){}})();</script>
 
-<!-- 密码访问门 -->
+
 <div class="gate" id="crGate">
   <div class="gate-box glass" id="crGateBox">
     <div class="gate-lock">🔒</div>
@@ -40,7 +40,7 @@
   </div>
 </div>
 
-<!-- 分析页主体（密码正确后显示） -->
+
 <div class="cr-page hidden" id="panel-crypto">
   <div class="cr-wrap">
     <div class="cr-topbar">
@@ -101,7 +101,7 @@
   </div>
 </div>
 
-<!-- 虚拟货币详情弹层 -->
+
 <div id="crModal" class="modal hidden">
   <div class="modal-box glass cr-modal-box">
     <div class="modal-head"><h3 id="crModalTitle">--</h3><span class="modal-close" id="crModalClose">✕</span></div>
@@ -123,8 +123,8 @@
   </div>
 </div>
 
-<script src="src/futures.js?v=20261227-f1"></script>
-<script src="src/crypto.js?v=20261224-crypto5"></script>
+<script src="src/futures.js"></script>
+<script src="src/crypto.js"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V1';
