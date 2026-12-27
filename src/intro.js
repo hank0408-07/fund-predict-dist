@@ -1,14 +1,10 @@
 /* HANK Cinematic Boot Intro v5 — 首帧即显示 + 约 2 秒收尾 + 等待主应用就绪 */
 (function(){
-  var KEY='hank_intro_v5', SEEN='hank_intro_seen_v5', SKIP_MS=12*3600*1000;
   var root=document.getElementById('bootIntro');
   if(!root)return;
   try{
     var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var seen=Number(localStorage.getItem(SEEN)||0);
-    if(reduce||sessionStorage.getItem(KEY)||(seen&&Date.now()-seen<SKIP_MS)){root.remove();return;}
-    sessionStorage.setItem(KEY,'1');
-    localStorage.setItem(SEEN,String(Date.now()));
+    if(reduce){root.remove();return;}
   }catch(e){}
   document.documentElement.classList.add('has-intro');
 
