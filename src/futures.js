@@ -490,7 +490,7 @@ function onFActive(){
     if(!c)c=loadDisp();
     if(c){FSTATE.data=c;renderFutures();fStatus('<span class="cr-dot cr-dot-ok"></span>已载入本地缓存 · 正在后台刷新…','ok')}
   }
-  if(!FSTATE.data||Date.now()-FSTATE.loadedAt>60*1000)loadFutures();
+  if(!FSTATE.data||Date.now()-FSTATE.loadedAt>90*1000)loadFutures();
 }
 function initFUI(){
   var rf=$('fRefresh');if(rf)rf.onclick=function(){loadFutures(true)};
@@ -499,7 +499,7 @@ function initFUI(){
   setInterval(function(){
     var q=$('panel-crypto');if(!q||q.classList.contains('hidden'))return;
     if(document.visibilityState!=='visible')return;
-    if(Date.now()-FSTATE.loadedAt>=60*1000)onFActive();
+    if(Date.now()-FSTATE.loadedAt>=90*1000)onFActive();
   },15000);
 }
 if(typeof module!=='undefined'&&module.exports){
