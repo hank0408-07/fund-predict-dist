@@ -495,7 +495,7 @@ function onFActive(){
     if(c){FSTATE.data=c;FSTATE.loadedAt=Date.now();renderFutures();fStatus('<span class="cr-dot cr-dot-ok"></span>本地缓存 '+fmtClock(c.ts)+' · 后台核对中','ok')}
   }
   if(!FSTATE.data){loadFutures();return}
-  if(now-FSTATE.loadedAt>90*1000)loadFutures(true);
+  if(now-FSTATE.loadedAt>90*1000){FSTATE.loadedAt=now;loadFutures(true)}
 }
 function initFUI(){
   var rf=$('fRefresh');if(rf)rf.onclick=function(){loadFutures(true)};
