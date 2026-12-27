@@ -409,11 +409,11 @@
   }
   async function requestWithRetry(url, timeout) {
     var lastErr;
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 2; i++) {
       try { return await fetchJson(url, timeout); }
       catch (err) {
         lastErr = err;
-        if (i < 2) await sleep(Math.min(1600, err.retryAfter || 250 * Math.pow(2, i)));
+        if (i < 1) await sleep(Math.min(1200, err.retryAfter || 250));
       }
     }
     throw lastErr;
@@ -421,7 +421,7 @@
   function fetchGateFutures(t) {
     return requestWithRetry(
       GATE_BASE + "/candlesticks?contract=" + encodeURIComponent(t.gate) + "&interval=1d&limit=120",
-      15000
+      10000
     ).then(function (list) {
       if (!Array.isArray(list) || list.length < 60) throw new Error("bad futures candles");
       return list.map(function (x) {
