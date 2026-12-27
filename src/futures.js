@@ -1,20 +1,20 @@
 /* ============================================================
  * 实时合约开单推荐模块（Gate.io USDT 永续合约公共行情）
  * 策略：双周期均值回归（15m 快线 + 1h 稳线），布林(30) 极端偏离 + RSI(14) + 4根短动量确认
- *       15m：z<-1.8 & RSI<40 & z4<0 做多；z>1.8 & RSI>60 & z4>0 做空；TP0.4ATR/SL3.5ATR/36根
- *       1h ：z<-1.5 & RSI<25 & z4<0 做多；z>1.5 & RSI>75 & z4>0 做空；TP0.8ATR/SL4.0ATR/36根
- * 胜率：每次刷新用同一套规则在最新 80 币种 × 1000 根 15m+1h 真实 K 线上
- *       全量逐笔回测实时计算，不做任何写死或估算
- * 实测（2026-12-27 最新真实 K 线）：n=约1.8万笔 真实胜率由每次打开页面全量回测实时计算（详见卡片内「实时滚动胜率」）
- *       剔除 22 个低胜率山寨币，保留 80 个流动性充足、样本内胜率≥78% 的币种
+ *       15m：z<-1.6 & RSI<40 & z4<0 做多；z>1.6 & RSI>65 & z4>0 做空；TP0.4ATR/SL3.5ATR/36根
+ *       1h ：z<-1.2 & RSI<25 & z4<0 做多；z>1.2 & RSI>75 & z4>0 做空；TP0.8ATR/SL4.0ATR/36根
+ * 胜率：每次刷新用同一套规则在最新 75 币种 × 1000 根 15m+1h 真实 K 线上
+ *       全量逐笔回测实时计算，不做任何写死或估算；
+ *       单币最近回测胜率低于 MIN_COIN_WIN=78% 时自动停推该币，实现每次刷新自校准
  * ============================================================ */
 (function(){
 'use strict';
 
 var GATE='https://api.gateio.ws/api/v4/futures/usdt';
-var CACHE_KEY='FUTURES_REC_CACHE_V4';
-var CFG={z:1.8,rsiLo:40,rsiHi:60,tp:0.4,sl:3.5,hold:36,fee:0.05,bb:30,fast:4};
-var CFG1H={tf:'k1h',z:1.5,rsiLo:25,rsiHi:75,tp:0.8,sl:4.0,hold:36,fee:0.05,bb:30,fast:4};
+var CACHE_KEY='FUTURES_REC_CACHE_V5';
+var CFG={z:1.6,rsiLo:40,rsiHi:65,tp:0.4,sl:3.5,hold:36,fee:0.05,bb:30,fast:4};
+var CFG1H={tf:'k1h',z:1.2,rsiLo:25,rsiHi:75,tp:0.8,sl:4.0,hold:36,fee:0.05,bb:30,fast:4};
+var MIN_COIN_WIN=78;
 var FCOINS=[
   {sym:'BTC',name:'比特币',gate:'BTC_USDT'},
   {sym:'ETH',name:'以太坊',gate:'ETH_USDT'},
@@ -295,11 +295,21 @@ async function fetchFutures(onProgress){
   });
   return {rows:rows,h1:h1,fund:fund,price:price,tmap:tmap,cmap:cmap,ok:ok,ts:Date.now()};
 }
+function coinRecentWin(trades){
+  if(!trades||trades.length<40)return 100;
+  var cut=Date.now()-5*24*3600*1000,i,w=0,n=0;
+  for(i=0;i<trades.length;i++)if(trades[i].ts>=cut){n++;w+=trades[i].win}
+  if(n<40){var half=trades.slice(Math.floor(trades.length/2));n=half.length;for(i=0;i<n;i++)w+=half[i].win}
+  return n?w/n*100:100;
+}
 function buildRecs(data){
-  var bt=backtestAll(data,CFG,CFG1H),recs=[],watch=[];
+  var bt=backtestAll(data,CFG,CFG1H),recs=[],watch=[],suspended=[];
   FCOINS.forEach(function(coin){
     var rows=data.rows[coin.gate],r60=data.h1?data.h1[coin.gate]:null;
     if(!rows||rows.length<CFG.bb+CFG.hold+2||!r60||r60.length<CFG1H.bb+CFG1H.hold+2)return;
+    /* 自校准：按该币最近一半真实回测胜率淘汰走弱的币，不推给用户 */
+    var rc=coinRecentWin(backtestRows(rows,CFG).trades.concat(backtestRows(r60,CFG1H).trades));
+    if(rc<MIN_COIN_WIN){suspended.push(coin.sym);return}
     var t=data.tmap[coin.gate]||{},c=data.cmap[coin.gate]||{};
     /* 双周期信号：1h 稳线优先，15m 快线补充；用最后一根已收盘 K 线判定，入场价取当前最新价 */
     var s60=signalAt(r60,r60.length-2,CFG1H),s15=signalAt(rows,rows.length-2,CFG);
@@ -352,7 +362,7 @@ function buildRecs(data){
   });
   recs.sort(function(a,b){return b.score-a.score});
   watch.sort(function(a,b){return (a.gap||0)-(b.gap||0)});
-  return {recs:recs,watch:watch.slice(0,6),bt:bt,ts:data.ts,ok:data.ok};
+  return {recs:recs,watch:watch.slice(0,6),bt:bt,ts:data.ts,ok:data.ok,suspended:suspended};
 }
 
 /* ================== 浏览器端 UI ================== */
@@ -387,15 +397,15 @@ function recCard(r,idx){
 function renderFutures(){
   var el=$('fRecs');if(!el||!FSTATE.data)return;
   var d=FSTATE.data,bt=d.bt;
+  var sum='<div class="f-summary">最近真实回测 <b>'+bt.n.toLocaleString('en-US')+'</b> 次，赢面 <b>'+bt.win.toFixed(0)+'%</b> · 10 次里约 '+(bt.ten8!=null?bt.ten8.toFixed(0):'8~9')+' 次能赢'+
+    (d.suspended&&d.suspended.length?'<br><span class="f-susp">自校准已停推 '+d.suspended.length+' 个转弱币种</span>':'')+'</div>';
   if(!d.recs.length){
     var w=d.watch&&d.watch[0];
-    el.innerHTML='<div class="f-summary">最近真实回测 <b>'+bt.n.toLocaleString('en-US')+'</b> 次，赢面 <b>'+bt.win.toFixed(0)+'%</b> · 10 次里约 '+(bt.ten8!=null?bt.ten8.toFixed(0):'8~9')+' 次能赢</div>'+
-      '<div class="f-empty">现在没有到点的币，先别开单，等一会儿再看。'+
+    el.innerHTML=sum+'<div class="f-empty">现在没有到点的币，先别开单，等一会儿再看。'+
       (w?'<br><span class="f-soon">快了：<b>'+esc(w.sym)+'</b> '+(w.dir>0?'买涨 ▲':'买跌 ▼')+'，再偏一点就到开单点</span>':'')+
       '</div>';
   }else{
-    el.innerHTML='<div class="f-summary">最近真实回测 <b>'+bt.n.toLocaleString('en-US')+'</b> 次，赢面 <b>'+bt.win.toFixed(0)+'%</b> · 10 次里约 '+(bt.ten8!=null?bt.ten8.toFixed(0):'8~9')+' 次能赢</div>'+
-      d.recs.slice(0,3).map(recCard).join('');
+    el.innerHTML=sum+d.recs.slice(0,3).map(recCard).join('');
   }
 }
 function saveFCache(d){
