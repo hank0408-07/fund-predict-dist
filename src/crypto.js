@@ -1,1 +1,1223 @@
-!function(){"use strict";var t="CRYPTO_PRED_CACHE_V2",COINS=[{sym:"BTC",name:"比特币",pair:"BTCUSDT",gate:"BTC_USDT"},{sym:"ETH",name:"以太坊",pair:"ETHUSDT",gate:"ETH_USDT"},{sym:"BNB",name:"币安币",pair:"BNBUSDT",gate:"BNB_USDT"},{sym:"SOL",name:"Solana",pair:"SOLUSDT",gate:"SOL_USDT"},{sym:"XRP",name:"瑞波币",pair:"XRPUSDT",gate:"XRP_USDT"},{sym:"DOGE",name:"狗狗币",pair:"DOGEUSDT",gate:"DOGE_USDT"},{sym:"ADA",name:"艾达币",pair:"ADAUSDT",gate:"ADA_USDT"},{sym:"AVAX",name:"雪崩",pair:"AVAXUSDT",gate:"AVAX_USDT"},{sym:"LINK",name:"Chainlink",pair:"LINKUSDT",gate:"LINK_USDT"},{sym:"DOT",name:"波卡",pair:"DOTUSDT",gate:"DOT_USDT"},{sym:"LTC",name:"莱特币",pair:"LTCUSDT",gate:"LTC_USDT"},{sym:"BCH",name:"比特现金",pair:"BCHUSDT",gate:"BCH_USDT"},{sym:"SHIB",name:"柴犬币",pair:"SHIBUSDT",gate:"SHIB_USDT"},{sym:"SUI",name:"Sui",pair:"SUIUSDT",gate:"SUI_USDT"},{sym:"UNI",name:"Uniswap",pair:"UNIUSDT",gate:"UNI_USDT"},{sym:"AAVE",name:"Aave",pair:"AAVEUSDT",gate:"AAVE_USDT"},{sym:"NEAR",name:"NEAR",pair:"NEARUSDT",gate:"NEAR_USDT"},{sym:"PEPE",name:"Pepe",pair:"PEPEUSDT",gate:"PEPE_USDT"},{sym:"ICP",name:"Internet Computer",pair:"ICPUSDT",gate:"ICP_USDT"},{sym:"DOGS",name:"Dogs",pair:"DOGSUSDT",gate:"DOGS_USDT"},{sym:"MOVR",name:"Moonriver",pair:"MOVRUSDT",gate:"MOVR_USDT"},{sym:"FIL",name:"Filecoin",pair:"FILUSDT",gate:"FIL_USDT"},{sym:"TLM",name:"Alien Worlds",pair:"TLMUSDT",gate:"TLM_USDT"},{sym:"DYM",name:"Dymension",pair:"DYMUSDT",gate:"DYM_USDT"},{sym:"APT",name:"Aptos",pair:"APTUSDT",gate:"APT_USDT"},{sym:"STRK",name:"Starknet",pair:"STRKUSDT",gate:"STRK_USDT"},{sym:"ALT",name:"Altlayer",pair:"ALTUSDT",gate:"ALT_USDT"},{sym:"WLD",name:"Worldcoin",pair:"WLDUSDT",gate:"WLD_USDT"},{sym:"ETHFI",name:"ether.fi",pair:"ETHFIUSDT",gate:"ETHFI_USDT"},{sym:"CATI",name:"Catizen",pair:"CATIUSDT",gate:"CATI_USDT"},{sym:"ONDO",name:"Ondo",pair:"ONDOUSDT",gate:"ONDO_USDT"},{sym:"ZEC",name:"Zcash",pair:"ZECUSDT",gate:"ZEC_USDT"},{sym:"OP",name:"Optimism",pair:"OPUSDT",gate:"OP_USDT"},{sym:"GALA",name:"Gala",pair:"GALAUSDT",gate:"GALA_USDT"},{sym:"SKYAI",name:"SkyAI",pair:"SKYAIUSDT",gate:"SKYAI_USDT"},{sym:"HOME",name:"HOME",pair:"HOMEUSDT",gate:"HOME_USDT"},{sym:"MEME",name:"Memecoin",pair:"MEMEUSDT",gate:"MEME_USDT"},{sym:"TRUMP",name:"Trump",pair:"TRUMPUSDT",gate:"TRUMP_USDT"},{sym:"SAGA",name:"Saga",pair:"SAGAUSDT",gate:"SAGA_USDT"},{sym:"BLUR",name:"Blur",pair:"BLURUSDT",gate:"BLUR_USDT"},{sym:"PI",name:"Pi",pair:"PIUSDT",gate:"PI_USDT"},{sym:"FARTCOIN",name:"Fartcoin",pair:"FARTCOINUSDT",gate:"FARTCOIN_USDT"},{sym:"ARB",name:"Arbitrum",pair:"ARBUSDT",gate:"ARB_USDT"},{sym:"HBAR",name:"Hedera",pair:"HBARUSDT",gate:"HBAR_USDT"},{sym:"TIA",name:"Celestia",pair:"TIAUSDT",gate:"TIA_USDT"},{sym:"NOT",name:"Notcoin",pair:"NOTUSDT",gate:"NOT_USDT"},{sym:"W",name:"Wormhole",pair:"WUSDT",gate:"W_USDT"},{sym:"H",name:"Humanity",pair:"HUSDT",gate:"H_USDT"},{sym:"CRV",name:"Curve",pair:"CRVUSDT",gate:"CRV_USDT"},{sym:"XLM",name:"Stellar",pair:"XLMUSDT",gate:"XLM_USDT"},{sym:"HYPE",name:"Hyperliquid",pair:"HYPEUSDT",gate:"HYPE_USDT"},{sym:"BLESS",name:"Bless",pair:"BLESSUSDT",gate:"BLESS_USDT"},{sym:"FOGO",name:"Fogo",pair:"FOGOUSDT",gate:"FOGO_USDT"},{sym:"FET",name:"Fetch.ai",pair:"FETUSDT",gate:"FET_USDT"},{sym:"TAO",name:"Bittensor",pair:"TAOUSDT",gate:"TAO_USDT"},{sym:"INIT",name:"Initia",pair:"INITUSDT",gate:"INIT_USDT"},{sym:"PENGU",name:"Pudgy Penguins",pair:"PENGUUSDT",gate:"PENGU_USDT"},{sym:"MIRA",name:"Mira",pair:"MIRAUSDT",gate:"MIRA_USDT"},{sym:"KAITO",name:"Kaito",pair:"KAITOUSDT",gate:"KAITO_USDT"},{sym:"EVAA",name:"EVAA",pair:"EVAAUSDT",gate:"EVAA_USDT"},{sym:"WIF",name:"dogwifhat",pair:"WIFUSDT",gate:"WIF_USDT"},{sym:"SOPH",name:"Sophon",pair:"SOPHUSDT",gate:"SOPH_USDT"},{sym:"ETC",name:"以太经典",pair:"ETCUSDT",gate:"ETC_USDT"},{sym:"AT",name:"AT",pair:"ATUSDT",gate:"AT_USDT"},{sym:"ZETA",name:"ZetaChain",pair:"ZETAUSDT",gate:"ZETA_USDT"},{sym:"PUMP",name:"Pump",pair:"PUMPUSDT",gate:"PUMP_USDT"},{sym:"ORDI",name:"Ordinals",pair:"ORDIUSDT",gate:"ORDI_USDT"},{sym:"APE",name:"ApeCoin",pair:"APEUSDT",gate:"APE_USDT"},{sym:"JOE",name:"Joe",pair:"JOEUSDT",gate:"JOE_USDT"},{sym:"RUNE",name:"THORChain",pair:"RUNEUSDT",gate:"RUNE_USDT"},{sym:"VANA",name:"Vana",pair:"VANAUSDT",gate:"VANA_USDT"},{sym:"MAGIC",name:"Magic",pair:"MAGICUSDT",gate:"MAGIC_USDT"},{sym:"BIO",name:"Bio",pair:"BIOUSDT",gate:"BIO_USDT"},{sym:"SAND",name:"Sandbox",pair:"SANDUSDT",gate:"SAND_USDT"},{sym:"FLOKI",name:"Floki",pair:"FLOKIUSDT",gate:"FLOKI_USDT"}];function a(t){return document.getElementById(t)}function e(t){return String(null==t?"":t).replace(/[&<>"']/g,function(t){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[t]})}function r(t,a,e){return t<a?a:t>e?e:t}function n(t){if(!t.length)return 0;for(var a=0,e=0;e<t.length;e++)a+=t[e];return a/t.length}function i(t,a){if(!t||t.length<a)return null;for(var e=0,r=t.length-a;r<t.length;r++)e+=t[r];return e/a}function s(t,a){var e=2/(a+1),r=[],n=t[0];r[0]=n;for(var i=1;i<t.length;i++)n=t[i]*e+n*(1-e),r[i]=n;return r}function c(t,a){for(var e=new Array(t.length).fill(null),r=0,n=0;n<t.length;n++)r+=t[n],n>=a&&(r-=t[n-a]),n>=a-1&&(e[n]=r/a);return e}function analyzeCoin(t,a){for(var e=a.length,c=a.map(function(t){return t.c}),o=a.map(function(t){return t.h}),l=a.map(function(t){return t.l}),m=a.map(function(t){return t.v}),u=c[e-1],d=100*(u/c[e-2]-1),p=e>7?100*(u/c[e-8]-1):0,T=e>30?100*(u/c[e-31]-1):p,g=i(c,5),h=i(c,10),f=i(c,20),S=i(c,30),v=i(c,60),D=function(t,a){if(t.length<=a)return 50;var e,r,n=0,i=0;for(e=1;e<=a;e++)(r=t[e]-t[e-1])>=0?n+=r:i-=r;var s=n/a,c=i/a;for(e=a+1;e<t.length;e++)s=(s*(a-1)+((r=t[e]-t[e-1])>0?r:0))/a,c=(c*(a-1)+(r<0?-r:0))/a;return 0===c?100:100-100/(1+s/c)}(c,14),U=function(t){var a=s(t,12),e=s(t,26),r=t.map(function(t,r){return a[r]-e[r]}),n=s(r,9),i=t.length-1;return{dif:r[i],dea:n[i],hist:2*(r[i]-n[i]),prevHist:2*(r[i-1]-n[i-1])}}(c),y=function(t){for(var a=50,e=50,r=50,n=50,i=8;i<t.length;i++){for(var s=-1/0,c=1/0,o=i-8;o<=i;o++)t[o].h>s&&(s=t[o].h),t[o].l<c&&(c=t[o].l);n=a,r=3*(a=2/3*a+(s>c?(t[i].c-c)/(s-c)*100:50)/3)-2*(e=2/3*e+a/3)}return{k:a,d:e,j:r,prevK:n,prevD:50}}(a),A=function(t,a,e){if(t.length<a)return{mid:null,upper:null,lower:null,pctB:.5};var r=t.slice(-a),i=n(r),s=n(r.map(function(t){return(t-i)*(t-i)})),c=Math.sqrt(s),o=i+e*c,l=i-e*c,m=t[t.length-1];return{mid:i,upper:o,lower:l,pctB:o>l?(m-l)/(o-l):.5}}(c,20,2),b=function(t,a){if(t.length<a+1)return 0;for(var e=[],r=1;r<t.length;r++){var i=t[r],s=t[r-1].c;e.push(Math.max(i.h-i.l,Math.abs(i.h-s),Math.abs(i.l-s)))}var c=n(e.slice(0,a));for(r=a;r<e.length;r++)c=(c*(a-1)+e[r])/a;return c/t[t.length-1].c*100}(a,14),E=n(m.slice(-5)),M=n(m.slice(-25,-5)),_=M>0?E/M:1,L=0,I=e-1;I>0&&c[I]>c[I-1];I--)L++;var O,k=f?100*(u/f-1):0,C=Math.max.apply(null,o.slice(-90)),P=Math.min.apply(null,l.slice(-20)),w=Math.max.apply(null,o.slice(-20)),x=C>0?100*(u/C-1):0,R=r(k/8,-1,1),B=f&&v?r((f/v-1)/.12,-1,1):R,F=U.hist/u*100,H=U.prevHist/u*100,N=.7*r(F/1.2,-1,1)+.3*r((F-H)/.35,-1,1),G=r((D-50)/22,-1,1);if(D>70){var V=r((D-70)/15,0,1);G=G*(1-.75*V)-.5*V}else if(D<30){var K=r((30-D)/15,0,1);G=G*(1-.5*K)+.4*K}O=y.j>100?-r((y.j-100)/30,0,1):y.j<0?r(-y.j/25,0,1):r((y.j-50)/40,-1,1);var W,j=A.pctB;W=j>1?-r(2.5*(j-1),0,1):j<0?r(2.5*-j,0,1):r(1.4*(j-.5),-1,1);var Y,X,J=r(p/12,-1,1)-r((p-25)/25,0,.6),Z=.2*R+.18*B+.16*N+.12*G+.08*O+.08*W+.1*(J=r(J,-1,1))+.08*(r(.9*(_-1),-1,1)*(p>=0?1:-1)),q=Math.round(r(100/(1+Math.exp(3*-Z)),8,92)),$=1.1*Math.max(0,p)+2.2*L+1.6*Math.max(0,k)+1.2*Math.max(0,D-65)+30*Math.max(0,A.pctB-.9),z=($=Math.round(r($,0,100)))>=45?"high":$>=25?"mid":"low";q>=62&&"high"!==z?(Y="看涨",X="up"):q>=55?(Y="high"===z?"看涨·防回调":"偏多",X="up"):q>=45?(Y="震荡观望",X="flat"):q>=38?(Y="偏空",X="down"):(Y="看跌",X="down");var Q=[];return f&&(u>=f?Q.push("价格站上 MA20（+"+k.toFixed(1)+"%），"+(v&&f>v?"短期偏多且 MA20 在 MA60 上方，中期趋势向上":"短期转强，但 MA20 仍在 MA60 下方，中期仍受压")):Q.push("价格位于 MA20 下方（"+k.toFixed(1)+"%），短期趋势偏弱")),Q.push("MACD：DIF "+(U.dif>=U.dea?"在 DEA 上方（金叉状态）":"在 DEA 下方（死叉状态）")+"，柱体"+(F>H?"放大":"收窄")),Q.push("RSI(14) = "+D.toFixed(1)+"，"+(D>=70?"进入超买区，追高风险大":D<=30?"进入超卖区，存在反弹修复需求":D>=55?"中性偏强":D<=45?"中性偏弱":"中性")),Q.push("量能：近5日均量 / 前20日均量 = "+_.toFixed(2)+"（"+(_>1.2?"明显放量":_<.8?"缩量":"量能平稳")+"），ATR 日波幅 "+b.toFixed(2)+"%"),Q.push("近7日 "+(p>=0?"+":"")+p.toFixed(1)+"%，连涨 "+L+" 天，距90日高点 "+x.toFixed(1)+"% → 回调风险"+{high:"高",mid:"中",low:"低"}[z]),{sym:t.sym,name:t.name,price:u,chg24:d,chg7:p,chg30:T,ma5:g,ma10:h,ma20:f,ma30:S,ma60:v,rsi14:D,macd:U,kdj:y,bb:A,atrPct:b,volRatio:_,streak:L,dev20:k,dd:x,high90:C,low20:P,high20:w,risk:$,riskLevel:z,prob:q,advice:Y,aCls:X,spark:c.slice(-30),rows:a,reasons:Q}}function marketSentiment(t){var a=0,e=0,n=0,i=0;t.forEach(function(t){t.chg24>0&&a++,t.ma20&&t.price>t.ma20&&e++,n+=t.rsi14,i+=t.prob});var s=t.length||1,c=a/s*100,o=e/s*100,l=n/s,m=i/s,u=Math.round(r(.3*c+.25*o+.2*l+.25*m,0,100));return{val:u,label:u<20?"极度恐慌":u<40?"恐慌":u<60?"中性":u<80?"贪婪":"极度贪婪",up:a,total:t.length,avgProb:Math.round(m),avgRsi:l}}function o(t,a){var e=new AbortController,r=setTimeout(function(){e.abort()},a||3e4);return fetch(t,{signal:e.signal,cache:"no-store"}).then(function(t){if(!t.ok)throw new Error("HTTP "+t.status);return t.json()}).finally(function(){clearTimeout(r)})}function fetchBinance(t){return o("https://data-api.binance.vision/api/v3/klines?symbol="+t.pair+"&interval=1d&limit=120").then(function(t){if(!Array.isArray(t)||t.length<60)throw new Error("bad klines");return t.map(function(t){return{t:t[0],o:+t[1],h:+t[2],l:+t[3],c:+t[4],v:+t[5]}})})}function fetchGate(t){return o("https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair="+t.gate+"&interval=1d&limit=120").then(function(t){if(!Array.isArray(t)||t.length<60)throw new Error("bad candles");return t.map(function(t){return{t:1e3*+t[0],o:+t[5],h:+t[3],l:+t[4],c:+t[2],v:+t[6]}}).sort(function(t,a){return t.t-a.t})})}async function fetchAll(t){var a=new Array(COINS.length).fill(null),e=0,r=0,n=0,i=0,s=0,c=0,o=!1;async function l(){for(;i<COINS.length;){var l=i++,m=COINS[l],u=null,d="";if(!o)try{u=await fetchBinance(m),d="binance",r++,c++}catch(t){++s>=3&&0===c&&(o=!0)}if(!u)try{u=await fetchGate(m),d="gate",n++}catch(t){}u&&u.length>=60&&(a[l]={coin:m,rows:u,src:d}),e++,t&&t(e,COINS.length)}}for(var m=[],u=0;u<8;u++)m.push(l());return await Promise.all(m),{list:a.filter(Boolean),binanceOk:r,gateOk:n}}if("undefined"!=typeof module&&module.exports)module.exports={analyzeCoin:analyzeCoin,marketSentiment:marketSentiment,COINS:COINS,fetchAll:fetchAll,fetchBinance:fetchBinance,fetchGate:fetchGate};else{var l={models:[],sort:"prob",loadedAt:0,source:"",cacheTried:!1},m=null;"loading"===document.readyState?document.addEventListener("DOMContentLoaded",A):A()}function u(t){return null!=t&&isFinite(t)?t>=1e3?"$"+t.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):t>=1?"$"+t.toFixed(t>=100?2:t>=10?3:4):t>=.01?"$"+t.toFixed(4):"$"+t.toPrecision(4):"--"}function d(t){return t>=1e3?t.toLocaleString("en-US",{maximumFractionDigits:0}):t>=10?t.toFixed(2):t>=1?t.toFixed(3):t.toPrecision(2)}function p(t){return(t>=0?"+":"")+Number(t).toFixed(2)+"%"}function T(t){return t<10?"0"+t:""+t}function g(t){var a=new Date(t);return T(a.getHours())+":"+T(a.getMinutes())+":"+T(a.getSeconds())}function h(t){return t>=70?"#ff5e7e":t>=60?"#ffa45c":t>=50?"#f0d264":t>=40?"#9bb0d8":"#4dd4ac"}function f(){var t=a("crList");if(t){var r,n=(r=l.models.slice(),"prob"===l.sort?r.sort(function(t,a){return a.prob-t.prob}):"chg24"===l.sort?r.sort(function(t,a){return a.chg24-t.chg24}):"chg7"===l.sort?r.sort(function(t,a){return a.chg7-t.chg7}):"risk"===l.sort&&r.sort(function(t,a){return a.risk-t.risk}),r);if(n.length){var i="";n.forEach(function(t,a){var r="high"===t.riskLevel?'<span class="cr-risk-hi">大回调预警</span>':"mid"===t.riskLevel?'<span class="cr-risk-mid">回调风险中等</span>':"";i+='<div class="cr-item" data-sym="'+e(t.sym)+'"><div class="cr-rank">'+(a+1)+'</div><div class="cr-main"><div class="cr-name">'+e(t.sym)+'<span class="cr-cn">'+e(t.name)+'</span><span class="cr-tag cr-tag-'+t.aCls+'">'+e(t.advice)+'</span></div><div class="cr-sub">'+u(t.price)+' · 24h <b class="'+(t.chg24>=0?"cr-up":"cr-down")+'">'+p(t.chg24)+'</b> · 7d <b class="'+(t.chg7>=0?"cr-up":"cr-down")+'">'+p(t.chg7)+"</b> "+r+'</div></div><canvas class="cr-spark" width="110" height="34" data-spark="'+e(t.sym)+'"></canvas><div class="cr-right"><div class="cr-prob" style="color:'+h(t.prob)+'">'+t.prob+'%</div><div class="cr-plab">7日看涨</div></div></div>'}),t.innerHTML=i,t.querySelectorAll("canvas[data-spark]").forEach(function(t){var a=t.getAttribute("data-spark"),e=l.models.filter(function(t){return t.sym===a})[0];e&&function(t,a){if(t&&a&&!(a.length<2)){var e=t.width,r=t.height,n=t.getContext("2d");n.clearRect(0,0,e,r);var i=Math.min.apply(null,a),s=Math.max.apply(null,a),c=s-i||.01*s||1,o=function(t){return 2+t*(e-4)/(a.length-1)},l=function(t){return r-3-(t-i)/c*(r-6)},m=a[a.length-1]>=a[0],u=m?"#ff5e7e":"#4dd4ac";n.beginPath(),a.forEach(function(t,a){a?n.lineTo(o(a),l(t)):n.moveTo(o(a),l(t))}),n.lineTo(o(a.length-1),r),n.lineTo(o(0),r),n.closePath();var d=n.createLinearGradient(0,0,0,r);d.addColorStop(0,m?"rgba(255,94,126,.30)":"rgba(77,212,172,.30)"),d.addColorStop(1,"rgba(0,0,0,0)"),n.fillStyle=d,n.fill(),n.beginPath(),a.forEach(function(t,a){a?n.lineTo(o(a),l(t)):n.moveTo(o(a),l(t))}),n.strokeStyle=u,n.lineWidth=1.5,n.stroke()}}(t,e.spark)})}else t.innerHTML='<div class="cr-empty">暂无行情数据</div>'}}function S(){!function(){var t=l.models;if(t.length){var e=0,r=0,n=0,i=0;t.forEach(function(t){t.prob>=60&&e++,t.prob<=40&&r++,"high"===t.riskLevel&&n++,i+=t.prob}),a("crUp").textContent=e,a("crDown").textContent=r,a("crWarn").textContent=n,a("crAvg").textContent=Math.round(i/t.length)+"%";var s=marketSentiment(t);a("crEmoVal").textContent=s.label+" · "+s.val,a("crEmoFill").style.width=Math.max(4,s.val)+"%"}}(),f(),function(){var t=a("crAdvice");if(t){var r=l.models;if(r.length){var n=r.slice().sort(function(t,a){return a.prob-t.prob}),i=n.slice(0,3),s=n.slice(-3).reverse(),c=r.filter(function(t){return"high"===t.riskLevel}).sort(function(t,a){return a.risk-t.risk}).slice(0,3),o=marketSentiment(r),m=r.filter(function(t){return"BTC"===t.sym})[0],d=r.filter(function(t){return"ETH"===t.sym})[0],T='<div class="cr-adv-p">市场情绪：<b>'+o.label+"</b>（"+o.val+"/100）· "+o.total+" 个主流币中 <b>"+o.up+"</b> 个 24h 上涨，平均 7 日看涨概率 <b>"+o.avgProb+"%</b>。";m&&(T+=" BTC "+u(m.price)+"（24h "+p(m.chg24)+"，7日看涨概率 "+m.prob+"%，"+e(m.advice)+"）。"),d&&(T+=" ETH "+u(d.price)+"（24h "+p(d.chg24)+"，7日看涨概率 "+d.prob+"%）。"),T+="</div>",T+='<div class="cr-adv-sub">📈 模型最看好的 3 个</div><div class="cr-adv-chips">'+g(i,function(t){return'<span class="cr-adv-chip" data-sym="'+e(t.sym)+'">'+e(t.sym)+' <b style="color:'+h(t.prob)+'">'+t.prob+"%</b></span>"})+"</div>",T+='<div class="cr-adv-sub">📉 模型最不看好的 3 个</div><div class="cr-adv-chips">'+g(s,function(t){return'<span class="cr-adv-chip" data-sym="'+e(t.sym)+'">'+e(t.sym)+' <b style="color:'+h(t.prob)+'">'+t.prob+"%</b></span>"})+"</div>",c.length&&(T+='<div class="cr-adv-sub">⚠️ 回调风险最高</div><div class="cr-adv-chips">'+g(c,function(t){return'<span class="cr-adv-chip cr-chip-risk" data-sym="'+e(t.sym)+'">'+e(t.sym)+" <b>风险 "+t.risk+"</b></span>"})+"</div>"),T+='<div class="cr-adv-note">以上结论由模型根据最新日线实时计算，仅用于研究参考，不构成投资建议。加密货币波动极大，请注意控制风险。</div>',t.innerHTML=T,t.querySelectorAll("[data-sym]").forEach(function(t){t.addEventListener("click",function(){y(t.getAttribute("data-sym"))})})}else t.innerHTML='<div class="cr-empty">加载行情后自动生成…</div>'}function g(t,a){return t.map(function(t){return a(t)}).join("")}}()}function v(t,e){var r=a("crStatus");r&&(r.className="cr-status"+(e?" "+e:""),r.innerHTML=t)}function D(r){return m||(l.models.length||(a("crList").innerHTML='<div class="load"><div class="spin"></div>正在拉取币种行情…</div>'),m=async function(){try{v('<span class="cr-dot cr-dot-load"></span>正在拉取 '+COINS.length+" 个币种的日线行情…");var r=await fetchAll(function(t,a){v('<span class="cr-dot cr-dot-load"></span>正在拉取行情 '+t+"/"+a+"…")});if(!r.list.length)throw new Error("所有行情源均无法访问");var n=r.list.map(function(t){return analyzeCoin(t.coin,t.rows)});l.models=n,l.loadedAt=Date.now(),l.source=r.binanceOk>0?r.gateOk>0?"Binance + Gate.io":"Binance 公共行情":"Gate.io 备用行情",function(a){try{var e=a.map(function(t){return{s:t.sym,r:t.rows.map(function(t){return[t.t,t.o,t.h,t.l,t.c,t.v]})}});localStorage.setItem(t,JSON.stringify({ts:Date.now(),coins:e}))}catch(t){}}(n),S(),v('<span class="cr-dot cr-dot-ok"></span>已更新 '+g(l.loadedAt)+" · 来源 "+l.source+" · 日线 "+r.list[0].rows.length+" 根 · 每 90 秒自动刷新","ok")}catch(t){if(!l.models.length){var i=!0===window.crossOriginIsolated?'<br><span style="color:#ffb457">检测到页面仍被旧版离线缓存做了跨域隔离，行情请求被浏览器拦截了。点下面按钮清理并重载即可恢复。</span><br><button class="ghost-btn" id="crFixSw" style="margin:12px auto 0;display:inline-block;padding:8px 18px">清理旧缓存并重载</button>':"";a("crList").innerHTML='<div class="cr-empty">行情接口暂时不可用：'+e(t&&t.message||"网络错误")+i+'<br><button class="ghost-btn" id="crRetry" style="margin:12px auto 0;display:inline-block;padding:8px 18px">重试</button></div>';var s=a("crRetry");s&&(s.onclick=function(){D(!0)});var c=a("crFixSw");c&&(c.onclick=function(){try{navigator.serviceWorker.getRegistrations().then(function(t){return Promise.all(t.map(function(t){return t.unregister()}))}).then(function(){location.reload()})}catch(t){location.reload()}})}v('<span class="cr-dot cr-dot-err"></span>刷新失败：'+e(t&&t.message||"网络错误")+"，"+(l.models.length?"当前显示上次数据":"请稍后重试"),"err")}}().finally(function(){m=null}))}function U(){var e=a("panel-crypto");if(e&&!e.classList.contains("hidden")){if(!l.models.length&&!l.cacheTried){l.cacheTried=!0;var r=function(){try{var a=JSON.parse(localStorage.getItem(t)||"null");if(!a||!a.coins||!a.coins.length)return null;var e={};COINS.forEach(function(t){e[t.sym]=t});var r=[];return a.coins.forEach(function(t){var a=e[t.s];if(a&&t.r&&!(t.r.length<60)){var n=t.r.map(function(t){return{t:t[0],o:t[1],h:t[2],l:t[3],c:t[4],v:t[5]}});r.push(analyzeCoin(a,n))}}),r.length?{ts:a.ts,models:r}:null}catch(t){return null}}();r&&(l.models=r.models,l.loadedAt=r.ts,l.source="本地缓存",S(),v('<span class="cr-dot cr-dot-ok"></span>已载入本地缓存（'+g(r.ts)+"）· 正在后台刷新…"))}(!l.models.length||Date.now()-l.loadedAt>3e5)&&D()}}function y(t){var r=l.models.filter(function(a){return a.sym===t})[0];if(r){a("crModalTitle").innerHTML=e(r.sym)+' <span class="cr-cn">'+e(r.name)+'</span> <span class="cr-tag cr-tag-'+r.aCls+'">'+e(r.advice)+"</span>",a("crMPrice").textContent=u(r.price),a("crMChg").innerHTML='24h <b class="'+(r.chg24>=0?"cr-up":"cr-down")+'">'+p(r.chg24)+'</b> · 7日 <b class="'+(r.chg7>=0?"cr-up":"cr-down")+'">'+p(r.chg7)+'</b> · 30日 <b class="'+(r.chg30>=0?"cr-up":"cr-down")+'">'+p(r.chg30)+"</b>";var n=a("crMProb");n.textContent=r.prob+"%",n.style.color=h(r.prob);var i=r.macd.dif>=r.macd.dea?"金叉":"死叉",s={high:"高",mid:"中",low:"低"}[r.riskLevel],o=[["RSI(14)",r.rsi14.toFixed(1),r.rsi14>=70?"cr-up":r.rsi14<=30?"cr-down":""],["MACD",i,"金叉"===i?"cr-up":"cr-down"],["KDJ · J",r.kdj.j.toFixed(1),r.kdj.j>100?"cr-up":r.kdj.j<0?"cr-down":""],["布林 %B",r.bb.pctB.toFixed(2),r.bb.pctB>1?"cr-up":r.bb.pctB<0?"cr-down":""],["ATR 日波幅",r.atrPct.toFixed(2)+"%",""],["量比 5/20",r.volRatio.toFixed(2),r.volRatio>1.2?"cr-up":r.volRatio<.8?"cr-down":""],["连涨天数",r.streak+" 天",r.streak>=4?"cr-up":""],["距90日高点",r.dd.toFixed(1)+"%","cr-down"],["20日支撑",u(r.low20),""],["20日阻力",u(r.high20),""],["MA20",r.ma20?u(r.ma20):"--",""],["回调风险",r.risk+" · "+s,"high"===r.riskLevel?"cr-up":"mid"===r.riskLevel?"":"cr-down"]];a("crMGrid").innerHTML=o.map(function(t){return'<div class="cr-mcell"><div class="cr-mlab">'+t[0]+'</div><div class="cr-mval '+t[2]+'">'+t[1]+"</div></div>"}).join("");var m='<div class="cr-madv-line">模型结论：<b style="color:'+h(r.prob)+'">'+e(r.advice)+"</b> · 未来7日看涨概率 "+r.prob+"% · 回调风险 "+r.risk+"/100（"+s+'）</div><ul class="cr-mwhy">'+r.reasons.map(function(t){return"<li>"+e(t)+"</li>"}).join("")+"</ul>";a("crMAdvice").innerHTML=m,a("crModal").classList.remove("hidden"),function(t,a){if(t&&a){var e=t.getContext("2d"),r=t.width,n=t.height;e.clearRect(0,0,r,n);var i,s=a.rows,o=Math.min(70,s.length),l=s.length-o,m=s.slice(l),u=s.map(function(t){return t.c}),p=c(u,20),T=c(u,60),g=r-8-58,h=n-20-42-8,f=h+8,S=n-20,v=-1/0,D=1/0;for(i=0;i<o;i++){m[i].h>v&&(v=m[i].h),m[i].l<D&&(D=m[i].l);var U=p[l+i],y=T[l+i];U&&(U>v&&(v=U),U<D&&(D=U)),y&&(y>v&&(v=y),y<D&&(D=y))}var A=v-D||.05*v||1;v+=.04*A,D-=.04*A;var b=function(t){return 8+(t+.5)*g/o},E=function(t){return h-(t-D)/(v-D)*(h-12)},M=Math.max(2,g/o*.62);for(e.font="10px Inter, sans-serif",e.textBaseline="middle",i=0;i<=4;i++){var _=12+(h-12)*i/4,L=v-(v-D)*i/4;e.strokeStyle="rgba(255,255,255,.06)",e.lineWidth=1,e.beginPath(),e.moveTo(8,_),e.lineTo(r-58,_),e.stroke(),e.fillStyle="#8992ae",e.textAlign="left",e.fillText(d(L),r-58+4,_)}var I=0;for(m.forEach(function(t){t.v>I&&(I=t.v)}),m.forEach(function(t,a){var r=t.c>=t.o,n=r?"#ff5e7e":"#4dd4ac",i=b(a);e.fillStyle=r?"rgba(255,94,126,.38)":"rgba(77,212,172,.38)";var s=t.v/(I||1)*(S-f);e.fillRect(i-M/2,S-s,M,s),e.strokeStyle=n,e.fillStyle=n,e.lineWidth=1,e.beginPath(),e.moveTo(i,E(t.h)),e.lineTo(i,E(t.l)),e.stroke();var c=E(t.o),o=E(t.c),l=Math.min(c,o),m=Math.max(1,Math.abs(o-c));e.fillRect(i-M/2,l,M,m)}),k(p,"#f0b429"),k(T,"#7c93ff"),e.fillStyle="#6f7896",e.textAlign="center",e.textBaseline="alphabetic",i=0;i<o;i+=12){var O=new Date(m[i].t);e.fillText(O.getMonth()+1+"/"+O.getDate(),b(i),n-6)}e.textAlign="left",e.textBaseline="middle",e.fillStyle="#f0b429",e.fillText("MA20",10,18),e.fillStyle="#7c93ff",e.fillText("MA60",50,18)}function k(t,a){e.beginPath();for(var r=!1,n=0;n<o;n++){var i=t[l+n];if(i){var s=b(n),c=E(i);r?e.lineTo(s,c):(e.moveTo(s,c),r=!0)}else r=!1}e.strokeStyle=a,e.lineWidth=1.2,e.stroke()}}(a("crChart"),r)}}function A(){var t=document.querySelector('#tabbar .tab[data-tab="crypto"]');if(t)t.addEventListener("click",function(){setTimeout(U,0)});else if(a("crGate")){window.addEventListener("crypto:unlock",function(){setTimeout(U,0)});var e=a("panel-crypto");e&&!e.classList.contains("hidden")&&setTimeout(U,0)}else setTimeout(U,0);var r=a("crRefresh");r&&(r.onclick=function(){m||D()});var n=a("crSort");n&&n.addEventListener("click",function(t){var a=t.target.closest?t.target.closest(".cr-chip"):null;a&&(n.querySelectorAll(".cr-chip").forEach(function(t){t.classList.remove("active")}),a.classList.add("active"),l.sort=a.dataset.sort,f())});var i=a("crList");i&&i.addEventListener("click",function(t){var a=t.target.closest?t.target.closest(".cr-item"):null;a&&y(a.dataset.sym)});var s=a("crModalClose");s&&(s.onclick=function(){a("crModal").classList.add("hidden")});var c=a("crModal");c&&c.addEventListener("click",function(t){t.target===c&&c.classList.add("hidden")}),setInterval(function(){var t=a("panel-crypto");t&&!t.classList.contains("hidden")&&"visible"===document.visibilityState&&l.models.length&&!m&&Date.now()-l.loadedAt>=9e4&&D()},15e3)}}();
+!(function () {
+  "use strict";
+  var t = "CRYPTO_PRED_CACHE_V3",
+    COINS = [
+      { sym: "BTC", name: "比特币", pair: "BTCUSDT", gate: "BTC_USDT" },
+      { sym: "ETH", name: "以太坊", pair: "ETHUSDT", gate: "ETH_USDT" },
+      { sym: "ZEC", name: "Zcash", pair: "ZECUSDT", gate: "ZEC_USDT" },
+      { sym: "SOL", name: "Solana", pair: "SOLUSDT", gate: "SOL_USDT" },
+      { sym: "XRP", name: "瑞波币", pair: "XRPUSDT", gate: "XRP_USDT" },
+      { sym: "HYPE", name: "Hyperliquid", pair: "HYPEUSDT", gate: "HYPE_USDT" },
+      { sym: "NEAR", name: "NEAR", pair: "NEARUSDT", gate: "NEAR_USDT" },
+      { sym: "UNI", name: "Uniswap", pair: "UNIUSDT", gate: "UNI_USDT" },
+      { sym: "DOGE", name: "狗狗币", pair: "DOGEUSDT", gate: "DOGE_USDT" },
+      { sym: "SUI", name: "Sui", pair: "SUIUSDT", gate: "SUI_USDT" },
+      { sym: "PEPE", name: "Pepe", pair: "PEPEUSDT", gate: "PEPE_USDT" },
+      { sym: "BNB", name: "币安币", pair: "BNBUSDT", gate: "BNB_USDT" },
+      { sym: "TAO", name: "Bittensor", pair: "TAOUSDT", gate: "TAO_USDT" },
+      { sym: "PUMP", name: "Pump", pair: "PUMPUSDT", gate: "PUMP_USDT" },
+      { sym: "LINK", name: "Chainlink", pair: "LINKUSDT", gate: "LINK_USDT" },
+      { sym: "LTC", name: "莱特币", pair: "LTCUSDT", gate: "LTC_USDT" },
+      { sym: "WLD", name: "Worldcoin", pair: "WLDUSDT", gate: "WLD_USDT" },
+      { sym: "AVAX", name: "雪崩", pair: "AVAXUSDT", gate: "AVAX_USDT" },
+      { sym: "AAVE", name: "Aave", pair: "AAVEUSDT", gate: "AAVE_USDT" },
+      { sym: "XLM", name: "Stellar", pair: "XLMUSDT", gate: "XLM_USDT" },
+      { sym: "HBAR", name: "Hedera", pair: "HBARUSDT", gate: "HBAR_USDT" },
+      { sym: "STRK", name: "Starknet", pair: "STRKUSDT", gate: "STRK_USDT" },
+      { sym: "BCH", name: "比特现金", pair: "BCHUSDT", gate: "BCH_USDT" },
+      { sym: "ONDO", name: "Ondo", pair: "ONDOUSDT", gate: "ONDO_USDT" },
+      { sym: "ADA", name: "艾达币", pair: "ADAUSDT", gate: "ADA_USDT" },
+      { sym: "TIA", name: "Celestia", pair: "TIAUSDT", gate: "TIA_USDT" },
+      { sym: "APT", name: "Aptos", pair: "APTUSDT", gate: "APT_USDT" },
+      { sym: "ENA", name: "Ethena", pair: "ENAUSDT", gate: "ENA_USDT" },
+      { sym: "TRUMP", name: "Trump", pair: "TRUMPUSDT", gate: "TRUMP_USDT" },
+      { sym: "OP", name: "Optimism", pair: "OPUSDT", gate: "OP_USDT" },
+      { sym: "TRX", name: "波场", pair: "TRXUSDT", gate: "TRX_USDT" },
+      { sym: "ICP", name: "Internet Computer", pair: "ICPUSDT", gate: "ICP_USDT" },
+      { sym: "GT", name: "GateToken", pair: "GTUSDT", gate: "GT_USDT" },
+      { sym: "PENGU", name: "Pudgy Penguins", pair: "PENGUUSDT", gate: "PENGU_USDT" },
+      { sym: "ARB", name: "Arbitrum", pair: "ARBUSDT", gate: "ARB_USDT" },
+      { sym: "MOVE", name: "Movement", pair: "MOVEUSDT", gate: "MOVE_USDT" },
+      { sym: "ETC", name: "以太经典", pair: "ETCUSDT", gate: "ETC_USDT" },
+      { sym: "VIRTUAL", name: "Virtuals", pair: "VIRTUALUSDT", gate: "VIRTUAL_USDT" },
+      { sym: "ETHFI", name: "ether.fi", pair: "ETHFIUSDT", gate: "ETHFI_USDT" },
+      { sym: "SHIB", name: "柴犬币", pair: "SHIBUSDT", gate: "SHIB_USDT" },
+    ];
+  function a(t) {
+    return document.getElementById(t);
+  }
+  function e(t) {
+    return String(null == t ? "" : t).replace(/[&<>"']/g, function (t) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[t];
+    });
+  }
+  function r(t, a, e) {
+    return t < a ? a : t > e ? e : t;
+  }
+  function n(t) {
+    if (!t.length) return 0;
+    for (var a = 0, e = 0; e < t.length; e++) a += t[e];
+    return a / t.length;
+  }
+  function i(t, a) {
+    if (!t || t.length < a) return null;
+    for (var e = 0, r = t.length - a; r < t.length; r++) e += t[r];
+    return e / a;
+  }
+  function s(t, a) {
+    var e = 2 / (a + 1),
+      r = [],
+      n = t[0];
+    r[0] = n;
+    for (var i = 1; i < t.length; i++) (n = t[i] * e + n * (1 - e)), (r[i] = n);
+    return r;
+  }
+  function c(t, a) {
+    for (
+      var e = new Array(t.length).fill(null), r = 0, n = 0;
+      n < t.length;
+      n++
+    )
+      (r += t[n]), n >= a && (r -= t[n - a]), n >= a - 1 && (e[n] = r / a);
+    return e;
+  }
+  function analyzeCoin(t, a) {
+    for (
+      var e = a.length,
+        c = a.map(function (t) {
+          return t.c;
+        }),
+        o = a.map(function (t) {
+          return t.h;
+        }),
+        l = a.map(function (t) {
+          return t.l;
+        }),
+        m = a.map(function (t) {
+          return t.v;
+        }),
+        u = c[e - 1],
+        d = 100 * (u / c[e - 2] - 1),
+        p = e > 7 ? 100 * (u / c[e - 8] - 1) : 0,
+        T = e > 30 ? 100 * (u / c[e - 31] - 1) : p,
+        g = i(c, 5),
+        h = i(c, 10),
+        f = i(c, 20),
+        S = i(c, 30),
+        v = i(c, 60),
+        D = (function (t, a) {
+          if (t.length <= a) return 50;
+          var e,
+            r,
+            n = 0,
+            i = 0;
+          for (e = 1; e <= a; e++)
+            (r = t[e] - t[e - 1]) >= 0 ? (n += r) : (i -= r);
+          var s = n / a,
+            c = i / a;
+          for (e = a + 1; e < t.length; e++)
+            (s = (s * (a - 1) + ((r = t[e] - t[e - 1]) > 0 ? r : 0)) / a),
+              (c = (c * (a - 1) + (r < 0 ? -r : 0)) / a);
+          return 0 === c ? 100 : 100 - 100 / (1 + s / c);
+        })(c, 14),
+        U = (function (t) {
+          var a = s(t, 12),
+            e = s(t, 26),
+            r = t.map(function (t, r) {
+              return a[r] - e[r];
+            }),
+            n = s(r, 9),
+            i = t.length - 1;
+          return {
+            dif: r[i],
+            dea: n[i],
+            hist: 2 * (r[i] - n[i]),
+            prevHist: 2 * (r[i - 1] - n[i - 1]),
+          };
+        })(c),
+        y = (function (t) {
+          for (var a = 50, e = 50, r = 50, n = 50, i = 8; i < t.length; i++) {
+            for (var s = -1 / 0, c = 1 / 0, o = i - 8; o <= i; o++)
+              t[o].h > s && (s = t[o].h), t[o].l < c && (c = t[o].l);
+            (n = a),
+              (r =
+                3 *
+                  (a =
+                    (2 / 3) * a +
+                    (s > c ? ((t[i].c - c) / (s - c)) * 100 : 50) / 3) -
+                2 * (e = (2 / 3) * e + a / 3));
+          }
+          return { k: a, d: e, j: r, prevK: n, prevD: 50 };
+        })(a),
+        A = (function (t, a, e) {
+          if (t.length < a)
+            return { mid: null, upper: null, lower: null, pctB: 0.5 };
+          var r = t.slice(-a),
+            i = n(r),
+            s = n(
+              r.map(function (t) {
+                return (t - i) * (t - i);
+              }),
+            ),
+            c = Math.sqrt(s),
+            o = i + e * c,
+            l = i - e * c,
+            m = t[t.length - 1];
+          return {
+            mid: i,
+            upper: o,
+            lower: l,
+            pctB: o > l ? (m - l) / (o - l) : 0.5,
+          };
+        })(c, 20, 2),
+        b = (function (t, a) {
+          if (t.length < a + 1) return 0;
+          for (var e = [], r = 1; r < t.length; r++) {
+            var i = t[r],
+              s = t[r - 1].c;
+            e.push(Math.max(i.h - i.l, Math.abs(i.h - s), Math.abs(i.l - s)));
+          }
+          var c = n(e.slice(0, a));
+          for (r = a; r < e.length; r++) c = (c * (a - 1) + e[r]) / a;
+          return (c / t[t.length - 1].c) * 100;
+        })(a, 14),
+        E = n(m.slice(-5)),
+        M = n(m.slice(-25, -5)),
+        _ = M > 0 ? E / M : 1,
+        L = 0,
+        I = e - 1;
+      I > 0 && c[I] > c[I - 1];
+      I--
+    )
+      L++;
+    var O,
+      k = f ? 100 * (u / f - 1) : 0,
+      C = Math.max.apply(null, o.slice(-90)),
+      P = Math.min.apply(null, l.slice(-20)),
+      w = Math.max.apply(null, o.slice(-20)),
+      x = C > 0 ? 100 * (u / C - 1) : 0,
+      R = r(k / 8, -1, 1),
+      B = f && v ? r((f / v - 1) / 0.12, -1, 1) : R,
+      F = (U.hist / u) * 100,
+      H = (U.prevHist / u) * 100,
+      N = 0.7 * r(F / 1.2, -1, 1) + 0.3 * r((F - H) / 0.35, -1, 1),
+      G = r((D - 50) / 22, -1, 1);
+    if (D > 70) {
+      var V = r((D - 70) / 15, 0, 1);
+      G = G * (1 - 0.75 * V) - 0.5 * V;
+    } else if (D < 30) {
+      var K = r((30 - D) / 15, 0, 1);
+      G = G * (1 - 0.5 * K) + 0.4 * K;
+    }
+    O =
+      y.j > 100
+        ? -r((y.j - 100) / 30, 0, 1)
+        : y.j < 0
+          ? r(-y.j / 25, 0, 1)
+          : r((y.j - 50) / 40, -1, 1);
+    var W,
+      j = A.pctB;
+    W =
+      j > 1
+        ? -r(2.5 * (j - 1), 0, 1)
+        : j < 0
+          ? r(2.5 * -j, 0, 1)
+          : r(1.4 * (j - 0.5), -1, 1);
+    var Y,
+      X,
+      J = r(p / 12, -1, 1) - r((p - 25) / 25, 0, 0.6),
+      Z =
+        0.2 * R +
+        0.18 * B +
+        0.16 * N +
+        0.12 * G +
+        0.08 * O +
+        0.08 * W +
+        0.1 * (J = r(J, -1, 1)) +
+        0.08 * (r(0.9 * (_ - 1), -1, 1) * (p >= 0 ? 1 : -1)),
+      q = Math.round(r(100 / (1 + Math.exp(3 * -Z)), 8, 92)),
+      $ =
+        1.1 * Math.max(0, p) +
+        2.2 * L +
+        1.6 * Math.max(0, k) +
+        1.2 * Math.max(0, D - 65) +
+        30 * Math.max(0, A.pctB - 0.9),
+      z =
+        ($ = Math.round(r($, 0, 100))) >= 45 ? "high" : $ >= 25 ? "mid" : "low";
+    q >= 62 && "high" !== z
+      ? ((Y = "看涨"), (X = "up"))
+      : q >= 55
+        ? ((Y = "high" === z ? "看涨·防回调" : "偏多"), (X = "up"))
+        : q >= 45
+          ? ((Y = "震荡观望"), (X = "flat"))
+          : q >= 38
+            ? ((Y = "偏空"), (X = "down"))
+            : ((Y = "看跌"), (X = "down"));
+    var Q = [];
+    return (
+      f &&
+        (u >= f
+          ? Q.push(
+              "价格站上 MA20（+" +
+                k.toFixed(1) +
+                "%），" +
+                (v && f > v
+                  ? "短期偏多且 MA20 在 MA60 上方，中期趋势向上"
+                  : "短期转强，但 MA20 仍在 MA60 下方，中期仍受压"),
+            )
+          : Q.push(
+              "价格位于 MA20 下方（" + k.toFixed(1) + "%），短期趋势偏弱",
+            )),
+      Q.push(
+        "MACD：DIF " +
+          (U.dif >= U.dea
+            ? "在 DEA 上方（金叉状态）"
+            : "在 DEA 下方（死叉状态）") +
+          "，柱体" +
+          (F > H ? "放大" : "收窄"),
+      ),
+      Q.push(
+        "RSI(14) = " +
+          D.toFixed(1) +
+          "，" +
+          (D >= 70
+            ? "进入超买区，追高风险大"
+            : D <= 30
+              ? "进入超卖区，存在反弹修复需求"
+              : D >= 55
+                ? "中性偏强"
+                : D <= 45
+                  ? "中性偏弱"
+                  : "中性"),
+      ),
+      Q.push(
+        "量能：近5日均量 / 前20日均量 = " +
+          _.toFixed(2) +
+          "（" +
+          (_ > 1.2 ? "明显放量" : _ < 0.8 ? "缩量" : "量能平稳") +
+          "），ATR 日波幅 " +
+          b.toFixed(2) +
+          "%",
+      ),
+      Q.push(
+        "近7日 " +
+          (p >= 0 ? "+" : "") +
+          p.toFixed(1) +
+          "%，连涨 " +
+          L +
+          " 天，距90日高点 " +
+          x.toFixed(1) +
+          "% → 回调风险" +
+          { high: "高", mid: "中", low: "低" }[z],
+      ),
+      {
+        sym: t.sym,
+        name: t.name,
+        price: u,
+        chg24: d,
+        chg7: p,
+        chg30: T,
+        ma5: g,
+        ma10: h,
+        ma20: f,
+        ma30: S,
+        ma60: v,
+        rsi14: D,
+        macd: U,
+        kdj: y,
+        bb: A,
+        atrPct: b,
+        volRatio: _,
+        streak: L,
+        dev20: k,
+        dd: x,
+        high90: C,
+        low20: P,
+        high20: w,
+        risk: $,
+        riskLevel: z,
+        prob: q,
+        advice: Y,
+        aCls: X,
+        spark: c.slice(-30),
+        rows: a,
+        reasons: Q,
+      }
+    );
+  }
+  function marketSentiment(t) {
+    var a = 0,
+      e = 0,
+      n = 0,
+      i = 0;
+    t.forEach(function (t) {
+      t.chg24 > 0 && a++,
+        t.ma20 && t.price > t.ma20 && e++,
+        (n += t.rsi14),
+        (i += t.prob);
+    });
+    var s = t.length || 1,
+      c = (a / s) * 100,
+      o = (e / s) * 100,
+      l = n / s,
+      m = i / s,
+      u = Math.round(r(0.3 * c + 0.25 * o + 0.2 * l + 0.25 * m, 0, 100));
+    return {
+      val: u,
+      label:
+        u < 20
+          ? "极度恐慌"
+          : u < 40
+            ? "恐慌"
+            : u < 60
+              ? "中性"
+              : u < 80
+                ? "贪婪"
+                : "极度贪婪",
+      up: a,
+      total: t.length,
+      avgProb: Math.round(m),
+      avgRsi: l,
+    };
+  }
+  var GATE_BASE = "https://api.gateio.ws/api/v4/futures/usdt",
+    MAX_CONC = 12;
+  function sleep(ms) {
+    return new Promise(function (r) { setTimeout(r, ms); });
+  }
+  function fetchJson(url, timeout) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeout || 7000);
+    var opts = { cache: "no-store", headers: { Accept: "application/json" } };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (res) {
+      if (!res.ok) {
+        var e = new Error("HTTP " + res.status);
+        e.status = res.status;
+        var ra = parseFloat(res.headers.get("retry-after"));
+        if (isFinite(ra)) e.retryAfter = ra * 1000;
+        throw e;
+      }
+      return res.json();
+    }).finally(function () { clearTimeout(timer); });
+  }
+  async function requestWithRetry(url, timeout) {
+    var lastErr;
+    for (var i = 0; i < 3; i++) {
+      try { return await fetchJson(url, timeout); }
+      catch (err) {
+        lastErr = err;
+        if (i < 2) await sleep(Math.min(1600, err.retryAfter || 250 * Math.pow(2, i)));
+      }
+    }
+    throw lastErr;
+  }
+  function fetchGateFutures(t) {
+    return requestWithRetry(
+      GATE_BASE + "/candlesticks?contract=" + encodeURIComponent(t.gate) + "&interval=1d&limit=120",
+      7000
+    ).then(function (list) {
+      if (!Array.isArray(list) || list.length < 60) throw new Error("bad futures candles");
+      return list.map(function (x) {
+        var tt = +x.t;
+        return { t: tt < 1e11 ? tt * 1000 : tt, o: +x.o, h: +x.h, l: +x.l, c: +x.c, v: +x.v };
+      }).filter(function (x) { return isFinite(x.c) && x.c > 0; }).sort(function (a, b) { return a.t - b.t; });
+    });
+  }
+  async function fetchAll(progress) {
+    var arr = new Array(COINS.length).fill(null), idx = 0, done = 0, ok = 0;
+    async function worker() {
+      while (idx < COINS.length) {
+        var i = idx++;
+        var coin = COINS[i], rows = null;
+        try { rows = await fetchGateFutures(coin); } catch (e) {}
+        if (rows && rows.length >= 60) { arr[i] = { coin: coin, rows: rows, src: "gate_futures" }; ok++; }
+        done++;
+        if (progress) progress(done, COINS.length);
+      }
+    }
+    var ws = [];
+    for (var w = 0; w < Math.min(MAX_CONC, COINS.length); w++) ws.push(worker());
+    await Promise.all(ws);
+    return { list: arr.filter(Boolean), binanceOk: 0, gateOk: ok };
+  }
+  if ("undefined" != typeof module && module.exports)
+    module.exports = {
+      analyzeCoin: analyzeCoin,
+      marketSentiment: marketSentiment,
+      COINS: COINS,
+      fetchAll: fetchAll,
+      fetchGateFutures: fetchGateFutures,
+      GATE_BASE: GATE_BASE,
+    };
+  else {
+    var l = {
+        models: [],
+        sort: "prob",
+        loadedAt: 0,
+        source: "",
+        cacheTried: !1,
+      },
+      m = null;
+    "loading" === document.readyState
+      ? document.addEventListener("DOMContentLoaded", A)
+      : A();
+  }
+  function u(t) {
+    return null != t && isFinite(t)
+      ? t >= 1e3
+        ? "$" +
+          t.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        : t >= 1
+          ? "$" + t.toFixed(t >= 100 ? 2 : t >= 10 ? 3 : 4)
+          : t >= 0.01
+            ? "$" + t.toFixed(4)
+            : "$" + t.toPrecision(4)
+      : "--";
+  }
+  function d(t) {
+    return t >= 1e3
+      ? t.toLocaleString("en-US", { maximumFractionDigits: 0 })
+      : t >= 10
+        ? t.toFixed(2)
+        : t >= 1
+          ? t.toFixed(3)
+          : t.toPrecision(2);
+  }
+  function p(t) {
+    return (t >= 0 ? "+" : "") + Number(t).toFixed(2) + "%";
+  }
+  function T(t) {
+    return t < 10 ? "0" + t : "" + t;
+  }
+  function g(t) {
+    var a = new Date(t);
+    return T(a.getHours()) + ":" + T(a.getMinutes()) + ":" + T(a.getSeconds());
+  }
+  function h(t) {
+    return t >= 70
+      ? "#ff5e7e"
+      : t >= 60
+        ? "#ffa45c"
+        : t >= 50
+          ? "#f0d264"
+          : t >= 40
+            ? "#9bb0d8"
+            : "#4dd4ac";
+  }
+  function f() {
+    var t = a("crList");
+    if (t) {
+      var r,
+        n =
+          ((r = l.models.slice()),
+          "prob" === l.sort
+            ? r.sort(function (t, a) {
+                return a.prob - t.prob;
+              })
+            : "chg24" === l.sort
+              ? r.sort(function (t, a) {
+                  return a.chg24 - t.chg24;
+                })
+              : "chg7" === l.sort
+                ? r.sort(function (t, a) {
+                    return a.chg7 - t.chg7;
+                  })
+                : "risk" === l.sort &&
+                  r.sort(function (t, a) {
+                    return a.risk - t.risk;
+                  }),
+          r);
+      if (n.length) {
+        var i = "";
+        n.forEach(function (t, a) {
+          var r =
+            "high" === t.riskLevel
+              ? '<span class="cr-risk-hi">大回调预警</span>'
+              : "mid" === t.riskLevel
+                ? '<span class="cr-risk-mid">回调风险中等</span>'
+                : "";
+          i +=
+            '<div class="cr-item" data-sym="' +
+            e(t.sym) +
+            '"><div class="cr-rank">' +
+            (a + 1) +
+            '</div><div class="cr-main"><div class="cr-name">' +
+            e(t.sym) +
+            '<span class="cr-cn">' +
+            e(t.name) +
+            '</span><span class="cr-tag cr-tag-' +
+            t.aCls +
+            '">' +
+            e(t.advice) +
+            '</span></div><div class="cr-sub">' +
+            u(t.price) +
+            ' · 24h <b class="' +
+            (t.chg24 >= 0 ? "cr-up" : "cr-down") +
+            '">' +
+            p(t.chg24) +
+            '</b> · 7d <b class="' +
+            (t.chg7 >= 0 ? "cr-up" : "cr-down") +
+            '">' +
+            p(t.chg7) +
+            "</b> " +
+            r +
+            '</div></div><canvas class="cr-spark" width="110" height="34" data-spark="' +
+            e(t.sym) +
+            '"></canvas><div class="cr-right"><div class="cr-prob" style="color:' +
+            h(t.prob) +
+            '">' +
+            t.prob +
+            '%</div><div class="cr-plab">7日看涨</div></div></div>';
+        }),
+          (t.innerHTML = i),
+          t.querySelectorAll("canvas[data-spark]").forEach(function (t) {
+            var a = t.getAttribute("data-spark"),
+              e = l.models.filter(function (t) {
+                return t.sym === a;
+              })[0];
+            e &&
+              (function (t, a) {
+                if (t && a && !(a.length < 2)) {
+                  var e = t.width,
+                    r = t.height,
+                    n = t.getContext("2d");
+                  n.clearRect(0, 0, e, r);
+                  var i = Math.min.apply(null, a),
+                    s = Math.max.apply(null, a),
+                    c = s - i || 0.01 * s || 1,
+                    o = function (t) {
+                      return 2 + (t * (e - 4)) / (a.length - 1);
+                    },
+                    l = function (t) {
+                      return r - 3 - ((t - i) / c) * (r - 6);
+                    },
+                    m = a[a.length - 1] >= a[0],
+                    u = m ? "#ff5e7e" : "#4dd4ac";
+                  n.beginPath(),
+                    a.forEach(function (t, a) {
+                      a ? n.lineTo(o(a), l(t)) : n.moveTo(o(a), l(t));
+                    }),
+                    n.lineTo(o(a.length - 1), r),
+                    n.lineTo(o(0), r),
+                    n.closePath();
+                  var d = n.createLinearGradient(0, 0, 0, r);
+                  d.addColorStop(
+                    0,
+                    m ? "rgba(255,94,126,.30)" : "rgba(77,212,172,.30)",
+                  ),
+                    d.addColorStop(1, "rgba(0,0,0,0)"),
+                    (n.fillStyle = d),
+                    n.fill(),
+                    n.beginPath(),
+                    a.forEach(function (t, a) {
+                      a ? n.lineTo(o(a), l(t)) : n.moveTo(o(a), l(t));
+                    }),
+                    (n.strokeStyle = u),
+                    (n.lineWidth = 1.5),
+                    n.stroke();
+                }
+              })(t, e.spark);
+          });
+      } else t.innerHTML = '<div class="cr-empty">暂无行情数据</div>';
+    }
+  }
+  function S() {
+    !(function () {
+      var t = l.models;
+      if (t.length) {
+        var e = 0,
+          r = 0,
+          n = 0,
+          i = 0;
+        t.forEach(function (t) {
+          t.prob >= 60 && e++,
+            t.prob <= 40 && r++,
+            "high" === t.riskLevel && n++,
+            (i += t.prob);
+        }),
+          (a("crUp").textContent = e),
+          (a("crDown").textContent = r),
+          (a("crWarn").textContent = n),
+          (a("crAvg").textContent = Math.round(i / t.length) + "%");
+        var s = marketSentiment(t);
+        (a("crEmoVal").textContent = s.label + " · " + s.val),
+          (a("crEmoFill").style.width = Math.max(4, s.val) + "%");
+      }
+    })(),
+      f(),
+      (function () {
+        var t = a("crAdvice");
+        if (t) {
+          var r = l.models;
+          if (r.length) {
+            var n = r.slice().sort(function (t, a) {
+                return a.prob - t.prob;
+              }),
+              i = n.slice(0, 3),
+              s = n.slice(-3).reverse(),
+              c = r
+                .filter(function (t) {
+                  return "high" === t.riskLevel;
+                })
+                .sort(function (t, a) {
+                  return a.risk - t.risk;
+                })
+                .slice(0, 3),
+              o = marketSentiment(r),
+              m = r.filter(function (t) {
+                return "BTC" === t.sym;
+              })[0],
+              d = r.filter(function (t) {
+                return "ETH" === t.sym;
+              })[0],
+              T =
+                '<div class="cr-adv-p">市场情绪：<b>' +
+                o.label +
+                "</b>（" +
+                o.val +
+                "/100）· " +
+                o.total +
+                " 个主流币中 <b>" +
+                o.up +
+                "</b> 个 24h 上涨，平均 7 日看涨概率 <b>" +
+                o.avgProb +
+                "%</b>。";
+            m &&
+              (T +=
+                " BTC " +
+                u(m.price) +
+                "（24h " +
+                p(m.chg24) +
+                "，7日看涨概率 " +
+                m.prob +
+                "%，" +
+                e(m.advice) +
+                "）。"),
+              d &&
+                (T +=
+                  " ETH " +
+                  u(d.price) +
+                  "（24h " +
+                  p(d.chg24) +
+                  "，7日看涨概率 " +
+                  d.prob +
+                  "%）。"),
+              (T += "</div>"),
+              (T +=
+                '<div class="cr-adv-sub">📈 模型最看好的 3 个</div><div class="cr-adv-chips">' +
+                g(i, function (t) {
+                  return (
+                    '<span class="cr-adv-chip" data-sym="' +
+                    e(t.sym) +
+                    '">' +
+                    e(t.sym) +
+                    ' <b style="color:' +
+                    h(t.prob) +
+                    '">' +
+                    t.prob +
+                    "%</b></span>"
+                  );
+                }) +
+                "</div>"),
+              (T +=
+                '<div class="cr-adv-sub">📉 模型最不看好的 3 个</div><div class="cr-adv-chips">' +
+                g(s, function (t) {
+                  return (
+                    '<span class="cr-adv-chip" data-sym="' +
+                    e(t.sym) +
+                    '">' +
+                    e(t.sym) +
+                    ' <b style="color:' +
+                    h(t.prob) +
+                    '">' +
+                    t.prob +
+                    "%</b></span>"
+                  );
+                }) +
+                "</div>"),
+              c.length &&
+                (T +=
+                  '<div class="cr-adv-sub">⚠️ 回调风险最高</div><div class="cr-adv-chips">' +
+                  g(c, function (t) {
+                    return (
+                      '<span class="cr-adv-chip cr-chip-risk" data-sym="' +
+                      e(t.sym) +
+                      '">' +
+                      e(t.sym) +
+                      " <b>风险 " +
+                      t.risk +
+                      "</b></span>"
+                    );
+                  }) +
+                  "</div>"),
+              (T +=
+                '<div class="cr-adv-note">以上结论由模型根据最新日线实时计算，仅用于研究参考，不构成投资建议。加密货币波动极大，请注意控制风险。</div>'),
+              (t.innerHTML = T),
+              t.querySelectorAll("[data-sym]").forEach(function (t) {
+                t.addEventListener("click", function () {
+                  y(t.getAttribute("data-sym"));
+                });
+              });
+          } else
+            t.innerHTML = '<div class="cr-empty">加载行情后自动生成…</div>';
+        }
+        function g(t, a) {
+          return t
+            .map(function (t) {
+              return a(t);
+            })
+            .join("");
+        }
+      })();
+  }
+  function v(t, e) {
+    var r = a("crStatus");
+    r && ((r.className = "cr-status" + (e ? " " + e : "")), (r.innerHTML = t));
+  }
+  function D(r) {
+    return (
+      m ||
+      (l.models.length ||
+        (a("crList").innerHTML =
+          '<div class="load"><div class="spin"></div>正在拉取币种行情…</div>'),
+      (m = (async function () {
+        try {
+          v(
+            '<span class="cr-dot cr-dot-load"></span>正在拉取 ' +
+              COINS.length +
+              " 个永续合约的日线行情…",
+          );
+          var r = await fetchAll(function (t, a) {
+            v(
+              '<span class="cr-dot cr-dot-load"></span>正在拉取合约行情 ' +
+                t +
+                "/" +
+                a +
+                "…",
+            );
+          });
+          if (!r.list.length) throw new Error("永续合约行情源暂时无法访问");
+          var n = r.list.map(function (t) {
+            return analyzeCoin(t.coin, t.rows);
+          });
+          (l.models = n),
+            (l.loadedAt = Date.now()),
+            (l.source = "Gate.io USDT 永续合约"),
+            (function (a) {
+              try {
+                var e = a.map(function (t) {
+                  return {
+                    s: t.sym,
+                    r: t.rows.map(function (t) {
+                      return [t.t, t.o, t.h, t.l, t.c, t.v];
+                    }),
+                  };
+                });
+                localStorage.setItem(
+                  t,
+                  JSON.stringify({ ts: Date.now(), coins: e }),
+                );
+              } catch (t) {}
+            })(n),
+            S(),
+            v(
+              '<span class="cr-dot cr-dot-ok"></span>已更新 ' +
+                g(l.loadedAt) +
+                " · 来源 " +
+                l.source +
+                " · 日线 " +
+                r.list[0].rows.length +
+                " 根 · 每 90 秒自动刷新",
+              "ok",
+            );
+        } catch (t) {
+          if (!l.models.length) {
+            var i =
+              !0 === window.crossOriginIsolated
+                ? '<br><span style="color:#ffb457">检测到页面仍被旧版离线缓存做了跨域隔离，行情请求被浏览器拦截了。点下面按钮清理并重载即可恢复。</span><br><button class="ghost-btn" id="crFixSw" style="margin:12px auto 0;display:inline-block;padding:8px 18px">清理旧缓存并重载</button>'
+                : "";
+            a("crList").innerHTML =
+              '<div class="cr-empty">行情接口暂时不可用：' +
+              e((t && t.message) || "网络错误") +
+              i +
+              '<br><button class="ghost-btn" id="crRetry" style="margin:12px auto 0;display:inline-block;padding:8px 18px">重试</button></div>';
+            var s = a("crRetry");
+            s &&
+              (s.onclick = function () {
+                D(!0);
+              });
+            var c = a("crFixSw");
+            c &&
+              (c.onclick = function () {
+                try {
+                  navigator.serviceWorker
+                    .getRegistrations()
+                    .then(function (t) {
+                      return Promise.all(
+                        t.map(function (t) {
+                          return t.unregister();
+                        }),
+                      );
+                    })
+                    .then(function () {
+                      location.reload();
+                    });
+                } catch (t) {
+                  location.reload();
+                }
+              });
+          }
+          v(
+            '<span class="cr-dot cr-dot-err"></span>刷新失败：' +
+              e((t && t.message) || "网络错误") +
+              "，" +
+              (l.models.length ? "当前显示上次数据" : "请稍后重试"),
+            "err",
+          );
+        }
+      })().finally(function () {
+        m = null;
+      })))
+    );
+  }
+  function U() {
+    var e = a("panel-crypto");
+    if (e && !e.classList.contains("hidden")) {
+      if (!l.models.length && !l.cacheTried) {
+        l.cacheTried = !0;
+        var r = (function () {
+          try {
+            var a = JSON.parse(localStorage.getItem(t) || "null");
+            if (!a || !a.coins || !a.coins.length) return null;
+            var e = {};
+            COINS.forEach(function (t) {
+              e[t.sym] = t;
+            });
+            var r = [];
+            return (
+              a.coins.forEach(function (t) {
+                var a = e[t.s];
+                if (a && t.r && !(t.r.length < 60)) {
+                  var n = t.r.map(function (t) {
+                    return {
+                      t: t[0],
+                      o: t[1],
+                      h: t[2],
+                      l: t[3],
+                      c: t[4],
+                      v: t[5],
+                    };
+                  });
+                  r.push(analyzeCoin(a, n));
+                }
+              }),
+              r.length ? { ts: a.ts, models: r } : null
+            );
+          } catch (t) {
+            return null;
+          }
+        })();
+        r &&
+          ((l.models = r.models),
+          (l.loadedAt = r.ts),
+          (l.source = "本地缓存"),
+          S(),
+          v(
+            '<span class="cr-dot cr-dot-ok"></span>已载入本地缓存（' +
+              g(r.ts) +
+              "）· 正在后台刷新…",
+          ));
+      }
+      (!l.models.length || Date.now() - l.loadedAt > 3e5) && D();
+    }
+  }
+  function y(t) {
+    var r = l.models.filter(function (a) {
+      return a.sym === t;
+    })[0];
+    if (r) {
+      (a("crModalTitle").innerHTML =
+        e(r.sym) +
+        ' <span class="cr-cn">' +
+        e(r.name) +
+        '</span> <span class="cr-tag cr-tag-' +
+        r.aCls +
+        '">' +
+        e(r.advice) +
+        "</span>"),
+        (a("crMPrice").textContent = u(r.price)),
+        (a("crMChg").innerHTML =
+          '24h <b class="' +
+          (r.chg24 >= 0 ? "cr-up" : "cr-down") +
+          '">' +
+          p(r.chg24) +
+          '</b> · 7日 <b class="' +
+          (r.chg7 >= 0 ? "cr-up" : "cr-down") +
+          '">' +
+          p(r.chg7) +
+          '</b> · 30日 <b class="' +
+          (r.chg30 >= 0 ? "cr-up" : "cr-down") +
+          '">' +
+          p(r.chg30) +
+          "</b>");
+      var n = a("crMProb");
+      (n.textContent = r.prob + "%"), (n.style.color = h(r.prob));
+      var i = r.macd.dif >= r.macd.dea ? "金叉" : "死叉",
+        s = { high: "高", mid: "中", low: "低" }[r.riskLevel],
+        o = [
+          [
+            "RSI(14)",
+            r.rsi14.toFixed(1),
+            r.rsi14 >= 70 ? "cr-up" : r.rsi14 <= 30 ? "cr-down" : "",
+          ],
+          ["MACD", i, "金叉" === i ? "cr-up" : "cr-down"],
+          [
+            "KDJ · J",
+            r.kdj.j.toFixed(1),
+            r.kdj.j > 100 ? "cr-up" : r.kdj.j < 0 ? "cr-down" : "",
+          ],
+          [
+            "布林 %B",
+            r.bb.pctB.toFixed(2),
+            r.bb.pctB > 1 ? "cr-up" : r.bb.pctB < 0 ? "cr-down" : "",
+          ],
+          ["ATR 日波幅", r.atrPct.toFixed(2) + "%", ""],
+          [
+            "量比 5/20",
+            r.volRatio.toFixed(2),
+            r.volRatio > 1.2 ? "cr-up" : r.volRatio < 0.8 ? "cr-down" : "",
+          ],
+          ["连涨天数", r.streak + " 天", r.streak >= 4 ? "cr-up" : ""],
+          ["距90日高点", r.dd.toFixed(1) + "%", "cr-down"],
+          ["20日支撑", u(r.low20), ""],
+          ["20日阻力", u(r.high20), ""],
+          ["MA20", r.ma20 ? u(r.ma20) : "--", ""],
+          [
+            "回调风险",
+            r.risk + " · " + s,
+            "high" === r.riskLevel
+              ? "cr-up"
+              : "mid" === r.riskLevel
+                ? ""
+                : "cr-down",
+          ],
+        ];
+      a("crMGrid").innerHTML = o
+        .map(function (t) {
+          return (
+            '<div class="cr-mcell"><div class="cr-mlab">' +
+            t[0] +
+            '</div><div class="cr-mval ' +
+            t[2] +
+            '">' +
+            t[1] +
+            "</div></div>"
+          );
+        })
+        .join("");
+      var m =
+        '<div class="cr-madv-line">模型结论：<b style="color:' +
+        h(r.prob) +
+        '">' +
+        e(r.advice) +
+        "</b> · 未来7日看涨概率 " +
+        r.prob +
+        "% · 回调风险 " +
+        r.risk +
+        "/100（" +
+        s +
+        '）</div><ul class="cr-mwhy">' +
+        r.reasons
+          .map(function (t) {
+            return "<li>" + e(t) + "</li>";
+          })
+          .join("") +
+        "</ul>";
+      (a("crMAdvice").innerHTML = m),
+        a("crModal").classList.remove("hidden"),
+        (function (t, a) {
+          if (t && a) {
+            var e = t.getContext("2d"),
+              r = t.width,
+              n = t.height;
+            e.clearRect(0, 0, r, n);
+            var i,
+              s = a.rows,
+              o = Math.min(70, s.length),
+              l = s.length - o,
+              m = s.slice(l),
+              u = s.map(function (t) {
+                return t.c;
+              }),
+              p = c(u, 20),
+              T = c(u, 60),
+              g = r - 8 - 58,
+              h = n - 20 - 42 - 8,
+              f = h + 8,
+              S = n - 20,
+              v = -1 / 0,
+              D = 1 / 0;
+            for (i = 0; i < o; i++) {
+              m[i].h > v && (v = m[i].h), m[i].l < D && (D = m[i].l);
+              var U = p[l + i],
+                y = T[l + i];
+              U && (U > v && (v = U), U < D && (D = U)),
+                y && (y > v && (v = y), y < D && (D = y));
+            }
+            var A = v - D || 0.05 * v || 1;
+            (v += 0.04 * A), (D -= 0.04 * A);
+            var b = function (t) {
+                return 8 + ((t + 0.5) * g) / o;
+              },
+              E = function (t) {
+                return h - ((t - D) / (v - D)) * (h - 12);
+              },
+              M = Math.max(2, (g / o) * 0.62);
+            for (
+              e.font = "10px Inter, sans-serif",
+                e.textBaseline = "middle",
+                i = 0;
+              i <= 4;
+              i++
+            ) {
+              var _ = 12 + ((h - 12) * i) / 4,
+                L = v - ((v - D) * i) / 4;
+              (e.strokeStyle = "rgba(255,255,255,.06)"),
+                (e.lineWidth = 1),
+                e.beginPath(),
+                e.moveTo(8, _),
+                e.lineTo(r - 58, _),
+                e.stroke(),
+                (e.fillStyle = "#8992ae"),
+                (e.textAlign = "left"),
+                e.fillText(d(L), r - 58 + 4, _);
+            }
+            var I = 0;
+            for (
+              m.forEach(function (t) {
+                t.v > I && (I = t.v);
+              }),
+                m.forEach(function (t, a) {
+                  var r = t.c >= t.o,
+                    n = r ? "#ff5e7e" : "#4dd4ac",
+                    i = b(a);
+                  e.fillStyle = r
+                    ? "rgba(255,94,126,.38)"
+                    : "rgba(77,212,172,.38)";
+                  var s = (t.v / (I || 1)) * (S - f);
+                  e.fillRect(i - M / 2, S - s, M, s),
+                    (e.strokeStyle = n),
+                    (e.fillStyle = n),
+                    (e.lineWidth = 1),
+                    e.beginPath(),
+                    e.moveTo(i, E(t.h)),
+                    e.lineTo(i, E(t.l)),
+                    e.stroke();
+                  var c = E(t.o),
+                    o = E(t.c),
+                    l = Math.min(c, o),
+                    m = Math.max(1, Math.abs(o - c));
+                  e.fillRect(i - M / 2, l, M, m);
+                }),
+                k(p, "#f0b429"),
+                k(T, "#7c93ff"),
+                e.fillStyle = "#6f7896",
+                e.textAlign = "center",
+                e.textBaseline = "alphabetic",
+                i = 0;
+              i < o;
+              i += 12
+            ) {
+              var O = new Date(m[i].t);
+              e.fillText(O.getMonth() + 1 + "/" + O.getDate(), b(i), n - 6);
+            }
+            (e.textAlign = "left"),
+              (e.textBaseline = "middle"),
+              (e.fillStyle = "#f0b429"),
+              e.fillText("MA20", 10, 18),
+              (e.fillStyle = "#7c93ff"),
+              e.fillText("MA60", 50, 18);
+          }
+          function k(t, a) {
+            e.beginPath();
+            for (var r = !1, n = 0; n < o; n++) {
+              var i = t[l + n];
+              if (i) {
+                var s = b(n),
+                  c = E(i);
+                r ? e.lineTo(s, c) : (e.moveTo(s, c), (r = !0));
+              } else r = !1;
+            }
+            (e.strokeStyle = a), (e.lineWidth = 1.2), e.stroke();
+          }
+        })(a("crChart"), r);
+    }
+  }
+  function A() {
+    var t = document.querySelector('#tabbar .tab[data-tab="crypto"]');
+    if (t)
+      t.addEventListener("click", function () {
+        setTimeout(U, 0);
+      });
+    else if (a("crGate")) {
+      window.addEventListener("crypto:unlock", function () {
+        setTimeout(U, 0);
+      });
+      var e = a("panel-crypto");
+      e && !e.classList.contains("hidden") && setTimeout(U, 0);
+    } else setTimeout(U, 0);
+    var r = a("crRefresh");
+    r &&
+      (r.onclick = function () {
+        m || D();
+      });
+    var n = a("crSort");
+    n &&
+      n.addEventListener("click", function (t) {
+        var a = t.target.closest ? t.target.closest(".cr-chip") : null;
+        a &&
+          (n.querySelectorAll(".cr-chip").forEach(function (t) {
+            t.classList.remove("active");
+          }),
+          a.classList.add("active"),
+          (l.sort = a.dataset.sort),
+          f());
+      });
+    var i = a("crList");
+    i &&
+      i.addEventListener("click", function (t) {
+        var a = t.target.closest ? t.target.closest(".cr-item") : null;
+        a && y(a.dataset.sym);
+      });
+    var s = a("crModalClose");
+    s &&
+      (s.onclick = function () {
+        a("crModal").classList.add("hidden");
+      });
+    var c = a("crModal");
+    c &&
+      c.addEventListener("click", function (t) {
+        t.target === c && c.classList.add("hidden");
+      }),
+      setInterval(function () {
+        var t = a("panel-crypto");
+        t &&
+          !t.classList.contains("hidden") &&
+          "visible" === document.visibilityState &&
+          l.models.length &&
+          !m &&
+          Date.now() - l.loadedAt >= 9e4 &&
+          D();
+      }, 15e3);
+  }
+})();
