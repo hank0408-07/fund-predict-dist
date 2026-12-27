@@ -12,7 +12,7 @@
 
 var GATE='https://api.gateio.ws/api/v4/futures/usdt';
 var CACHE_KEY='FUTURES_REC_CACHE_V9',DISP_KEY='FUTURES_DISP_CACHE_V2';
-var KLINE_LIM=100,KLINE_CON=40,INC_LIM=30,INC_CON=40,CACHE_TTL_MS=30*60*1000;
+var KLINE_LIM=100,KLINE_CON=40,INC_LIM=30,INC_CON=40,CACHE_TTL_MS=90*60*1000;
 var CFG={z:1.6,rsiLo:40,rsiHi:65,tp:0.4,sl:3.5,hold:36,fee:0.05,bb:30,fast:4};
 var CFG1H={tf:'k1h',z:1.2,rsiLo:25,rsiHi:75,tp:0.8,sl:4.0,hold:36,fee:0.05,bb:30,fast:4};
 var MIN_COIN_WIN=78;
@@ -240,18 +240,7 @@ function cacheFresh(c,now){
     if(!r||!r.length||!h||!h.length)return false;
     var t=r[r.length-1].t<1e11?r[r.length-1].t*1000:r[r.length-1].t;
     var t1=h[h.length-1].t<1e11?h[h.length-1].t*1000:h[h.length-1].t;
-    if(now-t>=15*60*1000||now-t<-5*60*1000||now-t1>=60*60*1000||now-t1<-5*60*1000)return false;
-  }
-  return true;
-}
-function cacheFresh(c,now){
-  if(!c||!c.rows||!c.h1||!c.ts||now-c.ts>CACHE_TTL_MS||c.ok<FCOINS.length)return false;
-  for(var i=0;i<FCOINS.length;i++){
-    var g=FCOINS[i].gate,r=c.rows[g],h=c.h1[g];
-    if(!r||!r.length||!h||!h.length)return false;
-    var t=r[r.length-1].t<1e11?r[r.length-1].t*1000:r[r.length-1].t;
-    var t1=h[h.length-1].t<1e11?h[h.length-1].t*1000:h[h.length-1].t;
-    if(now-t>=15*60*1000||now-t<-5*60*1000||now-t1>=60*60*1000||now-t1<-5*60*1000)return false;
+    if(now-t>=10*60*1000||now-t<-5*60*1000||now-t1>=70*60*1000||now-t1<-5*60*1000)return false;
   }
   return true;
 }
