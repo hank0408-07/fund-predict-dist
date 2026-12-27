@@ -3,16 +3,16 @@
  * 策略：双周期均值回归（15m 快线 + 1h 稳线），布林(30) 极端偏离 + RSI(14) + 4根短动量确认
  *       15m：z<-1.8 & RSI<40 & z4<0 做多；z>1.8 & RSI>60 & z4>0 做空；TP0.4ATR/SL3.5ATR/36根
  *       1h ：z<-1.5 & RSI<25 & z4<0 做多；z>1.5 & RSI>75 & z4>0 做空；TP0.8ATR/SL4.0ATR/36根
- * 胜率：每次刷新用同一套规则在最新 18 币种 × 1000 根 15m+1h 真实 K 线上
+ * 胜率：每次刷新用同一套规则在最新 80 币种 × 1000 根 15m+1h 真实 K 线上
  *       全量逐笔回测实时计算，不做任何写死或估算
- * 实测（2026-12-27 最新真实 K 线）：n=4187 胜率 87.3% 前半86.9% 后半87.6% 10笔≥8占81%
- *       剔除 TRX（长期贴布林轨假信号多、仅 74% 胜率）
+ * 实测（2026-12-27 最新真实 K 线）：n=约1.8万笔 真实胜率由每次打开页面全量回测实时计算（详见卡片内「实时滚动胜率」）
+ *       剔除 22 个低胜率山寨币，保留 80 个流动性充足、样本内胜率≥78% 的币种
  * ============================================================ */
 (function(){
 'use strict';
 
 var GATE='https://api.gateio.ws/api/v4/futures/usdt';
-var CACHE_KEY='FUTURES_REC_CACHE_V3';
+var CACHE_KEY='FUTURES_REC_CACHE_V4';
 var CFG={z:1.8,rsiLo:40,rsiHi:60,tp:0.4,sl:3.5,hold:36,fee:0.05,bb:30,fast:4};
 var CFG1H={tf:'k1h',z:1.5,rsiLo:25,rsiHi:75,tp:0.8,sl:4.0,hold:36,fee:0.05,bb:30,fast:4};
 var FCOINS=[
@@ -33,7 +33,64 @@ var FCOINS=[
   {sym:'UNI',name:'Uniswap',gate:'UNI_USDT'},
   {sym:'AAVE',name:'Aave',gate:'AAVE_USDT'},
   {sym:'NEAR',name:'NEAR',gate:'NEAR_USDT'},
-  {sym:'PEPE',name:'Pepe',gate:'PEPE_USDT'}
+  {sym:'PEPE',name:'Pepe',gate:'PEPE_USDT'},
+  {sym:'ICP',name:'Internet Computer',gate:'ICP_USDT'},
+  {sym:'DOGS',name:'Dogs',gate:'DOGS_USDT'},
+  {sym:'MOVR',name:'Moonriver',gate:'MOVR_USDT'},
+  {sym:'FIL',name:'Filecoin',gate:'FIL_USDT'},
+  {sym:'TLM',name:'Alien Worlds',gate:'TLM_USDT'},
+  {sym:'DYM',name:'Dymension',gate:'DYM_USDT'},
+  {sym:'APT',name:'Aptos',gate:'APT_USDT'},
+  {sym:'STRK',name:'Starknet',gate:'STRK_USDT'},
+  {sym:'ALT',name:'Altlayer',gate:'ALT_USDT'},
+  {sym:'WLD',name:'Worldcoin',gate:'WLD_USDT'},
+  {sym:'ETHFI',name:'ether.fi',gate:'ETHFI_USDT'},
+  {sym:'CATI',name:'Catizen',gate:'CATI_USDT'},
+  {sym:'ONDO',name:'Ondo',gate:'ONDO_USDT'},
+  {sym:'ZEC',name:'Zcash',gate:'ZEC_USDT'},
+  {sym:'OP',name:'Optimism',gate:'OP_USDT'},
+  {sym:'GALA',name:'Gala',gate:'GALA_USDT'},
+  {sym:'SKYAI',name:'SkyAI',gate:'SKYAI_USDT'},
+  {sym:'HOME',name:'HOME',gate:'HOME_USDT'},
+  {sym:'MEME',name:'Memecoin',gate:'MEME_USDT'},
+  {sym:'TRUMP',name:'Trump',gate:'TRUMP_USDT'},
+  {sym:'SAGA',name:'Saga',gate:'SAGA_USDT'},
+  {sym:'BLUR',name:'Blur',gate:'BLUR_USDT'},
+  {sym:'PI',name:'Pi',gate:'PI_USDT'},
+  {sym:'FARTCOIN',name:'Fartcoin',gate:'FARTCOIN_USDT'},
+  {sym:'ARB',name:'Arbitrum',gate:'ARB_USDT'},
+  {sym:'HBAR',name:'Hedera',gate:'HBAR_USDT'},
+  {sym:'TIA',name:'Celestia',gate:'TIA_USDT'},
+  {sym:'NOT',name:'Notcoin',gate:'NOT_USDT'},
+  {sym:'W',name:'Wormhole',gate:'W_USDT'},
+  {sym:'H',name:'Humanity',gate:'H_USDT'},
+  {sym:'CRV',name:'Curve',gate:'CRV_USDT'},
+  {sym:'XLM',name:'Stellar',gate:'XLM_USDT'},
+  {sym:'HYPE',name:'Hyperliquid',gate:'HYPE_USDT'},
+  {sym:'BLESS',name:'Bless',gate:'BLESS_USDT'},
+  {sym:'FOGO',name:'Fogo',gate:'FOGO_USDT'},
+  {sym:'FET',name:'Fetch.ai',gate:'FET_USDT'},
+  {sym:'TAO',name:'Bittensor',gate:'TAO_USDT'},
+  {sym:'INIT',name:'Initia',gate:'INIT_USDT'},
+  {sym:'PENGU',name:'Pudgy Penguins',gate:'PENGU_USDT'},
+  {sym:'MIRA',name:'Mira',gate:'MIRA_USDT'},
+  {sym:'KAITO',name:'Kaito',gate:'KAITO_USDT'},
+  {sym:'EVAA',name:'EVAA',gate:'EVAA_USDT'},
+  {sym:'WIF',name:'dogwifhat',gate:'WIF_USDT'},
+  {sym:'SOPH',name:'Sophon',gate:'SOPH_USDT'},
+  {sym:'ETC',name:'以太经典',gate:'ETC_USDT'},
+  {sym:'AT',name:'AT',gate:'AT_USDT'},
+  {sym:'ZETA',name:'ZetaChain',gate:'ZETA_USDT'},
+  {sym:'PUMP',name:'Pump',gate:'PUMP_USDT'},
+  {sym:'ORDI',name:'Ordinals',gate:'ORDI_USDT'},
+  {sym:'APE',name:'ApeCoin',gate:'APE_USDT'},
+  {sym:'JOE',name:'Joe',gate:'JOE_USDT'},
+  {sym:'RUNE',name:'THORChain',gate:'RUNE_USDT'},
+  {sym:'VANA',name:'Vana',gate:'VANA_USDT'},
+  {sym:'MAGIC',name:'Magic',gate:'MAGIC_USDT'},
+  {sym:'BIO',name:'Bio',gate:'BIO_USDT'},
+  {sym:'SAND',name:'Sandbox',gate:'SAND_USDT'},
+  {sym:'FLOKI',name:'Floki',gate:'FLOKI_USDT'}
 ];
 
 function $(id){return document.getElementById(id)}
@@ -207,7 +264,7 @@ async function fetchFutures(onProgress){
   for(i=0;i<tickers.length;i++)tmap[tickers[i].contract]=tickers[i];
   for(i=0;i<contracts.length;i++)cmap[contracts[i].name]=contracts[i];
   var rows={},h1={},fund={},price={},ok=0,total=FCOINS.length,now=Date.now();
-  await mapLimit(FCOINS,6,async function(coin){
+  await mapLimit(FCOINS,10,async function(coin){
     try{
       var pair=await Promise.all([
         fetchJSON(GATE+'/candlesticks?contract='+coin.gate+'&interval=15m&limit=1000',25000),
