@@ -4,25 +4,33 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v20-contracts';
+const HANK_VER = 'hank-v21-contracts';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
-const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@2bb0c4a33fac395a9253d58bc2239e5bbcf7479e/crypto.html';
+const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@80d90e955e9259e79ec535bf75c201e4819b8c08/crypto.html';
 function pinnedHtmlResponse(text) {
   return new Response(text, {
     status: 200,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
   });
 }
+async function fetchTimed(url, opts, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms || 8000);
+  try {
+    return await fetch(url, Object.assign({ cache: 'no-store' }, opts || {}, { signal: ctrl.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
 const PINNED_ASSETS = {
-  './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@75713048bee4bdb1641662cd68859cb115477658/src/crypto-snapshot.js',
-  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@bf477cc367587f0cd314103bcf0fae099c035004/src/futures.js',
-  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@bf477cc367587f0cd314103bcf0fae099c035004/src/crypto.js',
+  './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@24d7ede58aac68162db70a054beee10e3ae9d28c/src/crypto-snapshot.js',
+  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@24d7ede58aac68162db70a054beee10e3ae9d28c/src/futures.js',
+  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@24d7ede58aac68162db70a054beee10e3ae9d28c/src/crypto.js',
 };
+// 只预缓存轻量页面壳，避免首次安装等待 data.js / 图片等大文件；其余资源在访问时按需缓存
 const HANK_CORE = [
-  './', './index.html', './outlook.html', './rank.html', './my.html',
-  './ai.html', './crypto.html', './weather.html', './transcribe.html', './app.html',
-  './desktop.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './anime-bg3.jpg', './src/pro.css', './src/pro.js',
-  './src/style.css', './src/app.js', './src/data.js', './src/crypto.js', './src/lab.js', './src/intro.js', './src/search.js', './src/crypto-snapshot.js', './src/futures.js', './src/realtime.js', './src/xhq-ai.js'
+  './', './index.html', './crypto.html', './manifest.webmanifest',
+  './src/style.css', './src/pro.css', './src/pro.js', './src/intro.js'
 ];
 let coepCredentialless = false;
 
@@ -33,18 +41,18 @@ if (typeof window === 'undefined') {
         const c = await caches.open(HANK_CACHE);
         await Promise.all(HANK_CORE.map(async (u) => {
           try {
-            const r = await fetch(u, { cache: 'no-store' });
+            const r = await fetchTimed(u, null, 7000);
             if (r && r.ok) await c.put(u, r);
           } catch (e) {}
         }));
         // 锁定已验收的虚拟币页面，避免 main 分支被其它任务覆盖后回退旧版
         let mainHtml = '', pinnedHtml = '';
         try {
-          const mr = await fetch('./crypto.html', { cache: 'no-store' });
+          const mr = await fetchTimed('./crypto.html', null, 7000);
           if (mr && mr.ok) mainHtml = await mr.text();
         } catch (e) {}
         try {
-          const r = await fetch(PINNED_CRYPTO_URL, { cache: 'no-store' });
+          const r = await fetchTimed(PINNED_CRYPTO_URL, null, 9000);
           if (r && r.ok) {
             pinnedHtml = await r.text();
             await c.put('./crypto.html', pinnedHtmlResponse(pinnedHtml));
@@ -56,7 +64,7 @@ if (typeof window === 'undefined') {
         } catch (e) {}
         await Promise.all(Object.keys(PINNED_ASSETS).map(async (k) => {
           try {
-            const r = await fetch(PINNED_ASSETS[k], { cache: 'no-store' });
+            const r = await fetchTimed(PINNED_ASSETS[k], null, 9000);
             if (r && r.ok) await c.put(k, r);
           } catch (e) {}
         }));
@@ -145,7 +153,7 @@ if (typeof window === 'undefined') {
           }
         } catch (e) {}
         try {
-          const r = await fetch(PINNED_CRYPTO_URL, { cache: 'no-store' });
+          const r = await fetchTimed(PINNED_CRYPTO_URL, null, 9000);
           if (r && r.ok) {
             const html = await r.text();
             try {
