@@ -228,7 +228,7 @@ function loadRawCache(){
       var last=rows[rows.length-1],ts=+last.t<1e11?+last.t*1000:+last.t;
       var h=c.h1[k];if(!h||!h.length)continue;
       var last1=h[h.length-1],ts1=+last1.t<1e11?+last1.t*1000:+last1.t;
-      if(now-ts<25*60*1000&&now-ts>-5*60*1000&&now-ts1<90*60*1000&&now-ts1>-5*60*1000)ok++;
+      if(now-ts<10*60*1000&&now-ts>-5*60*1000&&now-ts1<70*60*1000&&now-ts1>-5*60*1000)ok++;
     }
     return ok>=Math.floor(FCOINS.length*0.8)?c:null;
   }catch(e){return null}
@@ -257,13 +257,30 @@ async function mapLimit(items,limit,fn){
   await Promise.all(ws);
   return out;
 }
+async function fetchMeta(){
+  /* 单币端点 60~350ms，比全量 /tickers(10s) + /contracts(32s) 快一个数量级 */
+  var pairs=await mapLimit(FCOINS,20,async function(coin){
+    try{
+      var r=await Promise.all([
+        fetchJSON(GATE+'/tickers?contract='+coin.gate,6000,2),
+        fetchJSON(GATE+'/contracts/'+coin.gate,6000,2)
+      ]);
+      var tk=Array.isArray(r[0])?r[0][0]:null,ct=r[1];
+      if(tk&&ct&&ct.name)return [coin.gate,tk,ct];
+    }catch(e){}
+    return null;
+  });
+  var tmap={},cmap={},ok=0;
+  for(var i=0;i<pairs.length;i++){
+    var p=pairs[i];if(!p)continue;
+    tmap[p[0]]=p[1];cmap[p[0]]=p[2];ok++;
+  }
+  if(ok<Math.floor(FCOINS.length*0.8))throw new Error('行情源返回空('+ok+'/'+FCOINS.length+')');
+  return {tmap:tmap,cmap:cmap,ok:ok};
+}
 async function fetchFutures(onProgress){
-  var tickers=await fetchJSON(GATE+'/tickers',15000);
-  var contracts=await fetchJSON(GATE+'/contracts',15000);
-  if(!Array.isArray(tickers)||!tickers.length||!Array.isArray(contracts)||!contracts.length)throw new Error('行情源返回空');
-  var tmap={},cmap={},i;
-  for(i=0;i<tickers.length;i++)tmap[tickers[i].contract]=tickers[i];
-  for(i=0;i<contracts.length;i++)cmap[contracts[i].name]=contracts[i];
+  var meta=await fetchMeta();
+  var tmap=meta.tmap,cmap=meta.cmap;
   var cached=loadRawCache();
   var fresh=cacheFresh(cached,Date.now());
   var inc=!!cached;
@@ -450,7 +467,7 @@ function loadFutures(force){
       saveFCache(data);
       saveDisp(res);
       renderFutures();
-      fStatus('<span class="cr-dot cr-dot-ok"></span>刚更新 '+fmtClock(res.ts)+' · 每 60 秒自动更新','ok');
+      fStatus('<span class="cr-dot cr-dot-ok"></span>实时已更新 '+fmtClock(res.ts)+' · 覆盖 '+data.ok+'/'+FCOINS.length+' 个合约 · 每 60 秒自动检查','ok');
     }catch(e){
       fStatus('<span class="cr-dot cr-dot-err"></span>行情暂时没连上，'+(FSTATE.data?'先看刚才的结果':'稍后自动再试'),'err');
     }
