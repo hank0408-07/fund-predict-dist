@@ -387,7 +387,7 @@
     };
   }
   var GATE_BASE = "https://api.gateio.ws/api/v4/futures/usdt",
-    MAX_CONC = 12;
+    MAX_CONC = 40;
   function sleep(ms) {
     return new Promise(function (r) { setTimeout(r, ms); });
   }
@@ -421,7 +421,7 @@
   function fetchGateFutures(t) {
     return requestWithRetry(
       GATE_BASE + "/candlesticks?contract=" + encodeURIComponent(t.gate) + "&interval=1d&limit=120",
-      7000
+      15000
     ).then(function (list) {
       if (!Array.isArray(list) || list.length < 60) throw new Error("bad futures candles");
       return list.map(function (x) {
