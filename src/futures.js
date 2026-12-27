@@ -446,8 +446,11 @@ function saveFCache(d){
 function loadFCache(){
   try{var c=loadRawCache();return c?buildRecs(c):null}catch(e){return null}
 }
+var FLAST=0;
 function loadFutures(force){
   if(FLOAD)return FLOAD;
+  if(!force&&FLAST&&Date.now()-FLAST<25000)return Promise.resolve();
+  FLAST=Date.now();
   FLOAD=(async function(){
     try{
       fStatus('<span class="cr-dot cr-dot-load"></span>正在看行情…');
