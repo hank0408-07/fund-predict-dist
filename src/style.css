@@ -950,3 +950,4 @@ body.light .sm-chip{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1)}
 .f-tf{font-size:10px;color:var(--mut);padding:3px 8px;border-radius:999px;border:1px solid var(--line);margin-left:4px}
 .f-soon{display:inline-block;margin-top:8px;color:#c8e9dd;font-size:12px}
 .f-soon b{color:#8fe3c8;font-size:13px}
+.f-susp{display:inline-block;margin-top:6px;color:#ffd18a;font-size:11px;opacity:.9}
