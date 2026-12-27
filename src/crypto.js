@@ -503,6 +503,37 @@
     var a = new Date(t);
     return T(a.getHours()) + ":" + T(a.getMinutes()) + ":" + T(a.getSeconds());
   }
+  function fullTime(t) {
+    if (!t) return "--";
+    var a = new Date(t);
+    return T(a.getMonth() + 1) + "-" + T(a.getDate()) + " " + T(a.getHours()) + ":" + T(a.getMinutes());
+  }
+  function parseSnapSeries(s) {
+    var out = [];
+    if (!s) return out;
+    if (!Array.isArray(s) && Array.isArray(s.r)) {
+      var t0 = +s.t0 || 0,
+        iv = +s.iv || 0;
+      for (var k = 0; k < s.r.length; k++) {
+        var x = s.r[k];
+        out.push({ t: (t0 + k * iv) * 1000, o: +x[0], h: +x[1], l: +x[2], c: +x[3], v: +x[4] || 0 });
+      }
+      return out;
+    }
+    if (Array.isArray(s)) {
+      for (var j = 0; j < s.length; j++) {
+        var r = s[j];
+        if (Array.isArray(r)) {
+          var tt = +r[0];
+          out.push({ t: tt < 1e11 ? tt * 1000 : tt, o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] || 0 });
+        } else {
+          var t2 = +r.t;
+          out.push({ t: t2 < 1e11 ? t2 * 1000 : t2, o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v || 0 });
+        }
+      }
+    }
+    return out;
+  }
   function h(t) {
     return t >= 70
       ? "#ff5e7e"
@@ -795,13 +826,13 @@
           v(
             '<span class="cr-dot cr-dot-load"></span>' +
               (l.models.length
-                ? "已秒载快照 · 正在后台更新实时行情…"
+                ? "当前显示 " + fullTime(l.loadedAt) + " 的" + (l.source === "内置快照" ? "快照" : "数据") + " · 正在后台更新实时行情…"
                 : "正在拉取 " + COINS.length + " 个永续合约的日线行情…"),
           );
           var r = await fetchAll(function (t, a) {
             v(
               '<span class="cr-dot cr-dot-load"></span>' +
-                (l.models.length ? "已显示快照 · 实时刷新中 " : "正在拉取合约行情 ") +
+                (l.models.length ? "当前显示 " + fullTime(l.loadedAt) + " 数据 · 实时刷新中 " : "正在拉取合约行情 ") +
                 t +
                 "/" +
                 a +
@@ -833,7 +864,7 @@
             })(n),
             S(),
             v(
-              '<span class="cr-dot cr-dot-ok"></span>已更新 ' +
+              '<span class="cr-dot cr-dot-ok"></span>实时拉取完成 ' +
                 g(l.loadedAt) +
                 " · 来源 " +
                 l.source +
@@ -880,10 +911,11 @@
               });
           }
           v(
-            '<span class="cr-dot cr-dot-err"></span>刷新失败：' +
+            '<span class="cr-dot cr-dot-err"></span>实时刷新失败：' +
               e((t && t.message) || "网络错误") +
-              "，" +
-              (l.models.length ? "当前显示上次数据" : "请稍后重试"),
+              (l.models.length
+                ? " · 当前显示 " + fullTime(l.loadedAt) + " 的" + (l.source === "内置快照" ? "快照" : l.source === "本地缓存" ? "缓存" : "上次数据")
+                : " · 请稍后重试"),
             "err",
           );
         }
@@ -898,19 +930,8 @@
       if (!snap || !snap.daily) return null;
       var models = [];
       COINS.forEach(function (coin) {
-        var rows = snap.daily[coin.gate];
-        if (!rows || rows.length < 60) return;
-        var norm = rows.map(function (r) {
-          var tt = +r.t;
-          return {
-            t: tt < 1e11 ? tt * 1000 : tt,
-            o: +r.o,
-            h: +r.h,
-            l: +r.l,
-            c: +r.c,
-            v: +r.v,
-          };
-        });
+        var norm = parseSnapSeries(snap.daily[coin.gate]);
+        if (norm.length < 60) return;
         models.push(analyzeCoin(coin, norm));
       });
       return models.length ? { ts: snap.ts || Date.now(), models: models } : null;
@@ -968,9 +989,9 @@
           S();
           v(
             '<span class="cr-dot cr-dot-load"></span>' +
-              (fromSnapshot ? "已秒载快照（" : "已载入本地缓存（") +
-              g(r.ts) +
-              "）· 正在后台更新实时行情…",
+              (fromSnapshot ? "已秒载内置快照 · 数据时间 " : "已载入本地缓存 · 数据时间 ") +
+              fullTime(r.ts) +
+              " · 正在后台更新实时行情…",
           );
           D();
         }

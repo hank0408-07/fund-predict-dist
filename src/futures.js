@@ -99,6 +99,41 @@
   function r(t) {
     return t < 10 ? "0" + t : "" + t;
   }
+  function fullTime(t) {
+    if (!t) return "--";
+    var a = new Date(t);
+    return r(a.getMonth() + 1) + "-" + r(a.getDate()) + " " + r(a.getHours()) + ":" + r(a.getMinutes());
+  }
+  function g2(t) {
+    var a = new Date(t);
+    return r(a.getHours()) + ":" + r(a.getMinutes()) + ":" + r(a.getSeconds());
+  }
+  function parseSnapRows(s) {
+    var out = [];
+    if (!s) return out;
+    if (!Array.isArray(s) && Array.isArray(s.r)) {
+      var t0 = +s.t0 || 0,
+        iv = +s.iv || 0;
+      for (var k = 0; k < s.r.length; k++) {
+        var x = s.r[k];
+        out.push({ t: (t0 + k * iv) * 1000, o: +x[0], h: +x[1], l: +x[2], c: +x[3], v: +x[4] || 0 });
+      }
+      return out;
+    }
+    if (Array.isArray(s)) {
+      for (var j = 0; j < s.length; j++) {
+        var row = s[j];
+        if (Array.isArray(row)) {
+          var tt = +row[0];
+          out.push({ t: tt < 1e11 ? tt * 1000 : tt, o: +row[1], h: +row[2], l: +row[3], c: +row[4], v: +row[5] || 0 });
+        } else {
+          var t2 = +row.t;
+          out.push({ t: t2 < 1e11 ? t2 * 1000 : t2, o: +row.o, h: +row.h, l: +row.l, c: +row.c, v: +row.v || 0 });
+        }
+      }
+    }
+    return out;
+  }
   function s(t, a) {
     a = a || 14;
     var n = new Array(t.length).fill(50);
@@ -406,19 +441,21 @@
       if (!snap || !snap.m15 || !snap.h1 || !snap.daily) return null;
       var rows = {}, h1 = {}, price = {}, tmap = {}, ok = 0;
       FCOINS.forEach(function (coin) {
-        var r15 = snap.m15[coin.gate], r1h = snap.h1[coin.gate];
-        if (!r15 || r15.length < 60 || !r1h || r1h.length < 60) return;
-        var conv = function (r) {
-          var tt = +r.t;
-          return { t: tt < 1e11 ? tt * 1000 : tt, o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v };
-        };
-        rows[coin.gate] = r15.map(conv);
-        h1[coin.gate] = r1h.map(conv);
+        var rows15 = parseSnapRows(snap.m15[coin.gate]),
+          rows1h = parseSnapRows(snap.h1[coin.gate]);
+        if (rows15.length < 60 || rows1h.length < 60) return;
+        rows[coin.gate] = rows15;
+        h1[coin.gate] = rows1h;
         var tk = (snap.tickers && snap.tickers[coin.gate]) || {};
         var last = +tk.last || 0;
         if (!last) {
           var dr = snap.daily[coin.gate];
-          if (dr && dr.length) last = +dr[dr.length - 1].c || 0;
+          if (dr && !Array.isArray(dr) && Array.isArray(dr.r) && dr.r.length) {
+            last = +dr.r[dr.r.length - 1][3] || 0;
+          } else if (Array.isArray(dr) && dr.length) {
+            var dl = dr[dr.length - 1];
+            last = (Array.isArray(dl) ? +dl[3] : +dl.c) || 0;
+          }
         }
         if (last > 0) { price[coin.gate] = last; ok++; }
         if (tk && (tk.last || tk.volume_24h || tk.change_percentage)) tmap[coin.gate] = tk;
@@ -742,7 +779,7 @@
       { recs: n, watch: e.slice(0, 6), bt: a, ts: t.ts, ok: t.ok, suspended: r }
     );
   }
-  var y = { data: null, loading: !1, loadedAt: 0, triedCache: !1 },
+  var y = { data: null, loading: !1, loadedAt: 0, triedCache: !1, source: "" },
     T = null;
   function v(t, n) {
     var e = a("fStatus");
@@ -778,9 +815,9 @@
       e(t.sl) +
       '</b></div><div><span>开几倍</span><b class="f-lev">' +
       s +
-      '</b></div></div><div class="f-winrow"><span>这个币过去赢面 <b>' +
+      '</b></div><div class="f-winrow"><span>历史样本胜率 <b>' +
       i +
-      "</b></span><span>最多拿 <b>9 小时</b> · 全仓请自带止损</span></div></div>"
+      "</b></span><span>建议最长持有 <b>9 小时</b> · 请自带止损</span></div></div>"
     );
   }
   function snapData() {
@@ -795,13 +832,11 @@
       var e = y.data,
         r = e.bt,
         s =
-          '<div class="f-summary">最近真实回测 <b>' +
+          '<div class="f-summary">历史样本回测 <b>' +
           r.n.toLocaleString("en-US") +
-          "</b> 次，赢面 <b>" +
+          "</b> 次，历史胜率 <b>" +
           r.win.toFixed(0) +
-          "%</b> · 10 次里约 " +
-          (null != r.ten8 ? (10 * r.ten8).toFixed(0) : "8~9") +
-          " 次能赢" +
+          "%</b>（样本内统计，不代表未来表现）" +
           (e.suspended && e.suspended.length
             ? '<br><span class="f-susp">自校准已停推 ' +
               e.suspended.length +
@@ -813,15 +848,17 @@
         var i = e.watch && e.watch[0];
         t.innerHTML =
           s +
-          '<div class="f-empty">现在没有到点的币，先别开单，等一会儿再看。' +
+          '<div class="f-empty"><b class="f-empty-title">当前无到点信号</b><br>这是模型按规则过滤后的正常结果，不是行情加载失败；上方排行和 K 线仍可正常查看，页面每 60 秒自动重新检查。' +
           (i
-            ? '<br><span class="f-soon">快了：<b>' +
+            ? '<br><span class="f-soon">临近信号：<b>' +
               n(i.sym) +
               "</b> " +
               (i.dir > 0 ? "买涨 ▲" : "买跌 ▼") +
               "，再偏一点就到开单点</span>"
             : "") +
-          "</div>";
+          '<br><span class="f-empty-mini">模型数据时间：' +
+          fullTime(e.ts) +
+          " · 非投资建议</span></div>";
       }
     }
   }
@@ -830,11 +867,14 @@
       T ||
       (T = (async function () {
         try {
-          v('<span class="cr-dot cr-dot-load"></span>正在看行情…');
+          v(
+            '<span class="cr-dot cr-dot-load"></span>' +
+              (y.data ? "当前显示 " + fullTime(y.data.ts) + " 数据 · 正在刷新实时行情…" : "正在拉取实时合约行情…"),
+          );
           var t = await h(function (t, a) {
             v(
               '<span class="cr-dot cr-dot-load"></span>' +
-                (y.data ? "已显示快照 · 实时刷新中 " : "正在看行情 ") +
+                (y.data ? "当前显示 " + fullTime(y.data.ts) + " 数据 · 实时刷新中 " : "正在拉取合约行情 ") +
                 t +
                 "/" +
                 a +
@@ -844,7 +884,8 @@
           if (!t.ok) throw new Error("合约行情源暂不可达");
           var a = d(t);
           (y.data = a),
-            (y.loadedAt = Date.now()),
+            (y.loadedAt = a.ts || Date.now()),
+            (y.source = "live"),
             (function (t) {
               try {
                 localStorage.setItem(
@@ -864,24 +905,26 @@
             })(t),
             renderFutures(),
             v(
-              '<span class="cr-dot cr-dot-ok"></span>刚更新 ' +
-                ((n = a.ts),
-                r((e = new Date(n)).getHours()) +
-                  ":" +
-                  r(e.getMinutes()) +
-                  ":" +
-                  r(e.getSeconds()) +
-                  " · 每 60 秒自动更新"),
+              '<span class="cr-dot cr-dot-ok"></span>实时已更新 ' +
+                g2(y.loadedAt) +
+                " · 覆盖 " +
+                a.ok +
+                "/" +
+                FCOINS.length +
+                " 个合约 · 每 60 秒自动检查",
               "ok",
             );
         } catch (t) {
+          var msg = (t && t.message) || "网络错误";
           v(
-            '<span class="cr-dot cr-dot-err"></span>行情暂时没连上，' +
-              (y.data ? "先看刚才的结果" : "稍后自动再试"),
+            '<span class="cr-dot cr-dot-err"></span>实时刷新失败：' +
+              n(msg) +
+              (y.data
+                ? " · 当前显示 " + fullTime(y.data.ts) + " 的" + (y.source === "snapshot" ? "快照" : y.source === "cache" ? "缓存" : "上次数据")
+                : " · 稍后自动再试"),
             "err",
           );
         }
-        var n, e;
       })().finally(function () {
         T = null;
       }))
@@ -907,11 +950,13 @@
         }
         if (n) {
           y.data = n;
-          y.loadedAt = Date.now();
+          y.loadedAt = n.ts || Date.now();
+          y.source = fromSnap ? "snapshot" : "cache";
           renderFutures();
           v(
             '<span class="cr-dot cr-dot-load"></span>' +
-              (fromSnap ? "已秒载快照" : "已载入本地缓存") +
+              (fromSnap ? "已秒载内置快照 · 数据时间 " : "已载入本地缓存 · 数据时间 ") +
+              fullTime(n.ts) +
               " · 正在后台更新实时行情…",
           );
           S();
