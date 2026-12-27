@@ -4,7 +4,7 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v14-contracts';
+const HANK_VER = 'hank-v15-contracts';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
 const HANK_CORE = [
   './', './index.html', './outlook.html', './rank.html', './my.html',
@@ -80,9 +80,10 @@ if (typeof window === 'undefined') {
     }
 
     // ---- everything else (HANK app shell + data): network-first, cache fallback offline ----
-    const cacheKey = req.mode === 'navigate' ? (u.origin + u.pathname) : req;
+    const isNav = req.mode === 'navigate';
+    const cacheKey = isNav ? (u.origin + u.pathname) : req;
     event.respondWith(
-      fetch(req).then((response) => {
+      fetch(req, isNav ? { cache: 'no-store' } : undefined).then((response) => {
         try {
           if (response && response.ok && response.type === 'basic') {
             const copy = response.clone();
