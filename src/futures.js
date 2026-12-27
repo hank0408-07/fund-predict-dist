@@ -462,7 +462,7 @@
       }
       for (var i = [], o = 0; o < Math.min(a, t.length); o++) i.push(s());
       return await Promise.all(i), e;
-    })(FCOINS, FCOINS.length, async function (n) {
+    })(FCOINS, 16, async function (n) {
       try {
         var e = !!(baseFresh && o && o.rows && o.rows[n.gate] && o.h1 && o.h1[n.gate]),
           r = e ? 30 : 120,

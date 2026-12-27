@@ -387,7 +387,7 @@
     };
   }
   var GATE_BASE = "https://api.gateio.ws/api/v4/futures/usdt",
-    MAX_CONC = 40;
+    MAX_CONC = 20;
   function sleep(ms) {
     return new Promise(function (r) { setTimeout(r, ms); });
   }
