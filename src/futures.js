@@ -475,7 +475,7 @@ function loadFutures(force){
       saveFCache(data);
       saveDisp(res);
       renderFutures();
-      fStatus('<span class="cr-dot cr-dot-ok"></span>实时已更新 '+fmtClock(res.ts)+' · 覆盖 '+data.ok+'/'+FCOINS.length+' 个合约 · 每 60 秒自动检查','ok');
+      fStatus('<span class="cr-dot cr-dot-ok"></span>实时已更新 '+fmtClock(res.ts)+' · 覆盖 '+data.ok+'/'+FCOINS.length+' 个合约 · 每 90 秒自动检查','ok');
     }catch(e){
       fStatus('<span class="cr-dot cr-dot-err"></span>行情暂时没连上，'+(FSTATE.data?'先看刚才的结果':'稍后自动再试'),'err');
     }
