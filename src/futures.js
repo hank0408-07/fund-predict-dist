@@ -204,7 +204,7 @@ function rollStats(trades){
     var w=0;for(var j=k;j<k+10;j++)w+=trades[j].win;
     ten++;if(w>=8)ten8++;
   }
-  return {rollWin:roll,rollHi:rollHi,ten8:ten?ten8/ten*100:null};
+  return {rollWin:roll,rollHi:rollHi,ten8:ten?ten8/ten:null};
 }
 function backtestAll(data,cfg,cfg1h){
   cfg=cfg||CFG;cfg1h=cfg1h||CFG1H;
