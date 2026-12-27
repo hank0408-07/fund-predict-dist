@@ -12,7 +12,7 @@
 
 var GATE='https://api.gateio.ws/api/v4/futures/usdt';
 var CACHE_KEY='FUTURES_REC_CACHE_V9',DISP_KEY='FUTURES_DISP_CACHE_V2';
-var KLINE_LIM=100,KLINE_CON=24,INC_LIM=30,INC_CON=24,CACHE_TTL_MS=90*60*1000;
+var KLINE_LIM=100,KLINE_CON=12,INC_LIM=30,INC_CON=12,CACHE_TTL_MS=90*60*1000;
 var CFG={z:1.6,rsiLo:40,rsiHi:65,tp:0.4,sl:3.5,hold:36,fee:0.05,bb:30,fast:4};
 var CFG1H={tf:'k1h',z:1.2,rsiLo:25,rsiHi:75,tp:0.8,sl:4.0,hold:36,fee:0.05,bb:30,fast:4};
 var MIN_COIN_WIN=78;
