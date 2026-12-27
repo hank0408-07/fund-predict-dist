@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
 <meta http-equiv="X-Frame-Options" content="DENY">
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 
@@ -10,10 +10,11 @@
 <meta name="theme-color" content="#05070f">
 <title>DSH 能力雷达 · 破甲 / 逆向 / 模型实时可视化</title>
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.css?v=20261224-lab">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261227-fast1'">
 <style>
 /* ===== DSH 能力雷达专属样式（沿用主站深色玻璃视觉） ===== */
 .lab-wrap{max-width:1180px;margin:0 auto;padding-bottom:60px;position:relative;z-index:1}
@@ -147,9 +148,9 @@
 @media(max-width:560px){.lab-kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:22px}
   .model-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:94px 1fr 40px}.lab-head h1{font-size:24px}}
 </style>
-<link rel="stylesheet" href="src/pro.css?v=20261224-pro">
-<script defer src="src/pro.js?v=20261224-pro"></script>
-<script defer src="src/guard.js?v=20261224-g1"></script>
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261227-fast1'">
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 </head>
 <body>
 <div class="anime-photo" id="animePhoto"></div>
@@ -269,6 +270,6 @@
   </div>
 </div>
 
-<script src="src/lab.js?v=20261224-lab"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/lab.js" onerror="this.onerror=null;document.write('<script src=&quot;src/lab.js?v=20261227-fast1&quot;><\/script>')"></script>
 </body>
 </html>
