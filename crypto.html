@@ -8,7 +8,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>XHQ | 虚拟货币预测</title>
+<link rel="preconnect" href="https://api.gateio.ws" crossorigin>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@75713048bee4bdb1641662cd68859cb115477658/src/crypto-snapshot.js" crossorigin>
 <link rel="stylesheet" href="src/style.css" onerror="this.onerror=null;this.href='src/style.css'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
@@ -52,7 +54,7 @@
     </div>
 
     <div class="card glass">
-      <div class="desc">数据来自 Binance 公共行情接口（备用 Gate.io），取 75 个主流币种最近 120 天日线，用<b>趋势 × 动量 × MACD / RSI / KDJ / BOLL × 量能</b>规则模型现算未来 7 日看涨概率与回调风险，每 90 秒自动刷新。纯前端计算，仅供参考，不构成投资建议。</div>
+      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，只取 40 个主流永续合约币种最近 120 天日线，用<b>趋势 × 动量 × MACD / RSI / KDJ / BOLL × 量能</b>规则模型现算未来 7 日看涨概率与回调风险。页面先用内置快照秒开，再后台自动更新实时行情，每 90 秒刷新。纯前端计算，仅供参考，不构成投资建议。</div>
       <div class="cr-toolbar">
         <div class="cr-status" id="crStatus"><span class="cr-dot cr-dot-load"></span>进入页面后自动拉取行情…</div>
         <button class="ghost-btn cr-refresh" id="crRefresh">刷新</button>
@@ -80,7 +82,7 @@
     </div>
 
     <div class="card glass">
-      <h3 class="cr-h3">📊 币种预测排行 <span class="cr-h3-sub">点任意一行看 K 线与技术面详情</span></h3>
+      <h3 class="cr-h3">📊 永续合约预测排行 <span class="cr-h3-sub">仅 USDT 永续合约 · 点任意一行看 K 线与技术面详情</span></h3>
       <div class="cr-chips" id="crSort">
         <span class="cr-chip active" data-sort="prob">按看涨概率</span>
         <span class="cr-chip" data-sort="chg24">按24h涨跌</span>
@@ -96,7 +98,7 @@
     </div>
 
     <div class="foot">
-      虚拟货币数据：Binance / Gate.io 公共行情 · 模型：趋势 × 动量 × 技术指标 × 量能<br>
+      虚拟货币数据：Gate.io USDT 永续合约行情 · 模型：趋势 × 动量 × 技术指标 × 量能<br>
       仅供研究参考，不构成投资建议 · 加密货币波动极大，投资需谨慎
     </div>
   </div>
@@ -124,8 +126,10 @@
   </div>
 </div>
 
-<script src="src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js&quot;><\/script>')"></script>
-<script src="src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js&quot;><\/script>')"></script>
+<script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@75713048bee4bdb1641662cd68859cb115477658/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261227-s1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ccfa714d6e10ab597c67b694841af3baf33d11b8/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261227-c4&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ccfa714d6e10ab597c67b694841af3baf33d11b8/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261227-c4&quot;><\/script>')"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V1';

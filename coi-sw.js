@@ -4,8 +4,20 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v16-contracts';
+const HANK_VER = 'hank-v18-contracts';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
+const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@986fd045a3e45f52a8938390444b2371e3af3e0b/crypto.html';
+function pinnedHtmlResponse(text) {
+  return new Response(text, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
+}
+const PINNED_ASSETS = {
+  './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@75713048bee4bdb1641662cd68859cb115477658/src/crypto-snapshot.js',
+  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ccfa714d6e10ab597c67b694841af3baf33d11b8/src/futures.js',
+  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ccfa714d6e10ab597c67b694841af3baf33d11b8/src/crypto.js',
+};
 const HANK_CORE = [
   './', './index.html', './outlook.html', './rank.html', './my.html',
   './ai.html', './crypto.html', './weather.html', './transcribe.html', './app.html',
@@ -25,6 +37,17 @@ if (typeof window === 'undefined') {
             if (r && r.ok) await c.put(u, r);
           } catch (e) {}
         }));
+        // 锁定已验收的虚拟币页面，避免 main 分支被其它任务覆盖后回退旧版
+        try {
+          const r = await fetch(PINNED_CRYPTO_URL, { cache: 'no-store' });
+          if (r && r.ok) await c.put('./crypto.html', pinnedHtmlResponse(await r.text()));
+        } catch (e) {}
+        await Promise.all(Object.keys(PINNED_ASSETS).map(async (k) => {
+          try {
+            const r = await fetch(PINNED_ASSETS[k], { cache: 'no-store' });
+            if (r && r.ok) await c.put(k, r);
+          } catch (e) {}
+        }));
       } catch (e) {}
       await self.skipWaiting();
     })());
@@ -39,6 +62,14 @@ if (typeof window === 'undefined') {
         );
       } catch (e) {}
       await self.clients.claim();
+      try {
+        const cls = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of cls) {
+          if (/\/crypto\.html(\?|$)/.test(client.url)) {
+            try { client.navigate(client.url); } catch (e) {}
+          }
+        }
+      } catch (e) {}
     })());
   });
 
@@ -67,6 +98,46 @@ if (typeof window === 'undefined') {
     let u;
     try { u = new URL(req.url); } catch (e) { return; }
     if (u.origin !== self.location.origin) return; // cross-origin: let the browser handle it directly
+
+    // ---- pinned crypto assets: serve verified copies, never main-branch rollbacks ----
+    if (/\/src\/(?:futures|crypto|crypto-snapshot)\.js$/.test(u.pathname)) {
+      event.respondWith((async () => {
+        const cacheKey = u.origin + u.pathname;
+        try {
+          const cached = await caches.match(cacheKey);
+          if (cached) return cached;
+        } catch (e) {}
+        return fetch(req);
+      })());
+      return;
+    }
+
+    // ---- crypto.html: always serve the verified pinned page (immune to main-branch rollback) ----
+    if (req.mode === 'navigate' && /\/crypto\.html$/.test(u.pathname)) {
+      event.respondWith((async () => {
+        try {
+          const cached = await caches.match(u.origin + u.pathname);
+          if (cached) {
+            const ct = cached.headers.get('content-type') || '';
+            if (ct.indexOf('text/html') >= 0) return cached;
+            return pinnedHtmlResponse(await cached.text());
+          }
+        } catch (e) {}
+        try {
+          const r = await fetch(PINNED_CRYPTO_URL, { cache: 'no-store' });
+          if (r && r.ok) {
+            const html = await r.text();
+            try {
+              const c = await caches.open(HANK_CACHE);
+              await c.put(u.origin + u.pathname, pinnedHtmlResponse(html));
+            } catch (e) {}
+            return pinnedHtmlResponse(html);
+          }
+        } catch (e) {}
+        return fetch(req, { cache: 'no-store' });
+      })());
+      return;
+    }
 
     // ---- transcribe.html: add COOP/COEP, offline fallback to cache ----
     if (req.mode === 'navigate' && /\/transcribe\.html$/.test(u.pathname)) {
