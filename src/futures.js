@@ -1,7 +1,7 @@
 !(function () {
   "use strict";
   var t = "https://api.gateio.ws/api/v4/futures/usdt",
-    CACHE_KEY = "FUTURES_REC_CACHE_V7",
+    CACHE_KEY = "FUTURES_REC_CACHE_V9",
     CFG = {
       z: 1.6,
       rsiLo: 40,
@@ -400,6 +400,34 @@
       return null;
     }
   }
+  function snapCache() {
+    try {
+      var snap = window.CRYPTO_SNAPSHOT;
+      if (!snap || !snap.m15 || !snap.h1 || !snap.daily) return null;
+      var rows = {}, h1 = {}, price = {}, tmap = {}, ok = 0;
+      FCOINS.forEach(function (coin) {
+        var r15 = snap.m15[coin.gate], r1h = snap.h1[coin.gate];
+        if (!r15 || r15.length < 60 || !r1h || r1h.length < 60) return;
+        var conv = function (r) {
+          var tt = +r.t;
+          return { t: tt < 1e11 ? tt * 1000 : tt, o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v };
+        };
+        rows[coin.gate] = r15.map(conv);
+        h1[coin.gate] = r1h.map(conv);
+        var tk = (snap.tickers && snap.tickers[coin.gate]) || {};
+        var last = +tk.last || 0;
+        if (!last) {
+          var dr = snap.daily[coin.gate];
+          if (dr && dr.length) last = +dr[dr.length - 1].c || 0;
+        }
+        if (last > 0) { price[coin.gate] = last; ok++; }
+        if (tk && (tk.last || tk.volume_24h || tk.change_percentage)) tmap[coin.gate] = tk;
+      });
+      return ok ? { rows: rows, h1: h1, fund: {}, price: price, tmap: tmap, cmap: {}, ok: ok, ts: snap.ts || Date.now() } : null;
+    } catch (e) {
+      return null;
+    }
+  }
   async function h(a) {
     var raw15 = {},
       raw1h = {},
@@ -410,6 +438,7 @@
         return null;
       }),
       o = f(),
+      snapBase = null,
       l = {},
       c = {},
       m = {},
@@ -417,6 +446,11 @@
       d = 0,
       y = FCOINS.length,
       T = Date.now();
+    if (!o) {
+      snapBase = snapCache();
+      if (snapBase && snapBase.ts && Date.now() - snapBase.ts <= 72e5) o = snapBase;
+    }
+    var baseFresh = !!o && !!o.ts && Date.now() - o.ts <= 72e5;
     await (async function (t, a, n) {
       var e = new Array(t.length),
         r = 0;
@@ -434,7 +468,7 @@
       return await Promise.all(i), e;
     })(FCOINS, FCOINS.length, async function (n) {
       try {
-        var e = !!(o && o.rows && o.rows[n.gate] && o.h1 && o.h1[n.gate]),
+        var e = !!(baseFresh && o && o.rows && o.rows[n.gate] && o.h1 && o.h1[n.gate]),
           r = e ? 30 : 120,
           i = await Promise.all([
             g(
@@ -725,6 +759,12 @@
       "</b></span><span>最多拿 <b>9 小时</b> · 全仓请自带止损</span></div></div>"
     );
   }
+  function snapData() {
+    var snap = snapCache();
+    if (!snap) return null;
+    var data = d(snap);
+    return data && data.recs ? data : null;
+  }
   function renderFutures() {
     var t = a("fRecs");
     if (t && y.data) {
@@ -769,7 +809,8 @@
           v('<span class="cr-dot cr-dot-load"></span>正在看行情…');
           var t = await h(function (t, a) {
             v(
-              '<span class="cr-dot cr-dot-load"></span>正在看行情 ' +
+              '<span class="cr-dot cr-dot-load"></span>' +
+                (y.data ? "已显示快照 · 实时刷新中 " : "正在看行情 ") +
                 t +
                 "/" +
                 a +
@@ -835,13 +876,22 @@
             return null;
           }
         })();
-        n &&
-          ((y.data = n),
-          renderFutures(),
+        var fromSnap = false;
+        if (!n) {
+          n = snapData();
+          fromSnap = !!n;
+        }
+        if (n) {
+          y.data = n;
+          y.loadedAt = Date.now();
+          renderFutures();
           v(
-            '<span class="cr-dot cr-dot-ok"></span>已载入本地缓存 · 正在后台刷新…',
-            "ok",
-          ));
+            '<span class="cr-dot cr-dot-load"></span>' +
+              (fromSnap ? "已秒载快照" : "已载入本地缓存") +
+              " · 正在后台更新实时行情…",
+          );
+          S();
+        }
       }
       (!y.data || Date.now() - y.loadedAt > 6e4) && S();
     }

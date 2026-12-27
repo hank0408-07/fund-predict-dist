@@ -4,13 +4,13 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v12-contracts';
+const HANK_VER = 'hank-v13-contracts';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
 const HANK_CORE = [
   './', './index.html', './outlook.html', './rank.html', './my.html',
   './ai.html', './crypto.html', './weather.html', './transcribe.html', './app.html',
   './desktop.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './anime-bg3.jpg', './src/pro.css', './src/pro.js',
-  './src/style.css', './src/app.js', './src/data.js', './src/crypto.js', './src/lab.js', './src/intro.js', './src/search.js', './src/futures.js', './src/realtime.js', './src/xhq-ai.js'
+  './src/style.css', './src/app.js', './src/data.js', './src/crypto.js', './src/lab.js', './src/intro.js', './src/search.js', './src/crypto-snapshot.js', './src/futures.js', './src/realtime.js', './src/xhq-ai.js'
 ];
 let coepCredentialless = false;
 
