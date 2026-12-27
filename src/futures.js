@@ -482,15 +482,20 @@ function loadFutures(force){
   })().finally(function(){FLOAD=null});
   return FLOAD;
 }
+var FACTIVE_TS=0;
 function onFActive(){
   var p=$('panel-crypto');if(!p||p.classList.contains('hidden'))return;
+  var now=Date.now();
+  if(now-FACTIVE_TS<5000)return;
+  FACTIVE_TS=now;
   if(!FSTATE.data&&!FSTATE.triedCache){
     FSTATE.triedCache=true;
     var c=loadFCache();
     if(!c)c=loadDisp();
-    if(c){FSTATE.data=c;renderFutures();fStatus('<span class="cr-dot cr-dot-ok"></span>已载入本地缓存 · 正在后台刷新…','ok')}
+    if(c){FSTATE.data=c;FSTATE.loadedAt=Date.now();renderFutures();fStatus('<span class="cr-dot cr-dot-ok"></span>本地缓存 '+fmtClock(c.ts)+' · 后台核对中','ok')}
   }
-  if(!FSTATE.data||Date.now()-FSTATE.loadedAt>90*1000)loadFutures();
+  if(!FSTATE.data){loadFutures();return}
+  if(now-FSTATE.loadedAt>90*1000)loadFutures(true);
 }
 function initFUI(){
   var rf=$('fRefresh');if(rf)rf.onclick=function(){loadFutures(true)};
