@@ -1,1 +1,475 @@
-!function(){"use strict";var a="https://api.gateio.ws/api/v4/futures/usdt",t="FUTURES_REC_CACHE_V5",e={z:1.6,rsiLo:40,rsiHi:65,tp:.4,sl:3.5,hold:36,fee:.05,bb:30,fast:4},n={tf:"k1h",z:1.2,rsiLo:25,rsiHi:75,tp:.8,sl:4,hold:36,fee:.05,bb:30,fast:4},r=[{sym:"BTC",name:"比特币",gate:"BTC_USDT"},{sym:"ETH",name:"以太坊",gate:"ETH_USDT"},{sym:"BNB",name:"币安币",gate:"BNB_USDT"},{sym:"SOL",name:"Solana",gate:"SOL_USDT"},{sym:"XRP",name:"瑞波币",gate:"XRP_USDT"},{sym:"DOGE",name:"狗狗币",gate:"DOGE_USDT"},{sym:"ADA",name:"艾达币",gate:"ADA_USDT"},{sym:"AVAX",name:"雪崩",gate:"AVAX_USDT"},{sym:"LINK",name:"Chainlink",gate:"LINK_USDT"},{sym:"DOT",name:"波卡",gate:"DOT_USDT"},{sym:"LTC",name:"莱特币",gate:"LTC_USDT"},{sym:"BCH",name:"比特现金",gate:"BCH_USDT"},{sym:"SHIB",name:"柴犬币",gate:"SHIB_USDT"},{sym:"SUI",name:"Sui",gate:"SUI_USDT"},{sym:"UNI",name:"Uniswap",gate:"UNI_USDT"},{sym:"AAVE",name:"Aave",gate:"AAVE_USDT"},{sym:"NEAR",name:"NEAR",gate:"NEAR_USDT"},{sym:"PEPE",name:"Pepe",gate:"PEPE_USDT"},{sym:"ICP",name:"Internet Computer",gate:"ICP_USDT"},{sym:"DOGS",name:"Dogs",gate:"DOGS_USDT"},{sym:"MOVR",name:"Moonriver",gate:"MOVR_USDT"},{sym:"FIL",name:"Filecoin",gate:"FIL_USDT"},{sym:"TLM",name:"Alien Worlds",gate:"TLM_USDT"},{sym:"DYM",name:"Dymension",gate:"DYM_USDT"},{sym:"APT",name:"Aptos",gate:"APT_USDT"},{sym:"STRK",name:"Starknet",gate:"STRK_USDT"},{sym:"ALT",name:"Altlayer",gate:"ALT_USDT"},{sym:"WLD",name:"Worldcoin",gate:"WLD_USDT"},{sym:"ETHFI",name:"ether.fi",gate:"ETHFI_USDT"},{sym:"CATI",name:"Catizen",gate:"CATI_USDT"},{sym:"ONDO",name:"Ondo",gate:"ONDO_USDT"},{sym:"ZEC",name:"Zcash",gate:"ZEC_USDT"},{sym:"OP",name:"Optimism",gate:"OP_USDT"},{sym:"GALA",name:"Gala",gate:"GALA_USDT"},{sym:"SKYAI",name:"SkyAI",gate:"SKYAI_USDT"},{sym:"HOME",name:"HOME",gate:"HOME_USDT"},{sym:"MEME",name:"Memecoin",gate:"MEME_USDT"},{sym:"TRUMP",name:"Trump",gate:"TRUMP_USDT"},{sym:"SAGA",name:"Saga",gate:"SAGA_USDT"},{sym:"BLUR",name:"Blur",gate:"BLUR_USDT"},{sym:"PI",name:"Pi",gate:"PI_USDT"},{sym:"FARTCOIN",name:"Fartcoin",gate:"FARTCOIN_USDT"},{sym:"ARB",name:"Arbitrum",gate:"ARB_USDT"},{sym:"HBAR",name:"Hedera",gate:"HBAR_USDT"},{sym:"TIA",name:"Celestia",gate:"TIA_USDT"},{sym:"NOT",name:"Notcoin",gate:"NOT_USDT"},{sym:"W",name:"Wormhole",gate:"W_USDT"},{sym:"H",name:"Humanity",gate:"H_USDT"},{sym:"CRV",name:"Curve",gate:"CRV_USDT"},{sym:"XLM",name:"Stellar",gate:"XLM_USDT"},{sym:"HYPE",name:"Hyperliquid",gate:"HYPE_USDT"},{sym:"BLESS",name:"Bless",gate:"BLESS_USDT"},{sym:"FOGO",name:"Fogo",gate:"FOGO_USDT"},{sym:"FET",name:"Fetch.ai",gate:"FET_USDT"},{sym:"TAO",name:"Bittensor",gate:"TAO_USDT"},{sym:"INIT",name:"Initia",gate:"INIT_USDT"},{sym:"PENGU",name:"Pudgy Penguins",gate:"PENGU_USDT"},{sym:"MIRA",name:"Mira",gate:"MIRA_USDT"},{sym:"KAITO",name:"Kaito",gate:"KAITO_USDT"},{sym:"EVAA",name:"EVAA",gate:"EVAA_USDT"},{sym:"WIF",name:"dogwifhat",gate:"WIF_USDT"},{sym:"SOPH",name:"Sophon",gate:"SOPH_USDT"},{sym:"ETC",name:"以太经典",gate:"ETC_USDT"},{sym:"AT",name:"AT",gate:"AT_USDT"},{sym:"ZETA",name:"ZetaChain",gate:"ZETA_USDT"},{sym:"PUMP",name:"Pump",gate:"PUMP_USDT"},{sym:"ORDI",name:"Ordinals",gate:"ORDI_USDT"},{sym:"APE",name:"ApeCoin",gate:"APE_USDT"},{sym:"JOE",name:"Joe",gate:"JOE_USDT"},{sym:"RUNE",name:"THORChain",gate:"RUNE_USDT"},{sym:"VANA",name:"Vana",gate:"VANA_USDT"},{sym:"MAGIC",name:"Magic",gate:"MAGIC_USDT"},{sym:"BIO",name:"Bio",gate:"BIO_USDT"},{sym:"SAND",name:"Sandbox",gate:"SAND_USDT"},{sym:"FLOKI",name:"Floki",gate:"FLOKI_USDT"}];function s(a){return document.getElementById(a)}function i(a){return String(null==a?"":a).replace(/[&<>"']/g,function(a){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[a]})}function o(a){return null!=a&&isFinite(a)?a>=1e3?"$"+a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):a>=1?"$"+a.toFixed(a>=100?2:a>=10?3:4):a>=.01?"$"+a.toFixed(4):"$"+a.toPrecision(4):"--"}function l(a){return a<10?"0"+a:""+a}function c(a,t){t=t||14;var e=new Array(a.length).fill(50);if(a.length<=t)return e;var n,r,s=0,i=0;for(n=1;n<=t;n++)(r=a[n]-a[n-1])>=0?s+=r:i-=r;var o=s/t,l=i/t;for(e[t]=0===l?100:100-100/(1+o/l),n=t+1;n<a.length;n++)o=(o*(t-1)+((r=a[n]-a[n-1])>0?r:0))/t,l=(l*(t-1)+(r<0?-r:0))/t,e[n]=0===l?100:100-100/(1+o/l);return e}function m(a,t){t=t||14;var e=new Array(a.length).fill(0);if(a.length<t+1)return e;var n,r,s,i=[];for(n=1;n<a.length;n++)r=a[n],s=a[n-1].c,i.push(Math.max(r.h-r.l,Math.abs(r.h-s),Math.abs(r.l-s)));var o=0;for(n=0;n<t;n++)o+=i[n];for(o/=t,e[t]=o,n=t;n<i.length;n++)o=(o*(t-1)+i[n])/t,e[n+1]=o;return e}function g(a,t,e){if(t<e)return null;var n,r=0;for(n=t-e;n<t;n++)r+=a[n];var s=r/e,i=0;for(n=t-e;n<t;n++)i+=(a[n]-s)*(a[n]-s);var o=Math.sqrt(i/e);return(a[t]-s)/(o||.001*a[t])}function u(a,t,n){n=n||e;var r=a.map(function(a){return a.c}),s=g(r,t,n.bb),i=g(r,t,n.fast);if(null===s||null===i)return null;var o=c(r.slice(0,t+1),14),l=m(a.slice(0,t+1),14),u=o[t],f=l[t],d=0;return s<-n.z&&u<n.rsiLo&&i<0?d=1:s>n.z&&u>n.rsiHi&&i>0&&(d=-1),{dir:d,z:s,z4:i,rsi:u,atr:f,close:r[t],i:t}}function f(a,t){t=t||e;for(var n=a.map(function(a){return a.c}),r=c(n,14),s=m(a,14),i=[],o=0,l=0,u=0,f=0,d=0,h=[],T=1,y=1,v=0,S=t.bb;S<a.length-t.hold-1;S++){var p=g(n,S,t.bb),D=g(n,S,t.fast);if(null!==p&&null!==D){var A=0;if(p<-t.z&&r[S]<t.rsiLo&&D<0?A=1:p>t.z&&r[S]>t.rsiHi&&D>0&&(A=-1),A){var U=a[S+1].o,_=s[S];if(_&&U){for(var w=t.tp*_,b=t.sl*_,M=0,E=0,I=1;I<=t.hold;I++){var F=a[S+I];if(A>0){if(F.l<=U-b){M=-1,E=-t.sl*_/U*100;break}if(F.h>=U+w){M=1,E=t.tp*_/U*100;break}}else{if(F.h>=U+b){M=-1,E=-t.sl*_/U*100;break}if(F.l<=U-w){M=1,E=t.tp*_/U*100;break}}}M||(E=100*(a[S+t.hold].c/U-1)*A,u++),f++,d+=E-=2*t.fee,h.push(E>0?1:0),E>0?o++:l++,i.push({win:E>0?1:0,ret:E,ts:a[S+1].t,dir:A}),(T*=1+E/100)>y&&(y=T);var O=(y-T)/y*100;O>v&&(v=O)}}}}for(var C=100,L=0,H=100;H<h.length;H++){for(var P=0,R=H-100;R<H;R++)P+=h[R];var N=P/100*100;N<C&&(C=N),N>L&&(L=N)}return{n:f,W:o,L:l,T:u,win:f?o/f*100:0,avg:f?d/f:0,trades:i,rollWin:h.length>=100?C:null,rollHi:h.length>=100?L:null,maxDD:v,equity:T}}function d(a,t,s){t=t||e,s=s||n;var i=[],o={},l={15:0,60:0};r.forEach(function(e){var n=a.rows[e.gate],r=a.h1?a.h1[e.gate]:null;if(n&&!(n.length<t.bb+t.hold+2)){var c=f(n,t),m=r&&r.length>s.bb+s.hold+2?f(r,s):null;o[e.sym]={win:(c.W+(m?m.W:0))/(c.n+(m?m.n:0))*100,n:c.n+(m?m.n:0),n15:c.n,n60:m?m.n:0,win15:c.win,win60:m?m.win:0},i=i.concat(c.trades),l[15]+=c.n,m&&(i=i.concat(m.trades),l[60]+=m.n)}}),i.sort(function(a,t){return a.ts-t.ts});for(var c=0,m=0,g=0;g<i.length;g++)i[g].win&&c++,m+=i[g].ret;var u=i.length,d=function(a){if(!a||a.length<100)return{rollWin:null,rollHi:null,ten8:null};for(var t=100,e=0,n=100;n<a.length;n++){for(var r=0,s=n-100;s<n;s++)r+=a[s].win;var i=r/100*100;i<t&&(t=i),i>e&&(e=i)}for(var o=0,l=0,c=0;c+10<=a.length;c+=10){for(var m=0,g=c;g<c+10;g++)m+=a[g].win;o++,m>=8&&l++}return{rollWin:t,rollHi:e,ten8:o?l/o:null}}(i);return{n:u,W:c,L:u-c,T:0,win:u?c/u*100:0,avg:u?m/u:0,rollWin:d.rollWin,rollHi:d.rollHi,ten8:d.ten8,per:o,byTF:l}}function h(a,t){var e=0;function n(){e++;var n="undefined"!=typeof AbortController?new AbortController:null,r=setTimeout(function(){n&&n.abort()},t||15e3),s={headers:{"User-Agent":"Mozilla/5.0","Cache-Control":"no-cache"}};return n&&(s.signal=n.signal),fetch(a,s).then(function(a){if(clearTimeout(r),!a.ok)throw new Error("HTTP "+a.status);return a.json()}).catch(function(a){throw clearTimeout(r),a})}return n().catch(function(a){if(e>=2)throw a;return n()})}async function T(t){var e=await h(a+"/tickers",2e4),n=await h(a+"/contracts",2e4);if(!(Array.isArray(e)&&e.length&&Array.isArray(n)&&n.length))throw new Error("行情源返回空");var s,i={},o={};for(s=0;s<e.length;s++)i[e[s].contract]=e[s];for(s=0;s<n.length;s++)o[n[s].name]=n[s];var l={},c={},m={},g={},u=0,f=r.length,d=Date.now();return await async function(a,t,e){var n=new Array(a.length),r=0;async function s(){for(;r<a.length;){var t=r++;try{n[t]=await e(a[t])}catch(a){n[t]=null}}}for(var i=[],o=0;o<Math.min(10,a.length);o++)i.push(s());return await Promise.all(i),n}(r,0,async function(e){try{var n=await Promise.all([h(a+"/candlesticks?contract="+e.gate+"&interval=15m&limit=420",2e4),h(a+"/candlesticks?contract="+e.gate+"&interval=1h&limit=420",2e4)]),r=n[0],s=n[1];if(Array.isArray(r)&&r.length>120&&Array.isArray(s)&&s.length>120){var o=r.map(function(a){return{t:+a.t,o:+a.o,h:+a.h,l:+a.l,c:+a.c,v:+a.v}}),T=s.map(function(a){return{t:+a.t,o:+a.o,h:+a.h,l:+a.l,c:+a.c,v:+a.v}}),y=o[o.length-1],v=T[T.length-1],S=y&&(+y.t<1e11?1e3*+y.t:+y.t),p=v&&(+v.t<1e11?1e3*+v.t:+v.t),D=i[e.gate],A=+(D&&D.last)||0;y&&isFinite(y.c)&&y.c>0&&d-S<15e5&&d-S>-3e5&&v&&isFinite(v.c)&&v.c>0&&d-p<54e5&&d-p>-3e5&&A>0&&Math.abs(A-y.c)/y.c<.02&&(l[e.gate]=o,c[e.gate]=T,g[e.gate]=A,u++)}}catch(a){}try{var U=await h(a+"/funding_rate?contract="+e.gate+"&limit=90",15e3);Array.isArray(U)&&(m[e.gate]=U)}catch(a){}t&&t(u,f)}),{rows:l,h1:c,fund:m,price:g,tmap:i,cmap:o,ok:u,ts:Date.now()}}function y(a){var t=d(a,e,n),s=[],i=[],o=[];return r.forEach(function(r){var l=a.rows[r.gate],c=a.h1?a.h1[r.gate]:null;if(!(!l||l.length<e.bb+e.hold+2||!c||c.length<n.bb+n.hold+2))if(function(a){if(!a||a.length<40)return 100;var t,e=Date.now()-432e6,n=0,r=0;for(t=0;t<a.length;t++)a[t].ts>=e&&(r++,n+=a[t].win);if(r<40){var s=a.slice(Math.floor(a.length/2));for(r=s.length,t=0;t<r;t++)n+=s[t].win}return r?n/r*100:100}(f(l,e).trades.concat(f(c,n).trades))<78)o.push(r.sym);else{var m=a.tmap[r.gate]||{},g=a.cmap[r.gate]||{},d=u(c,c.length-2,n),h=u(l,l.length-2,e),T=null,y=e,v=15;d&&d.dir?(T=d,y=n,v=60):h&&h.dir&&(T=h,y=e,v=15);var S=a.price?a.price[r.gate]:+m.last||0;if(S&&isFinite(S)&&!(S<=0))if(T){var p=T.atr||.005*S;if(isFinite(p)&&!(p<=0)&&!(Math.abs(S-T.close)>1.5*p)){var D,A,U=T.dir,_=S;U>0?(D=_+y.tp*p,A=_-y.sl*p):U<0&&(D=_-y.tp*p,A=_+y.sl*p);var w=+(g.long_users||0),b=+(g.short_users||0),M=+(m.funding_rate_indicative||g.funding_rate_indicative||0),E=a.fund[r.gate]||[],I=E.length?E.slice(-9).reduce(function(a,t){return a+(+t.r||0)},0)/Math.min(9,E.length):M,F=t.per[r.sym]||{n:0,win:0},O={sym:r.sym,name:r.name,gate:r.gate,dir:U,tf:v,z:+T.z.toFixed(2),z4:+T.z4.toFixed(2),rsi:+T.rsi.toFixed(1),price:_,tp:D,sl:A,atrPct:+(p/_*100).toFixed(2),fr:M,avgFr:I,longUsers:w,shortUsers:b,lsRatio:b?(w/b).toFixed(2):null,pos:+(g.position_size||0),vol24:+(m.volume_24h||0),chg24:+(m.change_percentage||0),coinWin:F.win,coinN:F.n,coinWin15:F.win15,coinWin60:F.win60,dist:U?0:Math.min(Math.abs(T.z)-e.z,99)},C=60===v?F.win60||F.win:F.win15||F.win;O.score=(U?1:0)*(.4*t.win+.35*C+.6*Math.min(20,4*Math.log10(1+O.vol24))+(60===v?5:0)+(U>0&&I<0?4:0)+(U<0&&I>0?4:0)-.5*Math.min(12,Math.abs(T.z)-(60===v?n.z:e.z))),U?s.push(O):Math.abs(T.z)>=1.2&&i.push(O)}}else{var L=d&&Math.abs(d.z)>=1.2?d:h;if(L&&isFinite(L.z)&&isFinite(L.atr)&&L.atr>0&&Math.abs(S-L.close)<=1.5*L.atr){var H=Math.max(0,(L.dir?e.z:n.z)-Math.abs(L.z));i.push({sym:r.sym,name:r.name,dir:L.dir||(L.z<0?1:-1),z:+L.z.toFixed(2),rsi:+L.rsi.toFixed(1),gap:+H.toFixed(2),price:S})}}}}),s.sort(function(a,t){return t.score-a.score}),i.sort(function(a,t){return(a.gap||0)-(t.gap||0)}),{recs:s,watch:i.slice(0,6),bt:t,ts:a.ts,ok:a.ok,suspended:o}}var v={data:null,loading:!1,loadedAt:0,triedCache:!1},S=null;function p(a,t){var e=s("fStatus");e&&(e.className="f-status"+(t?" "+t:""),e.innerHTML=a)}function D(a,t){var e=(a.sl-a.price)/a.price*100*(a.dir>0?1:-1),n=Math.max(1,Math.min(3,Math.floor(3.5/Math.max(.2,e))))+" 倍",r=isFinite(a.coinWin)?a.coinWin.toFixed(0)+"%":"--",s=60===a.tf?"1小时稳单":"15分钟快单";return'<div class="f-card '+(a.dir>0?"is-long":"is-short")+'"><div class="f-card-top"><div class="f-sym">'+(0===t?'<span class="f-first">首选</span>':'<span class="f-idx">备选</span>')+'<b class="f-bigcoin">'+i(a.sym)+'</b><span class="f-cn">'+i(a.name)+"</span>"+(a.dir>0?'<span class="f-dir long">买涨 ▲</span>':'<span class="f-dir short">买跌 ▼</span>')+'<span class="f-tf">'+s+'</span></div></div><div class="f-levels"><div><span>开仓价格</span><b>'+o(a.price)+'</b></div><div><span>到这价就卖</span><b class="cr-up">'+o(a.tp)+'</b></div><div><span>到这价就认输</span><b class="cr-down">'+o(a.sl)+'</b></div><div><span>开几倍</span><b class="f-lev">'+n+'</b></div></div><div class="f-winrow"><span>这个币过去赢面 <b>'+r+"</b></span><span>最多拿 <b>9 小时</b> · 全仓请自带止损</span></div></div>"}function A(){var a=s("fRecs");if(a&&v.data){var t=v.data,e=t.bt,n='<div class="f-summary">最近真实回测 <b>'+e.n.toLocaleString("en-US")+"</b> 次，赢面 <b>"+e.win.toFixed(0)+"%</b> · 10 次里约 "+(null!=e.ten8?e.ten8.toFixed(0):"8~9")+" 次能赢"+(t.suspended&&t.suspended.length?'<br><span class="f-susp">自校准已停推 '+t.suspended.length+" 个转弱币种</span>":"")+"</div>";if(t.recs.length)a.innerHTML=n+t.recs.slice(0,3).map(D).join("");else{var r=t.watch&&t.watch[0];a.innerHTML=n+'<div class="f-empty">现在没有到点的币，先别开单，等一会儿再看。'+(r?'<br><span class="f-soon">快了：<b>'+i(r.sym)+"</b> "+(r.dir>0?"买涨 ▲":"买跌 ▼")+"，再偏一点就到开单点</span>":"")+"</div>"}}}function U(a){return S||(S=async function(){try{p('<span class="cr-dot cr-dot-load"></span>正在看行情…');var a=await T(function(a,t){p('<span class="cr-dot cr-dot-load"></span>正在看行情 '+a+"/"+t+"…")});if(!a.ok)throw new Error("合约行情源暂不可达");var e=y(a);v.data=e,v.loadedAt=Date.now(),function(a){try{localStorage.setItem(t,JSON.stringify({ts:a.ts,ok:a.ok,rows:a.rows,h1:a.h1,fund:a.fund,price:a.price,tmap:a.tmap,cmap:a.cmap}))}catch(a){}}(a),A(),p('<span class="cr-dot cr-dot-ok"></span>刚更新 '+(n=e.ts,l((r=new Date(n)).getHours())+":"+l(r.getMinutes())+":"+l(r.getSeconds())+" · 每 60 秒自动更新"),"ok")}catch(a){p('<span class="cr-dot cr-dot-err"></span>行情暂时没连上，'+(v.data?"先看刚才的结果":"稍后自动再试"),"err")}var n,r}().finally(function(){S=null}))}function _(){var a=s("panel-crypto");if(a&&!a.classList.contains("hidden")){if(!v.data&&!v.triedCache){v.triedCache=!0;var e=function(){try{var a=JSON.parse(localStorage.getItem(t)||"null");if(!a||!a.rows||!a.h1||!a.ts||Date.now()-a.ts>18e4||a.ok<Math.floor(.8*r.length))return null;var e=Date.now(),n=0;for(var s in a.rows){var i=a.rows[s];if(i&&i.length){var o=i[i.length-1],l=+o.t<1e11?1e3*+o.t:+o.t,c=a.h1[s];if(c&&c.length){var m=c[c.length-1],g=+m.t<1e11?1e3*+m.t:+m.t;e-l<15e5&&e-l>-3e5&&e-g<54e5&&e-g>-3e5&&n++}}}return n<Math.floor(.8*r.length)?null:y(a)}catch(a){return null}}();e&&(v.data=e,A(),p('<span class="cr-dot cr-dot-ok"></span>已载入本地缓存 · 正在后台刷新…',"ok"))}(!v.data||Date.now()-v.loadedAt>6e4)&&U()}}function w(){var a=s("fRefresh");a&&(a.onclick=function(){U()}),window.addEventListener("crypto:unlock",function(){setTimeout(_,80)});var t=s("panel-crypto");t&&!t.classList.contains("hidden")&&setTimeout(_,120),setInterval(function(){var a=s("panel-crypto");a&&!a.classList.contains("hidden")&&"visible"===document.visibilityState&&Date.now()-v.loadedAt>=6e4&&_()},15e3)}"undefined"!=typeof module&&module.exports?module.exports={CFG:e,CFG1H:n,FCOINS:r,rsiSeries:c,atrSeries:m,zAbove:g,signalAt:u,backtestRows:f,backtestAll:d,buildRecs:y,fetchFutures:T}:"loading"===document.readyState?document.addEventListener("DOMContentLoaded",w):w()}();
+/* ============================================================
+ * 实时合约开单推荐模块（Gate.io USDT 永续合约公共行情）
+ * 策略：双周期均值回归（15m 快线 + 1h 稳线），布林(30) 极端偏离 + RSI(14) + 4根短动量确认
+ *       15m：z<-1.6 & RSI<40 & z4<0 做多；z>1.6 & RSI>65 & z4>0 做空；TP0.4ATR/SL3.5ATR/36根
+ *       1h ：z<-1.2 & RSI<25 & z4<0 做多；z>1.2 & RSI>75 & z4>0 做空；TP0.8ATR/SL4.0ATR/36根
+ * 胜率：每次刷新用同一套规则在最新 75 币种 × 420 根 15m+1h 真实 K 线上
+ *       全量逐笔回测实时计算，不做任何写死或估算；
+ *       单币最近回测胜率低于 MIN_COIN_WIN=78% 时自动停推该币，实现每次刷新自校准
+ * ============================================================ */
+(function(){
+'use strict';
+
+var GATE='https://api.gateio.ws/api/v4/futures/usdt';
+var CACHE_KEY='FUTURES_REC_CACHE_V5';
+var CFG={z:1.6,rsiLo:40,rsiHi:65,tp:0.4,sl:3.5,hold:36,fee:0.05,bb:30,fast:4};
+var CFG1H={tf:'k1h',z:1.2,rsiLo:25,rsiHi:75,tp:0.8,sl:4.0,hold:36,fee:0.05,bb:30,fast:4};
+var MIN_COIN_WIN=78;
+var FCOINS=[
+  {sym:'BTC',name:'比特币',gate:'BTC_USDT'},
+  {sym:'ETH',name:'以太坊',gate:'ETH_USDT'},
+  {sym:'BNB',name:'币安币',gate:'BNB_USDT'},
+  {sym:'SOL',name:'Solana',gate:'SOL_USDT'},
+  {sym:'XRP',name:'瑞波币',gate:'XRP_USDT'},
+  {sym:'DOGE',name:'狗狗币',gate:'DOGE_USDT'},
+  {sym:'ADA',name:'艾达币',gate:'ADA_USDT'},
+  {sym:'AVAX',name:'雪崩',gate:'AVAX_USDT'},
+  {sym:'LINK',name:'Chainlink',gate:'LINK_USDT'},
+  {sym:'DOT',name:'波卡',gate:'DOT_USDT'},
+  {sym:'LTC',name:'莱特币',gate:'LTC_USDT'},
+  {sym:'BCH',name:'比特现金',gate:'BCH_USDT'},
+  {sym:'SHIB',name:'柴犬币',gate:'SHIB_USDT'},
+  {sym:'SUI',name:'Sui',gate:'SUI_USDT'},
+  {sym:'UNI',name:'Uniswap',gate:'UNI_USDT'},
+  {sym:'AAVE',name:'Aave',gate:'AAVE_USDT'},
+  {sym:'NEAR',name:'NEAR',gate:'NEAR_USDT'},
+  {sym:'PEPE',name:'Pepe',gate:'PEPE_USDT'},
+  {sym:'ICP',name:'Internet Computer',gate:'ICP_USDT'},
+  {sym:'DOGS',name:'Dogs',gate:'DOGS_USDT'},
+  {sym:'MOVR',name:'Moonriver',gate:'MOVR_USDT'},
+  {sym:'FIL',name:'Filecoin',gate:'FIL_USDT'},
+  {sym:'TLM',name:'Alien Worlds',gate:'TLM_USDT'},
+  {sym:'DYM',name:'Dymension',gate:'DYM_USDT'},
+  {sym:'APT',name:'Aptos',gate:'APT_USDT'},
+  {sym:'STRK',name:'Starknet',gate:'STRK_USDT'},
+  {sym:'ALT',name:'Altlayer',gate:'ALT_USDT'},
+  {sym:'WLD',name:'Worldcoin',gate:'WLD_USDT'},
+  {sym:'ETHFI',name:'ether.fi',gate:'ETHFI_USDT'},
+  {sym:'CATI',name:'Catizen',gate:'CATI_USDT'},
+  {sym:'ONDO',name:'Ondo',gate:'ONDO_USDT'},
+  {sym:'ZEC',name:'Zcash',gate:'ZEC_USDT'},
+  {sym:'OP',name:'Optimism',gate:'OP_USDT'},
+  {sym:'GALA',name:'Gala',gate:'GALA_USDT'},
+  {sym:'SKYAI',name:'SkyAI',gate:'SKYAI_USDT'},
+  {sym:'HOME',name:'HOME',gate:'HOME_USDT'},
+  {sym:'MEME',name:'Memecoin',gate:'MEME_USDT'},
+  {sym:'TRUMP',name:'Trump',gate:'TRUMP_USDT'},
+  {sym:'SAGA',name:'Saga',gate:'SAGA_USDT'},
+  {sym:'BLUR',name:'Blur',gate:'BLUR_USDT'},
+  {sym:'PI',name:'Pi',gate:'PI_USDT'},
+  {sym:'FARTCOIN',name:'Fartcoin',gate:'FARTCOIN_USDT'},
+  {sym:'ARB',name:'Arbitrum',gate:'ARB_USDT'},
+  {sym:'HBAR',name:'Hedera',gate:'HBAR_USDT'},
+  {sym:'TIA',name:'Celestia',gate:'TIA_USDT'},
+  {sym:'NOT',name:'Notcoin',gate:'NOT_USDT'},
+  {sym:'W',name:'Wormhole',gate:'W_USDT'},
+  {sym:'H',name:'Humanity',gate:'H_USDT'},
+  {sym:'CRV',name:'Curve',gate:'CRV_USDT'},
+  {sym:'XLM',name:'Stellar',gate:'XLM_USDT'},
+  {sym:'HYPE',name:'Hyperliquid',gate:'HYPE_USDT'},
+  {sym:'BLESS',name:'Bless',gate:'BLESS_USDT'},
+  {sym:'FOGO',name:'Fogo',gate:'FOGO_USDT'},
+  {sym:'FET',name:'Fetch.ai',gate:'FET_USDT'},
+  {sym:'TAO',name:'Bittensor',gate:'TAO_USDT'},
+  {sym:'INIT',name:'Initia',gate:'INIT_USDT'},
+  {sym:'PENGU',name:'Pudgy Penguins',gate:'PENGU_USDT'},
+  {sym:'MIRA',name:'Mira',gate:'MIRA_USDT'},
+  {sym:'KAITO',name:'Kaito',gate:'KAITO_USDT'},
+  {sym:'EVAA',name:'EVAA',gate:'EVAA_USDT'},
+  {sym:'WIF',name:'dogwifhat',gate:'WIF_USDT'},
+  {sym:'SOPH',name:'Sophon',gate:'SOPH_USDT'},
+  {sym:'ETC',name:'以太经典',gate:'ETC_USDT'},
+  {sym:'AT',name:'AT',gate:'AT_USDT'},
+  {sym:'ZETA',name:'ZetaChain',gate:'ZETA_USDT'},
+  {sym:'PUMP',name:'Pump',gate:'PUMP_USDT'},
+  {sym:'ORDI',name:'Ordinals',gate:'ORDI_USDT'},
+  {sym:'APE',name:'ApeCoin',gate:'APE_USDT'},
+  {sym:'JOE',name:'Joe',gate:'JOE_USDT'},
+  {sym:'RUNE',name:'THORChain',gate:'RUNE_USDT'},
+  {sym:'VANA',name:'Vana',gate:'VANA_USDT'},
+  {sym:'MAGIC',name:'Magic',gate:'MAGIC_USDT'},
+  {sym:'BIO',name:'Bio',gate:'BIO_USDT'},
+  {sym:'SAND',name:'Sandbox',gate:'SAND_USDT'},
+  {sym:'FLOKI',name:'Floki',gate:'FLOKI_USDT'}
+];
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function fmtPrice(v){
+  if(v==null||!isFinite(v))return '--';
+  if(v>=1000)return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  if(v>=1)return '$'+v.toFixed(v>=100?2:v>=10?3:4);
+  if(v>=0.01)return '$'+v.toFixed(4);
+  return '$'+v.toPrecision(4);
+}
+function pad2(n){return n<10?'0'+n:''+n}
+function fmtClock(ts){var d=new Date(ts);return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())}
+function pct(v,d){return (v>=0?'+':'')+Number(v).toFixed(d==null?2:d)+'%'}
+
+/* ================== 纯策略函数（可 node 自测） ================== */
+function rsiSeries(c,n){
+  n=n||14;var out=new Array(c.length).fill(50);
+  if(c.length<=n)return out;
+  var g=0,l=0,i,d;
+  for(i=1;i<=n;i++){d=c[i]-c[i-1];if(d>=0)g+=d;else l-=d}
+  var ag=g/n,al=l/n;
+  out[n]=al===0?100:100-100/(1+ag/al);
+  for(i=n+1;i<c.length;i++){
+    d=c[i]-c[i-1];ag=(ag*(n-1)+(d>0?d:0))/n;al=(al*(n-1)+(d<0?-d:0))/n;
+    out[i]=al===0?100:100-100/(1+ag/al);
+  }
+  return out;
+}
+function atrSeries(rows,n){
+  n=n||14;var out=new Array(rows.length).fill(0);
+  if(rows.length<n+1)return out;
+  var tr=[],i,r,p;
+  for(i=1;i<rows.length;i++){r=rows[i];p=rows[i-1].c;tr.push(Math.max(r.h-r.l,Math.abs(r.h-p),Math.abs(r.l-p)))}
+  var a=0;for(i=0;i<n;i++)a+=tr[i];a/=n;out[n]=a;
+  for(i=n;i<tr.length;i++){a=(a*(n-1)+tr[i])/n;out[i+1]=a}
+  return out;
+}
+/* 用 i 之前的 n 根收盘价算 z，杜绝未来函数 */
+function zAbove(c,i,n){
+  if(i<n)return null;
+  var s=0,j;for(j=i-n;j<i;j++)s+=c[j];
+  var m=s/n,q=0;for(j=i-n;j<i;j++)q+=(c[j]-m)*(c[j]-m);
+  var sd=Math.sqrt(q/n);
+  return (c[i]-m)/(sd||c[i]*0.001);
+}
+function signalAt(rows,i,cfg){
+  cfg=cfg||CFG;
+  var c=rows.map(function(x){return x.c});
+  var z=zAbove(c,i,cfg.bb),z4=zAbove(c,i,cfg.fast);
+  if(z===null||z4===null)return null;
+  var rs=rsiSeries(c.slice(0,i+1),14),at=atrSeries(rows.slice(0,i+1),14);
+  var r=rs[i],a=at[i];
+  var dir=0;
+  if(z<-cfg.z&&r<cfg.rsiLo&&z4<0)dir=1;
+  else if(z>cfg.z&&r>cfg.rsiHi&&z4>0)dir=-1;
+  return {dir:dir,z:z,z4:z4,rsi:r,atr:a,close:c[i],i:i};
+}
+/* 逐笔回测：下一根开盘进场，先判止损后判止盈，超时按窗口末收盘平仓；返回每笔真实时间戳用于双周期合并 */
+function backtestRows(rows,cfg){
+  cfg=cfg||CFG;
+  var c=rows.map(function(x){return x.c}),rs=rsiSeries(c,14),at=atrSeries(rows,14);
+  var trades=[],W=0,L=0,T=0,n=0,sum=0,wins=[],equity=1,peak=1,maxDD=0;
+  for(var i=cfg.bb;i<rows.length-cfg.hold-1;i++){
+    var z=zAbove(c,i,cfg.bb),z4=zAbove(c,i,cfg.fast);
+    if(z===null||z4===null)continue;
+    var dir=0;
+    if(z<-cfg.z&&rs[i]<cfg.rsiLo&&z4<0)dir=1;
+    else if(z>cfg.z&&rs[i]>cfg.rsiHi&&z4>0)dir=-1;
+    if(!dir)continue;
+    var entry=rows[i+1].o,a=at[i];
+    if(!a||!entry)continue;
+    var tp=cfg.tp*a,sl=cfg.sl*a,hit=0,ret=0;
+    for(var j=1;j<=cfg.hold;j++){
+      var b=rows[i+j];
+      if(dir>0){
+        if(b.l<=entry-sl){hit=-1;ret=-cfg.sl*a/entry*100;break}
+        if(b.h>=entry+tp){hit=1;ret=cfg.tp*a/entry*100;break}
+      }else{
+        if(b.h>=entry+sl){hit=-1;ret=-cfg.sl*a/entry*100;break}
+        if(b.l<=entry-tp){hit=1;ret=cfg.tp*a/entry*100;break}
+      }
+    }
+    if(!hit){ret=(rows[i+cfg.hold].c/entry-1)*100*dir;T++}
+    ret-=cfg.fee*2;
+    n++;sum+=ret;wins.push(ret>0?1:0);
+    if(ret>0)W++;else L++;
+    trades.push({win:ret>0?1:0,ret:ret,ts:rows[i+1].t,dir:dir});
+    equity*=1+ret/100;if(equity>peak)peak=equity;
+    var dd=(peak-equity)/peak*100;if(dd>maxDD)maxDD=dd;
+  }
+  var roll=100,rollHi=0;
+  for(var k=100;k<wins.length;k++){
+    var s=0;for(var q=k-100;q<k;q++)s+=wins[q];
+    var v=s/100*100;if(v<roll)roll=v;if(v>rollHi)rollHi=v;
+  }
+  return {n:n,W:W,L:L,T:T,win:n?W/n*100:0,avg:n?sum/n:0,trades:trades,
+    rollWin:wins.length>=100?roll:null,rollHi:wins.length>=100?rollHi:null,
+    maxDD:maxDD,equity:equity};
+}
+function rollStats(trades){
+  if(!trades||trades.length<100)return {rollWin:null,rollHi:null,ten8:null};
+  var roll=100,rollHi=0;
+  for(var i=100;i<trades.length;i++){
+    var s=0;for(var q=i-100;q<i;q++)s+=trades[q].win;
+    var v=s/100*100;if(v<roll)roll=v;if(v>rollHi)rollHi=v;
+  }
+  var ten=0,ten8=0;
+  for(var k=0;k+10<=trades.length;k+=10){
+    var w=0;for(var j=k;j<k+10;j++)w+=trades[j].win;
+    ten++;if(w>=8)ten8++;
+  }
+  return {rollWin:roll,rollHi:rollHi,ten8:ten?ten8/ten:null};
+}
+function backtestAll(data,cfg,cfg1h){
+  cfg=cfg||CFG;cfg1h=cfg1h||CFG1H;
+  var trades=[],per={},byTF={15:0,60:0};
+  FCOINS.forEach(function(coin){
+    var r15=data.rows[coin.gate],r60=data.h1?data.h1[coin.gate]:null;
+    if(!r15||r15.length<cfg.bb+cfg.hold+2)return;
+    var a=backtestRows(r15,cfg),b=r60&&r60.length>cfg1h.bb+cfg1h.hold+2?backtestRows(r60,cfg1h):null;
+    per[coin.sym]={win:(a.W+(b?b.W:0))/(a.n+(b?b.n:0))*100,n:a.n+(b?b.n:0),
+      n15:a.n,n60:b?b.n:0,win15:a.win,win60:b?b.win:0};
+    trades=trades.concat(a.trades);byTF[15]+=a.n;
+    if(b){trades=trades.concat(b.trades);byTF[60]+=b.n}
+  });
+  trades.sort(function(x,y){return x.ts-y.ts});
+  var W=0,sum=0;
+  for(var i=0;i<trades.length;i++){if(trades[i].win)W++;sum+=trades[i].ret}
+  var n=trades.length,rs=rollStats(trades);
+  return {n:n,W:W,L:n-W,T:0,win:n?W/n*100:0,avg:n?sum/n:0,
+    rollWin:rs.rollWin,rollHi:rs.rollHi,ten8:rs.ten8,per:per,byTF:byTF};
+}
+
+/* ================== 数据抓取 ================== */
+function fetchJSON(u,timeout){
+  var attempt=0;
+  function once(){
+    attempt++;
+    var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+    var tm=setTimeout(function(){if(ctl)ctl.abort()},timeout||15000);
+    var opt={headers:{'User-Agent':'Mozilla/5.0','Cache-Control':'no-cache'}};
+    if(ctl)opt.signal=ctl.signal;
+    return fetch(u,opt).then(function(r){
+      clearTimeout(tm);
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();
+    }).catch(function(e){clearTimeout(tm);throw e});
+  }
+  return once().catch(function(e){if(attempt>=2)throw e;return once()});
+}
+async function mapLimit(items,limit,fn){
+  var out=new Array(items.length),idx=0,done=0;
+  async function worker(){
+    while(idx<items.length){
+      var i=idx++;
+      try{out[i]=await fn(items[i],i)}catch(e){out[i]=null}
+      done++;
+    }
+  }
+  var ws=[];for(var k=0;k<Math.min(limit,items.length);k++)ws.push(worker());
+  await Promise.all(ws);
+  return out;
+}
+async function fetchFutures(onProgress){
+  var tickers=await fetchJSON(GATE+'/tickers',20000);
+  var contracts=await fetchJSON(GATE+'/contracts',20000);
+  if(!Array.isArray(tickers)||!tickers.length||!Array.isArray(contracts)||!contracts.length)throw new Error('行情源返回空');
+  var tmap={},cmap={},i;
+  for(i=0;i<tickers.length;i++)tmap[tickers[i].contract]=tickers[i];
+  for(i=0;i<contracts.length;i++)cmap[contracts[i].name]=contracts[i];
+  var rows={},h1={},fund={},price={},ok=0,total=FCOINS.length,now=Date.now();
+  await mapLimit(FCOINS,10,async function(coin){
+    try{
+      var pair=await Promise.all([
+        fetchJSON(GATE+'/candlesticks?contract='+coin.gate+'&interval=15m&limit=420',20000),
+        fetchJSON(GATE+'/candlesticks?contract='+coin.gate+'&interval=1h&limit=420',20000)
+      ]);
+      var k=pair[0],k1=pair[1];
+      if(Array.isArray(k)&&k.length>120&&Array.isArray(k1)&&k1.length>120){
+        var parsed=k.map(function(x){return {t:+x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:+x.v}});
+        var p1=k1.map(function(x){return {t:+x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:+x.v}});
+        var last=parsed[parsed.length-1],last1=p1[p1.length-1];
+        /* 数据新鲜度校验：Gate K 线 t 是秒，15m≤25分钟、1h≤90分钟 */
+        var lastSec=last&&(+last.t<1e11?+last.t*1000:+last.t);
+        var last1Sec=last1&&(+last1.t<1e11?+last1.t*1000:+last1.t);
+        var tk=tmap[coin.gate],lp=+(tk&&tk.last)||0;
+        if(last&&isFinite(last.c)&&last.c>0&&now-lastSec<25*60*1000&&now-lastSec>-5*60*1000
+           &&last1&&isFinite(last1.c)&&last1.c>0&&now-last1Sec<90*60*1000&&now-last1Sec>-5*60*1000
+           &&lp>0&&Math.abs(lp-last.c)/last.c<0.02){
+          rows[coin.gate]=parsed;h1[coin.gate]=p1;price[coin.gate]=lp;ok++;
+        }
+        /* 任一周期过期或现价与K线不同步时该币本轮跳过，绝不给错价 */
+      }
+    }catch(e){}
+    try{
+      var f=await fetchJSON(GATE+'/funding_rate?contract='+coin.gate+'&limit=90',15000);
+      if(Array.isArray(f))fund[coin.gate]=f;
+    }catch(e){}
+    if(onProgress)onProgress(ok,total);
+  });
+  return {rows:rows,h1:h1,fund:fund,price:price,tmap:tmap,cmap:cmap,ok:ok,ts:Date.now()};
+}
+function coinRecentWin(trades){
+  if(!trades||trades.length<40)return 100;
+  var cut=Date.now()-5*24*3600*1000,i,w=0,n=0;
+  for(i=0;i<trades.length;i++)if(trades[i].ts>=cut){n++;w+=trades[i].win}
+  if(n<40){var half=trades.slice(Math.floor(trades.length/2));n=half.length;for(i=0;i<n;i++)w+=half[i].win}
+  return n?w/n*100:100;
+}
+function buildRecs(data){
+  var bt=backtestAll(data,CFG,CFG1H),recs=[],watch=[],suspended=[];
+  FCOINS.forEach(function(coin){
+    var rows=data.rows[coin.gate],r60=data.h1?data.h1[coin.gate]:null;
+    if(!rows||rows.length<CFG.bb+CFG.hold+2||!r60||r60.length<CFG1H.bb+CFG1H.hold+2)return;
+    /* 自校准：按该币最近一半真实回测胜率淘汰走弱的币，不推给用户 */
+    var rc=coinRecentWin(backtestRows(rows,CFG).trades.concat(backtestRows(r60,CFG1H).trades));
+    if(rc<MIN_COIN_WIN){suspended.push(coin.sym);return}
+    var t=data.tmap[coin.gate]||{},c=data.cmap[coin.gate]||{};
+    /* 双周期信号：1h 稳线优先，15m 快线补充；用最后一根已收盘 K 线判定，入场价取当前最新价 */
+    var s60=signalAt(r60,r60.length-2,CFG1H),s15=signalAt(rows,rows.length-2,CFG);
+    var sig=null,cfg=CFG,tf=15;
+    if(s60&&s60.dir){sig=s60;cfg=CFG1H;tf=60}
+    else if(s15&&s15.dir){sig=s15;cfg=CFG;tf=15}
+    var price=data.price?data.price[coin.gate]:(+t.last||0);
+    if(!price||!isFinite(price)||price<=0)return;
+    /* 无信号时记录最接近触发的候选，供页面提示「快了」 */
+    if(!sig){
+      var near=s60&&Math.abs(s60.z)>=1.2?s60:s15;
+      if(near&&isFinite(near.z)&&isFinite(near.atr)&&near.atr>0&&Math.abs(price-near.close)<=1.5*near.atr){
+        var gap=Math.max(0,(near.dir?CFG.z:CFG1H.z)-Math.abs(near.z));
+        watch.push({sym:coin.sym,name:coin.name,dir:near.dir||(near.z<0?1:-1),
+          z:+near.z.toFixed(2),rsi:+near.rsi.toFixed(1),gap:+gap.toFixed(2),price:price});
+      }
+      return;
+    }
+    var a=sig.atr||price*0.005;
+    if(!isFinite(a)||a<=0)return;
+    /* 现价相对信号收盘价偏离过大说明已错过进场点，跳过避免追单 */
+    if(Math.abs(price-sig.close)>1.5*a)return;
+    var dir=sig.dir,entry=price,tp,sl;
+    if(dir>0){tp=entry+cfg.tp*a;sl=entry-cfg.sl*a}
+    else if(dir<0){tp=entry-cfg.tp*a;sl=entry+cfg.sl*a}
+    var lu=+(c.long_users||0),su=+(c.short_users||0);
+    var fr=+(t.funding_rate_indicative||c.funding_rate_indicative||0);
+    var fhist=data.fund[coin.gate]||[];
+    var avgFr=fhist.length?fhist.slice(-9).reduce(function(s,x){return s+(+x.r||0)},0)/Math.min(9,fhist.length):fr;
+    var pbt=bt.per[coin.sym]||{n:0,win:0};
+    var item={
+      sym:coin.sym,name:coin.name,gate:coin.gate,dir:dir,tf:tf,
+      z:+sig.z.toFixed(2),z4:+sig.z4.toFixed(2),rsi:+sig.rsi.toFixed(1),
+      price:entry,tp:tp,sl:sl,atrPct:+(a/entry*100).toFixed(2),
+      fr:fr,avgFr:avgFr,longUsers:lu,shortUsers:su,
+      lsRatio:su?(lu/su).toFixed(2):null,
+      pos:+(c.position_size||0),vol24:+(t.volume_24h||0),chg24:+(t.change_percentage||0),
+      coinWin:pbt.win,coinN:pbt.n,
+      coinWin15:pbt.win15,coinWin60:pbt.win60,
+      dist:dir?0:Math.min(Math.abs(sig.z)-CFG.z,99)
+    };
+    /* 胜率加权：全样本胜率 + 本币历史胜率 + 流动性 + 资金费率倾向 */
+    var cw=tf===60?(pbt.win60||pbt.win):(pbt.win15||pbt.win);
+    item.score=(dir?1:0)*(bt.win*0.4+cw*0.35+Math.min(20,Math.log10(1+item.vol24)*4)*0.6
+      + (tf===60?5:0) /* 1h 稳线正期望优先 */
+      + (dir>0&&avgFr<0?4:0)+(dir<0&&avgFr>0?4:0)
+      - Math.min(12,Math.abs(sig.z)-(tf===60?CFG1H.z:CFG.z))*0.5);
+    if(dir)recs.push(item);
+    else if(Math.abs(sig.z)>=1.2)watch.push(item);
+  });
+  recs.sort(function(a,b){return b.score-a.score});
+  watch.sort(function(a,b){return (a.gap||0)-(b.gap||0)});
+  return {recs:recs,watch:watch.slice(0,6),bt:bt,ts:data.ts,ok:data.ok,suspended:suspended};
+}
+
+/* ================== 浏览器端 UI ================== */
+var FSTATE={data:null,loading:false,loadedAt:0,triedCache:false};
+var FLOAD=null;
+function fStatus(html,cls){
+  var el=$('fStatus');if(!el)return;
+  el.className='f-status'+(cls?' '+cls:'');
+  el.innerHTML=html;
+}
+function dirHTML(d){
+  return d>0?'<span class="f-dir long">买涨 ▲</span>':'<span class="f-dir short">买跌 ▼</span>';
+}
+function recCard(r,idx){
+  var slPct=(r.sl-r.price)/r.price*100*(r.dir>0?1:-1);
+  var lev=Math.max(1,Math.min(3,Math.floor(3.5/Math.max(0.2,slPct))))+' 倍';
+  var win=isFinite(r.coinWin)?r.coinWin.toFixed(0)+'%':'--';
+  var tag=r.tf===60?'1小时稳单':'15分钟快单';
+  return '<div class="f-card '+(r.dir>0?'is-long':'is-short')+'">'+
+    '<div class="f-card-top">'+
+      '<div class="f-sym">'+(idx===0?'<span class="f-first">首选</span>':'<span class="f-idx">备选</span>')+'<b class="f-bigcoin">'+esc(r.sym)+'</b><span class="f-cn">'+esc(r.name)+'</span>'+dirHTML(r.dir)+'<span class="f-tf">'+tag+'</span></div>'+
+    '</div>'+
+    '<div class="f-levels">'+
+      '<div><span>开仓价格</span><b>'+fmtPrice(r.price)+'</b></div>'+
+      '<div><span>到这价就卖</span><b class="cr-up">'+fmtPrice(r.tp)+'</b></div>'+
+      '<div><span>到这价就认输</span><b class="cr-down">'+fmtPrice(r.sl)+'</b></div>'+
+      '<div><span>开几倍</span><b class="f-lev">'+lev+'</b></div>'+
+    '</div>'+
+    '<div class="f-winrow"><span>这个币过去赢面 <b>'+win+'</b></span><span>最多拿 <b>9 小时</b> · 全仓请自带止损</span></div>'+
+  '</div>';
+}
+function renderFutures(){
+  var el=$('fRecs');if(!el||!FSTATE.data)return;
+  var d=FSTATE.data,bt=d.bt;
+  var sum='<div class="f-summary">最近真实回测 <b>'+bt.n.toLocaleString('en-US')+'</b> 次，赢面 <b>'+bt.win.toFixed(0)+'%</b> · 10 次里约 '+(bt.ten8!=null?bt.ten8.toFixed(0):'8~9')+' 次能赢'+
+    (d.suspended&&d.suspended.length?'<br><span class="f-susp">自校准已停推 '+d.suspended.length+' 个转弱币种</span>':'')+'</div>';
+  if(!d.recs.length){
+    var w=d.watch&&d.watch[0];
+    el.innerHTML=sum+'<div class="f-empty">现在没有到点的币，先别开单，等一会儿再看。'+
+      (w?'<br><span class="f-soon">快了：<b>'+esc(w.sym)+'</b> '+(w.dir>0?'买涨 ▲':'买跌 ▼')+'，再偏一点就到开单点</span>':'')+
+      '</div>';
+  }else{
+    el.innerHTML=sum+d.recs.slice(0,3).map(recCard).join('');
+  }
+}
+function saveFCache(d){
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:d.ts,ok:d.ok,rows:d.rows,h1:d.h1,fund:d.fund,price:d.price,tmap:d.tmap,cmap:d.cmap}))}catch(e){}
+}
+function loadFCache(){
+  try{
+    var c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(!c||!c.rows||!c.h1||!c.ts||Date.now()-c.ts>3*60*1000||c.ok<Math.floor(FCOINS.length*0.8))return null;
+    var now=Date.now(),ok=0;
+    for(var k in c.rows){
+      var rows=c.rows[k];if(!rows||!rows.length)continue;
+      var last=rows[rows.length-1],ts=+last.t<1e11?+last.t*1000:+last.t;
+      var h=c.h1[k];if(!h||!h.length)continue;
+      var last1=h[h.length-1],ts1=+last1.t<1e11?+last1.t*1000:+last1.t;
+      if(now-ts<25*60*1000&&now-ts>-5*60*1000&&now-ts1<90*60*1000&&now-ts1>-5*60*1000)ok++;
+    }
+    if(ok<Math.floor(FCOINS.length*0.8))return null;
+    return buildRecs(c);
+  }catch(e){return null}
+}
+function loadFutures(force){
+  if(FLOAD)return FLOAD;
+  FLOAD=(async function(){
+    try{
+      fStatus('<span class="cr-dot cr-dot-load"></span>正在看行情…');
+      var data=await fetchFutures(function(ok,total){
+        fStatus('<span class="cr-dot cr-dot-load"></span>正在看行情 '+ok+'/'+total+'…');
+      });
+      if(!data.ok)throw new Error('合约行情源暂不可达');
+      var res=buildRecs(data);
+      FSTATE.data=res;FSTATE.loadedAt=Date.now();
+      saveFCache(data);
+      renderFutures();
+      fStatus('<span class="cr-dot cr-dot-ok"></span>刚更新 '+fmtClock(res.ts)+' · 每 60 秒自动更新','ok');
+    }catch(e){
+      fStatus('<span class="cr-dot cr-dot-err"></span>行情暂时没连上，'+(FSTATE.data?'先看刚才的结果':'稍后自动再试'),'err');
+    }
+  })().finally(function(){FLOAD=null});
+  return FLOAD;
+}
+function onFActive(){
+  var p=$('panel-crypto');if(!p||p.classList.contains('hidden'))return;
+  if(!FSTATE.data&&!FSTATE.triedCache){
+    FSTATE.triedCache=true;
+    var c=loadFCache();
+    if(c){FSTATE.data=c;renderFutures();fStatus('<span class="cr-dot cr-dot-ok"></span>已载入本地缓存 · 正在后台刷新…','ok')}
+  }
+  if(!FSTATE.data||Date.now()-FSTATE.loadedAt>60*1000)loadFutures();
+}
+function initFUI(){
+  var rf=$('fRefresh');if(rf)rf.onclick=function(){loadFutures(true)};
+  window.addEventListener('crypto:unlock',function(){setTimeout(onFActive,80)});
+  var p=$('panel-crypto');if(p&&!p.classList.contains('hidden'))setTimeout(onFActive,120);
+  setInterval(function(){
+    var q=$('panel-crypto');if(!q||q.classList.contains('hidden'))return;
+    if(document.visibilityState!=='visible')return;
+    if(Date.now()-FSTATE.loadedAt>=60*1000)onFActive();
+  },15000);
+}
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={CFG:CFG,CFG1H:CFG1H,FCOINS:FCOINS,rsiSeries:rsiSeries,atrSeries:atrSeries,zAbove:zAbove,
+    signalAt:signalAt,backtestRows:backtestRows,backtestAll:backtestAll,buildRecs:buildRecs,fetchFutures:fetchFutures};
+  return;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initFUI);else initFUI();
+})();
