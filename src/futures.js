@@ -453,6 +453,11 @@ function loadFutures(force){
   FLAST=Date.now();
   FLOAD=(async function(){
     try{
+      if(!force){
+        var cached0=loadFCache();
+        if(cached0){FSTATE.data=cached0;FSTATE.loadedAt=Date.now();renderFutures();
+          fStatus('<span class="cr-dot cr-dot-ok"></span>本地缓存 '+fmtClock(cached0.ts)+' · 后台核对中','ok');return}
+      }
       fStatus('<span class="cr-dot cr-dot-load"></span>正在看行情…');
       var data=await fetchFutures(function(ok,total,part){
         fStatus('<span class="cr-dot cr-dot-load"></span>正在看行情 '+ok+'/'+total+'…');
