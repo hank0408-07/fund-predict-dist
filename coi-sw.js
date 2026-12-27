@@ -4,7 +4,7 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v22-contracts';
+const HANK_VER = 'hank-v23-contracts';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
 const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@c7a18915474488e0e0bd039ef0c0951f43bba2cf/crypto.html';
 function pinnedHtmlResponse(text) {
@@ -27,11 +27,6 @@ const PINNED_ASSETS = {
   './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@24d7ede58aac68162db70a054beee10e3ae9d28c/src/futures.js',
   './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@24d7ede58aac68162db70a054beee10e3ae9d28c/src/crypto.js',
 };
-// 只预缓存轻量页面壳，避免首次安装等待 data.js / 图片等大文件；其余资源在访问时按需缓存
-const HANK_CORE = [
-  './', './index.html', './crypto.html', './manifest.webmanifest',
-  './src/style.css', './src/pro.css', './src/pro.js', './src/intro.js'
-];
 let coepCredentialless = false;
 
 if (typeof window === 'undefined') {
@@ -39,35 +34,24 @@ if (typeof window === 'undefined') {
     event.waitUntil((async () => {
       try {
         const c = await caches.open(HANK_CACHE);
-        await Promise.all(HANK_CORE.map(async (u) => {
-          try {
-            const r = await fetchTimed(u, null, 7000);
-            if (r && r.ok) await c.put(u, r);
-          } catch (e) {}
+        // 安装阶段只锁虚拟币页面与三个核心脚本，避免等待整站资源导致 Service Worker 迟迟不激活
+        const assetKeys = Object.keys(PINNED_ASSETS);
+        const results = await Promise.all([
+          fetchTimed(PINNED_CRYPTO_URL, null, 8000).catch(() => null),
+          ...assetKeys.map((k) => fetchTimed(PINNED_ASSETS[k], null, 8000).catch(() => null))
+        ]);
+        const htmlRes = results[0];
+        if (htmlRes && htmlRes.ok) {
+          const html = await htmlRes.text();
+          await c.put('./crypto.html', pinnedHtmlResponse(html));
+        }
+        await Promise.all(assetKeys.map(async (k, idx) => {
+          const r = results[idx + 1];
+          if (r && r.ok) await c.put(k, r);
         }));
-        // 锁定已验收的虚拟币页面，避免 main 分支被其它任务覆盖后回退旧版
-        let mainHtml = '', pinnedHtml = '';
         try {
-          const mr = await fetchTimed('./crypto.html', null, 7000);
-          if (mr && mr.ok) mainHtml = await mr.text();
+          await c.put(new Request(self.registration.scope + '__pin_diff__'), new Response('0'));
         } catch (e) {}
-        try {
-          const r = await fetchTimed(PINNED_CRYPTO_URL, null, 9000);
-          if (r && r.ok) {
-            pinnedHtml = await r.text();
-            await c.put('./crypto.html', pinnedHtmlResponse(pinnedHtml));
-          }
-        } catch (e) {}
-        try {
-          const diff = mainHtml !== pinnedHtml ? '1' : '0';
-          await c.put(new Request(self.registration.scope + '__pin_diff__'), new Response(diff));
-        } catch (e) {}
-        await Promise.all(Object.keys(PINNED_ASSETS).map(async (k) => {
-          try {
-            const r = await fetchTimed(PINNED_ASSETS[k], null, 9000);
-            if (r && r.ok) await c.put(k, r);
-          } catch (e) {}
-        }));
       } catch (e) {}
       await self.skipWaiting();
     })());
