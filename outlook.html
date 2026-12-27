@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
 <meta http-equiv="X-Frame-Options" content="DENY">
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 
@@ -9,10 +9,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <title>XHQ | 展望与推荐</title>
+<link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="src/style.css?v=20261226-holdfix2">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261227-fast1'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,12 +22,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="src/pro.css?v=20261224-pro">
-<script defer src="src/pro.js?v=20261224-pro"></script>
-<script defer src="src/guard.js?v=20261224-g1"></script>
-<link rel="preload" as="script" href="src/data.js?v=20261226-f5000" fetchpriority="high">
-<link rel="preload" as="script" href="src/flowdata.js?v=20261225-f2">
-<link rel="preload" as="script" href="src/app.js?v=20261226-holdfix2">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261227-fast1'">
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/data.js" fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/flowdata.js">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/app.js">
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
@@ -259,9 +260,9 @@
 </div>
 
 
-<script src="src/data.js?v=20261226-f5000"></script>
-<script src="src/flowdata.js?v=20261225-f2"></script>
-<script src="src/app.js?v=20261226-holdfix2"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/data.js" onerror="this.onerror=null;document.write('<script src=&quot;src/data.js?v=20261227-fast1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/flowdata.js" onerror="this.onerror=null;document.write('<script src=&quot;src/flowdata.js?v=20261227-fast1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06e8579765bda6d720bd652751b81e27321cdcc8/src/app.js" onerror="this.onerror=null;document.write('<script src=&quot;src/app.js?v=20261227-fast1&quot;><\/script>')"></script>
 <script>
 /* tab 栏横向滚动：鼠标滚轮在 tab 栏上时转为左右滑动（到两端则放行给页面） */
 (function(){
