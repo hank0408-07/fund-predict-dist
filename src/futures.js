@@ -1,4 +1,4 @@
-/* 虚拟币「现在开哪个合约」：1小时顺势回踩模型（只做多，519 币（全部 OKX 可实盘））
+/* 虚拟币「现在开哪个合约」：1小时顺势回踩模型（只做多，542 币（全部 OKX 可实盘））
  * 2026-12-28 重构：
  *  - 旧 15m 快单已移除（2000根回测胜率85.7%但单笔-0.105%、PF 0.55，负期望）
  *  - 新模型（v33 提速版：超卖阈值 RSI<26 + 止盈 1.6ATR/止损 2.8ATR）：1h MA20>MA60 上升趋势 + RSI<26 + z30<-1.2 + z4<0 + ATR 1.2%~2.5%
@@ -350,7 +350,10 @@
         var coin = cands[idx++].coin;
         try {
           var liveRows = [];
-          if (coin.src === "bnb") {
+          if (coin.src === "okx") {
+            var okxArr = await g("https://www.okx.com/api/v5/market/candles?instId=" + encodeURIComponent(coin.sym + "-USDT-SWAP") + "&bar=1H&limit=24", 12000, 1);
+            if (okxArr && Array.isArray(okxArr.data)) liveRows = okxArr.data.map(function (x) { return { t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] }; }).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= Date.now() + 90e3; });
+          } else if (coin.src === "bnb") {
             var bnbArr = await g("https://fapi.binance.com/fapi/v1/klines?symbol=" + encodeURIComponent(coin.sym + "USDT") + "&interval=1h&limit=24", 12000, 1);
             if (Array.isArray(bnbArr)) liveRows = bnbArr.map(function (x) { return { t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] }; }).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= Date.now() + 90e3; });
           } else {
