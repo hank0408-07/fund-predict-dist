@@ -1,48 +1,14 @@
 !(function () {
   "use strict";
-  var t = "CRYPTO_PRED_CACHE_V5",
-    COINS = [
-      { sym: "BTC", name: "比特币", pair: "BTCUSDT", gate: "BTC_USDT" },
-      { sym: "ETH", name: "以太坊", pair: "ETHUSDT", gate: "ETH_USDT" },
-      { sym: "ZEC", name: "Zcash", pair: "ZECUSDT", gate: "ZEC_USDT" },
-      { sym: "SOL", name: "Solana", pair: "SOLUSDT", gate: "SOL_USDT" },
-      { sym: "XRP", name: "瑞波币", pair: "XRPUSDT", gate: "XRP_USDT" },
-      { sym: "HYPE", name: "Hyperliquid", pair: "HYPEUSDT", gate: "HYPE_USDT" },
-      { sym: "NEAR", name: "NEAR", pair: "NEARUSDT", gate: "NEAR_USDT" },
-      { sym: "UNI", name: "Uniswap", pair: "UNIUSDT", gate: "UNI_USDT" },
-      { sym: "DOGE", name: "狗狗币", pair: "DOGEUSDT", gate: "DOGE_USDT" },
-      { sym: "SUI", name: "Sui", pair: "SUIUSDT", gate: "SUI_USDT" },
-      { sym: "PEPE", name: "Pepe", pair: "PEPEUSDT", gate: "PEPE_USDT" },
-      { sym: "BNB", name: "币安币", pair: "BNBUSDT", gate: "BNB_USDT" },
-      { sym: "TAO", name: "Bittensor", pair: "TAOUSDT", gate: "TAO_USDT" },
-      { sym: "PUMP", name: "Pump", pair: "PUMPUSDT", gate: "PUMP_USDT" },
-      { sym: "LINK", name: "Chainlink", pair: "LINKUSDT", gate: "LINK_USDT" },
-      { sym: "LTC", name: "莱特币", pair: "LTCUSDT", gate: "LTC_USDT" },
-      { sym: "WLD", name: "Worldcoin", pair: "WLDUSDT", gate: "WLD_USDT" },
-      { sym: "AVAX", name: "雪崩", pair: "AVAXUSDT", gate: "AVAX_USDT" },
-      { sym: "AAVE", name: "Aave", pair: "AAVEUSDT", gate: "AAVE_USDT" },
-      { sym: "XLM", name: "Stellar", pair: "XLMUSDT", gate: "XLM_USDT" },
-      { sym: "HBAR", name: "Hedera", pair: "HBARUSDT", gate: "HBAR_USDT" },
-      { sym: "STRK", name: "Starknet", pair: "STRKUSDT", gate: "STRK_USDT" },
-      { sym: "BCH", name: "比特现金", pair: "BCHUSDT", gate: "BCH_USDT" },
-      { sym: "ONDO", name: "Ondo", pair: "ONDOUSDT", gate: "ONDO_USDT" },
-      { sym: "ADA", name: "艾达币", pair: "ADAUSDT", gate: "ADA_USDT" },
-      { sym: "TIA", name: "Celestia", pair: "TIAUSDT", gate: "TIA_USDT" },
-      { sym: "APT", name: "Aptos", pair: "APTUSDT", gate: "APT_USDT" },
-      { sym: "ENA", name: "Ethena", pair: "ENAUSDT", gate: "ENA_USDT" },
-      { sym: "TRUMP", name: "Trump", pair: "TRUMPUSDT", gate: "TRUMP_USDT" },
-      { sym: "OP", name: "Optimism", pair: "OPUSDT", gate: "OP_USDT" },
-      { sym: "TRX", name: "波场", pair: "TRXUSDT", gate: "TRX_USDT" },
-      { sym: "ICP", name: "Internet Computer", pair: "ICPUSDT", gate: "ICP_USDT" },
-      { sym: "GT", name: "GateToken", pair: "GTUSDT", gate: "GT_USDT" },
-      { sym: "PENGU", name: "Pudgy Penguins", pair: "PENGUUSDT", gate: "PENGU_USDT" },
-      { sym: "ARB", name: "Arbitrum", pair: "ARBUSDT", gate: "ARB_USDT" },
-      { sym: "MOVE", name: "Movement", pair: "MOVEUSDT", gate: "MOVE_USDT" },
-      { sym: "ETC", name: "以太经典", pair: "ETCUSDT", gate: "ETC_USDT" },
-      { sym: "VIRTUAL", name: "Virtuals", pair: "VIRTUALUSDT", gate: "VIRTUAL_USDT" },
-      { sym: "ETHFI", name: "ether.fi", pair: "ETHFIUSDT", gate: "ETHFI_USDT" },
-      { sym: "SHIB", name: "柴犬币", pair: "SHIBUSDT", gate: "SHIB_USDT" },
-    ];
+  var t = "CRYPTO_PRED_CACHE_V6",
+    _SNAP = typeof window !== "undefined" ? window.CRYPTO_SNAPSHOT : null,
+    _LEGACY = "BTC,ETH,ZEC,SOL,XRP,HYPE,NEAR,UNI,DOGE,SUI,PEPE,BNB,TAO,PUMP,LINK,LTC,WLD,AVAX,AAVE,XLM,HBAR,STRK,BCH,ONDO,ADA,TIA,APT,ENA,TRUMP,OP,TRX,ICP,GT,PENGU,ARB,MOVE,ETC,VIRTUAL,ETHFI,SHIB".split(","),
+    COINS = (_SNAP && Array.isArray(_SNAP.coins) && _SNAP.coins.length
+      ? _SNAP.coins
+      : _LEGACY.map(function (sym) { return { sym: sym, name: "", gate: sym + "_USDT" }; })
+    ).map(function (c) {
+      return { sym: c.sym, name: c.name || "", pair: c.sym + "USDT", gate: c.gate || c.sym + "_USDT" };
+    });
   function a(t) {
     return document.getElementById(t);
   }
@@ -87,7 +53,7 @@
       (r += t[n]), n >= a && (r -= t[n - a]), n >= a - 1 && (e[n] = r / a);
     return e;
   }
-  function analyzeCoin(t, a) {
+  function analyzeCoin(t, a, ticker) {
     for (
       var e = a.length,
         c = a.map(function (t) {
@@ -103,7 +69,8 @@
           return t.v;
         }),
         u = c[e - 1],
-        d = 100 * (u / c[e - 2] - 1),
+        dk = null == ticker ? NaN : +ticker.change_percentage,
+        d = isFinite(dk) ? dk : 100 * (u / c[e - 2] - 1),
         p = e > 7 ? 100 * (u / c[e - 8] - 1) : 0,
         T = e > 30 ? 100 * (u / c[e - 31] - 1) : p,
         g = i(c, 5),
@@ -187,6 +154,16 @@
           for (r = a; r < e.length; r++) c = (c * (a - 1) + e[r]) / a;
           return (c / t[t.length - 1].c) * 100;
         })(a, 14),
+        RV = (function (rows) {
+          if (rows.length < 16) return 0;
+          var rets = [];
+          for (var ii = rows.length - 14; ii < rows.length; ii++) {
+            if (rows[ii - 1] && rows[ii - 1].c > 0) rets.push(rows[ii].c / rows[ii - 1].c - 1);
+          }
+          if (rets.length < 5) return 0;
+          var mean = n(rets);
+          return Math.sqrt(n(rets.map(function (x) { return (x - mean) * (x - mean); })));
+        })(a),
         E = n(m.slice(-5)),
         M = n(m.slice(-25, -5)),
         _ = M > 0 ? E / M : 1,
@@ -229,19 +206,9 @@
         : j < 0
           ? r(2.5 * -j, 0, 1)
           : r(1.4 * (j - 0.5), -1, 1);
-    var Y,
-      X,
-      J = r(p / 12, -1, 1) - r((p - 25) / 25, 0, 0.6),
-      Z =
-        0.2 * R +
-        0.18 * B +
-        0.16 * N +
-        0.12 * G +
-        0.08 * O +
-        0.08 * W +
-        0.1 * (J = r(J, -1, 1)) +
-        0.08 * (r(0.9 * (_ - 1), -1, 1) * (p >= 0 ? 1 : -1)),
-      q = Math.round(r(100 / (1 + Math.exp(3 * -Z)), 8, 92)),
+    var Y = "中性",
+      X = "flat",
+      q = 50,
       $ =
         1.1 * Math.max(0, p) +
         2.2 * L +
@@ -250,15 +217,6 @@
         30 * Math.max(0, A.pctB - 0.9),
       z =
         ($ = Math.round(r($, 0, 100))) >= 45 ? "high" : $ >= 25 ? "mid" : "low";
-    q >= 62 && "high" !== z
-      ? ((Y = "技术偏强"), (X = "up"))
-      : q >= 55
-        ? ((Y = "high" === z ? "偏强·防回调" : "略偏强"), (X = "up"))
-        : q >= 45
-          ? ((Y = "中性震荡"), (X = "flat"))
-          : q >= 38
-            ? ((Y = "略偏弱"), (X = "down"))
-            : ((Y = "技术偏弱"), (X = "down"));
     var Q = [];
     return (
       f &&
@@ -342,6 +300,15 @@
         high20: w,
         risk: $,
         riskLevel: z,
+        vol14: RV,
+        volQuote: null == ticker ? 0 : +ticker.volume_24h_quote || 0,
+        scoreParts: {
+          vol: RV,
+          dd: x / 100,
+          maGap: f && v ? f / v - 1 : 0,
+          ma60dev: v ? u / v - 1 : 0,
+          rsi: D,
+        },
         prob: q,
         advice: Y,
         aCls: X,
@@ -350,6 +317,42 @@
         reasons: Q,
       }
     );
+  }
+  function finalizeScores(models) {
+    if (!models || !models.length) return models;
+    function zarr(key) {
+      var vals = models.map(function (m) {
+        var v = m.scoreParts && m.scoreParts[key];
+        return isFinite(v) ? v : 0;
+      });
+      var mean = n(vals),
+        sd = Math.sqrt(n(vals.map(function (x) { return (x - mean) * (x - mean); }))) || 1e-9;
+      return vals.map(function (x) { return (x - mean) / sd; });
+    }
+    var zv = zarr("vol"), zd = zarr("dd"), zg = zarr("maGap"), zm = zarr("ma60dev"), zr = zarr("rsi");
+    models.forEach(function (m, i) {
+      var raw = -0.5 * zv[i] + 0.25 * zd[i] + 0.15 * zg[i] + 0.1 * zm[i] - 0.05 * zr[i],
+        score = Math.round(r(50 + 16 * raw, 2, 98));
+      m.alphaZ = +raw.toFixed(2);
+      m.prob = score;
+      if (score >= 65) {
+        m.advice = m.riskLevel === "high" ? "相对强势·防回调" : "相对强势";
+        m.aCls = "up";
+      } else if (score >= 55) {
+        m.advice = m.riskLevel === "high" ? "偏强·防回调" : "相对偏强";
+        m.aCls = "up";
+      } else if (score >= 45) {
+        m.advice = "中性";
+        m.aCls = "flat";
+      } else if (score >= 35) {
+        m.advice = "相对偏弱";
+        m.aCls = "down";
+      } else {
+        m.advice = "相对弱势";
+        m.aCls = "down";
+      }
+    });
+    return models;
   }
   function marketSentiment(t) {
     var a = 0,
@@ -387,7 +390,8 @@
     };
   }
   var GATE_BASE = "https://api.gateio.ws/api/v4/futures/usdt",
-    MAX_CONC = 20;
+    GATE_TICKERS = GATE_BASE + "/tickers",
+    MAX_CONC = 4;
   function sleep(ms) {
     return new Promise(function (r) { setTimeout(r, ms); });
   }
@@ -418,10 +422,30 @@
     }
     throw lastErr;
   }
+  var _tickerPromise = null,
+    _tickerMap = null,
+    _tickerAt = 0;
+  function fetchTickers() {
+    if (_tickerMap && Date.now() - _tickerAt < 15000) return Promise.resolve(_tickerMap);
+    if (_tickerPromise) return _tickerPromise;
+    _tickerPromise = requestWithRetry(GATE_TICKERS, 9000).then(function (list) {
+      if (!Array.isArray(list)) throw new Error("bad tickers");
+      var map = {};
+      list.forEach(function (x) { if (x && x.contract) map[x.contract] = x; });
+      _tickerMap = map;
+      _tickerAt = Date.now();
+      try { if (typeof window !== "undefined") window.CRYPTO_TICKER_MAP = { ts: _tickerAt, map: map }; } catch (e) {}
+      return map;
+    }).finally(function () { _tickerPromise = null; });
+    return _tickerPromise;
+  }
+  if (typeof window !== "undefined") {
+    window.CRYPTO_GET_TICKERS = function () { return fetchTickers(); };
+  }
   function fetchGateFutures(t) {
     return requestWithRetry(
       GATE_BASE + "/candlesticks?contract=" + encodeURIComponent(t.gate) + "&interval=1d&limit=120",
-      10000
+      15000
     ).then(function (list) {
       if (!Array.isArray(list) || list.length < 60) throw new Error("bad futures candles");
       return list.map(function (x) {
@@ -450,10 +474,12 @@
   if ("undefined" != typeof module && module.exports)
     module.exports = {
       analyzeCoin: analyzeCoin,
+      finalizeScores: finalizeScores,
       marketSentiment: marketSentiment,
       COINS: COINS,
       fetchAll: fetchAll,
       fetchGateFutures: fetchGateFutures,
+      fetchTickers: fetchTickers,
       GATE_BASE: GATE_BASE,
     };
   else {
@@ -463,6 +489,9 @@
         loadedAt: 0,
         source: "",
         cacheTried: !1,
+        rawRows: null,
+        tickerMap: null,
+        lastTickerAt: 0,
       },
       m = null;
     "loading" === document.readyState
@@ -608,7 +637,7 @@
             h(t.prob) +
             '">' +
             t.prob +
-            '</div><div class="cr-plab">7日技术评分</div></div></div>';
+            '</div><div class="cr-plab">7日相对强度</div></div></div>';
         }),
           (t.innerHTML = i),
           t.querySelectorAll("canvas[data-spark]").forEach(function (t) {
@@ -718,9 +747,9 @@
                 o.val +
                 "/100）· " +
                 o.total +
-                " 个主流币中 <b>" +
+                " 个合约中 <b>" +
                 o.up +
-                "</b> 个 24h 上涨，平均 7 日技术评分 <b>" +
+                "</b> 个 24h 上涨，平均 7 日相对强度 <b>" +
                 o.avgScore +
                 "/100</b>。";
             m &&
@@ -729,7 +758,7 @@
                 u(m.price) +
                 "（24h " +
                 p(m.chg24) +
-                "，7日技术评分 " +
+                "，7日相对评分 " +
                 m.prob +
                 "/100，" +
                 e(m.advice) +
@@ -740,7 +769,7 @@
                   u(d.price) +
                   "（24h " +
                   p(d.chg24) +
-                  "，7日技术评分 " +
+                  "，7日相对评分 " +
                   d.prob +
                   "/100）。"),
               (T += "</div>"),
@@ -792,7 +821,7 @@
                   }) +
                   "</div>"),
               (T +=
-                '<div class="cr-adv-note">以上 7 日技术评分由日线规则模型计算，仅描述技术面强弱，<b>不是上涨概率，也不是开单依据</b>；开单请看上方 1 小时顺势模型。仅供研究参考，不构成投资建议，加密货币波动极大，请注意控制风险。</div>'),
+                '<div class="cr-adv-note">以上 7 日相对技术强度评分由横截面规则模型计算（50=当前币池中位），仅描述相对强弱，<b>不是上涨概率，也不是开单依据</b>；开单请看上方 1 小时顺势模型。仅供研究参考，不构成投资建议，加密货币波动极大，请注意控制风险。</div>'),
               (t.innerHTML = T),
               t.querySelectorAll("[data-sym]").forEach(function (t) {
                 t.addEventListener("click", function () {
@@ -815,190 +844,173 @@
     var r = a("crStatus");
     r && ((r.className = "cr-status" + (e ? " " + e : "")), (r.innerHTML = t));
   }
-  function D(r) {
-    return (
-      m ||
-      (l.models.length ||
-        (a("crList").innerHTML =
-          '<div class="load"><div class="spin"></div>正在拉取币种行情…</div>'),
-      (m = (async function () {
-        try {
-          v(
-            '<span class="cr-dot cr-dot-load"></span>' +
-              (l.models.length
-                ? "当前显示 " + fullTime(l.loadedAt) + " 的" + (l.source === "内置快照" ? "快照" : "数据") + " · 正在后台更新实时行情…"
-                : "正在拉取 " + COINS.length + " 个永续合约的日线行情…"),
-          );
-          var r = await fetchAll(function (t, a) {
-            v(
-              '<span class="cr-dot cr-dot-load"></span>' +
-                (l.models.length ? "当前显示 " + fullTime(l.loadedAt) + " 数据 · 实时刷新中 " : "正在拉取合约行情 ") +
-                t +
-                "/" +
-                a +
-                "…",
-            );
-          });
-          if (!r.list.length) throw new Error("永续合约行情源暂时无法访问");
-          var n = r.list.map(function (t) {
-            return analyzeCoin(t.coin, t.rows);
-          });
-          (l.models = n),
-            (l.loadedAt = Date.now()),
-            (l.source = "Gate.io USDT 永续合约"),
-            (function (a) {
-              try {
-                var e = a.map(function (t) {
-                  return {
-                    s: t.sym,
-                    r: t.rows.map(function (t) {
-                      return [t.t, t.o, t.h, t.l, t.c, t.v];
-                    }),
-                  };
-                });
-                localStorage.setItem(
-                  t,
-                  JSON.stringify({ ts: Date.now(), coins: e }),
-                );
-              } catch (t) {}
-            })(n),
-            S(),
-            v(
-              '<span class="cr-dot cr-dot-ok"></span>实时拉取完成 ' +
-                g(l.loadedAt) +
-                " · 来源 " +
-                l.source +
-                " · 日线 " +
-                r.list[0].rows.length +
-                " 根 · 每 90 秒自动刷新",
-              "ok",
-            );
-        } catch (t) {
-          if (!l.models.length) {
-            var i =
-              !0 === window.crossOriginIsolated
-                ? '<br><span style="color:#ffb457">检测到页面仍被旧版离线缓存做了跨域隔离，行情请求被浏览器拦截了。点下面按钮清理并重载即可恢复。</span><br><button class="ghost-btn" id="crFixSw" style="margin:12px auto 0;display:inline-block;padding:8px 18px">清理旧缓存并重载</button>'
-                : "";
-            a("crList").innerHTML =
-              '<div class="cr-empty">行情接口暂时不可用：' +
-              e((t && t.message) || "网络错误") +
-              i +
-              '<br><button class="ghost-btn" id="crRetry" style="margin:12px auto 0;display:inline-block;padding:8px 18px">重试</button></div>';
-            var s = a("crRetry");
-            s &&
-              (s.onclick = function () {
-                D(!0);
-              });
-            var c = a("crFixSw");
-            c &&
-              (c.onclick = function () {
-                try {
-                  navigator.serviceWorker
-                    .getRegistrations()
-                    .then(function (t) {
-                      return Promise.all(
-                        t.map(function (t) {
-                          return t.unregister();
-                        }),
-                      );
-                    })
-                    .then(function () {
-                      location.reload();
-                    });
-                } catch (t) {
-                  location.reload();
-                }
-              });
-          }
-          v(
-            '<span class="cr-dot cr-dot-err"></span>实时刷新失败：' +
-              e((t && t.message) || "网络错误") +
-              (l.models.length
-                ? " · 当前显示 " + fullTime(l.loadedAt) + " 的" + (l.source === "内置快照" ? "快照" : l.source === "本地缓存" ? "缓存" : "上次数据")
-                : " · 请稍后重试"),
-            "err",
-          );
+  function applyTickers(tm) {
+    if (!l.rawRows || !COINS.length) return null;
+    l.tickerMap = tm || {};
+    var now = Date.now(),
+      dayStart = Math.floor(now / 864e5) * 864e5,
+      models = [],
+      fallback = (window.CRYPTO_SNAPSHOT && window.CRYPTO_SNAPSHOT.tickers) || {};
+    COINS.forEach(function (coin) {
+      var rows = l.rawRows[coin.gate];
+      if (!rows || rows.length < 60) return;
+      var tk = (l.tickerMap && l.tickerMap[coin.gate]) || fallback[coin.gate] || {};
+      var px = +tk.last;
+      if (px > 0) {
+        var last = rows[rows.length - 1];
+        if (last.t === dayStart) {
+          last.c = px;
+          if (px > last.h) last.h = px;
+          if (px < last.l) last.l = px;
+        } else if (last.t < dayStart) {
+          rows.push({ t: dayStart, o: last.c, h: Math.max(last.c, px), l: Math.min(last.c, px), c: px, v: +tk.volume_24h_base || 0 });
+          if (rows.length > 120) rows.shift();
         }
-      })().finally(function () {
-        m = null;
-      })))
-    );
+      }
+      models.push(analyzeCoin(coin, rows, tk));
+    });
+    if (!models.length) return null;
+    finalizeScores(models);
+    l.models = models;
+    l.loadedAt = now;
+    l.source = "Gate.io USDT 永续合约";
+    return models;
+  }
+  function publishSignalScores() {
+    if (!l.rawRows) return;
+    var prev = [];
+    COINS.forEach(function (coin) {
+      var rows = l.rawRows[coin.gate];
+      if (!rows || rows.length < 61) return;
+      var tk = (l.tickerMap && l.tickerMap[coin.gate]) || {};
+      prev.push(analyzeCoin(coin, rows.slice(0, -1), tk));
+    });
+    finalizeScores(prev);
+    var by = {};
+    prev.forEach(function (m) { by[m.sym] = m.prob; });
+    try {
+      window.CRYPTO_DAILY_SIGNAL = { ts: Date.now(), bySym: by };
+      window.dispatchEvent(new CustomEvent("crypto:daily"));
+    } catch (e) {}
+  }
+  function showLoadError(err) {
+    if (!l.models.length) {
+      var fix = !0 === window.crossOriginIsolated
+        ? '<br><span style="color:#ffb457">检测到页面仍被旧版离线缓存做了跨域隔离，行情请求被浏览器拦截了。点下面按钮清理并重载即可恢复。</span><br><button class="ghost-btn" id="crFixSw" style="margin:12px auto 0;display:inline-block;padding:8px 18px">清理旧缓存并重载</button>'
+        : "";
+      a("crList").innerHTML =
+        '<div class="cr-empty">行情接口暂时不可用：' + e((err && err.message) || "网络错误") + fix +
+        '<br><button class="ghost-btn" id="crRetry" style="margin:12px auto 0;display:inline-block;padding:8px 18px">重试</button></div>';
+      var rb = a("crRetry");
+      if (rb) rb.onclick = function () { D(); };
+      var fs = a("crFixSw");
+      if (fs) fs.onclick = function () {
+        try {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            return Promise.all(rs.map(function (r) { return r.unregister(); }));
+          }).then(function () { location.reload(); });
+        } catch (t) { location.reload(); }
+      };
+    }
+    v('<span class="cr-dot cr-dot-err"></span>实时刷新失败：' + e((err && err.message) || "网络错误") +
+      (l.models.length ? " · 当前显示 " + fullTime(l.loadedAt) + " 的" + (l.source === "内置快照" ? "快照" : "数据") : " · 请稍后重试"), "err");
+  }
+  function refreshTickers() {
+    if (m) return m;
+    m = (async function () {
+      try {
+        var tm = await fetchTickers();
+        var ok = applyTickers(tm);
+        if (!ok) throw new Error("没有可用的日线快照");
+        l.lastTickerAt = Date.now();
+        S();
+        v('<span class="cr-dot cr-dot-ok"></span>实时已更新 ' + g(l.loadedAt) + " · 覆盖 " + l.models.length + "/" + COINS.length + " 个合约 · 1 次批量行情 + 内置日线快照 · 每 30 秒刷新", "ok");
+      } catch (err) {
+        showLoadError(err);
+      }
+    })().finally(function () { m = null; });
+    return m;
+  }
+  function loadFull() {
+    if (m) return m;
+    m = (async function () {
+      try {
+        v('<span class="cr-dot cr-dot-load"></span>未找到内置快照，正在拉取 ' + COINS.length + " 个永续合约日线…");
+        var r = await fetchAll(function (done, total) {
+          v('<span class="cr-dot cr-dot-load"></span>正在拉取日线 ' + done + "/" + total + "…");
+        });
+        if (!r.list.length) throw new Error("永续合约行情源暂时无法访问");
+        l.rawRows = {};
+        r.list.forEach(function (item) { l.rawRows[item.coin.gate] = item.rows; });
+        var tm = {};
+        try { tm = await fetchTickers(); } catch (e) {}
+        applyTickers(tm);
+        publishSignalScores();
+        S();
+        l.lastTickerAt = Date.now();
+        v('<span class="cr-dot cr-dot-ok"></span>实时拉取完成 ' + g(l.loadedAt) + " · 来源 " + l.source + " · 覆盖 " + l.models.length + "/" + COINS.length + " 个合约 · 每 30 秒刷新", "ok");
+      } catch (err) {
+        showLoadError(err);
+      }
+    })().finally(function () { m = null; });
+    return m;
   }
   function snapshotModels() {
     try {
       var snap = window.CRYPTO_SNAPSHOT;
       if (!snap || !snap.daily) return null;
-      var models = [];
+      var raw = {},
+        models = [],
+        prev = [],
+        tmap = snap.tickers || {};
       COINS.forEach(function (coin) {
         var norm = parseSnapSeries(snap.daily[coin.gate]);
         if (norm.length < 60) return;
-        models.push(analyzeCoin(coin, norm));
+        raw[coin.gate] = norm;
+        var tk = tmap[coin.gate] || {};
+        var px = +tk.last;
+        if (px > 0) {
+          var last = norm[norm.length - 1];
+          last.c = px;
+          if (px > last.h) last.h = px;
+          if (px < last.l) last.l = px;
+        }
+        models.push(analyzeCoin(coin, norm, tk));
+        if (norm.length >= 61) prev.push(analyzeCoin(coin, norm.slice(0, -1), tk));
       });
-      return models.length ? { ts: snap.ts || Date.now(), models: models } : null;
+      if (!models.length) return null;
+      finalizeScores(models);
+      finalizeScores(prev);
+      var by = {};
+      prev.forEach(function (m) { by[m.sym] = m.prob; });
+      window.CRYPTO_DAILY_SIGNAL = { ts: snap.ts || Date.now(), bySym: by };
+      return { ts: snap.ts || Date.now(), models: models, raw: raw };
     } catch (e) {
       return null;
     }
   }
-  function U() {
-    var e = a("panel-crypto");
-    if (e && !e.classList.contains("hidden")) {
-      if (!l.models.length && !l.cacheTried) {
-        l.cacheTried = !0;
-        var r = (function () {
-          try {
-            var a = JSON.parse(localStorage.getItem(t) || "null");
-            if (!a || !a.coins || !a.coins.length) return null;
-            var e = {};
-            COINS.forEach(function (t) {
-              e[t.sym] = t;
-            });
-            var r = [];
-            return (
-              a.coins.forEach(function (t) {
-                var a = e[t.s];
-                if (a && t.r && !(t.r.length < 60)) {
-                  var n = t.r.map(function (t) {
-                    var tt = t[0];
-                    return {
-                      t: tt < 1e11 ? tt * 1000 : tt,
-                      o: t[1],
-                      h: t[2],
-                      l: t[3],
-                      c: t[4],
-                      v: t[5],
-                    };
-                  });
-                  r.push(analyzeCoin(a, n));
-                }
-              }),
-              r.length ? { ts: a.ts, models: r } : null
-            );
-          } catch (t) {
-            return null;
-          }
-        })();
-        var fromSnapshot = !1;
-        if (!r) {
-          r = snapshotModels();
-          fromSnapshot = !!r;
-        }
-        if (r) {
-          l.models = r.models;
-          l.loadedAt = r.ts;
-          l.source = fromSnapshot ? "内置快照" : "本地缓存";
-          S();
-          v(
-            '<span class="cr-dot cr-dot-load"></span>' +
-              (fromSnapshot ? "已秒载内置快照 · 数据时间 " : "已载入本地缓存 · 数据时间 ") +
-              fullTime(r.ts) +
-              " · 正在后台更新实时行情…",
-          );
-          D();
-        }
+  function D() {
+    var panel = a("panel-crypto");
+    if (!panel || panel.classList.contains("hidden")) return;
+    if (!l.models.length && !l.cacheTried) {
+      l.cacheTried = true;
+      var r = snapshotModels();
+      if (r) {
+        l.models = r.models;
+        l.rawRows = r.raw;
+        l.loadedAt = r.ts;
+        l.source = "内置快照";
+        S();
+        v('<span class="cr-dot cr-dot-load"></span>已秒载 ' + l.models.length + " 币内置快照 · 数据时间 " + fullTime(r.ts) + " · 正在用 1 次批量行情更新实时价…");
+        refreshTickers();
+      } else {
+        loadFull();
       }
-      (!l.models.length || Date.now() - l.loadedAt > 3e5) && D();
+    } else if (l.models.length && !m && Date.now() - l.lastTickerAt >= 3e4) {
+      refreshTickers();
     }
   }
+  function U() { D(); }
   function y(t) {
     var r = l.models.filter(function (a) {
       return a.sym === t;
@@ -1084,11 +1096,11 @@
         })
         .join("");
       var m =
-        '<div class="cr-madv-line">技术面结论：<b style="color:' +
+        '<div class="cr-madv-line">相对强度结论：<b style="color:' +
         h(r.prob) +
         '">' +
         e(r.advice) +
-        "</b> · 7日技术评分 " +
+        "</b> · 7日相对评分 " +
         r.prob +
         "/100（非胜率） · 回调风险 " +
         r.risk +
@@ -1237,7 +1249,8 @@
     var r = a("crRefresh");
     r &&
       (r.onclick = function () {
-        m || D();
+        if (l.models.length) refreshTickers();
+        else D();
       });
     var n = a("crSort");
     n &&
@@ -1274,8 +1287,8 @@
           "visible" === document.visibilityState &&
           l.models.length &&
           !m &&
-          Date.now() - l.loadedAt >= 9e4 &&
-          D();
-      }, 15e3);
+          Date.now() - l.lastTickerAt >= 3e4 &&
+          refreshTickers();
+      }, 5e3);
   }
 })();
