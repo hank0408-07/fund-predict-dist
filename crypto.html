@@ -10,10 +10,10 @@
 <title>XHQ | 虚拟货币预测</title>
 <link rel="preconnect" href="https://api.gateio.ws" crossorigin>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/crypto-snapshot.js" crossorigin fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/futures.js" fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/crypto.js" fetchpriority="high">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-c1'">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/crypto-snapshot.js" crossorigin fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/futures.js" fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/crypto.js" fetchpriority="high">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,9 +22,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-c1'">
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-c1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261228-c1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-d1'">
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <style>
 .cr-status,.f-status{word-break:break-word}
 .cr-details{margin-top:14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.03);font-size:12px;line-height:1.75;color:var(--mut)}
@@ -74,7 +74,7 @@
     </div>
 
     <div class="card glass">
-      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，只取 40 个主流永续合约币种最近 120 天日线，用<b>趋势 × 动量 × MACD / RSI / KDJ / BOLL × 量能</b>规则模型现算 7 日技术面评分（0–100，只表示技术面强弱，<b>不是上涨概率</b>）与回调风险；真正用于开单的是下方 1 小时顺势回踩模型。页面先用内置快照秒开，再后台自动更新实时行情，每 90 秒刷新。纯前端计算，仅供参考，不构成投资建议。</div>
+      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，覆盖 <b>230 个加密永续合约</b>（按 24h 成交额筛选，剔除股票/指数/黄金/外汇等非加密合约）。日线 120 根 + 1小时 100 根内置快照秒开，随后只用 <b>1 次批量 tickers 接口</b>更新全部币种现价与 24h 涨跌，每 30 秒刷新；1 小时开单模型只额外刷新最多 16 个重点候选币 K 线。7 日相对技术强度评分是<b>横截面相对强弱（50=当前币池中位，不是上涨概率）</b>，真正用于开单的是下方只做多的 1 小时顺势回踩模型。纯前端计算，仅供参考，不构成投资建议。</div>
       <div class="cr-toolbar">
         <div class="cr-status" id="crStatus" aria-live="polite"><span class="cr-dot cr-dot-load"></span>进入页面后自动拉取行情…</div>
         <button class="ghost-btn cr-refresh" id="crRefresh">刷新</button>
@@ -83,7 +83,7 @@
         <div class="cr-stat"><b id="crUp" style="color:var(--hot)">--</b><span>技术面偏强</span></div>
         <div class="cr-stat"><b id="crDown" style="color:var(--cool)">--</b><span>技术面偏弱</span></div>
         <div class="cr-stat"><b id="crWarn" style="color:var(--warn)">--</b><span>大回调预警</span></div>
-        <div class="cr-stat"><b id="crAvg" class="grad">--</b><span>平均技术评分</span></div>
+        <div class="cr-stat"><b id="crAvg" class="grad">--</b><span>平均相对技术强度</span></div>
       </div>
       <div class="cr-emo">
         <div class="cr-emo-top"><span>币圈市场情绪</span><b id="crEmoVal">--</b></div>
@@ -93,9 +93,9 @@
       <details class="cr-details">
         <summary>数据口径与风险说明</summary>
         <div class="cr-details-body">
-          <b>币种范围：</b>Gate.io USDT 永续合约白名单 40 个，不含链上小币与现货币对。<br>
-          <b>快照与实时：</b>页面先显示内置快照（标注数据时间），后台再拉取实时行情；每 90 秒刷新排行、每 60 秒检查 1 小时合约信号。实时请求失败时保留最近一次数据并明确标注来源与时间，不会把旧快照写成实时。<br>
-          <b>模型边界：</b>下方「7日技术面评分」只描述日线趋势强弱，<b>不是上涨概率</b>。用 40 币 × 500 根日线回放，该评分与未来 7 日涨跌的相关性仅约 0.03（接近随机），各评分分组的 7 日上涨率都在 38%–43%，不能当胜率或开单依据。<br><b>开单模型：</b>「现在开哪个合约」只做 1 小时顺势回踩（MA20/MA60 趋势过滤 + RSI 22/78 极值 + ATR 1%–2.5% 波动区间），止盈 2 ATR / 止损 2.5 ATR / 最长 30 小时；历史样本仅 29 笔、83 天且为样本内回测，样本少、可能过拟合，不代表未来胜率。单笔按账户风险 0.5% 计算仓位，同时最多 2 单，到止损价无条件执行；只做 K 线收盘后 20 分钟内的新信号，过期不追。
+          <b>币种范围：</b>230 个 Gate.io USDT 永续加密合约：原 40 个主流币全部保留，其余按 24h 成交额从高到低补足；剔除股票/指数/黄金/外汇等非加密合约，以及 BLESS、DOGS、SAGA、MOVR、USD1 等不纳入的合约。<br>
+          <b>快照与实时：</b>页面先用内置快照秒开 230 币日线与 1 小时 K 线，再发 <b>1 次</b> /futures/usdt/tickers 批量请求更新全部币种现价和 24h 涨跌（每 30 秒），不再对 230 个币逐个拉日线；1 小时开单模型只额外并发刷新最多 16 个最接近触发条件的候选币 K 线（每 60 秒）。实时请求失败时保留最近一次数据并明确标注来源与时间，不会把旧快照写成实时。<br>
+          <b>评分模型边界：</b>「7日相对技术强度评分」是横截面规则评分：低波动 50% + 接近 90 日高位 25% + MA20/MA60 中期趋势 15% + 价格相对 MA60 10% − RSI 过热 5%，再做全币池标准化并映射到 0–100（50=币池中位，平均约 50）。旧版绝对比分均值仅 42 且与未来 7 日涨跌秩相关约 -0.05（反向）；新版用 230 币 × 500 根日线回放，样本外日度秩相关约 +0.09，但仍较弱，而且不同阶段会变化，<b>只表示相对技术强弱，不是上涨概率、不是胜率、不是开单依据</b>。<br><b>开单模型：</b>「现在开哪个合约」只做多：1 小时 MA20&gt;MA60 上升趋势 + RSI(14)&lt;22 极端超卖 + z30&lt;-1.2 + z4&lt;0 + ATR 1.2%–2.5%，并要求前一日收盘口径的日线相对强度评分≥52。已关闭做空（250 天样本做空 PF≈1.0，无稳定优势）。止盈 2 ATR / 止损 2.5 ATR / 最长 30 小时，往返费用 0.1%。样本内回测：230 币 × 约 6000 根 1h（2026-04-22 ~ 12-28，250 天）共 56 笔原始信号，胜率 85.7%，平均 +2.28%，平均 +0.52R，盈利因子 5.1，最大连亏 3 笔；按同时最多 2 单、单笔 0.5% 风险执行：31 笔成交、账户约 +5.8%、最大回撤约 1.0%。参数在同一段样本内筛选，10 月以前只有 10 笔，不同阶段表现有差异，样本少且可能过拟合，<b>不代表未来胜率，也无法保证下一单盈利</b>。单笔按账户风险 0.5% 计算仓位，同时最多 2 单，到止损价无条件执行；只做 K 线收盘后 20 分钟内的新信号，过期不追。
         </div>
       </details>
     </div>
@@ -110,7 +110,7 @@
     </div>
 
     <div class="card glass">
-      <h3 class="cr-h3">📊 永续合约技术面排行 <span class="cr-h3-sub">7日技术评分非胜率 · 仅 USDT 永续合约 · 点任意一行看 K 线与技术面详情</span></h3>
+      <h3 class="cr-h3">📊 永续合约技术面排行 <span class="cr-h3-sub">230 个合约 · 7日相对强度评分非胜率 · 50=币池中位 · 点任意一行看 K 线详情</span></h3>
       <div class="cr-chips" id="crSort">
         <span class="cr-chip active" data-sort="prob">按技术评分</span>
         <span class="cr-chip" data-sort="chg24">按24h涨跌</span>
@@ -126,7 +126,7 @@
     </div>
 
     <div class="foot">
-      虚拟货币数据：Gate.io USDT 永续合约行情 · 日线技术面评分（非概率） + 1小时顺势回踩模型<br>
+      虚拟货币数据：Gate.io USDT 永续合约 230 币 · 日线相对技术强度评分（非概率） + 1小时顺势回踩模型（只做多）<br>
       仅供研究参考，不构成投资建议 · 加密货币波动极大，投资需谨慎
     </div>
   </div>
@@ -143,21 +143,21 @@
       </div>
       <div class="cr-mprob">
         <div id="crMProb">--</div>
-        <div class="cr-mprob-lab">7日技术面评分（非胜率）</div>
+        <div class="cr-mprob-lab">7日相对技术强度评分（非胜率）</div>
       </div>
     </div>
     <canvas id="crChart" width="680" height="290" class="chart-canvas cr-chart"></canvas>
     <div class="cr-mlegend"><span><i style="background:#f0b429"></i>MA20</span><span><i style="background:#7c93ff"></i>MA60</span><span><i style="background:#ff5e7e"></i>涨</span><span><i style="background:#4dd4ac"></i>跌</span><span>近 70 日 · 日线</span></div>
     <div class="cr-mgrid" id="crMGrid"></div>
     <div class="cr-madvice" id="crMAdvice"></div>
-    <div class="cr-mfoot">7日技术面评分：趋势 × 动量 × MACD / RSI / KDJ / BOLL × 量能，0–100 只表示技术面强弱，不是上涨概率。纯前端规则打分，仅供研究参考，不构成投资建议。</div>
+    <div class="cr-mfoot">7日相对技术强度评分：低波动 × 接近90日高位 × 中期均线趋势 × RSI 过热修正，横截面标准化后 50=币池中位，只表示相对技术强弱，不是上涨概率。纯前端规则打分，仅供研究参考，不构成投资建议。</div>
   </div>
 </div>
 
-<script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','CRYPTO_PRED_CACHE_V4','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8','FUTURES_REC_CACHE_V9'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-s1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-c1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b8623ab0d1510b6ab7c34c77dcfd519e52b15902/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-c1&quot;><\/script>')"></script>
+<script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','CRYPTO_PRED_CACHE_V4','CRYPTO_PRED_CACHE_V5','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8','FUTURES_REC_CACHE_V9','FUTURES_REC_CACHE_V10','FUTURES_REC_CACHE_V11'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V1';
