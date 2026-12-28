@@ -464,6 +464,13 @@
     window.CRYPTO_GET_TICKERS = function () { return fetchTickers(); };
   }
   function fetchGateFutures(t) {
+    if (t.src === "okx") {
+      return requestWithRetry("https://www.okx.com/api/v5/market/candles?instId=" + encodeURIComponent(t.sym + "-USDT-SWAP") + "&bar=1D&limit=160", 15000).then(function (r) {
+        var list = r && r.data;
+        if (!Array.isArray(list) || list.length < 60) throw new Error("bad futures candles");
+        return list.map(function (x) { return { t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] }; }).filter(function (x) { return isFinite(x.c) && x.c > 0; }).sort(function (a, b) { return a.t - b.t; });
+      });
+    }
     if (t.src === "bnb") {
       return requestWithRetry("https://fapi.binance.com/fapi/v1/klines?symbol=" + encodeURIComponent(t.pair) + "&interval=1d&limit=120", 15000).then(function (list) {
         if (!Array.isArray(list) || list.length < 60) throw new Error("bad futures candles");
