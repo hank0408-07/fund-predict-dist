@@ -479,6 +479,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + (p ? ' · 持仓 ' + p.inst + ' @' + fmtPx(p.entry) + ' · 止盈 ' + fmtPx(p.tp) + ' · 止损 ' + fmtPx(p.sl) : '')
         + (st === 'stopped' && s.stoppedReason ? ' · ' + s.stoppedReason : '');
       if (IS_MOBILE) src.textContent = '📱 手机端只读 · 请在电脑端控制运行托管进程 —— ' + src.textContent;
+      var sc = s.scan;
+      if (sc) {
+        var nearTxt = (sc.near && sc.near.length) ? (' · 临近候选 ' + sc.near.slice(0, 5).map(function(x){ return x.sym + '(RSI ' + x.rsi + ')'; }).join('、')) : ' · 临近候选暂无';
+        src.textContent += '｜AI 雷达：扫描 ' + (sc.total || 0) + ' 币 · 上升趋势 ' + (sc.trend || 0) + ' → ATR合规 ' + (sc.atr || 0) + ' → 回踩超卖 ' + (sc.pull || 0) + ' → 触发 ' + (sc.dir || 0) + nearTxt + '（扫描于 ' + fmtT(sc.at) + '）';
+      }
     }
     var box = $('aiTrades');
     if (box) {
