@@ -444,7 +444,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       }).join('');
     }
   }
-  var AUDIT_URLS = ['https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-audit.json', 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-audit.json'];
+  var AUDIT_URLS = ['http://127.0.0.1:8791/audit', 'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-audit.json', 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-audit.json'];
   function fetchAudit(){
     var ps = AUDIT_URLS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
     Promise.all(ps).then(function(rs){
