@@ -327,21 +327,16 @@
   async function fetchFutures(onProgress) {
     var base = snapCache();
     if (!base) throw new Error("内置 1h 快照缺失，请刷新页面重试");
-    // 1 次批量 tickers：优先复用 crypto.js 正在拉取的同一个请求，避免重复请求
-    var tickersOk = false;
+    var tStart = Date.now();
+    // 1) 批量 tickers 与 2) 候选 1h K 线 同时发起：先发请求，不再让 tickers 的等待串在 K 线前面
+    var tickerP = null;
     try {
       if (typeof window !== "undefined" && typeof window.CRYPTO_GET_TICKERS === "function") {
-        var sharedMap = await window.CRYPTO_GET_TICKERS();
-        if (sharedMap && Object.keys(sharedMap).length) { applyBulkTickers(base, sharedMap); tickersOk = true; }
+        tickerP = Promise.resolve(window.CRYPTO_GET_TICKERS()).catch(function () { return null; });
       }
     } catch (e) {}
-    if (!tickersOk) {
-      try {
-        var tickers = await g(API + "/tickers", 8000, 2);
-        if (Array.isArray(tickers)) applyBulkTickers(base, tickers);
-      } catch (e) {}
-    }
-    // 只挑最接近触发条件的候选币（最多 16 个）拉最新 1h K 线；其余用内置快照
+    if (!tickerP) tickerP = g(API + "/tickers", 8000, 2).catch(function () { return null; });
+    // 候选币只依赖内置快照，不需要等 tickers
     var cands = [];
     FCOINS.forEach(function (coin) {
       var rows = base.h1[coin.gate];
@@ -355,7 +350,7 @@
       while (idx < cands.length) {
         var coin = cands[idx++].coin;
         try {
-          var arr = await g(API + "/candlesticks?contract=" + encodeURIComponent(coin.gate) + "&interval=1h&limit=40", 8000, 2);
+          var arr = await g(API + "/candlesticks?contract=" + encodeURIComponent(coin.gate) + "&interval=1h&limit=24", 7000, 1);
           if (Array.isArray(arr) && arr.length) {
             var now = Date.now();
             var liveRows = arr.map(normApiRow).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= now + 90e3; });
@@ -374,11 +369,15 @@
       }
     }
     var ws = [];
-    for (var w = 0; w < Math.min(6, cands.length); w++) ws.push(worker());
-    await Promise.all(ws);
+    for (var w = 0; w < Math.min(10, cands.length); w++) ws.push(worker());
+    var candleP = Promise.all(ws);
+    var tk = await tickerP;
+    if (tk) { try { applyBulkTickers(base, tk); } catch (e) {} }
+    await candleP;
     base.ts = Date.now();
     base.refreshed = refreshed;
     base.candidates = cands.length;
+    base.fetchMs = base.ts - tStart;
     return base;
   }
   function computeRecs(data, dailyBySym) {
@@ -522,7 +521,7 @@
         y.loadedAt = data.ts || Date.now();
         y.source = "live";
         renderFutures();
-        status('<span class="cr-dot cr-dot-ok"></span>实时已更新 ' + hm(y.loadedAt) + " · 覆盖 " + y.data.ok + "/" + FCOINS.length + " 个合约 · 批量实时价 + 候选 " + (y.data.refreshed || 0) + " 币 1h K线 · 每 60 秒自动检查", "ok");
+        status('<span class="cr-dot cr-dot-ok"></span>实时已更新 ' + hm(y.loadedAt) + " · 覆盖 " + y.data.ok + "/" + FCOINS.length + " 个合约" + (y.data.ok === FCOINS.length ? "（已拉满）" : "") + " · 批量实时价 + 候选 " + (y.data.refreshed || 0) + " 币 1h K线 · 耗时 " + ((y.raw && y.raw.fetchMs ? y.raw.fetchMs : 0) / 1000).toFixed(2) + "s · 每 60 秒自动检查", "ok");
       } catch (err) {
         var msg = (err && err.message) || "网络错误";
         status('<span class="cr-dot cr-dot-err"></span>实时刷新失败：' + esc(msg) + (y.data ? " · 当前显示 " + fullTime(y.data.ts) + " 的" + (y.source === "snapshot" ? "快照" : "数据") : " · 稍后自动再试"), "err");
