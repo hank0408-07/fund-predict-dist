@@ -10,9 +10,9 @@
 <title>XHQ | 虚拟货币预测</title>
 <link rel="preconnect" href="https://api.gateio.ws" crossorigin>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@704a108cf36f13e92cb7779ca053affc74d7b586/src/crypto-snapshot.js" crossorigin fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@4c65384ecc8596519949fdf9bb3309f8eb0407a4/src/futures.js" fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e6ef49120c5e45e4aa78443b2fd486ba7868ed97/src/crypto.js" fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@93316f68cbb593a98ea06578f6d31f069075efbc/src/crypto-snapshot.js" crossorigin fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@dcc9e44dd7d110034e7e4858a26e5fb5c41b3e9b/src/futures.js" fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" fetchpriority="high">
 <link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
@@ -184,7 +184,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     </div>
 
     <div class="card glass">
-      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，覆盖 <b>1029 个加密永续合约</b>（Gate.io USDT 永续全量 + Binance 补充，其中 <b>519 个可在 OKX 实盘下单</b>）。日线 160 根 + 1小时 200 根内置快照秒开，随后只用 <b>1 次批量 tickers 接口</b>更新全部币种现价与 24h 涨跌，每 30 秒刷新；1 小时开单模型只额外刷新最多 24 个候选币 K 线。7 日相对技术强度评分是<b>横截面相对强弱（50=当前币池中位，不是上涨概率）</b>，真正用于开单的是下方只做多的 1 小时顺势回踩模型。纯前端计算，仅供参考，不构成投资建议。</div>
+      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，覆盖 <b>519 个加密永续合约</b>（全部为 OKX USDT 永续可实盘下单币种，行情来自 Gate.io，个别由 Binance 补齐）。日线 160 根 + 1小时 200 根内置快照秒开，随后只用 <b>1 次批量 tickers 接口</b>更新全部币种现价与 24h 涨跌，每 30 秒刷新；1 小时开单模型只额外刷新最多 24 个候选币 K 线。7 日相对技术强度评分是<b>横截面相对强弱（50=当前币池中位，不是上涨概率）</b>，真正用于开单的是下方只做多的 1 小时顺势回踩模型。纯前端计算，仅供参考，不构成投资建议。</div>
       <div class="cr-toolbar">
         <div class="cr-status" id="crStatus" aria-live="polite"><span class="cr-dot cr-dot-load"></span>进入页面后自动拉取行情…</div>
         <button class="ghost-btn cr-refresh" id="crRefresh">刷新</button>
@@ -204,8 +204,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <details class="cr-details">
         <summary>数据口径与风险说明</summary>
         <div class="cr-details-body">
-          <b>币种范围：</b>1029 个永续合约 = Gate.io USDT 永续全量（982 个） + Binance USDT 永续补充（47 个）；其中 519 个在 OKX 有 USDT 永续可实盘下单，AI 托管只交易这 519 个，其余仅用于技术面排行与研究参考。<br>
-          <b>快照与实时：</b>页面先用内置快照秒开 1029 币日线与 1 小时 K 线，再发 <b>1 次</b> /futures/usdt/tickers 批量请求更新全部币种现价和 24h 涨跌（每 30 秒），不再对 1029 个币逐个拉日线；1 小时开单模型只额外并发刷新最多 24 个候选币 K 线（实盘托管每 30 秒轮转刷新 170 币，约 2 分钟覆盖全体）。实时请求失败时保留最近一次数据并明确标注来源与时间，不会把旧快照写成实时。<br>
+          <b>币种范围：</b>519 个永续合约 = OKX USDT 永续可实盘且有完整 K 线数据的加密币种；非 OKX 可实盘币种已全部剔除，页面排行与 AI 托管使用同一币池，每个币都能真实下单。<br>
+          <b>快照与实时：</b>页面先用内置快照秒开 519 币日线与 1 小时 K 线，再发 <b>1 次</b> /futures/usdt/tickers 批量请求更新全部币种现价和 24h 涨跌（每 30 秒），不再对 1029 个币逐个拉日线；1 小时开单模型只额外并发刷新最多 24 个候选币 K 线（实盘托管每 30 秒轮转刷新 170 币，约 90 秒覆盖全体）。实时请求失败时保留最近一次数据并明确标注来源与时间，不会把旧快照写成实时。<br>
           <b>评分模型边界：</b>「7日相对技术强度评分」是横截面规则评分：低波动 50% + 接近 90 日高位 25% + MA20/MA60 中期趋势 15% + 价格相对 MA60 10% − RSI 过热 5%，再做全币池标准化并映射到 0–100（50=币池中位，平均约 50）。旧版绝对比分均值仅 42 且与未来 7 日涨跌秩相关约 -0.05（反向）；新版用 230 币 × 500 根日线回放，样本外日度秩相关约 +0.09，但仍较弱，而且不同阶段会变化，<b>只表示相对技术强弱，不是上涨概率、不是胜率、不是开单依据</b>。<br><b>开单模型：</b>「现在开哪个合约」只做多：1 小时 MA20&gt;MA60 上升趋势 + RSI(14)&lt;26 极端超卖 + z30&lt;-2.0 + z4&lt;0 + ATR 1.5%–3.0%，并要求前一日收盘口径的日线相对强度评分≥52；只交易 OKX 可实盘的 519 个币。止盈 1.4 ATR / 止损 3.0 ATR / 最长 30 小时，往返费用 0.1%。样本内回测：505 币 × 2000 根 1h（约 83 天）共 448 笔信号，胜率 73.2%，平均 +0.421%，盈利因子 1.28，最大连亏 10 笔；上一版 622 笔胜率 66.6%、PF 1.24。<b>不代表未来胜率，也无法保证下一单盈利</b>。单笔按账户风险 0.5% 计算仓位，同时最多 2 单，到止损价无条件执行；只做 K 线收盘后 20 分钟内的新信号，过期不追。
         </div>
       </details>
@@ -221,7 +221,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     </div>
 
     <div class="card glass">
-      <h3 class="cr-h3">📊 永续合约技术面排行 <span class="cr-h3-sub">1029 个合约 · 7日相对强度评分非胜率 · 50=币池中位 · 点任意一行看 K 线详情</span></h3>
+      <h3 class="cr-h3">📊 永续合约技术面排行 <span class="cr-h3-sub">519 个合约 · 7日相对强度评分非胜率 · 50=币池中位 · 点任意一行看 K 线详情</span></h3>
       <div class="cr-chips" id="crSort">
         <span class="cr-chip active" data-sort="prob">按技术评分</span>
         <span class="cr-chip" data-sort="chg24">按24h涨跌</span>
@@ -231,7 +231,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div id="crListWrap" class="cr-collapsed">
         <div id="crList"><div class="load"><div class="spin"></div>正在等待加载行情…</div></div>
       </div>
-      <div id="crFoldBar"><button id="crFoldBtn" class="ghost-btn" type="button">展开全部 1029 个币 ▾</button></div>
+      <div id="crFoldBar"><button id="crFoldBtn" class="ghost-btn" type="button">展开全部 519 个币 ▾</button></div>
     </div>
 
     <div class="card glass">
@@ -240,7 +240,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     </div>
 
     <div class="foot">
-      虚拟货币数据：Gate.io USDT 永续全量 + Binance 补充共 1029 币（其中 519 币 OKX 可实盘） · 日线相对技术强度评分（非概率） + 1小时顺势回踩模型（只做多）<br>
+      虚拟货币数据：Gate.io USDT 永续行情 519 币（全部 OKX 永续可实盘） · 日线相对技术强度评分（非概率） + 1小时顺势回踩模型（只做多）<br>
       仅供研究参考，不构成投资建议 · 加密货币波动极大，投资需谨慎
     </div>
   </div>
@@ -269,9 +269,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 </div>
 
 <script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','CRYPTO_PRED_CACHE_V4','CRYPTO_PRED_CACHE_V5','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8','FUTURES_REC_CACHE_V9','FUTURES_REC_CACHE_V10','FUTURES_REC_CACHE_V11'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@704a108cf36f13e92cb7779ca053affc74d7b586/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@4c65384ecc8596519949fdf9bb3309f8eb0407a4/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e6ef49120c5e45e4aa78443b2fd486ba7868ed97/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@93316f68cbb593a98ea06578f6d31f069075efbc/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@dcc9e44dd7d110034e7e4858a26e5fb5c41b3e9b/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V1';
@@ -583,7 +583,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   if (!btn || !wrap) return;
   btn.addEventListener('click', function(){
     var collapsed = wrap.classList.toggle('cr-collapsed');
-    btn.textContent = collapsed ? '展开全部 1029 个币 ▾' : '收起 ▴';
+    btn.textContent = collapsed ? '展开全部 519 个币 ▾' : '收起 ▴';
   });
 })();
 </script>
