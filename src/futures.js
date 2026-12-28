@@ -335,7 +335,7 @@
         tickerP = Promise.resolve(window.CRYPTO_GET_TICKERS()).catch(function () { return null; });
       }
     } catch (e) {}
-    if (!tickerP) tickerP = g(API + "/tickers", 8000, 2).catch(function () { return null; });
+    if (!tickerP) tickerP = g(API + "/tickers", 15000, 2).catch(function () { return null; });
     // 候选币只依赖内置快照，不需要等 tickers
     var cands = [];
     FCOINS.forEach(function (coin) {
@@ -350,7 +350,7 @@
       while (idx < cands.length) {
         var coin = cands[idx++].coin;
         try {
-          var arr = await g(API + "/candlesticks?contract=" + encodeURIComponent(coin.gate) + "&interval=1h&limit=24", 7000, 1);
+          var arr = await g(API + "/candlesticks?contract=" + encodeURIComponent(coin.gate) + "&interval=1h&limit=24", 12000, 1);
           if (Array.isArray(arr) && arr.length) {
             var now = Date.now();
             var liveRows = arr.map(normApiRow).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= now + 90e3; });
