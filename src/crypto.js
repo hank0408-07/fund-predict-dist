@@ -424,7 +424,27 @@
   }
   var _tickerPromise = null,
     _tickerMap = null,
-    _tickerAt = 0;
+    _tickerAt = 0,
+    TICKER_LS = "CRYPTO_TICKERS_LAST_V2";
+  function slimTickers(map) {
+    var slim = {};
+    Object.keys(map || {}).forEach(function (k) {
+      var x = map[k];
+      if (!x) return;
+      slim[k] = { contract: k, last: x.last, change_percentage: x.change_percentage, volume_24h_quote: x.volume_24h_quote, volume_24h_base: x.volume_24h_base, high_24h: x.high_24h, low_24h: x.low_24h };
+    });
+    return slim;
+  }
+  function saveTickerCache(map) {
+    try { localStorage.setItem(TICKER_LS, JSON.stringify({ ts: Date.now(), map: slimTickers(map) })); } catch (e) {}
+  }
+  function loadTickerCache() {
+    try {
+      var j = JSON.parse(localStorage.getItem(TICKER_LS) || "null");
+      if (j && j.map && j.ts && Date.now() - j.ts < 30 * 60e3) return j;
+    } catch (e) {}
+    return null;
+  }
   function fetchTickers() {
     if (_tickerMap && Date.now() - _tickerAt < 15000) return Promise.resolve(_tickerMap);
     if (_tickerPromise) return _tickerPromise;
@@ -434,6 +454,7 @@
       list.forEach(function (x) { if (x && x.contract) map[x.contract] = x; });
       _tickerMap = map;
       _tickerAt = Date.now();
+      saveTickerCache(map);
       try { if (typeof window !== "undefined") window.CRYPTO_TICKER_MAP = { ts: _tickerAt, map: map }; } catch (e) {}
       return map;
     }).finally(function () { _tickerPromise = null; });
@@ -709,6 +730,13 @@
           (a("crDown").textContent = r),
           (a("crWarn").textContent = n),
           (a("crAvg").textContent = Math.round(i / t.length) + "/100");
+        var full = t.length === COINS.length,
+          cv = a("crCover");
+        cv &&
+          ((cv.className = "cr-cover" + (full ? " is-full" : "")),
+          (cv.innerHTML = full
+            ? '✅ 强度统计已拉满：<b>' + t.length + "/" + COINS.length + "</b> 个合约全部有实时价与模型评分（覆盖率 100%）· 均分 " + Math.round(i / t.length) + "/100（50=币池中位）· " + g(l.loadedAt)
+            : "⚠ 未拉满：仅 <b>" + t.length + "/" + COINS.length + "</b> 个合约有实时价与模型评分（缺 " + (COINS.length - t.length) + " 个，数据不全不显示拉满）"));
         var s = marketSentiment(t);
         (a("crEmoVal").textContent = s.label + " · " + s.val),
           (a("crEmoFill").style.width = Math.max(4, s.val) + "%");
@@ -752,6 +780,12 @@
                 "</b> 个 24h 上涨，平均 7 日相对强度 <b>" +
                 o.avgScore +
                 "/100</b>。";
+            T += (r.length === COINS.length
+              ? "覆盖 <b>" + r.length + "/" + COINS.length + "</b> 全覆盖，统计已拉满。"
+              : "覆盖 <b>" + r.length + "/" + COINS.length + "</b>（未拉满，缺 " + (COINS.length - r.length) + " 个）。");
+            var st = { strong: 0, mid: 0, weak: 0 };
+            r.forEach(function (x) { if (x.prob >= 65) st.strong++; else if (x.prob >= 45) st.mid++; else st.weak++; });
+            T += "分布：相对强势 <b>" + st.strong + "</b> 个 · 中性 <b>" + st.mid + "</b> 个 · 相对弱势 <b>" + st.weak + "</b> 个。";
             m &&
               (T +=
                 " BTC " +
@@ -917,6 +951,7 @@
   }
   function refreshTickers() {
     if (m) return m;
+    var t0 = Date.now();
     m = (async function () {
       try {
         var tm = await fetchTickers();
@@ -924,7 +959,7 @@
         if (!ok) throw new Error("没有可用的日线快照");
         l.lastTickerAt = Date.now();
         S();
-        v('<span class="cr-dot cr-dot-ok"></span>实时已更新 ' + g(l.loadedAt) + " · 覆盖 " + l.models.length + "/" + COINS.length + " 个合约 · 1 次批量行情 + 内置日线快照 · 每 30 秒刷新", "ok");
+        v('<span class="cr-dot cr-dot-ok"></span>实时已更新 ' + g(l.loadedAt) + " · 覆盖 " + l.models.length + "/" + COINS.length + " 个合约" + (l.models.length === COINS.length ? "（已拉满）" : "") + " · 批量行情耗时 " + ((Date.now() - t0) / 1000).toFixed(2) + "s · 每 15 秒刷新", "ok");
       } catch (err) {
         showLoadError(err);
       }
@@ -994,19 +1029,25 @@
     if (!panel || panel.classList.contains("hidden")) return;
     if (!l.models.length && !l.cacheTried) {
       l.cacheTried = true;
+      // 先把网络请求打出去，再算内置快照，网络与本地计算并行
+      try { fetchTickers().catch(function () {}); } catch (e) {}
       var r = snapshotModels();
       if (r) {
         l.models = r.models;
         l.rawRows = r.raw;
         l.loadedAt = r.ts;
         l.source = "内置快照";
+        var tc = loadTickerCache(), tcNote = "";
+        if (tc) {
+          try { applyTickers(tc.map); tcNote = " + 实时价缓存(" + g(tc.ts) + ")"; } catch (e) {}
+        }
         S();
-        v('<span class="cr-dot cr-dot-load"></span>已秒载 ' + l.models.length + " 币内置快照 · 数据时间 " + fullTime(r.ts) + " · 正在用 1 次批量行情更新实时价…");
+        v('<span class="cr-dot cr-dot-load"></span>已秒载 ' + l.models.length + " 币内置快照" + tcNote + " · 正在后台刷新实时价…");
         refreshTickers();
       } else {
         loadFull();
       }
-    } else if (l.models.length && !m && Date.now() - l.lastTickerAt >= 3e4) {
+    } else if (l.models.length && !m && Date.now() - l.lastTickerAt >= 15e3) {
       refreshTickers();
     }
   }
@@ -1287,7 +1328,7 @@
           "visible" === document.visibilityState &&
           l.models.length &&
           !m &&
-          Date.now() - l.lastTickerAt >= 3e4 &&
+          Date.now() - l.lastTickerAt >= 15e3 &&
           refreshTickers();
       }, 5e3);
   }
