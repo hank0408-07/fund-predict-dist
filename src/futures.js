@@ -13,17 +13,17 @@
     CACHE_KEY = "FUTURES_REC_CACHE_V11",
     CFG1H = {
       tf: "k1h",
-      z: 1.2,
+      z: 2.0,
       rsiLo: 26,
       rsiHi: 78,
-      tp: 1.6,
-      sl: 2.8,
+      tp: 1.4,
+      sl: 3.0,
       hold: 30,
       fee: 0.05,
       bb: 30,
       fast: 4,
-      minAtrPct: 1.2,
-      maxAtrPct: 2.5,
+      minAtrPct: 1.5,
+      maxAtrPct: 3.0,
       maxSignalAgeMin: 20,
       trendFilter: true,
       longOnly: true,
@@ -31,14 +31,15 @@
       riskPct: 0.5,
       maxPos: 2,
       shortlist: 16,
+      refreshN: 170,
     },
     CFG = CFG1H,
     MODEL_STATS = {
-      n: 622,
-      win: 66.6,
-      avg: 0.319,
-      avgR: 0.13,
-      pf: 1.24,
+      n: 448,
+      win: 73.2,
+      avg: 0.421,
+      avgR: 0.17,
+      pf: 1.28,
       maxLoss: 10,
       coins: 505,
       days: 83,
@@ -48,7 +49,7 @@
       portN: 0,
       portEq: 0,
       portDD: 0,
-      note: "505币×2000根1h（约83天）样本内回测：RSI<26 + TP1.6ATR/SL2.8ATR 共622笔信号，胜率66.6%，平均+0.319%，PF1.24，最大连亏10笔；同口径旧参数219笔、胜率58.9%；v32参数375笔、63.5%。前后41天分半胜率 68.9% / 60.2%，两段均高于旧参数（61.5% / 53.7%）；最近41天市场偏弱，各组平均收益为负，实盘注意回撤。"},
+      note: "505币×2000根1h（约83天）样本内回测：RSI<26 + 回踩z<-2 + ATR1.5%~3.0% + TP1.4ATR/SL3.0ATR，共448笔，胜率73.2%，平均+0.421%，PF1.28，最大连亏10笔；上一版622笔胜率66.6%/PF1.24。每日平均约5.4笔，信号偏少主因是极端超卖回踩本身稀少，且此前只实时刷新少数候选、多数币依赖旧快照容易漏信号，现已改为全币种族转刷新。"},
     LEGACY = "BTC,ETH,ZEC,SOL,XRP,HYPE,NEAR,UNI,DOGE,SUI,PEPE,BNB,TAO,PUMP,LINK,LTC,WLD,AVAX,AAVE,XLM,HBAR,STRK,BCH,ONDO,ADA,TIA,APT,ENA,TRUMP,OP,TRX,ICP,GT,PENGU,ARB,MOVE,ETC,VIRTUAL,ETHFI,SHIB".split(","),
     FCOINS = (function () {
       var snap = typeof window !== "undefined" && window.CRYPTO_SNAPSHOT;
@@ -336,14 +337,13 @@
     } catch (e) {}
     if (!tickerP) tickerP = g(API + "/tickers", 15000, 2).catch(function () { return null; });
     // 候选币只依赖内置快照，不需要等 tickers
+    // 全币种轮转刷新：每次按顺序刷新一批（约 3 次扫完 505 币），避免只刷少数候选导致漏信号
     var cands = [];
-    FCOINS.forEach(function (coin) {
-      var rows = base.h1[coin.gate];
-      var c = nearLongCandidate(rows);
-      if (c) cands.push({ coin: coin, dist: c.dist });
-    });
-    cands.sort(function (a, b) { return a.dist - b.dist; });
-    cands = cands.slice(0, CFG1H.shortlist);
+    var _all = FCOINS.slice();
+    var _cur = fetchFutures._cur || 0;
+    var _n = Math.min(_all.length, CFG1H.refreshN || 170);
+    for (var _ci = 0; _ci < _n; _ci++) cands.push({ coin: _all[(_cur + _ci) % _all.length], dist: _ci });
+    fetchFutures._cur = (_cur + _n) % _all.length;
     var done = 0, idx = 0, refreshed = 0;
     async function worker() {
       while (idx < cands.length) {
