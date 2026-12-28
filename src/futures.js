@@ -1,4 +1,4 @@
-/* 虚拟币「现在开哪个合约」：1小时顺势回踩模型（只做多，505 币）
+/* 虚拟币「现在开哪个合约」：1小时顺势回踩模型（只做多，OKX 可实盘 519 币；全站展示 1029 币）
  * 2026-12-28 重构：
  *  - 旧 15m 快单已移除（2000根回测胜率85.7%但单笔-0.105%、PF 0.55，负期望）
  *  - 新模型（v33 提速版：超卖阈值 RSI<26 + 止盈 1.6ATR/止损 2.8ATR）：1h MA20>MA60 上升趋势 + RSI<26 + z30<-1.2 + z4<0 + ATR 1.2%~2.5%
@@ -54,7 +54,7 @@
     FCOINS = (function () {
       var snap = typeof window !== "undefined" && window.CRYPTO_SNAPSHOT;
       if (snap && Array.isArray(snap.coins) && snap.coins.length) {
-        return snap.coins.map(function (c) { return { sym: c.sym, name: c.name || "", gate: c.gate || c.sym + "_USDT" }; });
+        return snap.coins.map(function (c) { return { sym: c.sym, name: c.name || "", gate: c.gate || c.sym + "_USDT", src: c.src || "" }; });
       }
       return LEGACY.map(function (s) { return { sym: s, name: "", gate: s + "_USDT" }; });
     })();
@@ -341,7 +341,7 @@
     var cands = [];
     var _all = FCOINS.slice();
     var _cur = fetchFutures._cur || 0;
-    var _n = Math.min(_all.length, CFG1H.refreshN || 170);
+    var _n = Math.min(_all.length, onProgress ? 24 : (CFG1H.refreshN || 170));
     for (var _ci = 0; _ci < _n; _ci++) cands.push({ coin: _all[(_cur + _ci) % _all.length], dist: _ci });
     fetchFutures._cur = (_cur + _n) % _all.length;
     var done = 0, idx = 0, refreshed = 0;
@@ -349,10 +349,18 @@
       while (idx < cands.length) {
         var coin = cands[idx++].coin;
         try {
-          var arr = await g(API + "/candlesticks?contract=" + encodeURIComponent(coin.gate) + "&interval=1h&limit=24", 12000, 1);
-          if (Array.isArray(arr) && arr.length) {
-            var now = Date.now();
-            var liveRows = arr.map(normApiRow).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= now + 90e3; });
+          var liveRows = [];
+          if (coin.src === "bnb") {
+            var bnbArr = await g("https://fapi.binance.com/fapi/v1/klines?symbol=" + encodeURIComponent(coin.sym + "USDT") + "&interval=1h&limit=24", 12000, 1);
+            if (Array.isArray(bnbArr)) liveRows = bnbArr.map(function (x) { return { t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] }; }).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= Date.now() + 90e3; });
+          } else {
+            var arr = await g(API + "/candlesticks?contract=" + encodeURIComponent(coin.gate) + "&interval=1h&limit=24", 12000, 1);
+            if (Array.isArray(arr) && arr.length) {
+              var now = Date.now();
+              liveRows = arr.map(normApiRow).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= now + 90e3; });
+            }
+          }
+          {
             if (liveRows.length) {
               var merged = mergeRows(base.h1[coin.gate], liveRows, 180);
               if (merged.length >= 90) {
