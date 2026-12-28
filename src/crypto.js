@@ -734,7 +734,7 @@
           (a("crWarn").textContent = n),
           (a("crAvg").textContent = covPct + "/100");
         var lab = a("crAvgLab");
-        lab && (lab.textContent = full ? "强度统计拉满度（230/230）" : "强度统计拉满度（" + t.length + "/" + COINS.length + "）");
+        lab && (lab.textContent = "强度统计拉满度（" + t.length + "/" + COINS.length + "）");
         cv &&
           ((cv.className = "cr-cover" + (full ? " is-full" : "")),
           (cv.innerHTML = full
