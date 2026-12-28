@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://api.gateio.ws" crossorigin>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js" crossorigin fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js" fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b53a4644e059fa5cc1e2ed2e77d3c11c1aa18101/src/futures.js" fetchpriority="high">
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" fetchpriority="high">
 <link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
 <link rel="manifest" href="manifest.webmanifest">
@@ -108,6 +108,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 @media(max-width:680px){.ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-tr{grid-template-columns:92px 70px 58px minmax(0,1fr) 62px 54px;font-size:11px}.ai-state-pill{margin-left:0}}
 @keyframes aiPulse{0%{box-shadow:0 0 0 0 rgba(77,212,172,.7)}70%{box-shadow:0 0 0 10px rgba(77,212,172,0)}100%{box-shadow:0 0 0 0 rgba(77,212,172,0)}}
 @media(max-width:560px){.cr-toolbar{flex-wrap:wrap;gap:8px}.cr-refresh{flex:0 0 auto}.cr-details{font-size:11.5px}}
+  #crListWrap.cr-collapsed #crList { max-height: 560px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent); mask-image: linear-gradient(to bottom, #000 76%, transparent); }
+  #crFoldBar { text-align: center; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -226,7 +228,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <span class="cr-chip" data-sort="chg7">按7日涨跌</span>
         <span class="cr-chip" data-sort="risk">按回调风险</span>
       </div>
-      <div id="crList"><div class="load"><div class="spin"></div>正在等待加载行情…</div></div>
+      <div id="crListWrap" class="cr-collapsed">
+        <div id="crList"><div class="load"><div class="spin"></div>正在等待加载行情…</div></div>
+      </div>
+      <div id="crFoldBar"><button id="crFoldBtn" class="ghost-btn" type="button">展开全部 505 个币 ▾</button></div>
     </div>
 
     <div class="card glass">
@@ -265,7 +270,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 
 <script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','CRYPTO_PRED_CACHE_V4','CRYPTO_PRED_CACHE_V5','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8','FUTURES_REC_CACHE_V9','FUTURES_REC_CACHE_V10','FUTURES_REC_CACHE_V11'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
 <script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b53a4644e059fa5cc1e2ed2e77d3c11c1aa18101/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
 <script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
 <script>
 (function(){
@@ -566,10 +571,20 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     poll();
     fetchAudit();
     setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 15000 : 3000);
-    setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 120000);
+    setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 15000);
   }
   window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('crFoldBtn'), wrap = document.getElementById('crListWrap');
+  if (!btn || !wrap) return;
+  btn.addEventListener('click', function(){
+    var collapsed = wrap.classList.toggle('cr-collapsed');
+    btn.textContent = collapsed ? '展开全部 505 个币 ▾' : '收起 ▴';
+  });
 })();
 </script>
 </body>
