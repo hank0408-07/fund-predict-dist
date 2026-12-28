@@ -7,7 +7,7 @@
       ? _SNAP.coins
       : _LEGACY.map(function (sym) { return { sym: sym, name: "", gate: sym + "_USDT" }; })
     ).map(function (c) {
-      return { sym: c.sym, name: c.name || "", pair: c.sym + "USDT", gate: c.gate || c.sym + "_USDT" };
+      return { sym: c.sym, name: c.name || "", pair: c.sym + "USDT", gate: c.gate || c.sym + "_USDT", src: c.src || "" };
     });
   function a(t) {
     return document.getElementById(t);
@@ -464,6 +464,12 @@
     window.CRYPTO_GET_TICKERS = function () { return fetchTickers(); };
   }
   function fetchGateFutures(t) {
+    if (t.src === "bnb") {
+      return requestWithRetry("https://fapi.binance.com/fapi/v1/klines?symbol=" + encodeURIComponent(t.pair) + "&interval=1d&limit=120", 15000).then(function (list) {
+        if (!Array.isArray(list) || list.length < 60) throw new Error("bad futures candles");
+        return list.map(function (x) { return { t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] }; }).filter(function (x) { return isFinite(x.c) && x.c > 0; }).sort(function (a, b) { return a.t - b.t; });
+      });
+    }
     return requestWithRetry(
       GATE_BASE + "/candlesticks?contract=" + encodeURIComponent(t.gate) + "&interval=1d&limit=120",
       15000
