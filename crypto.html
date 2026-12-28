@@ -60,6 +60,41 @@
 .ai-mobile-note{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;color:#ffe2a8;background:rgba(255,193,92,.12);border:1px solid rgba(255,193,92,.42);line-height:1.55}
 html.ai-mobile .ai-mobile-note{display:block}
 html.ai-mobile .ai-hub-actions .ai-btn{display:none}
+.ai-win{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(124,147,255,.32);background:rgba(124,147,255,.08)}
+.ai-win-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ai-win-h b{font-size:13px;color:#dfe8ff}
+.ai-win-num{font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1}
+.ai-win-num.up{color:#ff6b86}
+.ai-win-num.down{color:#4dd4ac}
+.ai-win-num.na{font-size:14px;color:var(--mut);font-weight:600}
+.ai-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 6px}
+.ai-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4dd4ac,#ffd18a,#ff6b86);transition:width .4s ease}
+.ai-win-comps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:6px}
+.ai-comp{font-size:11.5px;color:#cdd9f2;background:rgba(255,255,255,.045);border-radius:8px;padding:6px 8px;line-height:1.5}
+.ai-comp b{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#eaf3ff}
+.ai-comp small{color:var(--mut);font-size:10.5px;display:block;margin-top:2px}
+.ai-sec{margin-top:12px;border-top:1px dashed rgba(255,255,255,.12);padding-top:10px}
+.ai-sec-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ai-sec-h b{font-size:13px;color:#dfe8ff}
+.ai-sec-h small{font-size:11px;color:var(--mut)}
+.ai-cap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ai-cap-big{font-size:28px;font-weight:800;line-height:1;background:linear-gradient(90deg,#8ff0d0,#ffd18a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ai-grade{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:12px;border:1px solid rgba(143,240,208,.5);color:#8ff0d0;background:rgba(77,212,172,.12)}
+.ai-score-row{display:grid;grid-template-columns:76px 1fr 34px;gap:8px;align-items:center;font-size:11.5px;margin:5px 0 2px}
+.ai-score-row .nm{color:#cdd9f2;font-weight:600}
+.ai-score-row .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.ai-score-row .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4dd4ac,#8fb4ff)}
+.ai-score-row .vv{text-align:right;font-weight:700;color:#eaf3ff}
+.ai-score-note{grid-column:2/4;font-size:10.5px;color:var(--mut);margin-bottom:4px;line-height:1.45}
+.ai-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ai-chart{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;min-width:0}
+.ai-chart h5{margin:0 0 4px;font-size:11.5px;color:#bfd0ea;font-weight:600}
+.ai-chart svg{width:100%;height:92px;display:block}
+.ai-perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}
+.ai-perf div{background:rgba(255,255,255,.04);border-radius:8px;padding:6px 8px;min-width:0}
+.ai-perf span{display:block;font-size:10.5px;color:var(--mut)}
+.ai-perf b{display:block;font-size:12.5px;color:#eaf3ff;margin-top:2px;word-break:break-all}
+@media(max-width:680px){.ai-charts{grid-template-columns:1fr}}
 .ai-trades-wrap{margin-top:12px;border-top:1px dashed rgba(255,255,255,.12);padding-top:10px}
 .ai-trades-title{font-size:12px;color:#bfd0ea;font-weight:600;margin-bottom:6px}
 .ai-trades{font-size:12px;display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto}
@@ -118,12 +153,28 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-kpi"><span>连续止损</span><b id="aiKSl">0 / 3</b></div>
         <div class="ai-kpi"><span>已平仓记录</span><b id="aiKN">0 单</b></div>
       </div>
+      <div class="ai-win" id="aiWinBox">
+        <div class="ai-win-h"><b>📈 当前持仓实时胜率（技术面综合模型）</b><span class="ai-win-num na" id="aiWinNum">--</span></div>
+        <div class="ai-bar"><i id="aiWinBar" style="width:0%"></i></div>
+        <div class="ai-win-comps" id="aiWinComps"><div class="ai-comp"><small>等待托管推送当前持仓胜率…</small></div></div>
+        <div class="ai-src" id="aiWinNote">模型 = 趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算；概率估算，不构成收益保证。</div>
+      </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
         <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button">▶ 恢复运行</button>
         <span class="ai-src" id="aiSrc">正在读取托管状态…</span>
       </div>
       <div class="ai-mobile-note" id="aiMobileNote">📱 手机端只能查看状态，无法直接控制电脑上的托管进程 —— 请在电脑端控制运行托管进程（暂停 / 恢复按钮在运行托管的电脑浏览器里生效）。</div>
+      <div class="ai-sec" id="aiCapBox">
+        <div class="ai-sec-h"><b>🧠 AI 量化水平可视化</b><small id="aiCapTime">每日体检自动评分 · 工程能力维度，非收益预测</small></div>
+        <div class="ai-cap"><span class="ai-cap-big" id="aiCapTotal">--</span><span style="font-size:12px;color:#cdd9f2">/ 100</span><span class="ai-grade" id="aiCapGrade">--</span><span class="ai-src" id="aiCapVerdict"></span></div>
+        <div id="aiScores"><div class="ai-comp"><small>正在读取每日体检评分…</small></div></div>
+        <div class="ai-perf" id="aiPerf"></div>
+        <div class="ai-charts">
+          <div class="ai-chart"><h5>权益曲线（USDT · 每 5 分钟记录）</h5><svg id="aiEqSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
+          <div class="ai-chart"><h5>每单盈亏（USDT · 最近平仓）</h5><svg id="aiPnlSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
+        </div>
+      </div>
       <div class="ai-trades-wrap">
         <div class="ai-trades-title">AI 托管交易记录 · 每单止盈 / 止损自动记账</div>
         <div id="aiTrades" class="ai-trades"><div class="ai-empty">暂无已平仓记录</div></div>
@@ -284,6 +335,124 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     return fetch(url, o).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).finally(function(){ clearTimeout(tm); });
   }
   var lastSrc = '';
+  /* ---------- 当前持仓实时胜率（由托管进程每 45 秒用 OKX 1H/15m K 线计算后随心跳下发） ---------- */
+  function renderPosWin(s){
+    var num = $('aiWinNum'), bar = $('aiWinBar'), box = $('aiWinComps');
+    if (!num || !bar || !box) return;
+    var p = s.position, pw = s.posWin;
+    if (!p || !pw || pw.prob == null) {
+      num.className = 'ai-win-num na';
+      num.textContent = p ? '计算中…' : '空仓中 · 暂无持仓胜率';
+      bar.style.width = '0%';
+      box.innerHTML = '<div class="ai-comp"><small>' + (p ? '托管已连上，正在用 K 线计算胜率（≤45 秒）' : '当前未持仓；开仓后这里会实时显示该合约持仓胜率与分项') + '</small></div>';
+      return;
+    }
+    var prob = Math.max(0, Math.min(100, Math.round(+pw.prob)));
+    num.className = 'ai-win-num ' + (prob >= 55 ? 'up' : prob >= 45 ? '' : 'down');
+    num.textContent = prob + '%';
+    bar.style.width = prob + '%';
+    var comps = pw.comps || [];
+    box.innerHTML = comps.map(function(c){
+      var v = Math.round(+c.s || 0);
+      var col = v >= 20 ? 'var(--hot)' : v <= -20 ? 'var(--cool)' : 'var(--mut)';
+      var pre = v > 0 ? '+' : '';
+      var label = c.k === '超卖回弹' ? '超卖回弹 ' + (pw.dir > 0 ? '(多单)' : '(空单)') : c.k;
+      return '<div class="ai-comp"><b><span>' + label + '</span><span style="color:' + col + '">' + pre + v + '</span></b><small>' + (c.note || '') + '</small></div>';
+    }).join('');
+    if ($('aiWinNote')) $('aiWinNote').textContent = '更新时间 ' + fmtT(pw.ts) + ' · 模型 = 趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%（分项 -100~+100，正分利多当前持仓）；概率估算，不构成收益保证。';
+  }
+  /* ---------- 绩效指标卡 ---------- */
+  function renderPerf(s){
+    var box = $('aiPerf');
+    if (!box) return;
+    var pf = s.perf || {};
+    function fx(v, d, suf){ return (v == null || !isFinite(+v)) ? '--' : (+v).toFixed(d == null ? 1 : d) + (suf || ''); }
+    var items = [
+      ['已平仓样本', (pf.n || 0) + ' 单'],
+      ['实盘胜率', pf.winRate == null ? '--（样本少）' : fx(pf.winRate, 1, '%')],
+      ['利润因子 PF', pf.profitFactor == null ? '--' : (pf.profitFactor >= 99 ? '∞（无亏损单）' : fx(pf.profitFactor, 2))],
+      ['平均盈利 / 亏损', (pf.avgWin != null ? fx(pf.avgWin, 3) : '--') + ' / ' + (pf.avgLoss != null ? fx(pf.avgLoss, 3) : '--') + ' U'],
+      ['累计已实现盈亏', (pf.totalPnl >= 0 ? '+' : '') + fx(pf.totalPnl, 3, ' U')],
+      ['最大回撤', fx(pf.maxDD, 2, '%')],
+      ['最大连续亏损', (pf.maxConsecLoss != null ? pf.maxConsecLoss : '--') + ' 单'],
+      ['平均持仓时长', pf.avgHoldMin == null ? '--' : (pf.avgHoldMin >= 60 ? (pf.avgHoldMin / 60).toFixed(1) + ' h' : pf.avgHoldMin + ' min')],
+      ['单笔信息比', pf.sharpePerTrade == null ? '--' : fx(pf.sharpePerTrade, 2)]
+    ];
+    box.innerHTML = items.map(function(it){ return '<div><span>' + it[0] + '</span><b>' + it[1] + '</b></div>'; }).join('');
+  }
+  /* ---------- 权益曲线 & 每单盈亏 柱状图（原生 SVG，无第三方库） ---------- */
+  function renderCurves(s){
+    var eqSvg = $('aiEqSvg');
+    if (eqSvg) {
+      var cur = (s.equityCurve || []).slice();
+      if (!cur.length && s.equity != null) cur = [{ ts: Date.now(), eq: +s.equity }];
+      if (cur.length < 2) {
+        eqSvg.innerHTML = '<text x="150" y="50" text-anchor="middle" fill="#8fa3c4" font-size="11">数据积累中：托管每 5 分钟记录一次权益点</text>';
+      } else {
+        var eqs = cur.map(function(p){ return +p.eq || 0; });
+        var mn = Math.min.apply(null, eqs), mx = Math.max.apply(null, eqs);
+        if (mx - mn < 0.01) { mn -= 0.05; mx += 0.05; }
+        var W = 300, H = 92, padY = 8;
+        var pts = eqs.map(function(v, i){
+          var x = eqs.length === 1 ? W / 2 : i / (eqs.length - 1) * (W - 8) + 4;
+          var y = H - padY - (v - mn) / (mx - mn) * (H - padY * 2);
+          return x.toFixed(1) + ',' + y.toFixed(1);
+        }).join(' ');
+        var up = eqs[eqs.length - 1] >= eqs[0];
+        var col = up ? '#ff6b86' : '#4dd4ac';
+        var area = '4,' + (H - padY) + ' ' + pts + ' ' + (W - 4) + ',' + (H - padY);
+        eqSvg.innerHTML = '<polygon points="' + area + '" fill="' + col + '" opacity=".10"></polygon>'
+          + '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline>'
+          + '<text x="6" y="11" fill="#8fa3c4" font-size="9">' + mx.toFixed(2) + '</text>'
+          + '<text x="6" y="88" fill="#8fa3c4" font-size="9">' + mn.toFixed(2) + '</text>'
+          + '<text x="294" y="11" text-anchor="end" fill="' + col + '" font-size="10">' + (up ? '+' : '') + (eqs[eqs.length - 1] - eqs[0]).toFixed(2) + ' U</text>';
+      }
+    }
+    var pnlSvg = $('aiPnlSvg');
+    if (pnlSvg) {
+      var trs = (s.trades || []).filter(function(t){ return t.result === 'TP' || t.result === 'SL'; }).slice().reverse().slice(-24);
+      if (!trs.length) {
+        pnlSvg.innerHTML = '<text x="150" y="50" text-anchor="middle" fill="#8fa3c4" font-size="11">暂无已平仓记录：每单止盈 / 止损后自动画一根柱</text>';
+      } else {
+        var vals = trs.map(function(t){ return +(t.pnlUSDT || 0); });
+        var mxA = Math.max.apply(null, vals.map(function(v){ return Math.abs(v); }));
+        if (mxA < 0.01) mxA = 1;
+        var W2 = 300, H2 = 92, base = H2 / 2, bw = Math.min(14, (W2 - 16) / vals.length * 0.7);
+        var rects = vals.map(function(v, i){
+          var x = 8 + (i + 0.5) / vals.length * (W2 - 16);
+          var h = Math.abs(v) / mxA * (base - 8);
+          var y = v >= 0 ? base - h : base;
+          var c = v >= 0 ? '#ff6b86' : '#4dd4ac';
+          return '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="1.5" fill="' + c + '" opacity=".9"></rect>';
+        }).join('');
+        pnlSvg.innerHTML = '<line x1="4" y1="' + base + '" x2="296" y2="' + base + '" stroke="rgba(255,255,255,.18)" stroke-width="1" vector-effect="non-scaling-stroke"></line>' + rects
+          + '<text x="294" y="10" text-anchor="end" fill="#8fa3c4" font-size="9">最大 ' + mxA.toFixed(3) + ' U</text>';
+      }
+    }
+  }
+  /* ---------- AI 量化水平评分（读取每日体检 ai-audit.json 的 capTotal / grade / scores） ---------- */
+  function renderAudit(a){
+    if (!a || a.capTotal == null) return;
+    if ($('aiCapTotal')) $('aiCapTotal').textContent = a.capTotal;
+    if ($('aiCapGrade')) $('aiCapGrade').textContent = '等级 ' + (a.grade || '-');
+    if ($('aiCapVerdict')) $('aiCapVerdict').textContent = (a.verdict || '') + ' · 体检时间 ' + (a.time || fmtT(a.ts));
+    var box = $('aiScores');
+    if (box) {
+      box.innerHTML = (a.scores || []).map(function(sc){
+        var v = Math.max(0, Math.min(100, Math.round(+sc.v || 0)));
+        return '<div class="ai-score-row"><span class="nm">' + sc.k + '</span><span class="bar"><i style="width:' + v + '%"></i></span><span class="vv">' + v + '</span><span class="ai-score-note">' + (sc.note || '') + '</span></div>';
+      }).join('');
+    }
+  }
+  var AUDIT_URLS = ['https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-audit.json', 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-audit.json'];
+  function fetchAudit(){
+    var ps = AUDIT_URLS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
+    Promise.all(ps).then(function(rs){
+      var best = null;
+      rs.forEach(function(r){ if (r && r.ts && (!best || r.ts > best.ts)) best = r; });
+      if (best) renderAudit(best);
+    });
+  }
   function render(s, srcLabel){
     if(!s || !s.ok) return;
     lastSrc = srcLabel || '';
@@ -326,6 +495,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           + '</div>';
       }).join('');
     }
+    try { renderPosWin(s); renderPerf(s); renderCurves(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
     if (pb) pb.disabled = false;
@@ -334,19 +504,33 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (rb) rb.style.opacity = local ? (st === 'running' ? '.5' : '1') : '1';
   }
   function remote(){
-    var RAW_FALLBACK = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json';
-    function onOk(s){
-      var stale = Date.now() - (+s.updatedAt || 0) > 5 * 60e3;
-      if (stale && s.state === 'running') { s.state = 'stopped'; s.stoppedReason = '心跳超时（超过 5 分钟未同步，托管可能已停止运行）'; }
-      render(s, stale ? '最近同步状态（心跳超时）' : '最近一次同步状态');
-    }
-    fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 6000).then(onOk).catch(function(){
-      return fetchJ(RAW_FALLBACK + '?t=' + Date.now(), null, 6000).then(onOk);
-    }).catch(function(){
-      var pill = $('aiPill');
-      if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知 / 已停止运行'; }
-      var src = $('aiSrc');
-      if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '连不上本机托管服务，也读不到同步状态：托管很可能已停止运行（或手机网络访问不到 GitHub）';
+    var SRCS = [RAW_STATUS, 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json'];
+    var ps = SRCS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
+    Promise.all(ps).then(function(rs){
+      var best = null;
+      rs.forEach(function(r){ if (r && r.ok && (!best || (+r.updatedAt || 0) > (+best.updatedAt || 0))) best = r; });
+      if (!best) {
+        var pill = $('aiPill');
+        if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知（读不到同步状态）'; }
+        var src = $('aiSrc');
+        if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻两个同步源都读不到（网络波动或手机网络访问不到 GitHub）—— 稍后会自动重试，不代表托管一定停止';
+        return;
+      }
+      var age = Date.now() - (+best.updatedAt || 0);
+      var ageSec = Math.max(0, Math.round(age / 1000));
+      // 手机/远端状态= 托管每 30 秒发布一次心跳 + GitHub CDN 有 1~3 分钟缓存：
+      // 4 分钟内的延迟属正常；4~15 分钟显示「同步延迟」仍视为运行中；超过 15 分钟才判定可能已停止运行
+      if (age > 15 * 60e3 && (best.state || 'running') === 'running') {
+        best.state = 'stopped';
+        best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
+      }
+      var label = age <= 4 * 60e3 ? '最近一次同步状态' : ('同步延迟 ' + ageSec + ' 秒');
+      render(best, label);
+      if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
+        var pl = $('aiPill');
+        pl.className = 'ai-state-pill paused';
+        pl.textContent = '◐ 运行中 · 同步延迟 ' + ageSec + ' 秒';
+      }
     });
   }
   function poll(){
@@ -375,7 +559,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   if (rb) rb.addEventListener('click', function(){ act('/resume', rb); });
   function start(){
     poll();
+    fetchAudit();
     setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 15000 : 3000);
+    setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 120000);
   }
   window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
