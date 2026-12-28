@@ -448,7 +448,7 @@
   function fetchTickers() {
     if (_tickerMap && Date.now() - _tickerAt < 15000) return Promise.resolve(_tickerMap);
     if (_tickerPromise) return _tickerPromise;
-    _tickerPromise = requestWithRetry(GATE_TICKERS, 9000).then(function (list) {
+    _tickerPromise = requestWithRetry(GATE_TICKERS, 15000).then(function (list) {
       if (!Array.isArray(list)) throw new Error("bad tickers");
       var map = {};
       list.forEach(function (x) { if (x && x.contract) map[x.contract] = x; });
@@ -725,18 +725,21 @@
             t.prob <= 40 && r++,
             "high" === t.riskLevel && n++,
             (i += t.prob);
-        }),
-          (a("crUp").textContent = e),
+        });
+        var full = t.length === COINS.length,
+          covPct = Math.round((t.length / COINS.length) * 100),
+          cv = a("crCover");
+        (a("crUp").textContent = e),
           (a("crDown").textContent = r),
           (a("crWarn").textContent = n),
-          (a("crAvg").textContent = Math.round(i / t.length) + "/100");
-        var full = t.length === COINS.length,
-          cv = a("crCover");
+          (a("crAvg").textContent = covPct + "/100");
+        var lab = a("crAvgLab");
+        lab && (lab.textContent = full ? "强度统计拉满度（230/230）" : "强度统计拉满度（" + t.length + "/" + COINS.length + "）");
         cv &&
           ((cv.className = "cr-cover" + (full ? " is-full" : "")),
           (cv.innerHTML = full
-            ? '✅ 强度统计已拉满：<b>' + t.length + "/" + COINS.length + "</b> 个合约全部有实时价与模型评分（覆盖率 100%）· 均分 " + Math.round(i / t.length) + "/100（50=币池中位）· " + g(l.loadedAt)
-            : "⚠ 未拉满：仅 <b>" + t.length + "/" + COINS.length + "</b> 个合约有实时价与模型评分（缺 " + (COINS.length - t.length) + " 个，数据不全不显示拉满）"));
+            ? '✅ 强度统计已拉满：<b>' + t.length + "/" + COINS.length + "</b> 个合约全部有实时价与模型评分（拉满度 100/100）· 平均相对技术强度 " + Math.round(i / t.length) + "/100（横截面均分 50=币池中位）· 更新 " + g(l.loadedAt)
+            : "⚠ 未拉满：仅 <b>" + t.length + "/" + COINS.length + "</b> 个合约有实时价与模型评分（拉满度 " + covPct + "/100，缺 " + (COINS.length - t.length) + " 个，数据不全不显示拉满）"));
         var s = marketSentiment(t);
         (a("crEmoVal").textContent = s.label + " · " + s.val),
           (a("crEmoFill").style.width = Math.max(4, s.val) + "%");
@@ -961,7 +964,11 @@
         S();
         v('<span class="cr-dot cr-dot-ok"></span>实时已更新 ' + g(l.loadedAt) + " · 覆盖 " + l.models.length + "/" + COINS.length + " 个合约" + (l.models.length === COINS.length ? "（已拉满）" : "") + " · 批量行情耗时 " + ((Date.now() - t0) / 1000).toFixed(2) + "s · 每 15 秒刷新", "ok");
       } catch (err) {
-        showLoadError(err);
+        if (l.models.length) {
+          v('<span class="cr-dot cr-dot-err"></span>实时刷新超时/失败（' + e((err && err.message) || "网络错误") + '）· 继续显示 ' + g(l.lastTickerAt || l.loadedAt) + ' 的数据，稍后自动重试', "err");
+        } else {
+          showLoadError(err);
+        }
       }
     })().finally(function () { m = null; });
     return m;
