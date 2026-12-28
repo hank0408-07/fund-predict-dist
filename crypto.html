@@ -10,10 +10,10 @@
 <title>XHQ | 虚拟货币预测</title>
 <link rel="preconnect" href="https://api.gateio.ws" crossorigin>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/crypto-snapshot.js" crossorigin fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/futures.js" fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/crypto.js" fetchpriority="high">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/crypto-snapshot.js" crossorigin fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/futures.js" fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/crypto.js" fetchpriority="high">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,9 +22,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-d1'">
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-d1'">
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <style>
 .cr-status,.f-status{word-break:break-word}
 .cr-details{margin-top:14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.03);font-size:12px;line-height:1.75;color:var(--mut)}
@@ -136,7 +136,7 @@
         <div class="cr-stat"><b id="crUp" style="color:var(--hot)">--</b><span>技术面偏强</span></div>
         <div class="cr-stat"><b id="crDown" style="color:var(--cool)">--</b><span>技术面偏弱</span></div>
         <div class="cr-stat"><b id="crWarn" style="color:var(--warn)">--</b><span>大回调预警</span></div>
-        <div class="cr-stat"><b id="crAvg" class="grad">--</b><span>平均相对技术强度</span></div>
+        <div class="cr-stat"><b id="crAvg" class="grad">--</b><span id="crAvgLab">强度统计拉满度</span></div>
       </div>
       <div class="cr-cover" id="crCover">强度统计覆盖率计算中…</div>
       <div class="cr-emo">
@@ -209,9 +209,9 @@
 </div>
 
 <script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','CRYPTO_PRED_CACHE_V4','CRYPTO_PRED_CACHE_V5','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8','FUTURES_REC_CACHE_V9','FUTURES_REC_CACHE_V10','FUTURES_REC_CACHE_V11'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b08b66580ef82f994c38b432ee9208fb1662a817/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@717f831fef33f0b1bc7571f40a04a2a319cca24e/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V1';
@@ -313,13 +313,15 @@
       }).join('');
     }
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
-    if (pb) pb.disabled = !local || st === 'paused';
-    if (rb) rb.disabled = !local || st === 'running';
+    if (pb) pb.disabled = false;
+    if (rb) rb.disabled = false;
+    if (pb) pb.style.opacity = local ? (st === 'paused' ? '.5' : '1') : '1';
+    if (rb) rb.style.opacity = local ? (st === 'running' ? '.5' : '1') : '1';
   }
   function remote(){
     fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 6000).then(function(s){
-      var stale = Date.now() - (+s.updatedAt || 0) > 12 * 60e3;
-      if (stale && s.state === 'running') { s.state = 'stopped'; s.stoppedReason = '心跳超时（超过 12 分钟未同步，托管可能已停止运行）'; }
+      var stale = Date.now() - (+s.updatedAt || 0) > 5 * 60e3;
+      if (stale && s.state === 'running') { s.state = 'stopped'; s.stoppedReason = '心跳超时（超过 5 分钟未同步，托管可能已停止运行）'; }
       render(s, stale ? '最近同步状态（心跳超时）' : '最近一次同步状态');
     }).catch(function(){
       var pill = $('aiPill');
@@ -334,11 +336,13 @@
     fetchJ(LOCAL + '/status', null, 2000).then(function(s){ if (!s || !s.ok) throw new Error('bad'); render(s, '本机实时'); }).catch(function(){ remote(); });
   }
   function act(path, btn){
-    btn.disabled = true;
-    fetchJ(LOCAL + path, { method: 'POST' }, 3000).then(function(s){ if (s && s.ok) render(s, '本机实时'); else throw new Error('bad'); }).catch(function(){
-      var src = $('aiSrc');
-      if (src) src.textContent = '操作失败：连不上本机托管服务（暂停 / 恢复按钮只能在运行托管的那台电脑上点击）';
-      btn.disabled = false;
+    var src = $('aiSrc');
+    if (src) src.textContent = '正在发送指令给本机托管服务…';
+    fetchJ(LOCAL + path, { method: 'POST' }, 3000).then(function(s){
+      if (s && s.ok) { render(s, '本机实时'); if (src) src.textContent = '✔ 指令已生效：' + (s.state === 'paused' ? '已暂停 AI 托管（不再开新仓）' : s.state === 'stopped' ? '已停止' : '托管运行中') + ' · 心跳 ' + fmtT(s.updatedAt); }
+      else throw new Error('bad');
+    }).catch(function(){
+      if (src) src.textContent = '⚠ 指令没有送达本机托管服务：请确认 ① 你在运行托管的那台电脑上打开本页；② 浏览器弹出「是否允许访问本地网络/设备」时点了允许；③ 托管进程在运行（127.0.0.1:8791）。';
     });
   }
   var pb = $('aiPauseBtn'), rb = $('aiResumeBtn');
@@ -346,7 +350,7 @@
   if (rb) rb.addEventListener('click', function(){ act('/resume', rb); });
   function start(){
     poll();
-    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, 5000);
+    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, 3000);
   }
   window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
