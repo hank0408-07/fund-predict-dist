@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261227-fast1'">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e749a752c0e77cb96d19da7032a730144e890757/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261227-fast1'">
 <style>
 /* ===== XHQ 自研 AI 专属样式 ===== */
 .xhq-wrap{max-width:1180px;margin:0 auto;padding-bottom:60px;position:relative;z-index:1}
@@ -93,64 +93,159 @@
 .xhq-note b{color:var(--txt)}
 @media(max-width:900px){.xhq-arch{grid-template-columns:1fr}.xhq-main{grid-template-columns:1fr}}
 @media(max-width:560px){.xhq-hero h1{font-size:24px}.xhq-chat{height:380px}.xhq-send{padding:0 14px}}
+
+/* ===== 情绪表情可视化 ===== */
+.xhq-face{position:relative;display:inline-block;width:38px;height:38px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 34% 28%,#fff6e2,#ffd9a6 58%,#f5b571);
+  box-shadow:inset 0 -3px 5px rgba(170,105,40,.28),0 3px 8px rgba(0,0,0,.42);transition:background .3s}
+.xhq-face .eye{position:absolute;top:37%;width:5px;height:5px;border-radius:50%;background:#3a2a1a;transition:all .25s;box-sizing:border-box}
+.xhq-face .eye.l{left:26%}.xhq-face .eye.r{right:26%}
+.xhq-face .mouth{position:absolute;left:50%;top:58%;width:12px;height:6px;transform:translateX(-50%);
+  border:2px solid #8a4526;border-top:0;border-radius:0 0 12px 12px;transition:all .25s;box-sizing:border-box}
+.xhq-face .blush{position:absolute;left:15%;top:53%;width:20%;height:9%;border-radius:50%;
+  background:rgba(255,90,120,.42);box-shadow:30px 0 0 rgba(255,90,120,.42);opacity:0;transition:opacity .25s}
+.xhq-face.lg{width:56px;height:56px}.xhq-face.lg .eye{width:7px;height:7px}
+.xhq-face.lg .mouth{width:18px;height:9px}
+.xhq-face.lg .blush{box-shadow:44px 0 0 rgba(255,90,120,.42)}
+.xhq-face.breath{animation:xhqBreath 1.1s ease-in-out infinite}
+@keyframes xhqBreath{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.04)}}
+
+/* happy：笑眼 + 大笑 + 红晕 */
+.xhq-face.m-happy{background:radial-gradient(circle at 34% 28%,#fff9d8,#ffe27a 58%,#ffc247)}
+.xhq-face.m-happy .eye{background:transparent;border-top:2.5px solid #4a2c12;border-radius:50% 50% 0 0;top:34%;height:8px;width:8px}
+.xhq-face.m-happy .mouth{width:16px;height:9px;background:#8a2f2f;border-color:#8a2f2f}
+.xhq-face.m-happy .blush{opacity:1}
+/* playful：眯一只眼 + 歪嘴 */
+.xhq-face.m-playful .eye.r{height:2px;border-radius:2px;top:40%}
+.xhq-face.m-playful .mouth{transform:translateX(-50%) rotate(-12deg);width:13px;border-left-width:3px}
+.xhq-face.m-playful .blush{opacity:.8}
+/* caring：柔眼 + 微笑 + 红晕最明显 */
+.xhq-face.m-caring{background:radial-gradient(circle at 34% 28%,#fff2f6,#ffc9d8 60%,#ff9fbc)}
+.xhq-face.m-caring .eye{height:4px;border-radius:50%;top:40%}
+.xhq-face.m-caring .mouth{width:11px;height:6px;border-color:#c0436a}
+.xhq-face.m-caring .blush{opacity:1}
+/* worried：小眼 + 抿嘴 */
+.xhq-face.m-worried{background:radial-gradient(circle at 34% 28%,#eef2ff,#c7d2f5 60%,#9fb0e8)}
+.xhq-face.m-worried .eye{width:4px;height:4px}
+.xhq-face.m-worried .mouth{width:8px;height:5px;border-radius:50%;border-top:2px solid #3f4a7a;border-left:0;border-right:0}
+/* sad：垂眼 + 下撇嘴 */
+.xhq-face.m-sad{background:radial-gradient(circle at 34% 28%,#e8f0ff,#b9c8ee 60%,#8fa0d8)}
+.xhq-face.m-sad .eye{width:4px;height:4px;top:42%}
+.xhq-face.m-sad .mouth{border-top:2px solid #3f4a7a;border-bottom:0;border-radius:12px 12px 0 0;border-left:0;border-right:0;width:13px;height:7px;top:62%}
+/* excited：星星眼 + 张嘴 */
+.xhq-face.m-excited{background:radial-gradient(circle at 34% 28%,#fff8d0,#ffd86b 55%,#ff9d3c)}
+.xhq-face.m-excited .eye{width:7px;height:7px;top:33%;background:#2b1a08;box-shadow:0 0 6px rgba(255,200,60,.9)}
+.xhq-face.m-excited .mouth{width:9px;height:9px;border-radius:50%;background:#a83232;border-color:#a83232}
+.xhq-face.m-excited .blush{opacity:1}
+/* thinking：眼珠偏右 + 短线嘴 */
+.xhq-face.m-thinking{background:radial-gradient(circle at 34% 28%,#f1f4ff,#d5ddf8 60%,#b6c2ec)}
+.xhq-face.m-thinking .eye{transform:translateX(2.5px)}
+.xhq-face.m-thinking .mouth{width:10px;height:0;border:0;border-top:2px solid #3f4a7a;border-radius:2px;top:63%}
+/* curious：一眼大一眼小 + 小圆嘴 */
+.xhq-face.m-curious .eye.r{width:7px;height:7px;top:35%}
+.xhq-face.m-curious .mouth{width:7px;height:7px;border-radius:50%;background:#8a4526;border-color:#8a4526;top:56%}
+/* pout：嘟嘴 + 白眼 */
+.xhq-face.m-pout{background:radial-gradient(circle at 34% 28%,#ffe9f0,#ffc2d0 60%,#ff98ae)}
+.xhq-face.m-pout .eye{width:5px;height:5px;top:35%}
+.xhq-face.m-pout .mouth{width:6px;height:6px;border-radius:50%;border:2px solid #c0436a;background:transparent;border-top-width:2px}
+.xhq-face.m-pout .blush{opacity:.9}
+
+/* 顶部“现在的心情” */
+.xhq-now{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:12px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);margin-bottom:10px}
+.xhq-now-txt{font-size:10px;color:var(--mut);line-height:1.5}
+.xhq-now-txt b{display:block;font-size:12px;color:var(--txt);font-weight:700}
+.xhq-now-txt b span{font-weight:500;color:#b9c6ff;font-size:10px;margin-left:4px}
+
+/* 消息：头像 + 气泡 + 语气标签 */
+.xhq-msg.a{flex-direction:row;align-items:flex-start;gap:8px;max-width:96%}
+.xhq-msg-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.xhq-ava{flex:none;line-height:0;margin-top:2px}
+.xhq-mood{display:inline-block;font-size:9px;padding:1px 7px;border-radius:999px;margin-left:4px;
+  background:rgba(109,139,255,.16);border:1px solid rgba(109,139,255,.3);color:#c5d0ff}
+.xhq-mood.m-happy,.xhq-mood.m-excited{background:rgba(255,205,80,.16);border-color:rgba(255,205,80,.4);color:#ffe08a}
+.xhq-mood.m-caring{background:rgba(255,140,175,.16);border-color:rgba(255,140,175,.4);color:#ffb3c8}
+.xhq-mood.m-sad,.xhq-mood.m-worried{background:rgba(120,150,255,.14);border-color:rgba(120,150,255,.34);color:#b3c2ff}
+.xhq-mood.m-playful,.xhq-mood.m-pout{background:rgba(190,130,255,.16);border-color:rgba(190,130,255,.38);color:#d9b8ff}
+.xhq-mood.m-thinking{background:rgba(90,220,190,.12);border-color:rgba(90,220,190,.32);color:#9be8d2}
+.xhq-msg.a .xhq-bubble{border-top-left-radius:4px}
+.xhq-bubble.m-caring{border-color:rgba(255,140,175,.35)}
+.xhq-bubble.m-happy,.xhq-bubble.m-excited{border-color:rgba(255,205,80,.35)}
+.xhq-bubble.m-sad,.xhq-bubble.m-worried{border-color:rgba(120,150,255,.34)}
+.xhq-bubble.m-thinking{border-color:rgba(90,220,190,.3)}
+
+/* 回车/输入中动画 */
+.xhq-typing .xhq-bubble{display:flex;align-items:center;gap:5px;padding:12px 14px}
+.xhq-dots{display:inline-flex;gap:4px}
+.xhq-dots i{width:6px;height:6px;border-radius:50%;background:#9dabff;animation:xhqDot 1.1s ease-in-out infinite}
+.xhq-dots i:nth-child(2){animation-delay:.15s}.xhq-dots i:nth-child(3){animation-delay:.3s}
+@keyframes xhqDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+
+/* 空状态 */
+.xhq-empty{display:flex;flex-direction:column;align-items:center;gap:10px}
+.xhq-empty-t{font-size:13px;color:var(--txt);font-weight:700}
 </style>
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261227-fast1'">
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/data.js" fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/xhq-ai.js">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e749a752c0e77cb96d19da7032a730144e890757/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261227-fast1'">
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e749a752c0e77cb96d19da7032a730144e890757/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e749a752c0e77cb96d19da7032a730144e890757/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e749a752c0e77cb96d19da7032a730144e890757/src/data.js" fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e749a752c0e77cb96d19da7032a730144e890757/src/xhq-ai.js">
 </head>
 <body>
 <div class="anime-photo" id="animePhoto"></div>
 <div class="xhq-wrap">
   <div class="xhq-hero">
-    <h1>🧠 XHQ 自研 AI</h1>
-    <span class="tag">HYBRID INTELLIGENCE · V1</span>
-    <span class="xhq-live">本地量化内核在线</span>
+    <h1>XHQ 自研 AI</h1>
+    <span class="tag">EMOTIONAL COMPANION · V2</span>
+    <span class="xhq-live">小脑袋在线，随时能陪你聊</span>
     <span style="margin-left:auto;display:flex;gap:8px">
       <a href="index.html" style="font-size:11px;color:#b9c6ff;text-decoration:none;padding:6px 11px;border-radius:8px;background:rgba(109,139,255,.12);border:1px solid rgba(109,139,255,.3)">← 回主站</a>
       <a href="dsh-lab.html" style="font-size:11px;color:#b9c6ff;text-decoration:none;padding:6px 11px;border-radius:8px;background:rgba(109,139,255,.12);border:1px solid rgba(109,139,255,.3)">⚡ DSH能力</a>
     </span>
   </div>
   <div class="xhq-sub">
-    不是套壳聊天框：<b>本地量化内核</b>直接读取本站 <b id="xhqFundCount">--</b> 只真实基金净值做动量/回调/板块统计，
-    再经 <b>开源大模型基座</b>（Nemotron 3.5 Lightning 30B-A3B MoE）与三专家融合提示推理；开源限流时自动降级本地内核，永远有答案。
+    <b>有情绪、会聊天、会接梗</b>的 AI 伙伴：随身带着 <b id="xhqFundCount">--</b> 只基金的本地量化内核，但你不问基金，我就不提基金。
+    心情会跟着对话变，每条回复都有<b>表情脸 + 语气标签</b>；大模型没接通时也能本地陪你聊，不会变回一个只会报数据的机器人。
     <span id="xhqEngine" style="color:#b9c6ff"></span>
   </div>
 
   <div class="xhq-arch">
-    <div class="acard"><div class="at"><i>📊</i>本地量化内核</div><div class="av" id="xhqKernelNum">-- 只基金</div>
-      <div class="ad">实时读取 SNAPSHOT 全量净值，算出概率、日涨跌、5日/3月动量、回调预警与板块聚合，数字全部真实可溯源。</div></div>
-    <div class="acard"><div class="at"><i>⚙️</i>开源模型基座</div><div class="av">Nemotron 3.5 30B-A3B</div>
-      <div class="ad">匿名接入免费开源 MoE 推理端点，支持换成 DeepSeek R1 / Qwen3 / Llama 3.3 等 OpenRouter 免费开源模型。</div></div>
-    <div class="acard"><div class="at"><i>🔀</i>专家融合路由</div><div class="av">量化 + 三专家</div>
-      <div class="ad">动量派 / 风控派 / 配置派多视角融合，零延迟本地内核打底，LLM 增强解读，失败自动降级不卡死。</div></div>
+    <div class="acard"><div class="at"><i>💬</i>情绪陪伴</div><div class="av">会聊、会听、有脾气</div>
+      <div class="ad">能接住你的情绪、陪你吐槽、讲冷笑话、记住你告诉我名字；回复带表情脸和语气标签，心情随对话变化。</div></div>
+    <div class="acard"><div class="at"><i>⚙️</i>开源模型基座</div><div class="av">Nemotron 3.5 30B</div>
+      <div class="ad">匿名接入免费开源 MoE 推理端点，支持换成 DeepSeek R1 / Qwen3 / Llama 3.3 等 OpenRouter 免费模型；不通就本地陪伴顶上。</div></div>
+    <div class="acard"><div class="at"><i>📊</i>基金内核 · 按需调用</div><div class="av" id="xhqKernelNum">-- 只基金</div>
+      <div class="ad">只有你问到基金、板块、行情时才启用本地真实净值；平时闲聊绝不主动贴基金数据。</div></div>
   </div>
 
   <div class="xhq-main">
     <div class="xhq-panel">
-      <h2>💬 与 XHQ 对话</h2>
-      <div class="hint">既能聊日常、问知识、写东西，也能问具体基金代码、板块（白酒/半导体/黄金/军工/医药）与回调风险，涉及基金时自动带上本地真实数字。想纯聊天选「纯开源基座」模式。</div>
+      <h2>💬 和 XHQ 聊天</h2>
+      <div class="xhq-now" id="xhqNow">
+        <span id="xhqNowFace"></span>
+        <div class="xhq-now-txt"><b>现在的心情：<span id="xhqNowMood">--</span><span id="xhqNowTone"></span></b>心情会跟着我们聊的内容变，不是固定模板。</div>
+      </div>
+      <div class="hint">直接当朋友聊就行：问心情、吐槽、讲笑话、让我陪你瞎扯都可以；要我查基金、板块、回调风险时再直接问，我才会带上本地真实数字。</div>
       <div class="xhq-bar">
         <select class="xhq-sel" id="xhqMode">
-          <option value="fuse">量化 + 开源融合（推荐）</option>
-          <option value="expert">三专家融合（动量/风控/配置）</option>
-          <option value="local">纯本地量化内核（0 延迟）</option>
-          <option value="free">纯开源基座（自由问答）</option>
+          <option value="fuse">智能聊天（自动判断闲聊 / 基金）</option>
+          <option value="expert">基金三专家（动量/风控/配置）</option>
+          <option value="local">纯本地·不走大模型</option>
+          <option value="free">纯闲聊模式（绝不提基金）</option>
         </select>
         <span class="xhq-status" id="xhqStatus">引擎就绪</span>
       </div>
       <div class="xhq-chat" id="xhqChat"></div>
       <div class="xhq-input-row">
-        <textarea id="xhqInput" placeholder="比如：帮我分析白酒板块现在能不能加仓，或者 518880 黄金ETF 的动量怎么样…"></textarea>
+        <textarea id="xhqInput" placeholder="随便聊点啥：今天有点累、讲个笑话、你喜欢什么颜色… 或者问我：白酒板块现在能加仓吗？"></textarea>
         <button class="xhq-send" id="xhqSend">发送</button>
       </div>
       <div class="xhq-quick">
+        <button class="xhq-q" data-xhq-q="我今天有点累，陪我聊几句吧">🥱 陪我聊聊</button>
+        <button class="xhq-q" data-xhq-q="讲个笑话逗逗我">😄 讲个笑话</button>
+        <button class="xhq-q" data-xhq-q="你现在心情怎么样？">🧐 你现在心情</button>
         <button class="xhq-q" data-xhq-q="今天全库 2000 多只基金的整体动量怎么样？哪些方向最强？">📊 今日全库动量</button>
         <button class="xhq-q" data-xhq-q="白酒板块最近为什么弱，回调风险大吗？">🍶 白酒板块诊断</button>
-        <button class="xhq-q" data-xhq-q="半导体和 AI 算力板块现在能不能追，给我三专家意见">⚡ 半导体三专家</button>
-        <button class="xhq-q" data-xhq-q="帮我挑出回调预警最大但动量还不错的基金">🛡️ 回调低吸筛查</button>
-        <button class="xhq-q" data-xhq-q="黄金 ETF 518880 现在什么信号？">🥇 黄金 518880</button>
       </div>
     </div>
 
@@ -192,13 +287,13 @@
   </div>
 
   <div class="xhq-note">
-    <b>融合架构说明：</b>XHQ 自研 AI = 本站本地量化内核（动量回归 × 连续性 × 回调风险 + 技术指标 + 深度风险分析） +
-    开源大模型基座（Pollinations 匿名 Nemotron 3.5 Lightning 30B-A3B MoE，或你自配的 DeepSeek R1 / Qwen3 / Llama 3.3 等免费开源模型）+
-    三专家融合提示路由。所有基金数字由本地内核计算，大模型只做解读与推理，不编造数据；匿名档免费限流 1 次/45 秒，期间自动走本地内核。
-    回答仅供研究参考，不构成投资建议。
+    <b>XHQ 自研 AI · 情感陪伴版：</b>它是一个有自己小情绪的伙伴，先接住你的话再认真回答；心情与语气会随对话变化，每条回复都带表情脸和语气标签。
+    本地基金量化内核仍然在，但只在你问到基金、板块、行情时才会启用并引用真实数字，平时闲聊不主动贴数据、不硬塞免责声明。
+    开源大模型基座（Pollinations 匿名 Nemotron 3.5 Lightning 30B-A3B MoE，或你自配的 DeepSeek R1 / Qwen3 / Llama 3.3 等）负责理解与表达，接通不上时用本地陪伴回复兜底。
+    涉及投资的内容仅供研究参考，不构成投资建议。
   </div>
 </div>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/data.js" onerror="this.onerror=null;document.write('<script src=&quot;src/data.js?v=20261227-fast1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/xhq-ai.js" onerror="this.onerror=null;document.write('<script src=&quot;src/xhq-ai.js?v=20261227-fast1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e749a752c0e77cb96d19da7032a730144e890757/src/data.js" onerror="this.onerror=null;document.write('<script src=&quot;src/data.js?v=20261228-companion2&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e749a752c0e77cb96d19da7032a730144e890757/src/xhq-ai.js" onerror="this.onerror=null;document.write('<script src=&quot;src/xhq-ai.js?v=20261228-companion2&quot;><\/script>')"></script>
 </body>
 </html>
