@@ -6,7 +6,7 @@
             used as an offline fallback. */
 const HANK_VER = 'hank-v32-rsi24';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
-const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@d6b39fbc323918c927d49a8b4159eb317ff58eb0/crypto.html';
+const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b49e6561144c9ed76de861d1a089c9dbebb88a78/crypto.html';
 function pinnedHtmlResponse(text) {
   return new Response(text, {
     status: 200,
@@ -23,9 +23,9 @@ async function fetchTimed(url, opts, ms) {
   }
 }
 const PINNED_ASSETS = {
-  './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b282af40dadb6bbd7cbfbcd4cf203402c3042474/src/crypto-snapshot.js',
-  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b282af40dadb6bbd7cbfbcd4cf203402c3042474/src/futures.js',
-  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b282af40dadb6bbd7cbfbcd4cf203402c3042474/src/crypto.js',
+  './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js',
+  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js',
+  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js',
 };
 let coepCredentialless = false;
 
