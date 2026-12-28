@@ -1,13 +1,13 @@
 {
- "ts": 1798469815615,
- "time": "2026/12/28 22:56:55",
+ "ts": 1798470429141,
+ "time": "2026/12/28 23:07:09",
  "passed": 5,
  "total": 6,
  "checks": [
   {
    "name": "AI 托管在线",
    "ok": true,
-   "detail": "state=running 心跳=2026/12/28 22:56:40"
+   "detail": "state=running 心跳=2026/12/28 23:06:49"
   },
   {
    "name": "托管状态正常",
@@ -32,7 +32,7 @@
   {
    "name": "数据覆盖 505 合约",
    "ok": false,
-   "detail": "快照拉取失败：terminated"
+   "detail": "快照拉取失败：The operation was aborted due to timeout"
   }
  ],
  "capTotal": 69,
@@ -61,7 +61,7 @@
   {
    "k": "在线守护",
    "v": 100,
-   "note": "托管进程在线 · 心跳 2026/12/28 22:56:40"
+   "note": "托管进程在线 · 心跳 2026/12/28 23:06:49"
   },
   {
    "k": "每日体检",
