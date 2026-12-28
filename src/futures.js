@@ -1,11 +1,11 @@
-/* 虚拟币「现在开哪个合约」：1小时顺势回踩模型（只做多，230 币）
+/* 虚拟币「现在开哪个合约」：1小时顺势回踩模型（只做多，505 币）
  * 2026-12-28 重构：
  *  - 旧 15m 快单已移除（2000根回测胜率85.7%但单笔-0.105%、PF 0.55，负期望）
  *  - 新模型：1h MA20>MA60 上升趋势 + 极端超卖 RSI<22 + z30<-1.2 + z4<0 + ATR 1.2%~2.5%
  *    + 日线横截面相对强度评分≥52（前一日收盘口径，防接飞刀）
  *    止盈 2.0 ATR / 止损 2.5 ATR / 最长 30 小时；关闭做空（250天样本做空无稳定优势）
  *  - 单笔风险 0.5% 账户、最多同时 2 单；样本内回测 230币×约6000根1h：56笔、胜率85.7%、PF 5.1
- *  - 数据层：内置 230 币 1h 快照秒开 + 1 次批量 tickers 更新全市场价 + 仅刷新最多 16 个候选币 K 线
+ *  - 数据层：内置 505 币 1h 快照秒开 + 1 次批量 tickers 更新全市场价 + 仅刷新最多 16 个候选币 K 线
  */
 !(function () {
   "use strict";
@@ -563,7 +563,7 @@
       CFG: CFG, CFG1H: CFG1H, FCOINS: FCOINS, MODEL_STATS: MODEL_STATS,
       rsiSeries: rsiSeries, atrSeries: atrSeries, zAbove: zAbove,
       signalAt: signalAt, backtestRows: backtestRows, backtestAll: backtestAll,
-      buildRecs: computeRecs, fetchFutures: fetchFutures,
+      buildRecs: computeRecs, fetchFutures: fetchFutures, fetchJSON: g,
     };
   } else if ("loading" === document.readyState) document.addEventListener("DOMContentLoaded", initFUI);
   else initFUI();
