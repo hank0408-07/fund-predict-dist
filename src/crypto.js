@@ -1,6 +1,6 @@
 !(function () {
   "use strict";
-  var t = "CRYPTO_PRED_CACHE_V4",
+  var t = "CRYPTO_PRED_CACHE_V5",
     COINS = [
       { sym: "BTC", name: "比特币", pair: "BTCUSDT", gate: "BTC_USDT" },
       { sym: "ETH", name: "以太坊", pair: "ETHUSDT", gate: "ETH_USDT" },
@@ -251,14 +251,14 @@
       z =
         ($ = Math.round(r($, 0, 100))) >= 45 ? "high" : $ >= 25 ? "mid" : "low";
     q >= 62 && "high" !== z
-      ? ((Y = "看涨"), (X = "up"))
+      ? ((Y = "技术偏强"), (X = "up"))
       : q >= 55
-        ? ((Y = "high" === z ? "看涨·防回调" : "偏多"), (X = "up"))
+        ? ((Y = "high" === z ? "偏强·防回调" : "略偏强"), (X = "up"))
         : q >= 45
-          ? ((Y = "震荡观望"), (X = "flat"))
+          ? ((Y = "中性震荡"), (X = "flat"))
           : q >= 38
-            ? ((Y = "偏空"), (X = "down"))
-            : ((Y = "看跌"), (X = "down"));
+            ? ((Y = "略偏弱"), (X = "down"))
+            : ((Y = "技术偏弱"), (X = "down"));
     var Q = [];
     return (
       f &&
@@ -382,7 +382,7 @@
                 : "极度贪婪",
       up: a,
       total: t.length,
-      avgProb: Math.round(m),
+      avgScore: Math.round(m), avgProb: Math.round(m),
       avgRsi: l,
     };
   }
@@ -608,7 +608,7 @@
             h(t.prob) +
             '">' +
             t.prob +
-            '%</div><div class="cr-plab">7日看涨</div></div></div>';
+            '</div><div class="cr-plab">7日技术评分</div></div></div>';
         }),
           (t.innerHTML = i),
           t.querySelectorAll("canvas[data-spark]").forEach(function (t) {
@@ -679,7 +679,7 @@
           (a("crUp").textContent = e),
           (a("crDown").textContent = r),
           (a("crWarn").textContent = n),
-          (a("crAvg").textContent = Math.round(i / t.length) + "%");
+          (a("crAvg").textContent = Math.round(i / t.length) + "/100");
         var s = marketSentiment(t);
         (a("crEmoVal").textContent = s.label + " · " + s.val),
           (a("crEmoFill").style.width = Math.max(4, s.val) + "%");
@@ -720,18 +720,18 @@
                 o.total +
                 " 个主流币中 <b>" +
                 o.up +
-                "</b> 个 24h 上涨，平均 7 日看涨概率 <b>" +
-                o.avgProb +
-                "%</b>。";
+                "</b> 个 24h 上涨，平均 7 日技术评分 <b>" +
+                o.avgScore +
+                "/100</b>。";
             m &&
               (T +=
                 " BTC " +
                 u(m.price) +
                 "（24h " +
                 p(m.chg24) +
-                "，7日看涨概率 " +
+                "，7日技术评分 " +
                 m.prob +
-                "%，" +
+                "/100，" +
                 e(m.advice) +
                 "）。"),
               d &&
@@ -740,12 +740,12 @@
                   u(d.price) +
                   "（24h " +
                   p(d.chg24) +
-                  "，7日看涨概率 " +
+                  "，7日技术评分 " +
                   d.prob +
-                  "%）。"),
+                  "/100）。"),
               (T += "</div>"),
               (T +=
-                '<div class="cr-adv-sub">📈 模型最看好的 3 个</div><div class="cr-adv-chips">' +
+                '<div class="cr-adv-sub">📈 技术面最强的 3 个</div><div class="cr-adv-chips">' +
                 g(i, function (t) {
                   return (
                     '<span class="cr-adv-chip" data-sym="' +
@@ -756,12 +756,12 @@
                     h(t.prob) +
                     '">' +
                     t.prob +
-                    "%</b></span>"
+                    "/100</b></span>"
                   );
                 }) +
                 "</div>"),
               (T +=
-                '<div class="cr-adv-sub">📉 模型最不看好的 3 个</div><div class="cr-adv-chips">' +
+                '<div class="cr-adv-sub">📉 技术面最弱的 3 个</div><div class="cr-adv-chips">' +
                 g(s, function (t) {
                   return (
                     '<span class="cr-adv-chip" data-sym="' +
@@ -772,7 +772,7 @@
                     h(t.prob) +
                     '">' +
                     t.prob +
-                    "%</b></span>"
+                    "/100</b></span>"
                   );
                 }) +
                 "</div>"),
@@ -792,7 +792,7 @@
                   }) +
                   "</div>"),
               (T +=
-                '<div class="cr-adv-note">以上结论由模型根据最新日线实时计算，仅用于研究参考，不构成投资建议。加密货币波动极大，请注意控制风险。</div>'),
+                '<div class="cr-adv-note">以上 7 日技术评分由日线规则模型计算，仅描述技术面强弱，<b>不是上涨概率，也不是开单依据</b>；开单请看上方 1 小时顺势模型。仅供研究参考，不构成投资建议，加密货币波动极大，请注意控制风险。</div>'),
               (t.innerHTML = T),
               t.querySelectorAll("[data-sym]").forEach(function (t) {
                 t.addEventListener("click", function () {
@@ -1029,7 +1029,7 @@
           p(r.chg30) +
           "</b>");
       var n = a("crMProb");
-      (n.textContent = r.prob + "%"), (n.style.color = h(r.prob));
+      (n.textContent = r.prob + " / 100"), (n.style.color = h(r.prob));
       var i = r.macd.dif >= r.macd.dea ? "金叉" : "死叉",
         s = { high: "高", mid: "中", low: "低" }[r.riskLevel],
         o = [
@@ -1084,13 +1084,13 @@
         })
         .join("");
       var m =
-        '<div class="cr-madv-line">模型结论：<b style="color:' +
+        '<div class="cr-madv-line">技术面结论：<b style="color:' +
         h(r.prob) +
         '">' +
         e(r.advice) +
-        "</b> · 未来7日看涨概率 " +
+        "</b> · 7日技术评分 " +
         r.prob +
-        "% · 回调风险 " +
+        "/100（非胜率） · 回调风险 " +
         r.risk +
         "/100（" +
         s +
