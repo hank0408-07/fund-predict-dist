@@ -57,6 +57,9 @@
 .ai-btn{padding:7px 14px;font-size:12.5px;border-radius:10px;font-weight:600}
 .ai-btn[disabled]{opacity:.42;cursor:not-allowed}
 .ai-src{font-size:11.5px;color:var(--mut);font-weight:500;line-height:1.6}
+.ai-mobile-note{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;color:#ffe2a8;background:rgba(255,193,92,.12);border:1px solid rgba(255,193,92,.42);line-height:1.55}
+html.ai-mobile .ai-mobile-note{display:block}
+html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-trades-wrap{margin-top:12px;border-top:1px dashed rgba(255,255,255,.12);padding-top:10px}
 .ai-trades-title{font-size:12px;color:#bfd0ea;font-weight:600;margin-bottom:6px}
 .ai-trades{font-size:12px;display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto}
@@ -120,6 +123,7 @@
         <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button">▶ 恢复运行</button>
         <span class="ai-src" id="aiSrc">正在读取托管状态…</span>
       </div>
+      <div class="ai-mobile-note" id="aiMobileNote">📱 手机端只能查看状态，无法直接控制电脑上的托管进程 —— 请在电脑端控制运行托管进程（暂停 / 恢复按钮在运行托管的电脑浏览器里生效）。</div>
       <div class="ai-trades-wrap">
         <div class="ai-trades-title">AI 托管交易记录 · 每单止盈 / 止损自动记账</div>
         <div id="aiTrades" class="ai-trades"><div class="ai-empty">暂无已平仓记录</div></div>
@@ -258,6 +262,15 @@
 (function(){
   var LOCAL = 'http://127.0.0.1:8791';
   var RAW_STATUS = 'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-status.json';
+  /* 手机/平板等移动端：访问不到电脑的 127.0.0.1，按钮隐藏并明确提示“请在电脑端控制运行托管进程” */
+  var IS_MOBILE = (function(){
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|HarmonyOS|Mobile|MicroMessenger|DingTalk|Weibo/i.test(ua)) return true;
+    if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+    try { if (window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) return true; } catch(e){}
+    return false;
+  })();
+  if (IS_MOBILE) document.documentElement.classList.add('ai-mobile');
   function $(id){ return document.getElementById(id); }
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   function fmtT(ts){ if(!ts) return '--'; var d = new Date(ts); return pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
@@ -296,6 +309,7 @@
       src.textContent = (srcLabel === '本机实时' ? '● 本机托管服务已连接（实时）' : '○ ' + (srcLabel || '最近一次同步状态')) + ' · 心跳 ' + fmtT(s.updatedAt)
         + (p ? ' · 持仓 ' + p.inst + ' @' + fmtPx(p.entry) + ' · 止盈 ' + fmtPx(p.tp) + ' · 止损 ' + fmtPx(p.sl) : '')
         + (st === 'stopped' && s.stoppedReason ? ' · ' + s.stoppedReason : '');
+      if (IS_MOBILE) src.textContent = '📱 手机端只读 · 请在电脑端控制运行托管进程 —— ' + src.textContent;
     }
     var box = $('aiTrades');
     if (box) {
@@ -313,30 +327,41 @@
       }).join('');
     }
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
+    if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
     if (pb) pb.disabled = false;
     if (rb) rb.disabled = false;
     if (pb) pb.style.opacity = local ? (st === 'paused' ? '.5' : '1') : '1';
     if (rb) rb.style.opacity = local ? (st === 'running' ? '.5' : '1') : '1';
   }
   function remote(){
-    fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 6000).then(function(s){
+    var RAW_FALLBACK = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json';
+    function onOk(s){
       var stale = Date.now() - (+s.updatedAt || 0) > 5 * 60e3;
       if (stale && s.state === 'running') { s.state = 'stopped'; s.stoppedReason = '心跳超时（超过 5 分钟未同步，托管可能已停止运行）'; }
       render(s, stale ? '最近同步状态（心跳超时）' : '最近一次同步状态');
+    }
+    fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 6000).then(onOk).catch(function(){
+      return fetchJ(RAW_FALLBACK + '?t=' + Date.now(), null, 6000).then(onOk);
     }).catch(function(){
       var pill = $('aiPill');
       if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知 / 已停止运行'; }
       var src = $('aiSrc');
-      if (src) src.textContent = '连不上本机托管服务，也读不到同步状态：托管很可能已停止运行';
+      if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '连不上本机托管服务，也读不到同步状态：托管很可能已停止运行（或手机网络访问不到 GitHub）';
     });
   }
   function poll(){
     var panel = $('panel-crypto');
     if (!panel || panel.classList.contains('hidden')) return;
+    if (IS_MOBILE) { remote(); return; }
     fetchJ(LOCAL + '/status', null, 2000).then(function(s){ if (!s || !s.ok) throw new Error('bad'); render(s, '本机实时'); }).catch(function(){ remote(); });
   }
   function act(path, btn){
     var src = $('aiSrc');
+    if (IS_MOBILE) {
+      var note = $('aiMobileNote');
+      if (note) { note.style.display = 'block'; note.textContent = '📱 手机端无法向电脑上的托管进程发指令 —— 请在电脑端控制运行托管进程。'; }
+      return;
+    }
     if (src) src.textContent = '正在发送指令给本机托管服务…';
     fetchJ(LOCAL + path, { method: 'POST' }, 3000).then(function(s){
       if (s && s.ok) { render(s, '本机实时'); if (src) src.textContent = '✔ 指令已生效：' + (s.state === 'paused' ? '已暂停 AI 托管（不再开新仓）' : s.state === 'stopped' ? '已停止' : '托管运行中') + ' · 心跳 ' + fmtT(s.updatedAt); }
@@ -350,7 +375,7 @@
   if (rb) rb.addEventListener('click', function(){ act('/resume', rb); });
   function start(){
     poll();
-    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, 3000);
+    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 15000 : 3000);
   }
   window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
