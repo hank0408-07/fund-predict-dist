@@ -1,1 +1,1 @@
-{"updatedAt":1798467703438,"trades":[]}
+{"updatedAt":1798468447177,"trades":[{"sym":"ARB","inst":"ARB-USDT-SWAP","dir":1,"sz":10.8,"mode":"live","entry":0.09624,"exit":0.09747,"result":"TP","pnlUSDT":0.0445,"pnlPct":0.32,"consecSL":0,"openedAt":1798444736290,"closedAt":1798468447169}]}
