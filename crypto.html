@@ -86,6 +86,14 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-score-row .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4dd4ac,#8fb4ff)}
 .ai-score-row .vv{text-align:right;font-weight:700;color:#eaf3ff}
 .ai-score-note{grid-column:2/4;font-size:10.5px;color:var(--mut);margin-bottom:4px;line-height:1.45}
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.cap-card{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);min-width:0}
+.cap-ring{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;position:relative}
+.cap-ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#0b1526}
+.cap-ring b{position:relative;z-index:1;font-size:13px;color:#eaf3ff}
+.cap-info{min-width:0}
+.cap-name{font-size:11.5px;color:#dfe8ff;font-weight:700;margin-bottom:2px}
+.cap-note{font-size:10px;color:var(--mut);line-height:1.45;word-break:break-word}
 .ai-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .ai-chart{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;min-width:0}
 .ai-chart h5{margin:0 0 4px;font-size:11.5px;color:#bfd0ea;font-weight:600}
@@ -215,9 +223,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiMonNote">监控滚动胜率、实盘与回测偏差、滑点漂移、回撤与连续止损；触发预警会自动把单笔风险预算降到 50% 或 25%。</div>
       </div>
       <div class="ai-sec" id="aiCapBox">
-        <div class="ai-sec-h"><b>🧠 AI 量化水平可视化</b><small id="aiCapTime">每日体检自动评分 · 工程能力维度，非收益预测</small></div>
+        <div class="ai-sec-h"><b>🧠 系统能力六维实时面板</b><small id="aiCapTime">每分钟按真实系统数据重算 · 能力提升自动涨分</small></div>
         <div class="ai-cap"><span class="ai-cap-big" id="aiCapTotal">--</span><span style="font-size:12px;color:#cdd9f2">/ 100</span><span class="ai-grade" id="aiCapGrade">--</span><span class="ai-src" id="aiCapVerdict"></span></div>
-        <div id="aiScores"><div class="ai-comp"><small>正在读取每日体检评分…</small></div></div>
+        <div class="ai-src" style="margin:0 0 6px">综合分 = 策略 22% + 风控 23% + 自动执行 16% + 数据回放 15% + 监控网站 13% + 实盘可信度 11%。实盘天数、平仓样本、胜率、数据覆盖、因子验证、监控健康度等变好时，下次体检会自动涨分。</div>
+        <div id="aiScores" class="cap-grid"><div class="ai-comp"><small>正在读取实时能力评分…</small></div></div>
         <div class="ai-perf" id="aiPerf"></div>
         <div class="ai-charts">
           <div class="ai-chart"><h5>权益曲线（USDT · 每 5 分钟记录）</h5><svg id="aiEqSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
@@ -520,12 +529,15 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (!a || a.capTotal == null) return;
     if ($('aiCapTotal')) $('aiCapTotal').textContent = a.capTotal;
     if ($('aiCapGrade')) $('aiCapGrade').textContent = '等级 ' + (a.grade || '-');
-    if ($('aiCapVerdict')) $('aiCapVerdict').textContent = (a.verdict || '') + ' · 体检时间 ' + (a.time || fmtT(a.ts));
+    if ($('aiCapVerdict')) $('aiCapVerdict').textContent = (a.verdict || '') + ' · 更新 ' + (a.time || fmtT(a.ts));
+    if ($('aiCapTime')) $('aiCapTime').textContent = '每分钟按真实系统数据重算 · 最近更新 ' + (a.time || fmtT(a.ts));
     var box = $('aiScores');
     if (box) {
+      box.className = 'cap-grid';
       box.innerHTML = (a.scores || []).map(function(sc){
         var v = Math.max(0, Math.min(100, Math.round(+sc.v || 0)));
-        return '<div class="ai-score-row"><span class="nm">' + sc.k + '</span><span class="bar"><i style="width:' + v + '%"></i></span><span class="vv">' + v + '</span><span class="ai-score-note">' + (sc.note || '') + '</span></div>';
+        var col = v >= 85 ? '#4dd4ac' : v >= 70 ? '#8fb4ff' : v >= 60 ? '#ffd18a' : '#ff9f7a';
+        return '<div class="cap-card"><div class="cap-ring" style="background:conic-gradient(' + col + ' ' + v + '%, rgba(255,255,255,.1) 0)"><b>' + v + '</b></div><div class="cap-info"><div class="cap-name">' + sc.k + '</div><div class="cap-note">' + (sc.note || '') + '</div></div></div>';
       }).join('');
     }
   }
