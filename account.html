@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gcore.jsdelivr.net; style-src 'self' 'unsafe-inline' https://gcore.jsdelivr.net; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cozy-eclair-9f21df.netlify.app; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<meta name="description" content="HANK 账号中心：注册登录后自动云同步自选基金、持仓、主题与资金流配置，换设备登录同一账号即可恢复。">
+<title>HANK | 账号与云同步</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261229'">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261229'">
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@d1872e7321f91ed5e9a14926a6e8ba6f98cc11da/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261229';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="src/account.js?v=20261229"></script>
+<style>
+.acc-main{max-width:940px;margin:0 auto;padding:26px 16px 96px}
+.acc-hero{background:linear-gradient(135deg,rgba(76,125,255,.20),rgba(255,94,126,.10));border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.acc-hero h1{margin:0 0 6px;font-size:22px;color:#f3f8ff}
+.acc-hero p{margin:0;color:#aabbd8;font-size:13px;line-height:1.7}
+.acc-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+@media(max-width:760px){.acc-grid{grid-template-columns:1fr}}
+.acc-card{background:rgba(16,24,44,.78);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:18px;backdrop-filter:blur(10px)}
+.acc-card h2{margin:0 0 10px;font-size:16px;color:#eaf3ff}
+.acc-tabs{display:flex;gap:8px;margin-bottom:14px}
+.acc-tab{flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#bfd0ea;cursor:pointer;font-size:13px}
+.acc-tab.on{background:linear-gradient(135deg,#4c7dff,#7a5cff);color:#fff;border-color:transparent}
+.acc-field{margin-bottom:11px}
+.acc-field label{display:block;color:#9fb2d2;font-size:12px;margin-bottom:5px}
+.acc-field input{width:100%;box-sizing:border-box;background:rgba(5,10,22,.72);border:1px solid rgba(255,255,255,.14);color:#eef5ff;border-radius:10px;padding:11px 12px;font-size:14px;outline:none}
+.acc-field input:focus{border-color:#6a91ff;box-shadow:0 0 0 3px rgba(76,125,255,.16)}
+.acc-btn{width:100%;padding:11px 12px;border-radius:10px;border:none;background:linear-gradient(135deg,#4c7dff,#7a5cff);color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:3px}
+.acc-btn:disabled{opacity:.55;cursor:default}
+.acc-btn.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dbe7fa}
+.acc-btn.danger{background:rgba(255,94,126,.14);border:1px solid rgba(255,94,126,.35);color:#ff8fa4}
+.acc-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acc-row .acc-btn{width:auto;flex:1;min-width:120px;margin-top:0}
+.acc-user{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.acc-ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4c7dff,#7a5cff);color:#fff;font-size:19px;font-weight:800;flex:none}
+.acc-user b{display:block;color:#f1f7ff;font-size:16px;word-break:break-all}
+.acc-user span{color:#8fa3c4;font-size:12px}
+.acc-note{color:#8fa3c4;font-size:12px;line-height:1.7;margin-top:10px}
+.acc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.acc-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:9px 10px;font-size:12px;color:#cfdcf2}
+.acc-item b{display:block;color:#eaf3ff;font-size:13px;margin-top:2px}
+.acc-msg{min-height:20px;font-size:12.5px;margin-top:10px;color:#9fb2d2}
+.acc-msg.ok{color:#5ee0b8}.acc-msg.err{color:#ff8299}.acc-msg.warn{color:#ffcc73}
+.acc-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(94,224,184,.13);color:#5ee0b8;border:1px solid rgba(94,224,184,.3);margin-left:6px;vertical-align:middle}
+body.acc-page .bottom-tab{display:none}
+</style>
+</head>
+<body class="acc-page">
+<main class="acc-main">
+  <section class="acc-hero">
+    <h1>☁️ HANK 账号与云同步</h1>
+    <p>注册或登录后，自选基金、持仓、主题、资金流配置和回测记录会自动同步到云端；换手机、换电脑登录同一个账号即可恢复。账号服务与「一键专升本」使用同一套登录后端，主站数据单独存放在 <code>hank</code> 命名空间，不会覆盖学习进度。</p>
+  </section>
+  <div class="acc-grid">
+    <section class="acc-card" id="accAuthCard">
+      <h2 id="accFormTitle">登录账号</h2>
+      <div class="acc-tabs" id="accTabs">
+        <button class="acc-tab on" type="button" data-mode="login">登录</button>
+        <button class="acc-tab" type="button" data-mode="register">注册新账号</button>
+      </div>
+      <div class="acc-field"><label>账号（字母 / 数字 / 邮箱均可）</label><input id="accName" type="text" autocomplete="username" placeholder="输入账号"></div>
+      <div class="acc-field"><label>密码（至少 6 位）</label><input id="accPass" type="password" autocomplete="current-password" placeholder="输入密码"></div>
+      <button class="acc-btn" id="accSubmit" type="button">登录并同步</button>
+      <div class="acc-msg" id="accMsg"></div>
+      <div class="acc-note">登录状态只保存在本机浏览器；密码不会保存在网页里。登录后本页会先拉取云端数据，如果云端还没有数据，会自动把你当前本机的自选/持仓上传备份。</div>
+    </section>
+    <section class="acc-card" id="accUserCard" style="display:none">
+      <h2>已登录 <span class="acc-badge">自动同步中</span></h2>
+      <div class="acc-user"><div class="acc-ava" id="accAva">H</div><div><b id="accWho">--</b><span id="accLast">尚未同步</span></div></div>
+      <div class="acc-row">
+        <button class="acc-btn" id="accSyncBtn" type="button">立即同步</button>
+        <button class="acc-btn ghost" id="accUpBtn" type="button">上传本机数据</button>
+        <button class="acc-btn ghost" id="accDownBtn" type="button">从云端拉取</button>
+      </div>
+      <div class="acc-row"><button class="acc-btn danger" id="accOutBtn" type="button">退出登录</button></div>
+      <div class="acc-msg" id="accMsg2"></div>
+    </section>
+    <section class="acc-card">
+      <h2>同步内容</h2>
+      <div class="acc-list" id="accList">
+        <div class="acc-item">⭐ 自选基金<b id="cFav">--</b></div>
+        <div class="acc-item">💼 持仓记录<b id="cHold">--</b></div>
+        <div class="acc-item">🎨 主题与偏好<b id="cTheme">--</b></div>
+        <div class="acc-item">🌊 资金流配置<b id="cFlow">--</b></div>
+        <div class="acc-item">📈 回测/预测记录<b id="cBt">--</b></div>
+        <div class="acc-item">🔁 同步方式<b>登录后自动</b></div>
+      </div>
+      <div class="acc-note">不会同步：设备 ID、设备日志、授权码/解锁信息、API 密钥等敏感数据。自选/持仓改动后约 4 秒会自动上传；其他页面打开时也会自动拉取较新的云端数据。</div>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var A = window.HANK_ACCOUNT;
+  if (!A) return;
+  var mode = 'login';
+  function $(id) { return document.getElementById(id); }
+  function msg(text, type, which) { var el = $(which || 'accMsg'); if (!el) return; el.className = 'acc-msg' + (type ? ' ' + type : ''); el.textContent = text || ''; }
+  function fmt(ts) { if (!ts) return '尚未同步'; var d = new Date(ts), diff = Math.floor((Date.now() - d) / 1000); if (diff < 60) return '刚刚同步'; if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前同步'; if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前同步'; return d.getMonth() + 1 + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 同步'; }
+  function countJson(v, key) { try { var o = JSON.parse(v || 'null'); if (Array.isArray(o)) return o.length + ' 条'; if (o && typeof o === 'object') return key === 'FUND_HOLD' ? Object.keys(o).length + ' 只' : Object.keys(o).length + ' 项'; } catch (e) {} return v ? '已保存' : '未设置'; }
+  function renderStats() {
+    var d = A.collect();
+    if ($('cFav')) $('cFav').textContent = countJson(d.FUND_FAV, 'FUND_FAV');
+    if ($('cHold')) $('cHold').textContent = countJson(d.FUND_HOLD, 'FUND_HOLD');
+    if ($('cTheme')) $('cTheme').textContent = d.FUND_THEME ? ('当前：' + (d.FUND_THEME === 'light' ? '浅色' : '深色')) : '未设置';
+    if ($('cFlow')) $('cFlow').textContent = (d.FUND_FLOW_W || d.FUND_FLOW_ACT || d.FUND_FLOW_FC) ? '已保存' : '未设置';
+    if ($('cBt')) $('cBt').textContent = d.FUND_BACKTEST_V2 ? '已保存' : '未设置';
+  }
+  function render() {
+    var on = A.logged();
+    $('accAuthCard').style.display = on ? 'none' : '';
+    $('accUserCard').style.display = on ? '' : 'none';
+    if (on) {
+      $('accWho').textContent = A.name();
+      $('accAva').textContent = (A.name() || 'H').slice(0, 1).toUpperCase();
+      $('accLast').textContent = fmt(A.last());
+    }
+    renderStats();
+  }
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.acc-tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === m); });
+    $('accFormTitle').textContent = m === 'login' ? '登录账号' : '注册新账号';
+    $('accSubmit').textContent = m === 'login' ? '登录并同步' : '注册并同步';
+    msg('');
+  }
+  function afterLogin(reg) {
+    A.download(false).then(function (r) {
+      if (r && r.empty) return A.upload(true).then(function () { msg((reg ? '注册' : '登录') + '成功，已把本机数据备份到云端 ✅', 'ok'); });
+      msg((reg ? '注册' : '登录') + '成功，已拉取云端数据 ✅', 'ok');
+    }).catch(function (e) { msg('已登录，但同步遇到问题：' + (e.message || e), 'warn'); });
+  }
+  $('accTabs').addEventListener('click', function (e) { var b = e.target.closest('.acc-tab'); if (b) setMode(b.getAttribute('data-mode')); });
+  $('accSubmit').addEventListener('click', function () {
+    var n = ($('accName').value || '').trim().toLowerCase(), p = $('accPass').value || '';
+    if (!n) { msg('先填账号', 'warn'); return; }
+    if (!p) { msg('先填密码', 'warn'); return; }
+    if (mode === 'register' && p.length < 6) { msg('密码至少 6 位', 'warn'); return; }
+    $('accSubmit').disabled = true; msg('正在' + (mode === 'login' ? '登录' : '注册') + '…');
+    var fn = mode === 'login' ? A.login : A.register;
+    fn(n, p).then(function () { $('accSubmit').disabled = false; $('accPass').value = ''; afterLogin(mode === 'register'); })
+      .catch(function (e) { $('accSubmit').disabled = false; msg((mode === 'login' ? '登录失败：' : '注册失败：') + (e.message || e), 'err'); });
+  });
+  $('accSyncBtn').addEventListener('click', function () { msg('正在同步…', '', 'accMsg2'); A.syncNow().then(function () { msg('已同步到云端 ✅', 'ok', 'accMsg2'); render(); }).catch(function (e) { msg('同步失败：' + (e.message || e), 'err', 'accMsg2'); }); });
+  $('accUpBtn').addEventListener('click', function () { msg('正在上传…', '', 'accMsg2'); A.upload(false).then(function () { msg('本机数据已上传 ✅', 'ok', 'accMsg2'); render(); }).catch(function (e) { msg('上传失败：' + (e.message || e), 'err', 'accMsg2'); }); });
+  $('accDownBtn').addEventListener('click', function () { msg('正在拉取云端…', '', 'accMsg2'); A.download(false).then(function (r) { msg(r && r.empty ? '云端还没有数据，先点上传本机数据' : '已拉取云端数据 ✅（刷新其他页面生效）', r && r.empty ? 'warn' : 'ok', 'accMsg2'); render(); }).catch(function (e) { msg('拉取失败：' + (e.message || e), 'err', 'accMsg2'); }); });
+  $('accOutBtn').addEventListener('click', function () { if (!confirm('退出登录后本机数据保留，但不再自动同步。确定退出？')) return; A.logout(); msg('已退出登录', '', 'accMsg2'); });
+  A.onChange(render);
+  document.addEventListener('DOMContentLoaded', render);
+  if (document.readyState !== 'loading') render(); else setTimeout(render, 100);
+})();
+</script>
+</body>
+</html>
