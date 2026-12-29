@@ -48,7 +48,7 @@
   function logout() {
     var t = acc.token;
     setSession('', '');
-    try { localStorage.removeItem('zjzsb_token'); localStorage.removeItem('zjzsb_account'); } catch (e) {}
+    try { localStorage.removeItem('zjzsb_token'); localStorage.removeItem('zjzsb_account'); localStorage.removeItem('FUND_PRO_AUTH'); localStorage.removeItem('FUND_PRO_AUTH_SIG'); localStorage.removeItem('CRYPTO_UNLOCK_V1'); } catch (e) {}
     if (t) { try { fetch(AUTH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout', token: t }), keepalive: true }).catch(function () {}); } catch (e) {} }
     emit();
   }
@@ -208,6 +208,55 @@
     var txt = logged() ? ('👤 ' + acc.name) : '👤 账号';
     if (el && el.textContent !== txt) el.textContent = txt;
     if (m) { var mt = logged() ? ('👤 ' + acc.name + '（已登录）') : '👤 账号同步'; if (m.textContent !== mt) m.textContent = mt; }
+  }
+  /* ===== 取消旧的本机密码门（hank0408 / 070408）：登录 HANK 账号后直接放行基金/虚拟币页面 ===== */
+  function injectLegacyCss() {
+    if (IS_ACCOUNT_PAGE || document.getElementById('hankLegacyCss')) return;
+    var st = document.createElement('style');
+    st.id = 'hankLegacyCss';
+    st.textContent = '#loginView{display:none!important}#crGate{display:none!important}#logoutBtn{display:none!important}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function legacyBypass() {
+    if (!logged() || IS_ACCOUNT_PAGE) return;
+    injectLegacyCss();
+    // 1) 基金页旧密码门：用当前 HANK 账号写入本机授权签名并直接进入主界面
+    var lv = document.getElementById('loginView'), mv = document.getElementById('mainView');
+    if (lv && mv) {
+      lv.classList.add('hidden'); mv.classList.remove('hidden');
+      (function tryEnter() {
+        if (typeof window.enterMain !== 'function') { setTimeout(tryEnter, 100); return; }
+        var PWD_HASH_HEX = '138fb864d34d790bf0c2c85e45dc7dd8fb9bad24b8668b0918d23b318ca641a5';
+        var a = { user: acc.name, avatar: '' };
+        var raw = (a.user || '') + '|' + (a.avatar || '') + '|' + PWD_HASH_HEX + '|xhq-auth-v2';
+        function goMain() {
+          var done = false;
+          function run() { if (done) return; done = true; try { window.enterMain(); } catch (e) {} }
+          try {
+            if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+              crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (b) {
+                var hex = [].slice.call(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+                try { localStorage.setItem('FUND_PRO_AUTH', JSON.stringify(a)); localStorage.setItem('FUND_PRO_AUTH_SIG', hex); } catch (e) {}
+                run();
+              }).catch(run);
+            } else run();
+          } catch (e) { run(); }
+        }
+        goMain();
+      })();
+    }
+    // 2) 虚拟币页旧密码门：直接隐藏密码门并解锁面板
+    var gate = document.getElementById('crGate'), panel = document.getElementById('panel-crypto');
+    if (gate && panel) {
+      gate.classList.add('hidden'); panel.classList.remove('hidden');
+      try { window.dispatchEvent(new Event('crypto:unlock')); } catch (e) {}
+      setTimeout(function () { try { window.dispatchEvent(new Event('crypto:unlock')); } catch (e) {} }, 300);
+    }
+  }
+  injectLegacyCss();
+  if (!IS_ACCOUNT_PAGE && logged()) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', legacyBypass);
+    else legacyBypass();
   }
   /* 专升本页与主站共用同一账号后端：已通过主站门禁登录时，自动把主站 token 桥接给专升本页，避免二次登录 */
   if (/zhuanshengben\.html$/i.test(location.pathname) && logged()) {
