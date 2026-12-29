@@ -13,7 +13,7 @@
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js" crossorigin fetchpriority="high">
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js" fetchpriority="high">
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" fetchpriority="high">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@c1d654d1dcd94e351fd14fd6f5d7abbd513968b2/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3cea25d6cd47f863ee3720585fb4d059ff1c90ba/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261230-intro2'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,6 +94,12 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .cap-info{min-width:0}
 .cap-name{font-size:11.5px;color:#dfe8ff;font-weight:700;margin-bottom:2px}
 .cap-note{font-size:10px;color:var(--mut);line-height:1.45;word-break:break-word}
+.cap-tier{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cap-tier-card{padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);font-size:10.5px;line-height:1.55;color:var(--mut)}
+.cap-tier-card b{display:flex;align-items:center;gap:6px;font-size:12px;color:#dfe8ff;margin-bottom:3px}
+.cap-tier-card.cur{border-color:rgba(143,240,208,.5);background:rgba(77,212,172,.08);box-shadow:0 0 0 1px rgba(77,212,172,.12) inset}
+.cap-tier-card.cur b::after{content:'当前';font-size:9px;padding:1px 5px;border-radius:999px;background:rgba(77,212,172,.18);color:#8ff0d0}
+@media(max-width:640px){.cap-tier{grid-template-columns:1fr}}
 .ai-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .ai-chart{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;min-width:0}
 .ai-chart h5{margin:0 0 4px;font-size:11.5px;color:#bfd0ea;font-weight:600}
@@ -227,6 +233,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-cap"><span class="ai-cap-big" id="aiCapTotal">--</span><span style="font-size:12px;color:#cdd9f2">/ 100</span><span class="ai-grade" id="aiCapGrade">--</span><span class="ai-src" id="aiCapVerdict"></span></div>
         <div class="ai-src" style="margin:0 0 6px">综合分 = 策略 22% + 风控 23% + 自动执行 16% + 数据回放 15% + 监控网站 13% + 实盘可信度 11%。实盘天数、平仓样本、胜率、数据覆盖、因子验证、监控健康度等变好时，下次体检会自动涨分。</div>
         <div id="aiScores" class="cap-grid"><div class="ai-comp"><small>正在读取实时能力评分…</small></div></div>
+        <div class="cap-tier" id="capTier">
+          <div class="cap-tier-card" data-grade="B+"><b>B+ · 70–79 分</b>个人量化偏强；整个加密量化行业约前 20%–30%，普通散户前 5%–10%；实盘样本仍短，离机构级有距离。</div>
+          <div class="cap-tier-card" data-grade="A"><b>A · 80–89 分</b>实盘连续 1–3 个月稳定、30–100 单样本、回撤可控、数据更完整；个人量化前列，接近准机构水平。</div>
+          <div class="cap-tier-card" data-grade="S"><b>S · 90–100 分</b>多策略多因子持续验证、长期实盘资金曲线、机构级数据与执行；机构级候选。</div>
+        </div>
         <div class="ai-perf" id="aiPerf"></div>
         <div class="ai-charts">
           <div class="ai-chart"><h5>权益曲线（USDT · 每 5 分钟记录）</h5><svg id="aiEqSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
@@ -540,14 +551,30 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         return '<div class="cap-card"><div class="cap-ring" style="background:conic-gradient(' + col + ' ' + v + '%, rgba(255,255,255,.1) 0)"><b>' + v + '</b></div><div class="cap-info"><div class="cap-name">' + sc.k + '</div><div class="cap-note">' + (sc.note || '') + '</div></div></div>';
       }).join('');
     }
+    var tier = document.querySelectorAll('#capTier .cap-tier-card');
+    for (var i = 0; i < tier.length; i++) {
+      var g = a.grade || '';
+      var hit = tier[i].getAttribute('data-grade') === g || ((g === 'B' || g === 'C') && tier[i].getAttribute('data-grade') === 'B+');
+      tier[i].classList.toggle('cur', !!hit);
+    }
   }
   var AUDIT_URLS = ['http://127.0.0.1:8791/audit', 'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-audit.json', 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-audit.json'];
+  var _auditShown = false;
+  var CAP_FALLBACK = { ts: Date.now(), time: '离线兜底', capTotal: 75, grade: 'B+', verdict: '离线兜底显示，联网后自动更新', scores: [
+    { k: '策略与研究', v: 70, note: '真实历史验证 S2 趋势动量，实盘样本仍短' },
+    { k: '风控与保护', v: 85, note: '独立风控在线 · 硬限额 · 交易所止盈止损' },
+    { k: '自动执行', v: 80, note: '自动扫描 / 开单 / 止盈止损 / 滑点记录' },
+    { k: '数据与回放', v: 75, note: '542 合约覆盖 · 真实历史回放 1558 笔' },
+    { k: '监控与网站', v: 75, note: '监控在线 · 每分钟重算 · 六维面板' },
+    { k: '实盘成绩与可信度', v: 55, note: '实盘 9 单 · 样本仍少，待长期验证' }
+  ] };
   function fetchAudit(){
     var ps = AUDIT_URLS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
     Promise.all(ps).then(function(rs){
       var best = null;
       rs.forEach(function(r){ if (r && r.ts && (!best || r.ts > best.ts)) best = r; });
-      if (best) renderAudit(best);
+      if (best) { _auditShown = true; renderAudit(best); }
+      else if (!_auditShown) renderAudit(CAP_FALLBACK);
     });
   }
   /* ---------- 自研策略说明（读取托管下发的 strategy 字段） ---------- */
