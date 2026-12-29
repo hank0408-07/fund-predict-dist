@@ -60,6 +60,12 @@
 .ai-mobile-note{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;color:#ffe2a8;background:rgba(255,193,92,.12);border:1px solid rgba(255,193,92,.42);line-height:1.55}
 html.ai-mobile .ai-mobile-note{display:block}
 html.ai-mobile .ai-hub-actions .ai-btn{display:none}
+.ai-pos{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.ai-pos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ai-pcell{background:rgba(5,10,22,.5);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:8px 10px;min-width:0}
+.ai-pcell span{display:block;font-size:11px;color:var(--mut);margin-bottom:3px}
+.ai-pcell b{font-size:13px;color:#eef3ff;word-break:break-word;font-weight:700}
+@media(max-width:680px){.ai-pos-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ai-win{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(124,147,255,.32);background:rgba(124,147,255,.08)}
 .ai-win-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ai-win-h b{font-size:13px;color:#dfe8ff}
@@ -172,6 +178,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-kpi"><span>持仓浮盈亏</span><b id="aiKPnl">--</b></div>
         <div class="ai-kpi"><span>连续止损</span><b id="aiKSl">0 / 3</b></div>
         <div class="ai-kpi"><span>已平仓记录</span><b id="aiKN">0 单</b></div>
+      </div>
+      <div class="ai-pos" id="aiPosBox">
+        <div class="ai-sec-h"><b>📌 当前持仓实时详情</b><small id="aiPosTime">等待托管推送…</small></div>
+        <div class="ai-pos-grid" id="aiPosGrid"><div class="ai-pcell" style="grid-column:1/-1"><span>当前持仓</span><b>正在读取托管状态…</b></div></div>
       </div>
       <div class="ai-win" id="aiWinBox">
         <div class="ai-win-h"><b>📈 当前持仓实时胜率（技术面综合模型）</b><span class="ai-win-num na" id="aiWinNum">--</span></div>
@@ -358,6 +368,53 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     return fetch(url, o).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).finally(function(){ clearTimeout(tm); });
   }
   var lastSrc = '';
+  /* ---------- 当前持仓实时详情：方向/开仓/现价/止盈止损距离/持仓时长/浮盈亏/胜率/资金费率/RSI ---------- */
+  function renderPosDetail(s){
+    var box = $('aiPosGrid'), tm = $('aiPosTime');
+    if (!box) return;
+    var p = s.position;
+    if (!p) {
+      box.innerHTML = '<div class="ai-pcell" style="grid-column:1/-1"><span>当前持仓</span><b>空仓中 · 托管正在扫描下一个信号</b></div>';
+      if (tm) tm.textContent = '心跳 ' + fmtT(s.updatedAt);
+      return;
+    }
+    var dir = p.dir > 0 ? '多单' : '空单';
+    var mark = +p.mark, entry = +p.entry, tp = +p.tp, sl = +p.sl;
+    function pct(a, b){ return (isFinite(a) && isFinite(b) && b) ? ((a - b) / b * 100) : null; }
+    var tpD = pct(tp, mark), slD = pct(sl, mark);
+    var heldMin = Math.max(0, Math.round((Date.now() - (+p.openedAt || Date.now())) / 60000));
+    var heldTxt = heldMin >= 60 ? (Math.floor(heldMin / 60) + ' 小时 ' + (heldMin % 60) + ' 分') : (heldMin + ' 分钟');
+    var opTxt = p.openedAt ? fmtT(p.openedAt).slice(6) : '--';
+    var upl = +p.upl || 0, eq = +s.equity || 0;
+    var uplPct = eq > 0 ? upl / eq * 100 : null;
+    var pw = s.posWin || {}, comps = pw.comps || [];
+    function note(k){ for (var i = 0; i < comps.length; i++) { if (comps[i].k === k) return comps[i].note || ''; } return ''; }
+    var rsiNote = note('超卖回弹').match(/RSI\s*1H\s*([0-9.]+)\s*\/\s*15m\s*([0-9.]+)/i);
+    var rsi1h = rsiNote ? rsiNote[1] : '--', rsi15 = rsiNote ? rsiNote[2] : '--';
+    var fr = note('资金费率') || '--';
+    var tpScore = note('止盈位置') || '--';
+    var prob = (pw.prob != null) ? Math.round(+pw.prob) + '%' : '计算中…';
+    var probCol = pw.prob >= 55 ? 'var(--hot)' : (pw.prob < 45 ? 'var(--cool)' : '');
+    var pnlCol = upl >= 0 ? 'var(--hot)' : 'var(--cool)';
+    var cells = [
+      ['持仓方向', p.sym + ' ' + dir + (p.sz != null ? ' · ' + p.sz + ' 张' : ''), ''],
+      ['开仓价 · 时间', fmtPx(entry) + ' · ' + opTxt, ''],
+      ['现价（标记）', fmtPx(mark), ''],
+      ['浮盈亏', (upl >= 0 ? '+' : '') + upl.toFixed(3) + ' U' + (uplPct != null ? '（' + (uplPct >= 0 ? '+' : '') + uplPct.toFixed(2) + '%）' : ''), pnlCol],
+      ['止盈价', fmtPx(tp) + (tpD != null ? ' · 距现价 ' + (tpD >= 0 ? '+' : '') + tpD.toFixed(2) + '%' : ''), ''],
+      ['止损价', fmtPx(sl) + (slD != null ? ' · 距现价 ' + (slD >= 0 ? '+' : '') + slD.toFixed(2) + '%' : ''), ''],
+      ['持仓时长', heldTxt + ' · 24h 超时自动平仓', ''],
+      ['模型实时胜率', prob, probCol],
+      ['资金费率', fr, ''],
+      ['1H / 15m RSI', rsi1h + ' / ' + rsi15, ''],
+      ['止盈位置评分', tpScore, ''],
+      ['托管状态', (s.state === 'running' ? '运行中' : s.state === 'paused' ? '已暂停' : s.state || '--') + ' · 心跳 ' + fmtT(s.updatedAt), '']
+    ];
+    box.innerHTML = cells.map(function(c){
+      return '<div class="ai-pcell"><span>' + c[0] + '</span><b' + (c[2] ? ' style="color:' + c[2] + '"' : '') + '>' + c[1] + '</b></div>';
+    }).join('');
+    if (tm) tm.textContent = '每 3~10 秒刷新 · 心跳 ' + fmtT(s.updatedAt);
+  }
   /* ---------- 当前持仓实时胜率（由托管进程每 45 秒用 OKX 1H/15m K 线计算后随心跳下发） ---------- */
   function renderPosWin(s){
     var num = $('aiWinNum'), bar = $('aiWinBar'), box = $('aiWinComps');
@@ -528,7 +585,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           + '</div>';
       }).join('');
     }
-    try { renderPosWin(s); renderPerf(s); renderCurves(s); } catch (e) {}
+    try { renderPosDetail(s); renderPosWin(s); renderPerf(s); renderCurves(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
     if (pb) pb.disabled = false;
