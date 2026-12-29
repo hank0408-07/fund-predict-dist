@@ -4591,6 +4591,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   function mergeState(local, remote) {
     remote = remote || {};
     var out = JSON.parse(JSON.stringify(local || {}));
+    if (remote.hank && typeof remote.hank === 'object') out.hank = remote.hank;
     ['answers', 'wrongBook', 'dailyLog'].forEach(function (k) { if (!out[k] || typeof out[k] !== 'object') out[k] = {}; });
     ['doneQuestions', 'checkins', 'vocabFlipped'].forEach(function (k) { if (!out[k]) out[k] = []; });
     if (!out.stats || typeof out.stats !== 'object') out.stats = {};
