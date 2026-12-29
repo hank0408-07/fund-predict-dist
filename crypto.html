@@ -198,11 +198,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiPosLevels">当前空仓时这里显示提示；开仓后实时画出该合约 15m K 线、开仓价、止盈价、止损价和短线方向判断。</div>
       </div>
       <div class="ai-sec" id="simBrokerBox">
-        <div class="ai-sec-h"><b>🧪 内置模拟合约盘 · 每秒滚动开单</b><small id="simTime">本地模拟撮合 · 非实盘业绩</small></div>
+        <div class="ai-sec-h"><b>🧪 真实历史K线回放版 · 每秒一笔</b><small id="simTime">真实历史数据回放 · 非实盘业绩</small></div>
         <div class="ai-perf" id="simStats"><div><span>累计模拟单数</span><b>初始化…</b></div></div>
-        <div class="ai-src" id="simNote">每秒自动开 1 笔模拟永续合约：合成行情 → RSI 极值/趋势方向 → 2ATR 止盈、4ATR 止损、24h 超时 → 扣除双边手续费、滑点和资金费。数据保存在本机浏览器 localStorage，可导出 JSON；模拟数据只用于快速压力测试，不能冒充真实历史业绩。</div>
+        <div class="ai-src" id="simNote">每秒回放 1 笔真实历史交易：来自 66 个主流永续合约、311,176 根真实 1 小时 K 线（2026-06-05 至 2026-12-28），按真实 RSI 极值信号 + 2ATR 止盈/4ATR 止损/24h 超时逐笔回放，扣除双边手续费、滑点与真实历史资金费率。数据保存在本机浏览器 localStorage，可导出 JSON；这是历史回放，不代表未来收益，也不是实盘成交。</div>
         <div class="ai-hub-actions" style="margin-top:8px">
-          <button class="ghost-btn ai-btn" id="simToggleBtn" type="button">⏸ 暂停模拟</button>
+          <button class="ghost-btn ai-btn" id="simToggleBtn" type="button">⏸ 暂停回放</button>
           <button class="ghost-btn ai-btn" id="simFastBtn" type="button">⚡ 快速补跑 5000 单</button>
           <button class="ghost-btn ai-btn" id="simExportBtn" type="button">⬇ 导出模拟数据</button>
           <button class="ghost-btn ai-btn" id="simResetBtn" type="button">重置模拟盘</button>
@@ -795,8 +795,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   });
 })();
 </script>
+<script src="sim-replay-data.js?v=20261230"></script>
+<script src="sim-replay.js?v=20261230"></script>
 <script>
 (function(){
+  if(window.HANK_REPLAY_DATA) return;
   var KEY='HANK_SIM_BROKER_V1';
   var SYMS=[['BTC',91500],['ETH',3100],['SOL',145],['XRP',2.1],['DOGE',0.16],['BNB',650],['LINK',15],['AVAX',25],['LTC',95],['DOT',4.5],['ARB',0.45],['OP',1.2]];
   var s=null, timer=null, saved=0;
