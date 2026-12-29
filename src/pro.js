@@ -1,4 +1,4 @@
-﻿/* HANK · PRO LAYER (2026-12-24): 全站统一顶部导航 + 页脚 + 桌面端增强 */
+/* HANK · PRO LAYER (2026-12-24): 全站统一顶部导航 + 页脚 + 桌面端增强 */
 (function () {
   if (window.__HANK_PRO__) return;
   window.__HANK_PRO__ = true;
@@ -28,7 +28,7 @@
       }).join('');
       var mnavHtml = nav.map(function (n) {
         return '<a href="' + n[0] + '"' + (isOn(n[0]) ? ' class="on"' : '') + '>' + n[1] + ' ' + n[2] + '</a>';
-      }).join('') + '<a href="desktop.html">💻 电脑版</a><a href="app.html">📲 手机版 App</a>';
+      }).join('') + '<a href="account.html" id="proMAccBtn">👤 账号同步</a><a href="desktop.html">💻 电脑版</a><a href="app.html">📲 手机版 App</a>';
 
       var head = document.createElement('header');
       head.className = 'pro-top';
@@ -37,6 +37,7 @@
           '<a class="pro-brand" href="index.html" aria-label="HANK 首页"><img src="icon-192.png" alt="HANK"><span><b>HANK</b><i>PRO WORKSPACE</i></span></a>' +
           '<nav class="pro-nav" aria-label="主导航">' + navHtml + '</nav>' +
           '<div class="pro-cta">' +
+            '<a class="pro-btn" id="proAccBtn" href="account.html">👤 账号</a>' +
             '<a class="pro-btn pc" href="desktop.html">💻 电脑版</a>' +
             '<a class="pro-btn main" href="app.html">📲 <span>手机版</span><span class="long">&nbsp;App</span></a>' +
           '</div>' +
