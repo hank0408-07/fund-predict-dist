@@ -48,6 +48,7 @@
   function logout() {
     var t = acc.token;
     setSession('', '');
+    try { localStorage.removeItem('zjzsb_token'); localStorage.removeItem('zjzsb_account'); } catch (e) {}
     if (t) { try { fetch(AUTH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout', token: t }), keepalive: true }).catch(function () {}); } catch (e) {} }
     emit();
   }
@@ -207,6 +208,10 @@
     var txt = logged() ? ('👤 ' + acc.name) : '👤 账号';
     if (el && el.textContent !== txt) el.textContent = txt;
     if (m) { var mt = logged() ? ('👤 ' + acc.name + '（已登录）') : '👤 账号同步'; if (m.textContent !== mt) m.textContent = mt; }
+  }
+  /* 专升本页与主站共用同一账号后端：已通过主站门禁登录时，自动把主站 token 桥接给专升本页，避免二次登录 */
+  if (/zhuanshengben\.html$/i.test(location.pathname) && logged()) {
+    try { localStorage.setItem('zjzsb_token', acc.token); localStorage.setItem('zjzsb_account', acc.name); } catch (e) {}
   }
   document.addEventListener('DOMContentLoaded', updateBadge);
   setInterval(updateBadge, 2000);
