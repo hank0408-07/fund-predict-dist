@@ -644,9 +644,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   var _apiAt = 0, _apiCache = null;
   function fetchStatusApi(){
-    if (Date.now() - _apiAt < 60000) return Promise.resolve(_apiCache);
+    if (Date.now() - _apiAt < 12000) return Promise.resolve(_apiCache);
     _apiAt = Date.now();
-    return fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state', { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } })
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var tm = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 7000);
+    var o = { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } };
+    if (ctrl) o.signal = ctrl.signal;
+    return fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state&t=' + Date.now(), o)
       .then(function(r){ if (!r.ok) throw new Error('api ' + r.status); return r.json(); })
       .then(function(j){
         var raw = atob(String(j.content || '').replace(/\s/g, ''));
@@ -655,40 +659,47 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         var obj = JSON.parse(new TextDecoder('utf-8').decode(bytes));
         _apiCache = obj;
         return obj;
-      }).catch(function(){ return _apiCache; });
+      }).catch(function(){ return _apiCache; }).finally(function(){ clearTimeout(tm); });
+  }
+  var _bestRemoteAt = 0, _bestRemoteShown = 0;
+  function renderRemoteBest(best){
+    if (!best || !best.ok) return;
+    if ((+best.updatedAt || 0) > _bestRemoteAt) _bestRemoteAt = +best.updatedAt || 0;
+    if ((+best.updatedAt || 0) <= _bestRemoteShown) return;
+    _bestRemoteShown = +best.updatedAt || 0;
+    var age = Date.now() - (+best.updatedAt || 0);
+    var ageSec = Math.max(0, Math.round(age / 1000));
+    if (age > 15 * 60e3 && (best.state || 'running') === 'running') {
+      best.state = 'stopped';
+      best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
+    }
+    var label = age <= 4 * 60e3 ? '最近一次同步状态' : ('同步延迟 ' + ageSec + ' 秒');
+    render(best, label);
+    if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
+      var pl = $('aiPill');
+      pl.className = 'ai-state-pill paused';
+      pl.textContent = '◐ 运行中 · 同步延迟 ' + ageSec + ' 秒';
+    }
   }
   function remote(){
-    var SRCS = [RAW_STATUS, 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json'];
-    var ps = SRCS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
-    ps.push(fetchStatusApi().catch(function(){ return null; }));
-    Promise.all(ps).then(function(rs){
-      var best = null;
-      rs.forEach(function(r){ if (r && r.ok && (!best || (+r.updatedAt || 0) > (+best.updatedAt || 0))) best = r; });
-      if (!best) {
+    // 三个源各自到达各自渲染，不再等最慢的那个（raw.githubusercontent 在国内常超时，会把心跳卡住）
+    var done = 0, gotAny = false;
+    function handle(r){
+      if (r && r.ok && (!(_bestRemoteAt) || (+r.updatedAt || 0) >= _bestRemoteAt - 60000)) { gotAny = true; renderRemoteBest(r); }
+    }
+    function finish(){
+      done++;
+      if (done >= 3 && !gotAny && !_bestRemoteShown) {
         var pill = $('aiPill');
         if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知（读不到同步状态）'; }
         var src = $('aiSrc');
-        if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻两个同步源都读不到（网络波动或手机网络访问不到 GitHub）—— 稍后会自动重试，不代表托管一定停止';
-        return;
+        if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻同步源都读不到（网络波动）—— 稍后会自动重试，不代表托管一定停止';
       }
-      var age = Date.now() - (+best.updatedAt || 0);
-      var ageSec = Math.max(0, Math.round(age / 1000));
-      // 手机/远端状态= 托管每 30 秒发布一次心跳 + GitHub CDN 有 1~3 分钟缓存：
-      // 4 分钟内的延迟属正常；4~15 分钟显示「同步延迟」仍视为运行中；超过 15 分钟才判定可能已停止运行
-      if (age > 15 * 60e3 && (best.state || 'running') === 'running') {
-        best.state = 'stopped';
-        best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
-      }
-      var label = age <= 4 * 60e3 ? '最近一次同步状态' : ('同步延迟 ' + ageSec + ' 秒');
-      render(best, label);
-      if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
-        var pl = $('aiPill');
-        pl.className = 'ai-state-pill paused';
-        pl.textContent = '◐ 运行中 · 同步延迟 ' + ageSec + ' 秒';
-      }
-    });
-  }
-  function poll(){
+    }
+    fetchStatusApi().then(handle).catch(function(){}).then(finish);
+    fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
+    fetchJ('https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
+  }  function poll(){
     var panel = $('panel-crypto');
     if (!panel || panel.classList.contains('hidden')) return;
     if (IS_MOBILE) { remote(); return; }
