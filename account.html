@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261229'">
 <link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261229'">
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@d1872e7321f91ed5e9a14926a6e8ba6f98cc11da/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261229';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
-<script src="src/account.js?v=20261229"></script>
+<script defer src="src/account.js?v=20261229"></script>
 <style>
 .acc-main{max-width:940px;margin:0 auto;padding:26px 16px 96px}
 .acc-hero{background:linear-gradient(135deg,rgba(76,125,255,.20),rgba(255,94,126,.10));border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px 22px;margin-bottom:16px}
@@ -132,9 +132,9 @@ body.acc-page .bottom-tab{display:none}
   }
   function afterLogin(reg) {
     A.download(false).then(function (r) {
-      if (r && r.empty) return A.upload(true).then(function () { msg((reg ? '注册' : '登录') + '成功，已把本机数据备份到云端 ✅', 'ok'); });
-      msg((reg ? '注册' : '登录') + '成功，已拉取云端数据 ✅', 'ok');
-    }).catch(function (e) { msg('已登录，但同步遇到问题：' + (e.message || e), 'warn'); });
+      if (r && r.empty) return A.upload(true).then(function () { msg((reg ? '注册' : '登录') + '成功，已把本机数据备份到云端 ✅', 'ok', 'accMsg2'); });
+      msg((reg ? '注册' : '登录') + '成功，已拉取云端数据 ✅', 'ok', 'accMsg2');
+    }).catch(function (e) { msg('已登录，但同步遇到问题：' + (e.message || e), 'warn', 'accMsg2'); });
   }
   $('accTabs').addEventListener('click', function (e) { var b = e.target.closest('.acc-tab'); if (b) setMode(b.getAttribute('data-mode')); });
   $('accSubmit').addEventListener('click', function () {
@@ -144,7 +144,7 @@ body.acc-page .bottom-tab{display:none}
     if (mode === 'register' && p.length < 6) { msg('密码至少 6 位', 'warn'); return; }
     $('accSubmit').disabled = true; msg('正在' + (mode === 'login' ? '登录' : '注册') + '…');
     var fn = mode === 'login' ? A.login : A.register;
-    fn(n, p).then(function () { $('accSubmit').disabled = false; $('accPass').value = ''; afterLogin(mode === 'register'); })
+    fn(n, p).then(function () { $('accSubmit').disabled = false; $('accPass').value = ''; msg('', '', 'accMsg2'); afterLogin(mode === 'register'); })
       .catch(function (e) { $('accSubmit').disabled = false; msg((mode === 'login' ? '登录失败：' : '注册失败：') + (e.message || e), 'err'); });
   });
   $('accSyncBtn').addEventListener('click', function () { msg('正在同步…', '', 'accMsg2'); A.syncNow().then(function () { msg('已同步到云端 ✅', 'ok', 'accMsg2'); render(); }).catch(function (e) { msg('同步失败：' + (e.message || e), 'err', 'accMsg2'); }); });
