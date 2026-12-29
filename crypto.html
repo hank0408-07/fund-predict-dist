@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
@@ -10,10 +10,10 @@
 <title>XHQ | 虚拟货币预测</title>
 <link rel="preconnect" href="https://api.gateio.ws" crossorigin>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/crypto-snapshot.js" crossorigin fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/futures.js" fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/crypto.js" fetchpriority="high">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js" crossorigin fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js" fetchpriority="high">
+<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" fetchpriority="high">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,9 +22,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-d1'">
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-d1'">
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <style>
 .cr-status,.f-status{word-break:break-word}
 .cr-details{margin-top:14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.03);font-size:12px;line-height:1.75;color:var(--mut)}
@@ -41,7 +41,92 @@
 .f-levels .f-winrow{grid-column:1/-1;margin-top:2px;padding:10px 2px 0;border:0;border-top:1px solid rgba(255,255,255,.08);border-radius:0;background:transparent}
 .f-empty-title{color:#ffd18a;font-size:13.5px;letter-spacing:.2px}
 .f-empty-mini{display:inline-block;margin-top:6px;font-size:11px;opacity:.82}
+.ai-managed{margin:0 0 14px;padding:12px 16px;border-radius:14px;border:1px solid rgba(77,212,172,.42);background:linear-gradient(90deg,rgba(77,212,172,.16),rgba(124,147,255,.10));color:#e6fff7;font-size:13.5px;letter-spacing:.2px;box-shadow:0 0 24px rgba(77,212,172,.18)}
+.ai-managed-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-managed-top b{font-weight:700}
+.ai-managed .ai-pulse{width:9px;height:9px;border-radius:50%;background:#4dd4ac;flex:0 0 auto;box-shadow:0 0 0 0 rgba(77,212,172,.7);animation:aiPulse 1.6s infinite}
+.ai-managed .ai-sub{font-weight:500;font-size:12px;color:#a9c3d8}
+.ai-state-pill{margin-left:auto;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid rgba(77,212,172,.5);color:#8ff0d0;background:rgba(77,212,172,.12);white-space:nowrap}
+.ai-state-pill.paused{color:#ffd18a;border-color:rgba(255,193,92,.55);background:rgba(255,193,92,.12)}
+.ai-state-pill.stopped{color:#ff9fb0;border-color:rgba(255,94,126,.6);background:rgba(255,94,126,.16)}
+.ai-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.ai-kpi{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;min-width:0}
+.ai-kpi span{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.ai-kpi b{display:block;font-size:13px;color:#eaf3ff;margin-top:3px;word-break:break-all}
+.ai-hub-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ai-btn{padding:7px 14px;font-size:12.5px;border-radius:10px;font-weight:600}
+.ai-btn[disabled]{opacity:.42;cursor:not-allowed}
+.ai-src{font-size:11.5px;color:var(--mut);font-weight:500;line-height:1.6}
+.ai-mobile-note{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;color:#ffe2a8;background:rgba(255,193,92,.12);border:1px solid rgba(255,193,92,.42);line-height:1.55}
+html.ai-mobile .ai-mobile-note{display:block}
+html.ai-mobile .ai-hub-actions .ai-btn{display:none}
+.ai-win{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(124,147,255,.32);background:rgba(124,147,255,.08)}
+.ai-win-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ai-win-h b{font-size:13px;color:#dfe8ff}
+.ai-win-num{font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1}
+.ai-win-num.up{color:#ff6b86}
+.ai-win-num.down{color:#4dd4ac}
+.ai-win-num.na{font-size:14px;color:var(--mut);font-weight:600}
+.ai-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 6px}
+.ai-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4dd4ac,#ffd18a,#ff6b86);transition:width .4s ease}
+.ai-win-comps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:6px}
+.ai-comp{font-size:11.5px;color:#cdd9f2;background:rgba(255,255,255,.045);border-radius:8px;padding:6px 8px;line-height:1.5}
+.ai-comp b{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#eaf3ff}
+.ai-comp small{color:var(--mut);font-size:10.5px;display:block;margin-top:2px}
+.ai-sec{margin-top:12px;border-top:1px dashed rgba(255,255,255,.12);padding-top:10px}
+.ai-sec-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ai-sec-h b{font-size:13px;color:#dfe8ff}
+.ai-sec-h small{font-size:11px;color:var(--mut)}
+.ai-cap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ai-cap-big{font-size:28px;font-weight:800;line-height:1;background:linear-gradient(90deg,#8ff0d0,#ffd18a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ai-grade{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:12px;border:1px solid rgba(143,240,208,.5);color:#8ff0d0;background:rgba(77,212,172,.12)}
+.ai-score-row{display:grid;grid-template-columns:76px 1fr 34px;gap:8px;align-items:center;font-size:11.5px;margin:5px 0 2px}
+.ai-score-row .nm{color:#cdd9f2;font-weight:600}
+.ai-score-row .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.ai-score-row .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4dd4ac,#8fb4ff)}
+.ai-score-row .vv{text-align:right;font-weight:700;color:#eaf3ff}
+.ai-score-note{grid-column:2/4;font-size:10.5px;color:var(--mut);margin-bottom:4px;line-height:1.45}
+.ai-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ai-chart{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;min-width:0}
+.ai-chart h5{margin:0 0 4px;font-size:11.5px;color:#bfd0ea;font-weight:600}
+.ai-chart svg{width:100%;height:92px;display:block}
+.ai-perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}
+.ai-perf div{background:rgba(255,255,255,.04);border-radius:8px;padding:6px 8px;min-width:0}
+.ai-perf span{display:block;font-size:10.5px;color:var(--mut)}
+.ai-perf b{display:block;font-size:12.5px;color:#eaf3ff;margin-top:2px;word-break:break-all}
+@media(max-width:680px){.ai-charts{grid-template-columns:1fr}}
+.ai-trades-wrap{margin-top:12px;border-top:1px dashed rgba(255,255,255,.12);padding-top:10px}
+.ai-trades-title{font-size:12px;color:#bfd0ea;font-weight:600;margin-bottom:6px}
+.ai-trades{font-size:12px;display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto}
+.ai-tr{display:grid;grid-template-columns:112px 96px 70px minmax(0,1fr) 74px 64px;gap:6px;align-items:center;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.035)}
+.ai-tr.win{box-shadow:inset 2px 0 0 #ff5e7e}
+.ai-tr.loss{box-shadow:inset 2px 0 0 #4dd4ac}
+.ai-tr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-empty{color:var(--mut);padding:8px 4px}
+.cr-cover{margin-top:10px;font-size:12px;line-height:1.65;color:#ffd18a;font-weight:500}
+.cr-cover.is-full{color:#9ff0d2}
+@media(max-width:680px){.ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-tr{grid-template-columns:92px 70px 58px minmax(0,1fr) 62px 54px;font-size:11px}.ai-state-pill{margin-left:0}}
+@keyframes aiPulse{0%{box-shadow:0 0 0 0 rgba(77,212,172,.7)}70%{box-shadow:0 0 0 10px rgba(77,212,172,0)}100%{box-shadow:0 0 0 0 rgba(77,212,172,0)}}
 @media(max-width:560px){.cr-toolbar{flex-wrap:wrap;gap:8px}.cr-refresh{flex:0 0 auto}.cr-details{font-size:11.5px}}
+.ai-hub-actions .ai-btn{margin-left:0}
+.ai-strat-name{font-size:14px;font-weight:700;color:#eaf3ff;margin-bottom:4px}
+.ai-strat-rule{font-size:12px;line-height:1.75;color:#cdd9f2;background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px}
+.ai-strat-warn{margin-top:8px;font-size:11.5px;line-height:1.65;color:#ffe2a8;background:rgba(255,193,92,.10);border:1px solid rgba(255,193,92,.25);border-radius:8px;padding:7px 10px}
+.ai-trend-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ai-trend-tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:#eaf3ff}
+.ai-trend-tag.up{color:#ff8fa3;border-color:rgba(255,107,134,.55);background:rgba(255,107,134,.12)}
+.ai-trend-tag.down{color:#7fe6c8;border-color:rgba(77,212,172,.55);background:rgba(77,212,172,.12)}
+.ai-trend-tag.flat{color:#ffd18a;border-color:rgba(255,193,92,.45);background:rgba(255,193,92,.10)}
+.ai-chart svg{height:120px}
+@media(max-width:680px){
+  .cr-topbar{flex-wrap:nowrap;gap:6px}
+  .cr-back{font-size:11px;white-space:nowrap}
+  .cr-top-title{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cr-topbar .cr-top-badge:not(#crLockBtn){display:none}
+  #crLockBtn{font-size:10px;padding:3px 7px;white-space:nowrap}
+}
+  #crListWrap.cr-collapsed #crList { max-height: 560px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent); mask-image: linear-gradient(to bottom, #000 76%, transparent); }
+  #crFoldBar { text-align: center; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -73,8 +158,63 @@
       <span class="cr-top-badge">研究参考</span>
     </div>
 
+    <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
+      <div class="ai-managed-top">
+        <span class="ai-pulse"></span>
+        <b>AI 托管自动量化合约中</b>
+        <span class="ai-sub">实盘 · OKX USDT 永续 · 自动扫描 / 自动开仓 / 自动止盈止损</span>
+        <span class="ai-state-pill" id="aiPill">连接中…</span>
+      </div>
+      <div class="ai-kpis">
+        <div class="ai-kpi"><span>当前持仓</span><b id="aiKPos">--</b></div>
+        <div class="ai-kpi"><span>账户权益</span><b id="aiKEq">--</b></div>
+        <div class="ai-kpi"><span>持仓浮盈亏</span><b id="aiKPnl">--</b></div>
+        <div class="ai-kpi"><span>连续止损</span><b id="aiKSl">0 / 3</b></div>
+        <div class="ai-kpi"><span>已平仓记录</span><b id="aiKN">0 单</b></div>
+      </div>
+      <div class="ai-win" id="aiWinBox">
+        <div class="ai-win-h"><b>📈 当前持仓实时胜率（技术面综合模型）</b><span class="ai-win-num na" id="aiWinNum">--</span></div>
+        <div class="ai-bar"><i id="aiWinBar" style="width:0%"></i></div>
+        <div class="ai-win-comps" id="aiWinComps"><div class="ai-comp"><small>等待托管推送当前持仓胜率…</small></div></div>
+        <div class="ai-src" id="aiWinNote">模型 = 趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算。它只反映该单此刻的短线技术面强弱，<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定，持仓满 24 小时未触发止盈止损会自动市价平仓。概率估算，不构成收益保证。</div>
+      </div>
+      <div class="ai-hub-actions">
+        <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
+        <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button">▶ 恢复运行</button>
+        <span class="ai-src" id="aiSrc">正在读取托管状态…</span>
+      </div>
+      <div class="ai-mobile-note" id="aiMobileNote">📱 手机端只能查看状态，无法直接控制电脑上的托管进程 —— 请在电脑端控制运行托管进程（暂停 / 恢复按钮在运行托管的电脑浏览器里生效）。</div>
+      <div class="ai-sec" id="aiStratBox">
+        <div class="ai-sec-h"><b>🧠 当前自研策略说明</b><small id="aiStratDay">每日 00:00 后自动重选参数</small></div>
+        <div class="ai-strat-name" id="aiStratName">自研 RSI 极值反转（每日自适应）</div>
+        <div class="ai-strat-rule" id="aiStratRule">规则：1 小时 RSI(14) 跌到 20 以下做多、涨到 80 以上做空；止盈 2 倍 ATR、止损 4 倍 ATR；最长持仓 24 小时超时平仓；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15% 的 OKX 永续合约。</div>
+        <div class="ai-perf" id="aiStratStats"></div>
+        <div class="ai-strat-warn" id="aiStratWarn">⚠️ 每日风控底线：单笔理论最大亏损 ≤ 权益 2%；当日权益亏损达到 3% 自动停止当天开新仓，次日自动恢复；连续止损 3 单自动停机。历史回测为正 ≠ 每天必赚，市场无法被保证，任何策略都不能承诺每日零亏损。</div>
+      </div>
+      <div class="ai-sec" id="aiPosTrendBox">
+        <div class="ai-sec-h"><b>📉 持仓合约实时走向分析</b><small id="aiTrendTime">每 10 秒按 15 分钟 K 线重算</small></div>
+        <div class="ai-trend-head"><span class="ai-trend-tag flat" id="aiTrendVerdict">--</span><span class="ai-src" id="aiTrendDetail">等待持仓数据…</span></div>
+        <div class="ai-chart" style="margin-top:6px"><svg id="aiPosSvg" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>
+        <div class="ai-src" id="aiPosLevels">当前空仓时这里显示提示；开仓后实时画出该合约 15m K 线、开仓价、止盈价、止损价和短线方向判断。</div>
+      </div>
+      <div class="ai-sec" id="aiCapBox">
+        <div class="ai-sec-h"><b>🧠 AI 量化水平可视化</b><small id="aiCapTime">每日体检自动评分 · 工程能力维度，非收益预测</small></div>
+        <div class="ai-cap"><span class="ai-cap-big" id="aiCapTotal">--</span><span style="font-size:12px;color:#cdd9f2">/ 100</span><span class="ai-grade" id="aiCapGrade">--</span><span class="ai-src" id="aiCapVerdict"></span></div>
+        <div id="aiScores"><div class="ai-comp"><small>正在读取每日体检评分…</small></div></div>
+        <div class="ai-perf" id="aiPerf"></div>
+        <div class="ai-charts">
+          <div class="ai-chart"><h5>权益曲线（USDT · 每 5 分钟记录）</h5><svg id="aiEqSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
+          <div class="ai-chart"><h5>每单盈亏（USDT · 最近平仓）</h5><svg id="aiPnlSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
+        </div>
+      </div>
+      <div class="ai-trades-wrap">
+        <div class="ai-trades-title">AI 托管交易记录 · 每单止盈 / 止损自动记账</div>
+        <div id="aiTrades" class="ai-trades"><div class="ai-empty">暂无已平仓记录</div></div>
+      </div>
+    </div>
+
     <div class="card glass">
-      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，覆盖 <b>230 个加密永续合约</b>（按 24h 成交额筛选，剔除股票/指数/黄金/外汇等非加密合约）。日线 120 根 + 1小时 100 根内置快照秒开，随后只用 <b>1 次批量 tickers 接口</b>更新全部币种现价与 24h 涨跌，每 30 秒刷新；1 小时开单模型只额外刷新最多 16 个重点候选币 K 线。7 日相对技术强度评分是<b>横截面相对强弱（50=当前币池中位，不是上涨概率）</b>，真正用于开单的是下方只做多的 1 小时顺势回踩模型。纯前端计算，仅供参考，不构成投资建议。</div>
+      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，覆盖 <b>542 个加密永续合约</b>（全部为 OKX USDT 永续可实盘下单币种，行情来自 Gate.io / Binance / OKX 原生 K 线）。日线 160 根 + 1小时 200 根内置快照秒开，随后只用 <b>1 次批量 tickers 接口</b>更新全部币种现价与 24h 涨跌，每 15 秒刷新；1 小时开单模型按批轮转刷新候选币 K 线。7 日相对技术强度评分是<b>横截面相对强弱（50=当前币池中位，不是上涨概率）</b>，真正用于开单的是下方 1 小时顺势双向模型（上升趋势超卖回踩做多 + 下降趋势超买反弹做空）。纯前端计算，仅供参考，不构成投资建议。</div>
       <div class="cr-toolbar">
         <div class="cr-status" id="crStatus" aria-live="polite"><span class="cr-dot cr-dot-load"></span>进入页面后自动拉取行情…</div>
         <button class="ghost-btn cr-refresh" id="crRefresh">刷新</button>
@@ -83,8 +223,9 @@
         <div class="cr-stat"><b id="crUp" style="color:var(--hot)">--</b><span>技术面偏强</span></div>
         <div class="cr-stat"><b id="crDown" style="color:var(--cool)">--</b><span>技术面偏弱</span></div>
         <div class="cr-stat"><b id="crWarn" style="color:var(--warn)">--</b><span>大回调预警</span></div>
-        <div class="cr-stat"><b id="crAvg" class="grad">--</b><span>平均相对技术强度</span></div>
+        <div class="cr-stat"><b id="crAvg" class="grad">--</b><span id="crAvgLab">强度统计拉满度</span></div>
       </div>
+      <div class="cr-cover" id="crCover">强度统计覆盖率计算中…</div>
       <div class="cr-emo">
         <div class="cr-emo-top"><span>币圈市场情绪</span><b id="crEmoVal">--</b></div>
         <div class="cr-emo-bar"><div class="cr-emo-fill" id="crEmoFill"></div></div>
@@ -93,15 +234,14 @@
       <details class="cr-details">
         <summary>数据口径与风险说明</summary>
         <div class="cr-details-body">
-          <b>币种范围：</b>230 个 Gate.io USDT 永续加密合约：原 40 个主流币全部保留，其余按 24h 成交额从高到低补足；剔除股票/指数/黄金/外汇等非加密合约，以及 BLESS、DOGS、SAGA、MOVR、USD1 等不纳入的合约。<br>
-          <b>快照与实时：</b>页面先用内置快照秒开 230 币日线与 1 小时 K 线，再发 <b>1 次</b> /futures/usdt/tickers 批量请求更新全部币种现价和 24h 涨跌（每 30 秒），不再对 230 个币逐个拉日线；1 小时开单模型只额外并发刷新最多 16 个最接近触发条件的候选币 K 线（每 60 秒）。实时请求失败时保留最近一次数据并明确标注来源与时间，不会把旧快照写成实时。<br>
-          <b>评分模型边界：</b>「7日相对技术强度评分」是横截面规则评分：低波动 50% + 接近 90 日高位 25% + MA20/MA60 中期趋势 15% + 价格相对 MA60 10% − RSI 过热 5%，再做全币池标准化并映射到 0–100（50=币池中位，平均约 50）。旧版绝对比分均值仅 42 且与未来 7 日涨跌秩相关约 -0.05（反向）；新版用 230 币 × 500 根日线回放，样本外日度秩相关约 +0.09，但仍较弱，而且不同阶段会变化，<b>只表示相对技术强弱，不是上涨概率、不是胜率、不是开单依据</b>。<br><b>开单模型：</b>「现在开哪个合约」只做多：1 小时 MA20&gt;MA60 上升趋势 + RSI(14)&lt;22 极端超卖 + z30&lt;-1.2 + z4&lt;0 + ATR 1.2%–2.5%，并要求前一日收盘口径的日线相对强度评分≥52。已关闭做空（250 天样本做空 PF≈1.0，无稳定优势）。止盈 2 ATR / 止损 2.5 ATR / 最长 30 小时，往返费用 0.1%。样本内回测：230 币 × 约 6000 根 1h（2026-04-22 ~ 12-28，250 天）共 56 笔原始信号，胜率 85.7%，平均 +2.28%，平均 +0.52R，盈利因子 5.1，最大连亏 3 笔；按同时最多 2 单、单笔 0.5% 风险执行：31 笔成交、账户约 +5.8%、最大回撤约 1.0%。参数在同一段样本内筛选，10 月以前只有 10 笔，不同阶段表现有差异，样本少且可能过拟合，<b>不代表未来胜率，也无法保证下一单盈利</b>。单笔按账户风险 0.5% 计算仓位，同时最多 2 单，到止损价无条件执行；只做 K 线收盘后 20 分钟内的新信号，过期不追。
-        </div>
+          <b>币种范围：</b>542 个永续合约 = OKX USDT 永续可实盘且有至少 60 根日线历史的币种（OKX 共 558 个 USDT 永续，其余 16 个上市不满 60 天无法计算中期指标故暂不纳入）；非 OKX 可实盘币种已全部剔除，页面排行与 AI 托管使用同一币池，每个币都能真实下单。<br>
+          <b>快照与实时：</b>页面先用内置快照秒开 542 币日线与 1 小时 K 线，再发 <b>1 次</b> /futures/usdt/tickers 批量请求更新全部币种现价和 24h 涨跌（每 15 秒），不再逐个拉日线；1 小时开单模型按批轮转刷新候选币 K 线（每批 170 币，约 90 秒覆盖全体）。实时请求失败时保留最近一次数据并明确标注来源与时间，不会把旧快照写成实时。<br>
+          <b>评分模型边界：</b>「7日相对技术强度评分」是横截面规则评分：低波动 50% + 接近 90 日高位 25% + MA20/MA60 中期趋势 15% + 价格相对 MA60 10% − RSI 过热 5%，再做全币池标准化并映射到 0–100（50=币池中位，平均约 50）。旧版绝对比分均值仅 42 且与未来 7 日涨跌秩相关约 -0.05（反向）；新版用 230 币 × 500 根日线回放，样本外日度秩相关约 +0.09，但仍较弱，而且不同阶段会变化，<b>只表示相对技术强弱，不是上涨概率、不是胜率、不是开单依据</b>。<br><b>开单模型：</b>「现在开哪个合约」为 1 小时顺势双向模型：上升趋势（MA20&gt;MA60）+ RSI(14)&lt;26 极端超卖 + z30&lt;-2.0 + z4&lt;0 做多；下降趋势（MA20&lt;MA60）+ RSI(14)&gt;74 极端超买 + z30&gt;+2.0 + z4&gt;0 做空；均要求 ATR 1.5%–3.0%，做多要求前一日收盘口径的日线相对强度评分≥52，做空镜像要求≤48；只交易 OKX 可实盘的 542 个币。止盈 1.4 ATR / 止损 3.0 ATR / 最长持有 24 小时，往返费用 0.1%。样本内回测：505 币 × 2000 根 1h（约 83 天）共 895 笔信号（多 450 / 空 445），胜率 73.4%，平均 +0.488%，盈利因子 1.35，最大连亏 6 笔。<b>不代表未来胜率，也无法保证下一单盈利</b>。单笔按账户风险 0.5% 计算仓位，同时最多 2 单，到止损价无条件执行；只做 K 线收盘后 55 分钟内的新信号，超过 20 分钟才扫到则要求价格偏离信号 K 线不超过 0.8 ATR，过期不追。</div>
       </details>
     </div>
 
     <div class="card glass f-panel">
-      <h3 class="cr-h3">⚡ 现在开哪个合约 <span class="cr-h3-sub">1小时顺势单 · 仅 USDT 永续合约 · 每 60 秒自动检查</span></h3>
+      <h3 class="cr-h3">⚡ 现在开哪个合约 <span class="cr-h3-sub">1小时顺势双向单 · 仅 USDT 永续合约 · 每 60 秒自动检查</span></h3>
       <div class="cr-toolbar">
         <div class="f-status" id="fStatus" aria-live="polite"><span class="cr-dot cr-dot-load"></span>等待拉取合约行情…</div>
         <button class="ghost-btn cr-refresh" id="fRefresh">刷新</button>
@@ -110,14 +250,17 @@
     </div>
 
     <div class="card glass">
-      <h3 class="cr-h3">📊 永续合约技术面排行 <span class="cr-h3-sub">230 个合约 · 7日相对强度评分非胜率 · 50=币池中位 · 点任意一行看 K 线详情</span></h3>
+      <h3 class="cr-h3">📊 永续合约技术面排行 <span class="cr-h3-sub">542 个合约 · 7日相对强度评分非胜率 · 50=币池中位 · 点任意一行看 K 线详情</span></h3>
       <div class="cr-chips" id="crSort">
         <span class="cr-chip active" data-sort="prob">按技术评分</span>
         <span class="cr-chip" data-sort="chg24">按24h涨跌</span>
         <span class="cr-chip" data-sort="chg7">按7日涨跌</span>
         <span class="cr-chip" data-sort="risk">按回调风险</span>
       </div>
-      <div id="crList"><div class="load"><div class="spin"></div>正在等待加载行情…</div></div>
+      <div id="crListWrap" class="cr-collapsed">
+        <div id="crList"><div class="load"><div class="spin"></div>正在等待加载行情…</div></div>
+      </div>
+      <div id="crFoldBar"><button id="crFoldBtn" class="ghost-btn" type="button">展开全部 542 个币 ▾</button></div>
     </div>
 
     <div class="card glass">
@@ -126,7 +269,7 @@
     </div>
 
     <div class="foot">
-      虚拟货币数据：Gate.io USDT 永续合约 230 币 · 日线相对技术强度评分（非概率） + 1小时顺势回踩模型（只做多）<br>
+      虚拟货币数据：542 币（全部 OKX USDT 永续可实盘） · 日线相对技术强度评分（非概率） + 1小时顺势双向模型（做多 + 做空）<br>
       仅供研究参考，不构成投资建议 · 加密货币波动极大，投资需谨慎
     </div>
   </div>
@@ -155,9 +298,9 @@
 </div>
 
 <script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','CRYPTO_PRED_CACHE_V4','CRYPTO_PRED_CACHE_V5','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8','FUTURES_REC_CACHE_V9','FUTURES_REC_CACHE_V10','FUTURES_REC_CACHE_V11'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ba0da2243aabf8f63a5cf39096cfe1aacb3a027f/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V1';
@@ -197,6 +340,396 @@
       location.reload();
     });
   }
+})();
+</script>
+<script>
+/* ===== AI 托管控制面板：读取本机托管服务状态、暂停/恢复、显示交易记录与停止运行状态 ===== */
+(function(){
+  var LOCAL = 'http://127.0.0.1:8791';
+  var RAW_STATUS = 'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-status.json';
+  /* 手机/平板等移动端：访问不到电脑的 127.0.0.1，按钮隐藏并明确提示“请在电脑端控制运行托管进程” */
+  var IS_MOBILE = (function(){
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|HarmonyOS|Mobile|MicroMessenger|DingTalk|Weibo/i.test(ua)) return true;
+    if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+    try { if (window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) return true; } catch(e){}
+    return false;
+  })();
+  if (IS_MOBILE) document.documentElement.classList.add('ai-mobile');
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function fmtT(ts){ if(!ts) return '--'; var d = new Date(ts); return pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+  function fmtPx(v){ v = +v; if(!isFinite(v) || v <= 0) return '--'; if(v >= 1000) return v.toFixed(2); if(v >= 1) return v.toFixed(4); if(v >= 0.01) return v.toFixed(5); return v.toPrecision(4); }
+  function fetchJ(url, opts, ms){
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var tm = setTimeout(function(){ if(ctrl) ctrl.abort(); }, ms || 2500);
+    var o = { cache: 'no-store' };
+    if (opts) for (var k in opts) o[k] = opts[k];
+    if (ctrl) o.signal = ctrl.signal;
+    return fetch(url, o).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).finally(function(){ clearTimeout(tm); });
+  }
+  var lastSrc = '';
+  /* ---------- 当前持仓实时胜率（由托管进程每 45 秒用 OKX 1H/15m K 线计算后随心跳下发） ---------- */
+  function renderPosWin(s){
+    var num = $('aiWinNum'), bar = $('aiWinBar'), box = $('aiWinComps');
+    if (!num || !bar || !box) return;
+    var p = s.position, pw = s.posWin;
+    if (!p || !pw || pw.prob == null) {
+      num.className = 'ai-win-num na';
+      num.textContent = p ? '计算中…' : '空仓中 · 暂无持仓胜率';
+      bar.style.width = '0%';
+      box.innerHTML = '<div class="ai-comp"><small>' + (p ? '托管已连上，正在用 K 线计算胜率（≤45 秒）' : '当前未持仓；开仓后这里会实时显示该合约持仓胜率与分项') + '</small></div>';
+      return;
+    }
+    var prob = Math.max(0, Math.min(100, Math.round(+pw.prob)));
+    num.className = 'ai-win-num ' + (prob >= 55 ? 'up' : prob >= 45 ? '' : 'down');
+    num.textContent = prob + '%';
+    bar.style.width = prob + '%';
+    var comps = pw.comps || [];
+    box.innerHTML = comps.map(function(c){
+      var v = Math.round(+c.s || 0);
+      var col = v >= 20 ? 'var(--hot)' : v <= -20 ? 'var(--cool)' : 'var(--mut)';
+      var pre = v > 0 ? '+' : '';
+      var label = c.k === '超卖回弹' ? '超卖回弹 ' + (pw.dir > 0 ? '(多单)' : '(空单)') : c.k;
+      return '<div class="ai-comp"><b><span>' + label + '</span><span style="color:' + col + '">' + pre + v + '</span></b><small>' + (c.note || '') + '</small></div>';
+    }).join('');
+    if ($('aiWinNote')) $('aiWinNote').textContent = '更新时间 ' + fmtT(pw.ts) + ' · 模型 = 趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%（分项 -100~+100，正分利多当前持仓）；概率估算，不构成收益保证。';
+  }
+  /* ---------- 绩效指标卡 ---------- */
+  function renderPerf(s){
+    var box = $('aiPerf');
+    if (!box) return;
+    var pf = s.perf || {};
+    function fx(v, d, suf){ return (v == null || !isFinite(+v)) ? '--' : (+v).toFixed(d == null ? 1 : d) + (suf || ''); }
+    var items = [
+      ['已平仓样本', (pf.n || 0) + ' 单'],
+      ['实盘胜率', pf.winRate == null ? '--（样本少）' : fx(pf.winRate, 1, '%')],
+      ['利润因子 PF', pf.profitFactor == null ? '--' : (pf.profitFactor >= 99 ? '∞（无亏损单）' : fx(pf.profitFactor, 2))],
+      ['平均盈利 / 亏损', (pf.avgWin != null ? fx(pf.avgWin, 3) : '--') + ' / ' + (pf.avgLoss != null ? fx(pf.avgLoss, 3) : '--') + ' U'],
+      ['累计已实现盈亏', (pf.totalPnl >= 0 ? '+' : '') + fx(pf.totalPnl, 3, ' U')],
+      ['最大回撤', fx(pf.maxDD, 2, '%')],
+      ['最大连续亏损', (pf.maxConsecLoss != null ? pf.maxConsecLoss : '--') + ' 单'],
+      ['平均持仓时长', pf.avgHoldMin == null ? '--' : (pf.avgHoldMin >= 60 ? (pf.avgHoldMin / 60).toFixed(1) + ' h' : pf.avgHoldMin + ' min')],
+      ['单笔信息比', pf.sharpePerTrade == null ? '--' : fx(pf.sharpePerTrade, 2)]
+    ];
+    box.innerHTML = items.map(function(it){ return '<div><span>' + it[0] + '</span><b>' + it[1] + '</b></div>'; }).join('');
+  }
+  /* ---------- 权益曲线 & 每单盈亏 柱状图（原生 SVG，无第三方库） ---------- */
+  function renderCurves(s){
+    var eqSvg = $('aiEqSvg');
+    if (eqSvg) {
+      var cur = (s.equityCurve || []).slice();
+      if (!cur.length && s.equity != null) cur = [{ ts: Date.now(), eq: +s.equity }];
+      if (cur.length < 2) {
+        eqSvg.innerHTML = '<text x="150" y="50" text-anchor="middle" fill="#8fa3c4" font-size="11">数据积累中：托管每 5 分钟记录一次权益点</text>';
+      } else {
+        var eqs = cur.map(function(p){ return +p.eq || 0; });
+        var mn = Math.min.apply(null, eqs), mx = Math.max.apply(null, eqs);
+        if (mx - mn < 0.01) { mn -= 0.05; mx += 0.05; }
+        var W = 300, H = 92, padTop = 18, padBot = 10;
+        var pts = eqs.map(function(v, i){
+          var x = eqs.length === 1 ? W / 2 : i / (eqs.length - 1) * (W - 8) + 4;
+          var y = H - padBot - (v - mn) / (mx - mn) * (H - padTop - padBot);
+          return x.toFixed(1) + ',' + y.toFixed(1);
+        }).join(' ');
+        var up = eqs[eqs.length - 1] >= eqs[0];
+        var col = up ? '#ff6b86' : '#4dd4ac';
+        var area = '4,' + (H - padBot) + ' ' + pts + ' ' + (W - 4) + ',' + (H - padBot);
+        eqSvg.innerHTML = '<polygon points="' + area + '" fill="' + col + '" opacity=".10"></polygon>'
+          + '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline>'
+          + '<text x="6" y="11" fill="#8fa3c4" font-size="9">' + mx.toFixed(2) + '</text>'
+          + '<text x="6" y="88" fill="#8fa3c4" font-size="9">' + mn.toFixed(2) + '</text>'
+          + '<text x="294" y="11" text-anchor="end" fill="' + col + '" font-size="10">' + (up ? '+' : '') + (eqs[eqs.length - 1] - eqs[0]).toFixed(2) + ' U</text>';
+      }
+    }
+    var pnlSvg = $('aiPnlSvg');
+    if (pnlSvg) {
+      var trs = (s.trades || []).filter(function(t){ return t.result === 'TP' || t.result === 'SL'; }).slice().reverse().slice(-24);
+      if (!trs.length) {
+        pnlSvg.innerHTML = '<text x="150" y="50" text-anchor="middle" fill="#8fa3c4" font-size="11">暂无已平仓记录：每单止盈 / 止损后自动画一根柱</text>';
+      } else {
+        var vals = trs.map(function(t){ return +(t.pnlUSDT || 0); });
+        var mxA = Math.max.apply(null, vals.map(function(v){ return Math.abs(v); }));
+        if (mxA < 0.01) mxA = 1;
+        var W2 = 300, H2 = 92, base = 62, maxBH = 30, bw = Math.min(14, (W2 - 16) / vals.length * 0.7);
+        var rects = vals.map(function(v, i){
+          var x = 8 + (i + 0.5) / vals.length * (W2 - 16);
+          var h = Math.abs(v) / mxA * maxBH;
+          var y = v >= 0 ? base - h : base;
+          var c = v >= 0 ? '#ff6b86' : '#4dd4ac';
+          return '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="1.5" fill="' + c + '" opacity=".9"></rect>';
+        }).join('');
+        pnlSvg.innerHTML = '<line x1="4" y1="' + base + '" x2="296" y2="' + base + '" stroke="rgba(255,255,255,.18)" stroke-width="1" vector-effect="non-scaling-stroke"></line>' + rects
+          + '<text x="294" y="10" text-anchor="end" fill="#8fa3c4" font-size="9">最大 ' + mxA.toFixed(3) + ' U</text>';
+      }
+    }
+  }
+  /* ---------- AI 量化水平评分（读取每日体检 ai-audit.json 的 capTotal / grade / scores） ---------- */
+  function renderAudit(a){
+    if (!a || a.capTotal == null) return;
+    if ($('aiCapTotal')) $('aiCapTotal').textContent = a.capTotal;
+    if ($('aiCapGrade')) $('aiCapGrade').textContent = '等级 ' + (a.grade || '-');
+    if ($('aiCapVerdict')) $('aiCapVerdict').textContent = (a.verdict || '') + ' · 体检时间 ' + (a.time || fmtT(a.ts));
+    var box = $('aiScores');
+    if (box) {
+      box.innerHTML = (a.scores || []).map(function(sc){
+        var v = Math.max(0, Math.min(100, Math.round(+sc.v || 0)));
+        return '<div class="ai-score-row"><span class="nm">' + sc.k + '</span><span class="bar"><i style="width:' + v + '%"></i></span><span class="vv">' + v + '</span><span class="ai-score-note">' + (sc.note || '') + '</span></div>';
+      }).join('');
+    }
+  }
+  var AUDIT_URLS = ['http://127.0.0.1:8791/audit', 'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-audit.json', 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-audit.json'];
+  function fetchAudit(){
+    var ps = AUDIT_URLS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
+    Promise.all(ps).then(function(rs){
+      var best = null;
+      rs.forEach(function(r){ if (r && r.ts && (!best || r.ts > best.ts)) best = r; });
+      if (best) renderAudit(best);
+    });
+  }
+  /* ---------- 自研策略说明（读取托管下发的 strategy 字段） ---------- */
+  function renderStrategy(s){
+    if (!s || !s.strategy) return;
+    var st = s.strategy, pf = st.stats || {};
+    var rLo = +st.rLo || 20;
+    if ($('aiStratName')) $('aiStratName').textContent = '自研 RSI 极值反转（每日自适应）';
+    if ($('aiStratDay')) $('aiStratDay').textContent = '参数日期 ' + (st.day || '--') + ' · 每日自动重选';
+    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：1 小时 RSI(14) 跌到 <b>' + rLo + '</b> 以下做多、涨到 <b>' + (100 - rLo) + '</b> 以上做空；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 4) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15% 的 OKX 永续合约。';
+    var box = $('aiStratStats');
+    if (box) {
+      function one(label, x){ if(!x) return '<div><span>'+label+'</span><b>--</b></div>'; return '<div><span>'+label+'（'+x.n+' 单）</span><b>胜率 '+x.win+'% · 均值 '+(x.avg>0?'+':'')+x.avg+'%</b></div>'; }
+      box.innerHTML = one('近 7 天回测', pf['7d']) + one('近 15 天回测', pf['15d']) + one('近 30 天回测', pf['30d']) + '<div><span>每日亏损上限</span><b>' + (s.dailyLossLimitPct || 3) + '% 权益</b></div><div><span>今日已实现+浮动</span><b>' + ((s.dailyPnlUSDT || 0) >= 0 ? '+' : '') + (+(s.dailyPnlUSDT || 0)).toFixed(3) + ' U' + (s.dailyBlocked ? ' · 今日已停开' : '') + '</b></div>';
+    }
+  }
+  /* ---------- 持仓合约实时走向可视化：拉 Gate 15m K 线，画蜡烛 + 开仓/止盈/止损线 + 均线/RSI 判断 ---------- */
+  var _posChartData = null, _posChartAt = 0, _posChartKey = '', _posChartBusy = false;
+  function rsi14(cl){
+    var n = cl.length; if (n < 15) return 50; var g = 0, l = 0;
+    for (var i = 1; i <= 14; i++) { var d = cl[i] - cl[i-1]; if (d >= 0) g += d; else l -= d; }
+    var ag = g / 14, al = l / 14;
+    for (var k = 15; k < n; k++) { var dd = cl[k] - cl[k-1]; ag = (ag * 13 + Math.max(0, dd)) / 14; al = (al * 13 + Math.max(0, -dd)) / 14; }
+    return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+  }
+  function drawPosSvg(s){
+    var svg = $('aiPosSvg'), vd = $('aiTrendVerdict'), dt = $('aiTrendDetail'), lv = $('aiPosLevels');
+    if (!svg) return;
+    var p = s && s.position;
+    if (!p) {
+      vd.className = 'ai-trend-tag flat'; vd.textContent = '空仓中';
+      dt.textContent = '当前未持仓，开新仓后自动显示走势分析';
+      lv.textContent = '空仓期间不分析合约方向；托管每 30 秒扫描一次新信号。';
+      svg.innerHTML = '<text x="150" y="64" text-anchor="middle" fill="#8fa3c4" font-size="11">当前空仓 · 开仓后显示 15m K 线走向</text>';
+      return;
+    }
+    var d = _posChartData;
+    if (!d || d.key !== p.sym || !d.rows || d.rows.length < 10) {
+      vd.className = 'ai-trend-tag flat'; vd.textContent = '加载中…';
+      dt.textContent = p.sym + ' ' + (p.dir > 0 ? '多单' : '空单') + ' · 正在拉取 15m K 线';
+      svg.innerHTML = '<text x="150" y="64" text-anchor="middle" fill="#8fa3c4" font-size="11">正在获取 ' + p.sym + ' 15 分钟 K 线…</text>';
+      return;
+    }
+    var rows = d.rows, n = rows.length, cl = rows.map(function(r){ return r.c; });
+    var last = cl[n-1];
+    var ma7 = 0, ma25 = 0; for (var i = n-7; i < n; i++) ma7 += cl[i]; ma7 /= 7; for (var j = n-25; j < n; j++) ma25 += cl[j]; ma25 /= 25;
+    var rsi = rsi14(cl);
+    var trend = (last > ma7 && ma7 > ma25) ? 1 : (last < ma7 && ma7 < ma25) ? -1 : 0;
+    var vt = trend > 0 ? '短线偏多' : trend < 0 ? '短线偏空' : '短线震荡';
+    var align = p.dir > 0 ? (trend > 0 ? '顺持仓方向' : trend < 0 ? '逆持仓方向' : '方向不明') : (trend < 0 ? '顺持仓方向' : trend > 0 ? '逆持仓方向' : '方向不明');
+    vd.className = 'ai-trend-tag ' + (trend > 0 ? 'up' : trend < 0 ? 'down' : 'flat');
+    vd.textContent = vt + ' · ' + align;
+    var pnlPct = p.dir * (last / p.entry - 1) * 100;
+    dt.textContent = p.sym + (p.dir > 0 ? ' 多单' : ' 空单') + ' · 现价 ' + fmtPx(last) + ' · MA7 ' + fmtPx(ma7) + ' · MA25 ' + fmtPx(ma25) + ' · RSI14 ' + rsi.toFixed(1) + ' · 浮动 ' + (pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(2) + '%';
+    var toTp = Math.abs(p.tp - last) / last * 100, toSl = Math.abs(p.sl - last) / last * 100;
+    lv.textContent = '开仓 ' + fmtPx(p.entry) + ' · 止盈 ' + fmtPx(p.tp) + '（还差 ' + toTp.toFixed(2) + '%）· 止损 ' + fmtPx(p.sl) + '（还差 ' + toSl.toFixed(2) + '%）· 走势按 Gate 15m K 线重算于 ' + fmtT(d.ts) + '，仅技术面推演，不保证方向';
+    // SVG candle chart
+    var W = 300, H = 120, top = 10, bot = 104, left = 6, right = 294;
+    var lo = Math.min.apply(null, rows.map(function(r){ return r.l; }).concat([p.entry, p.tp, p.sl]));
+    var hi = Math.max.apply(null, rows.map(function(r){ return r.h; }).concat([p.entry, p.tp, p.sl]));
+    if (hi - lo < 1e-12) hi = lo + 1; hi += (hi - lo) * 0.04; lo -= (hi - lo) * 0.04;
+    function Y(v){ return bot - (v - lo) / (hi - lo) * (bot - top); }
+    var bw = Math.max(1.4, (right - left) / n * 0.62), out = '';
+    out += '<line x1="'+left+'" y1="'+Y(p.entry).toFixed(1)+'" x2="'+right+'" y2="'+Y(p.entry).toFixed(1)+'" stroke="#9fb4d8" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></line>';
+    out += '<line x1="'+left+'" y1="'+Y(p.tp).toFixed(1)+'" x2="'+right+'" y2="'+Y(p.tp).toFixed(1)+'" stroke="#ff6b86" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"></line>';
+    out += '<line x1="'+left+'" y1="'+Y(p.sl).toFixed(1)+'" x2="'+right+'" y2="'+Y(p.sl).toFixed(1)+'" stroke="#4dd4ac" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"></line>';
+    for (var k = 0; k < n; k++) {
+      var r = rows[k], x = left + (k + 0.5) / n * (right - left), c = r.c >= r.o ? '#ff6b86' : '#4dd4ac';
+      out += '<line x1="'+x.toFixed(1)+'" y1="'+Y(r.h).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+Y(r.l).toFixed(1)+'" stroke="'+c+'" stroke-width="1" opacity=".75" vector-effect="non-scaling-stroke"></line>';
+      var yo = Y(r.o), yc = Y(r.c), y1 = Math.min(yo, yc), hh = Math.max(1, Math.abs(yc - yo));
+      out += '<rect x="'+(x-bw/2).toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="'+c+'" opacity=".9"></rect>';
+    }
+    // MA7 / MA25 lines
+    var pts7 = [], pts25 = [];
+    for (var m = 0; m < n; m++) {
+      var xm = left + (m + 0.5) / n * (right - left);
+      if (m >= 6) { var s7 = 0; for (var a = m-6; a <= m; a++) s7 += cl[a]; pts7.push(xm.toFixed(1)+','+Y(s7/7).toFixed(1)); }
+      if (m >= 24) { var s25 = 0; for (var b = m-24; b <= m; b++) s25 += cl[b]; pts25.push(xm.toFixed(1)+','+Y(s25/25).toFixed(1)); }
+    }
+    if (pts7.length > 1) out += '<polyline points="'+pts7.join(' ')+'" fill="none" stroke="#ffd18a" stroke-width="1.2" vector-effect="non-scaling-stroke"></polyline>';
+    if (pts25.length > 1) out += '<polyline points="'+pts25.join(' ')+'" fill="none" stroke="#8fb4ff" stroke-width="1.2" vector-effect="non-scaling-stroke"></polyline>';
+    out += '<text x="'+left+'" y="11" fill="#ff9fb0" font-size="9">止盈 '+fmtPx(p.tp)+'</text>';
+    out += '<text x="'+left+'" y="'+(Y(p.entry)-2).toFixed(1)+'" fill="#b9c8e6" font-size="9">开仓 '+fmtPx(p.entry)+'</text>';
+    out += '<text x="'+left+'" y="'+(Y(p.sl)+10).toFixed(1)+'" fill="#7fe6c8" font-size="9">止损 '+fmtPx(p.sl)+'</text>';
+    out += '<text x="'+right+'" y="11" text-anchor="end" fill="#ffd18a" font-size="9">MA7</text><text x="'+right+'" y="21" text-anchor="end" fill="#8fb4ff" font-size="9">MA25</text>';
+    svg.innerHTML = out;
+  }
+  function fetchPosChart(s){
+    var p = s && s.position; if (!p) { drawPosSvg(s); return; }
+    var key = p.sym + p.dir;
+    if (_posChartBusy || (Date.now() - _posChartAt < 10000 && _posChartKey === key && _posChartData && _posChartData.key === p.sym)) { drawPosSvg(s); return; }
+    _posChartBusy = true; _posChartAt = Date.now(); _posChartKey = key;
+    var contract = String(p.inst || (p.sym + '-USDT-SWAP')).replace('-USDT-SWAP', '_USDT');
+    fetchJ('https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=' + encodeURIComponent(contract) + '&interval=15m&limit=60', null, 6000)
+      .then(function(arr){
+        if (!Array.isArray(arr) || arr.length < 10) throw new Error('empty');
+        _posChartData = { key: p.sym, ts: Date.now(), rows: arr.map(function(x){ return { t: +x.t * 1000, o: +x.o, h: +x.h, l: +x.l, c: +x.c }; }).sort(function(a,b){ return a.t - b.t; }) };
+      }).catch(function(){ try { if (_posChartData && _posChartData.key !== p.sym) _posChartData = null; } catch(e){} })
+      .then(function(){ _posChartBusy = false; drawPosSvg(s); });
+  }
+  function renderPosTrend(s){ try { drawPosSvg(s); fetchPosChart(s); } catch(e){} }
+  function render(s, srcLabel){
+    if(!s || !s.ok) return;
+    lastSrc = srcLabel || '';
+    var st = s.state || 'running';
+    var pill = $('aiPill');
+    if (pill) {
+      pill.className = 'ai-state-pill' + (st === 'paused' ? ' paused' : st === 'stopped' ? ' stopped' : '');
+      pill.textContent = st === 'running' ? '● 运行中' : st === 'paused' ? '⏸ 已暂停（不开新仓）' : '⛔ 已停止运行';
+    }
+    var p = s.position;
+    if ($('aiKPos')) $('aiKPos').textContent = p ? (p.sym + (p.dir > 0 ? ' 多单 ' : ' 空单 ') + (p.sz != null ? p.sz + ' 张' : '')) : '空仓';
+    if ($('aiKEq')) $('aiKEq').textContent = (s.equity != null ? (+s.equity).toFixed(2) : '--') + ' USDT';
+    var pnlEl = $('aiKPnl');
+    if (pnlEl) {
+      if (p && p.upl != null) { pnlEl.textContent = (p.upl >= 0 ? '+' : '') + (+p.upl).toFixed(3) + ' U'; pnlEl.style.color = p.upl >= 0 ? 'var(--hot)' : 'var(--cool)'; }
+      else { pnlEl.textContent = '--'; pnlEl.style.color = ''; }
+    }
+    if ($('aiKSl')) $('aiKSl').textContent = (s.consecSL || 0) + ' / ' + (s.maxConsecSL || 3);
+    var tr = s.trades || [];
+    if ($('aiKN')) $('aiKN').textContent = tr.length + ' 单';
+    var src = $('aiSrc');
+    if (src) {
+      src.textContent = (srcLabel === '本机实时' ? '● 本机托管服务已连接（实时 · 延迟 ' + Math.max(0, Date.now() - (+s.updatedAt || 0)) + ' ms）' : '○ ' + (srcLabel || '最近一次同步状态')) + ' · 心跳 ' + fmtT(s.updatedAt)
+        + (p ? ' · 持仓 ' + p.inst + ' @' + fmtPx(p.entry) + ' · 止盈 ' + fmtPx(p.tp) + ' · 止损 ' + fmtPx(p.sl) : '')
+        + (st === 'stopped' && s.stoppedReason ? ' · ' + s.stoppedReason : '');
+      if (IS_MOBILE) src.textContent = '📱 手机端只读 · 请在电脑端控制运行托管进程 —— ' + src.textContent;
+      var sc = s.scan;
+      if (sc) {
+        var nearTxt = (sc.near && sc.near.length) ? (' · 临近候选 ' + sc.near.slice(0, 5).map(function(x){ return x.sym + '(RSI ' + x.rsi + ')'; }).join('、')) : ' · 临近候选暂无';
+        src.textContent += '｜AI 雷达：扫描 ' + (sc.total || 0) + ' 币 · 趋势有效 ' + (sc.trend || 0) + ' → ATR合规 ' + (sc.atr || 0) + ' → 回踩超卖 ' + (sc.pull || 0) + ' → 触发 ' + (sc.dir || 0) + nearTxt + '（上次扫描 ' + fmtT(sc.at) + '）';
+      }
+    }
+    var box = $('aiTrades');
+    if (box) {
+      if (!tr.length) box.innerHTML = '<div class="ai-empty">暂无已平仓记录 · 每单止盈 / 止损成交后自动记账</div>';
+      else box.innerHTML = tr.map(function(t){
+        var win = t.result === 'TP';
+        return '<div class="ai-tr ' + (win ? 'win' : 'loss') + '">'
+          + '<span>' + fmtT(t.closedAt) + '</span>'
+          + '<span>' + (t.sym || '') + ' ' + (t.dir > 0 ? '多' : '空') + '</span>'
+          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + (win ? '止盈 TP' : '止损 SL') + '</span>'
+          + '<span>' + fmtPx(t.entry) + ' → ' + fmtPx(t.exit) + '</span>'
+          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + ((t.pnlUSDT || 0) >= 0 ? '+' : '') + (+(t.pnlUSDT || 0)).toFixed(3) + ' U</span>'
+          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + ((t.pnlPct || 0) >= 0 ? '+' : '') + (+(t.pnlPct || 0)).toFixed(2) + '%</span>'
+          + '</div>';
+      }).join('');
+    }
+    try { renderPosWin(s); renderPerf(s); renderCurves(s); renderStrategy(s); } catch (e) {}
+    try { renderPosTrend(s); } catch (e) {}
+    var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
+    if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
+    if (pb) pb.disabled = false;
+    if (rb) rb.disabled = false;
+    if (pb) pb.style.opacity = local ? (st === 'paused' ? '.5' : '1') : '1';
+    if (rb) rb.style.opacity = local ? (st === 'running' ? '.5' : '1') : '1';
+  }
+  var _apiAt = 0, _apiCache = null;
+  function fetchStatusApi(){
+    if (Date.now() - _apiAt < 60000) return Promise.resolve(_apiCache);
+    _apiAt = Date.now();
+    return fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state', { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } })
+      .then(function(r){ if (!r.ok) throw new Error('api ' + r.status); return r.json(); })
+      .then(function(j){
+        var raw = atob(String(j.content || '').replace(/\s/g, ''));
+        var bytes = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+        var obj = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+        _apiCache = obj;
+        return obj;
+      }).catch(function(){ return _apiCache; });
+  }
+  function remote(){
+    var SRCS = [RAW_STATUS, 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json'];
+    var ps = SRCS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
+    ps.push(fetchStatusApi().catch(function(){ return null; }));
+    Promise.all(ps).then(function(rs){
+      var best = null;
+      rs.forEach(function(r){ if (r && r.ok && (!best || (+r.updatedAt || 0) > (+best.updatedAt || 0))) best = r; });
+      if (!best) {
+        var pill = $('aiPill');
+        if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知（读不到同步状态）'; }
+        var src = $('aiSrc');
+        if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻两个同步源都读不到（网络波动或手机网络访问不到 GitHub）—— 稍后会自动重试，不代表托管一定停止';
+        return;
+      }
+      var age = Date.now() - (+best.updatedAt || 0);
+      var ageSec = Math.max(0, Math.round(age / 1000));
+      // 手机/远端状态= 托管每 30 秒发布一次心跳 + GitHub CDN 有 1~3 分钟缓存：
+      // 4 分钟内的延迟属正常；4~15 分钟显示「同步延迟」仍视为运行中；超过 15 分钟才判定可能已停止运行
+      if (age > 15 * 60e3 && (best.state || 'running') === 'running') {
+        best.state = 'stopped';
+        best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
+      }
+      var label = age <= 4 * 60e3 ? '最近一次同步状态' : ('同步延迟 ' + ageSec + ' 秒');
+      render(best, label);
+      if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
+        var pl = $('aiPill');
+        pl.className = 'ai-state-pill paused';
+        pl.textContent = '◐ 运行中 · 同步延迟 ' + ageSec + ' 秒';
+      }
+    });
+  }
+  function poll(){
+    var panel = $('panel-crypto');
+    if (!panel || panel.classList.contains('hidden')) return;
+    if (IS_MOBILE) { remote(); return; }
+    fetchJ(LOCAL + '/status', null, 2000).then(function(s){ if (!s || !s.ok) throw new Error('bad'); render(s, '本机实时'); }).catch(function(){ remote(); });
+  }
+  function act(path, btn){
+    var src = $('aiSrc');
+    if (IS_MOBILE) {
+      var note = $('aiMobileNote');
+      if (note) { note.style.display = 'block'; note.textContent = '📱 手机端无法向电脑上的托管进程发指令 —— 请在电脑端控制运行托管进程。'; }
+      return;
+    }
+    if (src) src.textContent = '正在发送指令给本机托管服务…';
+    fetchJ(LOCAL + path, { method: 'POST' }, 3000).then(function(s){
+      if (s && s.ok) { render(s, '本机实时'); if (src) src.textContent = '✔ 指令已生效：' + (s.state === 'paused' ? '已暂停 AI 托管（不再开新仓）' : s.state === 'stopped' ? '已停止' : '托管运行中') + ' · 心跳 ' + fmtT(s.updatedAt); }
+      else throw new Error('bad');
+    }).catch(function(){
+      if (src) src.textContent = '⚠ 指令没有送达本机托管服务：请确认 ① 你在运行托管的那台电脑上打开本页；② 浏览器弹出「是否允许访问本地网络/设备」时点了允许；③ 托管进程在运行（127.0.0.1:8791）。';
+    });
+  }
+  var pb = $('aiPauseBtn'), rb = $('aiResumeBtn');
+  if (pb) pb.addEventListener('click', function(){ act('/pause', pb); });
+  if (rb) rb.addEventListener('click', function(){ act('/resume', rb); });
+  function start(){
+    poll();
+    fetchAudit();
+    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 10000 : 3000);
+    setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 15000);
+  }
+  window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('crFoldBtn'), wrap = document.getElementById('crListWrap');
+  if (!btn || !wrap) return;
+  btn.addEventListener('click', function(){
+    var collapsed = wrap.classList.toggle('cr-collapsed');
+    btn.textContent = collapsed ? '展开全部 542 个币 ▾' : '收起 ▴';
+  });
 })();
 </script>
 </body>
