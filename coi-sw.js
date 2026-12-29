@@ -4,9 +4,9 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v44-timestop';
+const HANK_VER = 'hank-v47-polish';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
-const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@8d6d5eb7b71950714159a35609c44591128277ad/crypto.html';
+const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@9ed8e4394907b7404631e69ba8a39d6365f940fd/crypto.html';
 function pinnedHtmlResponse(text) {
   return new Response(text, {
     status: 200,
@@ -24,8 +24,8 @@ async function fetchTimed(url, opts, ms) {
 }
 const PINNED_ASSETS = {
   './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@9238b6b965ff565d13b08f7a8ab378d3bb90cd8e/src/crypto-snapshot.js',
-  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@fc60a0db84054fd926366024c51e5b1bff276434/src/futures.js',
-  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@493a54a84bfabc05efd7863d1c67454dd69e3afc/src/crypto.js',
+  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@00b1534178d04c9526d8b12ff90cd8736e9507cd/src/futures.js',
+  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@c958e6c8f43fd18da18c9407ebcaf1f5825180e3/src/crypto.js',
 };
 let coepCredentialless = false;
 
