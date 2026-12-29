@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.css?v=20261224-pages">
+<link rel="stylesheet" href="src/style.css?v=20261230-intro2">
 <style>
 .tr-wrap{max-width:920px;margin:0 auto;padding:18px 16px 56px}
 .tr-head{text-align:center;margin:6px 0 4px}
@@ -78,10 +78,6 @@
 <link rel="stylesheet" href="src/pro.css?v=20261224-pro">
 <script defer src="src/pro.js?v=20261224-pro"></script>
 <script defer src="src/guard.js?v=20261224-g1"></script>
-
-<!-- SITE_OPT_V51 -->
-<meta name="description" content="在线上传视频/音频，本地离线转文字并导出逐字稿。">
-<script src="src/account.js?v=20261235"></script>
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
@@ -96,7 +92,7 @@
     <a class="tab" href="ai.html"><span class="tab-ico">🤖</span><span class="tab-txt">AI额度</span></a>
     <a class="tab" href="weather.html"><span class="tab-ico">🌦️</span><span class="tab-txt">天气</span></a>
     <a class="tab active" href="transcribe.html?v=20261224e"><span class="tab-ico">🎙️</span><span class="tab-txt">转文字</span></a>
-    <a class="tab" href="zhuanshengben.html"><span class="tab-ico">📚</span><span class="tab-txt">一键专升本</span></a>
+    <a class="tab" href="https://cozy-eclair-9f21df.netlify.app/"><span class="tab-ico">📚</span><span class="tab-txt">一键学习</span></a>
   <a class="tab" href="app.html"><span class="tab-ico">📲</span><span class="tab-txt">下载App</span></a>
 </div>
 
@@ -283,34 +279,6 @@ async function createPipe(pipeline, env, modelId, device, onProgress){
   return await pipeline('automatic-speech-recognition', modelId, opts);
 }
 
-/* 模型文件下载看门狗：25 秒收不到新数据就中断，避免卡在一个文件上永远不动 */
-function makeModelFetch(stallMs){
-  return function(url, opts){
-    var u = String(url || '');
-    if(!/^https?:/i.test(u)) return fetch(url, opts);
-    var ctrl = new AbortController();
-    var timer = 0;
-    function arm(){ clearTimeout(timer); timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, stallMs || 25000); }
-    arm();
-    var o = Object.assign({}, opts || {}, { signal: ctrl.signal });
-    return fetch(u, o).then(function(res){
-      if(!res.body){ clearTimeout(timer); return res; }
-      var reader = res.body.getReader();
-      var stream = new ReadableStream({
-        pull: function(c){
-          arm();
-          return reader.read().then(function(r){
-            if(r.done){ clearTimeout(timer); c.close(); return; }
-            arm(); c.enqueue(r.value);
-          }, function(e){ clearTimeout(timer); c.error(e); });
-        },
-        cancel: function(reason){ clearTimeout(timer); try{ return reader.cancel(reason); }catch(e){} }
-      });
-      return new Response(stream, { status: res.status, statusText: res.statusText, headers: res.headers });
-    }).catch(function(e){ clearTimeout(timer); throw e; });
-  };
-}
-
 async function getTranscriber(modelId, onProgress){
   if(cachedPipe && cachedModel === modelId) return cachedPipe;
   const lib = await loadLib();
@@ -318,27 +286,18 @@ async function getTranscriber(modelId, onProgress){
   env.allowLocalModels = false;
   env.useBrowserCache = true;
   tuneOnnxEnv(env);
-  try{ env.fetch = makeModelFetch(25000); }catch(e){}
-  // 依次尝试：hf-mirror（带缓存）→ hf-mirror（绕过缓存）→ huggingface 官方源
-  const attempts = [
-    { host: 'https://hf-mirror.com/', cache: true,  label: 'hf-mirror' },
-    { host: 'https://hf-mirror.com/', cache: false, label: 'hf-mirror（直连不缓存）' },
-    { host: 'https://huggingface.co/', cache: true, label: 'huggingface' }
-  ];
+  const hosts = ['https://hf-mirror.com/', 'https://huggingface.co/'];
   let lastErr = null;
-  for(let ai=0; ai<attempts.length; ai++){
-    const a = attempts[ai];
+  for(const h of hosts){
     try{
-      env.remoteHost = a.host;
-      env.useBrowserCache = a.cache;
-      try{ onProgress({ status: 'retry', message: '正在使用 ' + a.label + ' 加载模型…' }); }catch(e){}
+      env.remoteHost = h;
       let pipe;
       if(hasWebGPU()){
         try{
           pipe = await createPipe(pipeline, env, modelId, 'webgpu', onProgress);
           cachedDevice = 'webgpu';
         }catch(e){
-          try{ onProgress({ status: 'retry', message: '显卡加速不可用，改用 CPU 模式加载模型…' }); }catch(_){}
+          // WebGPU 失败 → 回退 CPU
           pipe = await createPipe(pipeline, env, modelId, 'wasm', onProgress);
           cachedDevice = 'wasm';
         }
@@ -348,14 +307,7 @@ async function getTranscriber(modelId, onProgress){
       }
       cachedPipe = pipe; cachedModel = modelId;
       return pipe;
-    }catch(e){
-      lastErr = e;
-      try{ console.warn('[transcribe] 模型源失败：', a.label, e); }catch(_){}
-      // 当前源失败，继续尝试下一个源；页面提示正在切换
-      if(ai < attempts.length - 1){
-        try{ onProgress({ status: 'retry', message: '当前模型源加载失败/超时，正在切换备用源重试…' }); }catch(_){}
-      }
-    }
+    }catch(e){ lastErr = e; }
   }
   throw new Error('模型下载失败（可能网络无法访问模型源）：' + (lastErr && lastErr.message ? lastErr.message : lastErr) + '。可换 Tiny 模型或更换网络后重试。');
 }
@@ -668,14 +620,12 @@ async function run(){
     // 2. 加载模型
     setProgress('第 2 步 / 共 3 步 · 正在加载识别模型…', 10, '首次使用需下载模型文件（Tiny≈40MB / Base≈80MB / Small≈250MB），下载后会缓存在浏览器里');
     const pipe = await getTranscriber(modelId, (p) => {
-      if(cancelFlag || !p) return;
-      if(p.status === 'progress' && p.total){
+      if(cancelFlag) return;
+      if(p && p.status === 'progress' && p.total){
         const pct = 10 + (p.progress || 0) * 0.25;
         setProgress('第 2 步 / 共 3 步 · 正在下载模型文件…', pct, (p.file || '') + ' · ' + fmtSize(p.loaded) + ' / ' + fmtSize(p.total));
-      }else if(p.status === 'retry'){
-        setProgress('第 2 步 / 共 3 步 · 正在加载模型…', null, p.message || '正在尝试其他模型源…');
-      }else if(p.status === 'ready'){
-        setProgress('第 2 步 / 共 3 步 · 模型文件下载完成，正在初始化推理引擎…', 36, '手机端初始化约需 10~40 秒，请保持页面在前台');
+      }else if(p && p.status === 'ready'){
+        setProgress('第 2 步 / 共 3 步 · 模型已就绪', 35, '开始识别…');
       }
     });
     if(cancelFlag) throw new Error('已取消');
