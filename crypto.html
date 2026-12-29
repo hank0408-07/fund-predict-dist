@@ -420,6 +420,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + '<div><span>往返滑点</span><b>' + slip + '</b></div>'
       + '<div><span>连续止损</span><b>' + (q.consecSL || 0) + ' 单</b></div>'
       + '<div><span>因子库</span><b>' + ((q.factorAllowed || []).join(' / ') || '--') + '</b></div>';
+    var sh = s.shadow || {}; var ss = sh.stats || {};
+    box.innerHTML += ''
+      + '<div><span>S2影子单数</span><b>' + (ss.n != null ? ss.n : 0) + ' 单</b></div>'
+      + '<div><span>S2影子胜率</span><b>' + (ss.winRate != null ? ss.winRate + '%' : '--') + '</b></div>'
+      + '<div><span>S2影子均收益</span><b>' + (ss.avgRetPct != null ? (ss.avgRetPct >= 0 ? '+' : '') + ss.avgRetPct + '%' : '--') + '</b></div>';
     if ($('aiMonTime')) $('aiMonTime').textContent = '更新 ' + fmtT(m.ts) + ' · ' + (d.reason || '');
     if ($('aiMonNote')) $('aiMonNote').textContent = '当前动作：' + (d.reason || '正常') + ' · 告警：' + al;
   }
