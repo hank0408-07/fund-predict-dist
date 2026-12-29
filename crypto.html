@@ -197,6 +197,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-chart" style="margin-top:6px"><svg id="aiPosSvg" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>
         <div class="ai-src" id="aiPosLevels">当前空仓时这里显示提示；开仓后实时画出该合约 15m K 线、开仓价、止盈价、止损价和短线方向判断。</div>
       </div>
+      <div class="ai-sec" id="aiMonBox">
+        <div class="ai-sec-h"><b>🛡️ 上线监控 · 自动降风险</b><small id="aiMonTime">每 60 秒实时监控</small></div>
+        <div class="ai-perf" id="aiMonStats"><div><span>监控状态</span><b>等待数据…</b></div></div>
+        <div class="ai-src" id="aiMonNote">监控滚动胜率、实盘与回测偏差、滑点漂移、回撤与连续止损；触发预警会自动把单笔风险预算降到 50% 或 25%。</div>
+      </div>
       <div class="ai-sec" id="aiCapBox">
         <div class="ai-sec-h"><b>🧠 AI 量化水平可视化</b><small id="aiCapTime">每日体检自动评分 · 工程能力维度，非收益预测</small></div>
         <div class="ai-cap"><span class="ai-cap-big" id="aiCapTotal">--</span><span style="font-size:12px;color:#cdd9f2">/ 100</span><span class="ai-grade" id="aiCapGrade">--</span><span class="ai-src" id="aiCapVerdict"></span></div>
@@ -396,6 +401,28 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if ($('aiWinNote')) $('aiWinNote').textContent = '更新时间 ' + fmtT(pw.ts) + ' · 模型 = 趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%（分项 -100~+100，正分利多当前持仓）；概率估算，不构成收益保证。';
   }
   /* ---------- 绩效指标卡 ---------- */
+  function renderMonitor(s){
+    var box = $('aiMonStats'); if (!box) return;
+    var m = s && s.monitor;
+    if (!m || !m.metrics) { box.innerHTML = '<div><span>监控状态</span><b>监控进程启动中…</b></div>'; return; }
+    var q = m.metrics, d = m.derisk || {};
+    var healthTxt = m.health === 'NORMAL' ? '正常' : m.health === 'HIGH' ? '高风险预警' : '预警';
+    var healthCls = m.health === 'NORMAL' ? 'cr-up' : 'cr-down';
+    var wr = q.last20WinRate != null ? q.last20WinRate + '%' : '--';
+    var slip = q.exec && q.exec.roundTripBps != null ? q.exec.roundTripBps + ' bps' : '--';
+    var al = (m.alerts || []).map(function(a){ return a.msg; }).join('；') || '无告警';
+    box.innerHTML = ''
+      + '<div><span>监控状态</span><b class="' + healthCls + '">' + healthTxt + '</b></div>'
+      + '<div><span>风险预算</span><b>×' + (d.factor != null ? d.factor : 1) + '</b></div>'
+      + '<div><span>近20单胜率</span><b>' + wr + '</b></div>'
+      + '<div><span>当前回撤</span><b>' + (q.drawdownPct != null ? q.drawdownPct + '%' : '--') + '</b></div>'
+      + '<div><span>今日盈亏</span><b>' + (q.dayPnlPct != null ? (q.dayPnlPct >= 0 ? '+' : '') + q.dayPnlPct + '%' : '--') + '</b></div>'
+      + '<div><span>往返滑点</span><b>' + slip + '</b></div>'
+      + '<div><span>连续止损</span><b>' + (q.consecSL || 0) + ' 单</b></div>'
+      + '<div><span>因子库</span><b>' + ((q.factorAllowed || []).join(' / ') || '--') + '</b></div>';
+    if ($('aiMonTime')) $('aiMonTime').textContent = '更新 ' + fmtT(m.ts) + ' · ' + (d.reason || '');
+    if ($('aiMonNote')) $('aiMonNote').textContent = '当前动作：' + (d.reason || '正常') + ' · 告警：' + al;
+  }
   function renderPerf(s){
     var box = $('aiPerf');
     if (!box) return;
@@ -633,6 +660,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           + '</div>';
       }).join('');
     }
+    try { renderMonitor(s); } catch (e) {}
     try { renderPosWin(s); renderPerf(s); renderCurves(s); renderStrategy(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
