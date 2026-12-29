@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
@@ -187,7 +187,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="ai-sec" id="aiStratBox">
         <div class="ai-sec-h"><b>🧠 当前自研策略说明</b><small id="aiStratDay">每日 00:00 后自动重选参数</small></div>
         <div class="ai-strat-name" id="aiStratName">自研 RSI 极值反转（每日自适应）</div>
-        <div class="ai-strat-rule" id="aiStratRule">规则：1 小时 RSI(14) 跌到 20 以下做多、涨到 80 以上做空；止盈 2 倍 ATR、止损 4 倍 ATR；最长持仓 24 小时超时平仓；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15% 的 OKX 永续合约。</div>
+        <div class="ai-strat-rule" id="aiStratRule">规则：1 小时 RSI(14) 跌到 20 以下做多、涨到 80 以上做空；止盈 2 倍 ATR、止损 4 倍 ATR；最长持仓 24 小时超时平仓；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15%、1h ATR 波动率 ≥1.2% 的 OKX 永续合约。</div>
         <div class="ai-perf" id="aiStratStats"></div>
         <div class="ai-strat-warn" id="aiStratWarn">⚠️ 每日风控底线：单笔理论最大亏损 ≤ 权益 2%；当日权益亏损达到 3% 自动停止当天开新仓，次日自动恢复；连续止损 3 单自动停机。历史回测为正 ≠ 每天必赚，市场无法被保证，任何策略都不能承诺每日零亏损。</div>
       </div>
@@ -494,7 +494,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var rLo = +st.rLo || 20;
     if ($('aiStratName')) $('aiStratName').textContent = '自研 RSI 极值反转（每日自适应）';
     if ($('aiStratDay')) $('aiStratDay').textContent = '参数日期 ' + (st.day || '--') + ' · 每日自动重选';
-    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：1 小时 RSI(14) 跌到 <b>' + rLo + '</b> 以下做多、涨到 <b>' + (100 - rLo) + '</b> 以上做空；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 4) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15% 的 OKX 永续合约。';
+    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：1 小时 RSI(14) 跌到 <b>' + rLo + '</b> 以下做多、涨到 <b>' + (100 - rLo) + '</b> 以上做空；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 4) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15%、1h ATR 波动率 ≥<b>' + (st.minAtrPct || 1.2) + '%</b> 的 OKX 永续合约。';
     var box = $('aiStratStats');
     if (box) {
       function one(label, x){ if(!x) return '<div><span>'+label+'</span><b>--</b></div>'; return '<div><span>'+label+'（'+x.n+' 单）</span><b>胜率 '+x.win+'% · 均值 '+(x.avg>0?'+':'')+x.avg+'%</b></div>'; }
