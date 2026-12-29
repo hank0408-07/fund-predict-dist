@@ -1,4 +1,4 @@
-/* HANK 账号与云同步 v1 (2026-12-29): 复用专升本云函数 auth/sync，主站只同步偏好数据，保留云端其他字段 */
+/* HANK 账号与云同步 v2 (2026-12-30): 复用专升本云函数 auth/sync；全站强制登录门禁 + 偏好数据云同步 */
 (function () {
   if (window.__HANK_ACCOUNT__) return;
   window.__HANK_ACCOUNT__ = true;
@@ -6,6 +6,7 @@
   var API = 'https://cozy-eclair-9f21df.netlify.app/.netlify/functions/sync';
   var TKEY = 'HANK_ACC_TOKEN', AKEY = 'HANK_ACC_NAME', LKEY = 'HANK_ACC_LAST';
   var SYNC_KEYS = ['FUND_FAV', 'FUND_HOLD', 'FUND_THEME', 'FUND_TRACK', 'FUND_FLOW_W', 'FUND_FLOW_ACT', 'FUND_FLOW_FC', 'FUND_BACKTEST_V2'];
+  var IS_ACCOUNT_PAGE = /account\.html$/i.test(location.pathname) || /account\.html$/i.test(location.href.split('?')[0]);
   var applying = false, timer = 0, listeners = [];
   function ls(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function emit() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
@@ -25,7 +26,7 @@
   function setSession(t, name) {
     acc.token = t || ''; acc.name = name || '';
     try { if (t) localStorage.setItem(TKEY, t); else localStorage.removeItem(TKEY); if (name) localStorage.setItem(AKEY, name); else localStorage.removeItem(AKEY); } catch (e) {}
-    emit();
+    emit(); updateBadge();
   }
   function req(url, opt) {
     return fetch(url, opt).then(function (r) {
@@ -96,6 +97,103 @@
   function syncNow() {
     return download(true).catch(function () {}).then(function () { return upload(false); });
   }
+
+  /* ===== 全站强制登录门禁 ===== */
+  function injectGateStyle() {
+    if (document.getElementById('hankGateStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'hankGateStyle';
+    st.textContent = [
+      'html.hank-locked body{display:none!important}',
+      '#hankGate{position:fixed;inset:0;z-index:2147483600;background:radial-gradient(900px 520px at 15% 0%,rgba(76,125,255,.22),transparent 60%),radial-gradient(800px 520px at 90% 100%,rgba(255,94,126,.14),transparent 60%),#05070f;color:#eef5ff;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}',
+      '#hankGate .hg-card{width:100%;max-width:420px;background:rgba(16,24,44,.92);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:26px 22px;box-shadow:0 24px 80px rgba(0,0,0,.55);box-sizing:border-box}',
+      '#hankGate .hg-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}',
+      '#hankGate .hg-logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4c7dff,#7a5cff);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#fff}',
+      '#hankGate .hg-brand b{font-size:16px;letter-spacing:.5px;display:block}',
+      '#hankGate .hg-brand span{font-size:11px;color:#8fa3c4;letter-spacing:2px}',
+      '#hankGate h2{margin:0 0 6px;font-size:20px;color:#f3f8ff}',
+      '#hankGate .hg-sub{margin:0 0 16px;color:#9fb2d2;font-size:12.5px;line-height:1.7}',
+      '#hankGate .hg-tabs{display:flex;gap:8px;margin-bottom:14px}',
+      '#hankGate .hg-tab{flex:1;padding:9px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#bfd0ea;cursor:pointer;font-size:13px}',
+      '#hankGate .hg-tab.on{background:linear-gradient(135deg,#4c7dff,#7a5cff);color:#fff;border-color:transparent;font-weight:700}',
+      '#hankGate label{display:block;color:#9fb2d2;font-size:12px;margin:0 0 6px}',
+      '#hankGate input{width:100%;box-sizing:border-box;background:rgba(5,10,22,.75);border:1px solid rgba(255,255,255,.16);color:#eef5ff;border-radius:11px;padding:12px;font-size:15px;outline:none;margin-bottom:12px}',
+      '#hankGate input:focus{border-color:#6a91ff;box-shadow:0 0 0 3px rgba(76,125,255,.18)}',
+      '#hankGate .hg-btn{width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(135deg,#4c7dff,#7a5cff);color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-top:2px}',
+      '#hankGate .hg-btn:disabled{opacity:.55;cursor:default}',
+      '#hankGate .hg-msg{min-height:20px;font-size:12.5px;margin-top:10px;color:#9fb2d2}',
+      '#hankGate .hg-msg.ok{color:#5ee0b8}#hankGate .hg-msg.err{color:#ff8299}#hankGate .hg-msg.warn{color:#ffcc73}',
+      '#hankGate .hg-foot{margin-top:12px;color:#7f93b3;font-size:11.5px;line-height:1.7;text-align:center}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function showGate() {
+    if (logged() || IS_ACCOUNT_PAGE || document.getElementById('hankGate')) return;
+    injectGateStyle();
+    document.documentElement.classList.add('hank-locked');
+    var g = document.createElement('div');
+    g.id = 'hankGate';
+    g.innerHTML =
+      '<div class="hg-card">' +
+        '<div class="hg-brand"><div class="hg-logo">H</div><div><b>HANK</b><span>PRO WORKSPACE</span></div></div>' +
+        '<h2>登录后访问</h2>' +
+        '<p class="hg-sub">HANK 已开启强制登录：请先登录账号；没有账号请先注册。登录后自选、持仓等数据会自动云同步，换设备登录同一账号即可恢复。</p>' +
+        '<div class="hg-tabs"><button type="button" class="hg-tab on" data-m="login">登录</button><button type="button" class="hg-tab" data-m="register">注册新账号</button></div>' +
+        '<label>账号（字母 / 数字 / 邮箱均可）</label><input id="hgName" type="text" autocomplete="username" placeholder="输入账号">' +
+        '<label>密码（至少 6 位）</label><input id="hgPass" type="password" autocomplete="current-password" placeholder="输入密码">' +
+        '<button type="button" class="hg-btn" id="hgSubmit">登录并进入</button>' +
+        '<div class="hg-msg" id="hgMsg"></div>' +
+        '<div class="hg-foot">账号服务与「一键专升本」共用；主站数据单独存放，不会覆盖学习进度。</div>' +
+      '</div>';
+    document.documentElement.appendChild(g);
+    var mode = 'login';
+    var nEl = g.querySelector('#hgName'), pEl = g.querySelector('#hgPass'), bEl = g.querySelector('#hgSubmit'), mEl = g.querySelector('#hgMsg');
+    function setMsg(t, c) { mEl.className = 'hg-msg' + (c ? ' ' + c : ''); mEl.textContent = t || ''; }
+    g.querySelectorAll('.hg-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mode = b.getAttribute('data-m');
+        g.querySelectorAll('.hg-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+        bEl.textContent = mode === 'login' ? '登录并进入' : '注册并进入';
+        setMsg('');
+      });
+    });
+    function unlock() {
+      var el = document.getElementById('hankGate'); if (el) el.remove();
+      document.documentElement.classList.remove('hank-locked');
+    }
+    function submit() {
+      var n = (nEl.value || '').trim().toLowerCase(), p = pEl.value || '';
+      if (!n) { setMsg('请先填写账号', 'warn'); nEl.focus(); return; }
+      if (!p) { setMsg('请先填写密码', 'warn'); pEl.focus(); return; }
+      if (mode === 'register' && p.length < 6) { setMsg('密码至少 6 位', 'warn'); pEl.focus(); return; }
+      bEl.disabled = true; setMsg(mode === 'login' ? '正在登录…' : '正在注册…');
+      var call = mode === 'login' ? window.HANK_ACCOUNT.login(n, p) : window.HANK_ACCOUNT.register(n, p);
+      call.then(function () {
+        setMsg(mode === 'login' ? '登录成功，正在同步…' : '注册成功，正在同步…', 'ok');
+        return download(false).then(function (r) {
+          if (r && r.empty) return upload(true);
+        }).catch(function () {}).then(function () {
+          setMsg('同步完成，正在进入…', 'ok');
+          setTimeout(function () { unlock(); location.reload(); }, 250);
+        });
+      }).catch(function (e) {
+        bEl.disabled = false;
+        setMsg((mode === 'login' ? '登录失败：' : '注册失败：') + (e && e.message ? e.message : e), 'err');
+      });
+    }
+    bEl.addEventListener('click', submit);
+    pEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    nEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') pEl.focus(); });
+    setTimeout(function () { try { nEl.focus(); } catch (e) {} }, 60);
+  }
+  /* 头部同步执行：未登录先把页面藏起来，避免内容闪现 */
+  if (!IS_ACCOUNT_PAGE && !logged()) {
+    injectGateStyle();
+    document.documentElement.classList.add('hank-locked');
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showGate);
+    else showGate();
+  }
+
   /* 本地数据变了自动延迟上传（自选/持仓等），下载写回时跳过 */
   var origSet = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) {
