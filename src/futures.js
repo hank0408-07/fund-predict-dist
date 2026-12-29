@@ -24,7 +24,7 @@
       fast: 4,
       minAtrPct: 1.5,
       maxAtrPct: 3.0,
-      maxSignalAgeMin: 20,
+      maxSignalAgeMin: 55,
       trendFilter: true,
       longOnly: false,
       minDailyScore: 52,
@@ -351,13 +351,13 @@
         try {
           var liveRows = [];
           if (coin.src === "okx") {
-            var okxArr = await g("https://www.okx.com/api/v5/market/candles?instId=" + encodeURIComponent(coin.sym + "-USDT-SWAP") + "&bar=1H&limit=24", 12000, 1);
+            var okxArr = await g("https://www.okx.com/api/v5/market/candles?instId=" + encodeURIComponent(coin.sym + "-USDT-SWAP") + "&bar=1H&limit=24", 12000, 2);
             if (okxArr && Array.isArray(okxArr.data)) liveRows = okxArr.data.map(function (x) { return { t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] }; }).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= Date.now() + 90e3; });
           } else if (coin.src === "bnb") {
-            var bnbArr = await g("https://fapi.binance.com/fapi/v1/klines?symbol=" + encodeURIComponent(coin.sym + "USDT") + "&interval=1h&limit=24", 12000, 1);
+            var bnbArr = await g("https://fapi.binance.com/fapi/v1/klines?symbol=" + encodeURIComponent(coin.sym + "USDT") + "&interval=1h&limit=24", 12000, 2);
             if (Array.isArray(bnbArr)) liveRows = bnbArr.map(function (x) { return { t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] }; }).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= Date.now() + 90e3; });
           } else {
-            var arr = await g(API + "/candlesticks?contract=" + encodeURIComponent(coin.gate) + "&interval=1h&limit=24", 12000, 1);
+            var arr = await g(API + "/candlesticks?contract=" + encodeURIComponent(coin.gate) + "&interval=1h&limit=24", 12000, 2);
             if (Array.isArray(arr) && arr.length) {
               var now = Date.now();
               liveRows = arr.map(normApiRow).filter(function (r) { return r.c > 0 && r.t + 3600e3 <= now + 90e3; });
@@ -416,8 +416,8 @@
         if (ageMin > CFG1H.maxSignalAgeMin || ageMin < -3) return;
         // 多单要日线相对强度≥52（强势币回踩），空单镜像要求≤48（弱势币反弹）
         if (!(dscore != null && (h.dir > 0 ? dscore >= CFG1H.minDailyScore : dscore <= 100 - CFG1H.minDailyScore))) return;
-        // 价格已远离信号 K 线就放弃，不追单
-        if (Math.abs(nowPx - h.close) > 1.5 * h.atr) return;
+        // 价格已远离信号 K 线就放弃，不追单；信号超过 20 分钟才被扫到（轮转刷新延迟）时收紧到 0.8 ATR，等效于按收盘价附近入场
+        if (Math.abs(nowPx - h.close) > (ageMin > 20 ? 0.8 : 1.5) * h.atr) return;
         var stopPct = (CFG1H.sl * h.atr / nowPx) * 100,
           tpPct = (CFG1H.tp * h.atr / nowPx) * 100,
           slPrice = h.dir > 0 ? nowPx - CFG1H.sl * h.atr : nowPx + CFG1H.sl * h.atr,
