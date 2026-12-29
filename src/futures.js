@@ -15,10 +15,10 @@
       tf: "k1h",
       z: 2.0,
       rsiLo: 26,
-      rsiHi: 78,
+      rsiHi: 74,
       tp: 1.4,
       sl: 3.0,
-      hold: 30,
+      hold: 24,
       fee: 0.05,
       bb: 30,
       fast: 4,
@@ -26,7 +26,7 @@
       maxAtrPct: 3.0,
       maxSignalAgeMin: 20,
       trendFilter: true,
-      longOnly: true,
+      longOnly: false,
       minDailyScore: 52,
       riskPct: 0.5,
       maxPos: 2,
@@ -35,21 +35,21 @@
     },
     CFG = CFG1H,
     MODEL_STATS = {
-      n: 448,
-      win: 73.2,
-      avg: 0.421,
-      avgR: 0.17,
-      pf: 1.28,
-      maxLoss: 10,
+      n: 895,
+      win: 73.4,
+      avg: 0.488,
+      avgR: 0.19,
+      pf: 1.35,
+      maxLoss: 6,
       coins: 505,
       days: 83,
-      hold: 30,
+      hold: 24,
       riskPct: 0.5,
       maxPos: 2,
       portN: 0,
       portEq: 0,
       portDD: 0,
-      note: "505币×2000根1h（约83天）样本内回测：RSI<26 + 回踩z<-2 + ATR1.5%~3.0% + TP1.4ATR/SL3.0ATR，共448笔，胜率73.2%，平均+0.421%，PF1.28，最大连亏10笔；上一版622笔胜率66.6%/PF1.24。每日平均约5.4笔，信号偏少主因是极端超卖回踩本身稀少，且此前只实时刷新少数候选、多数币依赖旧快照容易漏信号，现已改为全币种族转刷新。"},
+      note: "505币×2000根1h（约83天）样本内回测：顺势多空双向（上升趋势超卖回踩做多 + 下降趋势超买反弹做空），RSI<26 / RSI>74 + z极值 + ATR1.5%~3.0% + TP1.4ATR/SL3.0ATR + 最长持有24根，共895笔（多450/空445），胜率73.4%，平均+0.488%，PF1.35，最大连亏6笔；旧版只做多448笔/胜率73.2%/最大连亏10笔。单向放宽RSI或ATR会明显掉胜率，所以只新增做空方向来翻倍信号量，不放宽入场阈值。"},
     LEGACY = "BTC,ETH,ZEC,SOL,XRP,HYPE,NEAR,UNI,DOGE,SUI,PEPE,BNB,TAO,PUMP,LINK,LTC,WLD,AVAX,AAVE,XLM,HBAR,STRK,BCH,ONDO,ADA,TIA,APT,ENA,TRUMP,OP,TRX,ICP,GT,PENGU,ARB,MOVE,ETC,VIRTUAL,ETHFI,SHIB".split(","),
     FCOINS = (function () {
       var snap = typeof window !== "undefined" && window.CRYPTO_SNAPSHOT;
@@ -411,11 +411,11 @@
       var nowPx = +(data.price && data.price[coin.gate]) || h.close;
       if (!(nowPx > 0)) return;
       var dscore = dailyBySym ? dailyBySym[coin.sym] : null;
-      if (dscore != null && dscore < CFG1H.minDailyScore) return;
       if (h.dir) {
         // 只做 K 线收盘后 20 分钟内的新信号；过期不追
         if (ageMin > CFG1H.maxSignalAgeMin || ageMin < -3) return;
-        if (!(dscore != null && dscore >= CFG1H.minDailyScore)) return;
+        // 多单要日线相对强度≥52（强势币回踩），空单镜像要求≤48（弱势币反弹）
+        if (!(dscore != null && (h.dir > 0 ? dscore >= CFG1H.minDailyScore : dscore <= 100 - CFG1H.minDailyScore))) return;
         // 价格已远离信号 K 线就放弃，不追单
         if (Math.abs(nowPx - h.close) > 1.5 * h.atr) return;
         var stopPct = (CFG1H.sl * h.atr / nowPx) * 100,
@@ -423,7 +423,7 @@
           slPrice = h.dir > 0 ? nowPx - CFG1H.sl * h.atr : nowPx + CFG1H.sl * h.atr,
           tpPrice = h.dir > 0 ? nowPx + CFG1H.tp * h.atr : nowPx - CFG1H.tp * h.atr,
           posPct = Math.max(1, Math.min(100, (CFG1H.riskPct / Math.max(0.2, stopPct)) * 100)),
-          extremity = 50 - h.rsi;
+          extremity = Math.abs(50 - h.rsi);
         recs.push({
           sym: coin.sym, name: coin.name, gate: coin.gate, dir: h.dir, tf: 60,
           z: +h.z.toFixed(2), z4: +h.z4.toFixed(2), rsi: +h.rsi.toFixed(1),
@@ -438,14 +438,21 @@
           dailyScore: dscore, score: extremity,
         });
       } else {
-        // 临近名单：上升趋势 + ATR 合格 + z 方向对，只差 RSI 再跌到超卖线
-        if (h.trend <= 0 || !(dscore != null && dscore >= CFG1H.minDailyScore)) return;
+        // 临近名单：趋势方向 + ATR 合格 + z 方向对，只差 RSI 再走到超买/超卖线
+        if (dscore == null) return;
         if (h.atrPct < CFG1H.minAtrPct || h.atrPct > CFG1H.maxAtrPct) return;
-        if (h.z < 0 && h.z4 < 0 && h.rsi >= CFG1H.rsiLo && h.rsi <= CFG1H.rsiLo + 10) {
+        if (h.trend > 0 && dscore >= CFG1H.minDailyScore && h.z < 0 && h.z4 < 0 && h.rsi >= CFG1H.rsiLo && h.rsi <= CFG1H.rsiLo + 10) {
           watch.push({
             sym: coin.sym, name: coin.name, dir: 1, rsi: +h.rsi.toFixed(1),
             z: +h.z.toFixed(2), atrPct: +h.atrPct.toFixed(2),
             need: +(h.rsi - CFG1H.rsiLo).toFixed(1), dailyScore: dscore,
+            barTime: barCloseMs,
+          });
+        } else if (h.trend < 0 && dscore <= 100 - CFG1H.minDailyScore && h.z > 0 && h.z4 > 0 && h.rsi <= CFG1H.rsiHi && h.rsi >= CFG1H.rsiHi - 10) {
+          watch.push({
+            sym: coin.sym, name: coin.name, dir: -1, rsi: +h.rsi.toFixed(1),
+            z: +h.z.toFixed(2), atrPct: +h.atrPct.toFixed(2),
+            need: +(CFG1H.rsiHi - h.rsi).toFixed(1), dailyScore: dscore,
             barTime: barCloseMs,
           });
         }
