@@ -594,8 +594,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (pb) pb.style.opacity = local ? (st === 'paused' ? '.5' : '1') : '1';
     if (rb) rb.style.opacity = local ? (st === 'running' ? '.5' : '1') : '1';
   }
-  var NTFY_SSE = 'https://ntfy.adminforge.de/hank-ai-status-9k2x7q/sse'; // hank-live-af
-  var NTFY_POLL = 'https://ntfy.adminforge.de/hank-ai-status-9k2x7q/json?poll=1&since=15s';
+  var NTFY_SSE = 'https://ntfy.sh/hank-ai-status-7f3k9q2x/sse'; // hank-live-sh
+  var NTFY_POLL = 'https://ntfy.sh/hank-ai-status-7f3k9q2x/json?poll=1&since=15s';
   var _live = { best: null, label: '', lastMsgAt: 0, es: null };
   function applyLive(best, srcLabel){
     if (!best || !best.ok) return;
