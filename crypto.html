@@ -413,7 +413,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     box.innerHTML = cells.map(function(c){
       return '<div class="ai-pcell"><span>' + c[0] + '</span><b' + (c[2] ? ' style="color:' + c[2] + '"' : '') + '>' + c[1] + '</b></div>';
     }).join('');
-    if (tm) tm.textContent = '每 3~10 秒刷新 · 心跳 ' + fmtT(s.updatedAt);
+    var _d = new Date();
+    if (tm) tm.textContent = '每秒刷新 · 最近刷新 ' + String(_d.getHours()).padStart(2,'0') + ':' + String(_d.getMinutes()).padStart(2,'0') + ':' + String(_d.getSeconds()).padStart(2,'0') + ' · 数据心跳 ' + fmtT(s.updatedAt);
   }
   /* ---------- 当前持仓实时胜率（由托管进程每 45 秒用 OKX 1H/15m K 线计算后随心跳下发） ---------- */
   function renderPosWin(s){
@@ -612,7 +613,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var SRCS = [RAW_STATUS, 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json'];
     var ps = SRCS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
     ps.push(fetchStatusApi().catch(function(){ return null; }));
-    Promise.all(ps).then(function(rs){
+    return Promise.all(ps).then(function(rs){
+      _polling = false;
       var best = null;
       rs.forEach(function(r){ if (r && r.ok && (!best || (+r.updatedAt || 0) > (+best.updatedAt || 0))) best = r; });
       if (!best) {
@@ -639,11 +641,14 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       }
     });
   }
+  var _polling = false;
   function poll(){
     var panel = $('panel-crypto');
     if (!panel || panel.classList.contains('hidden')) return;
-    if (IS_MOBILE) { remote(); return; }
-    fetchJ(LOCAL + '/status', null, 2000).then(function(s){ if (!s || !s.ok) throw new Error('bad'); render(s, '本机实时'); }).catch(function(){ remote(); });
+    if (_polling) return;
+    _polling = true;
+    if (IS_MOBILE) { Promise.resolve(remote()).then(function(){ _polling = false; }, function(){ _polling = false; }); return; }
+    fetchJ(LOCAL + '/status', null, 2000).then(function(s){ if (!s || !s.ok) throw new Error('bad'); render(s, '本机实时'); _polling = false; }).catch(function(){ remote(); });
   }
   function act(path, btn){
     var src = $('aiSrc');
@@ -666,7 +671,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   function start(){
     poll();
     fetchAudit();
-    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 10000 : 3000);
+    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, 1000);
     setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 15000);
   }
   window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
