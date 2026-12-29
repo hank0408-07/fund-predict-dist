@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>新思想刷题宝 · 2026年版</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --text:#1e293b; --muted:#64748b; --line:#e2e8f0;
+  --primary:#2563eb; --primary-dark:#1d4ed8; --primary-soft:#eff6ff;
+  --ok:#16a34a; --ok-soft:#f0fdf4; --err:#dc2626; --err-soft:#fef2f2;
+  --warn:#d97706; --warn-soft:#fffbeb; --shadow:0 2px 12px rgba(15,23,42,.06);
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  font-size:15px;line-height:1.65}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.app{max-width:860px;margin:0 auto;min-height:100vh;padding-bottom:36px}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:10px 16px}
+.topbar-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;white-space:nowrap;color:var(--primary-dark)}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);
+  color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:6px 12px;border-radius:9px;font-size:13.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+.tab.active{background:var(--primary-soft);color:var(--primary-dark)}
+main{padding:18px 16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card+.card{margin-top:14px}
+h1,h2,h3{margin:0;line-height:1.35}
+.hero{background:linear-gradient(135deg,#1d4ed8 0%,#3b82f6 100%);color:#fff;border:none;padding:22px}
+.hero .sub{opacity:.88;font-size:13px;margin-top:6px}
+.hero h1{font-size:21px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.16);border-radius:11px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:11.5px;opacity:.9}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.sec-title h2{font-size:16px}
+.sec-title small{color:var(--muted);font-size:12px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.action{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;box-shadow:var(--shadow);transition:.15s}
+.action:active{transform:scale(.985)}
+.action:hover{border-color:#bfdbfe;background:#fafcff}
+.action .t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px}
+.action .d{color:var(--muted);font-size:12.5px;margin-top:4px}
+.action .ico{font-size:18px}
+.note-box{background:var(--primary-soft);border:1px solid #dbeafe;border-radius:12px;padding:12px 14px;
+  font-size:13px;color:#1e40af;margin-top:14px}
+.chapter-list{display:flex;flex-direction:column;gap:8px}
+.chapter{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;transition:.15s}
+.chapter:hover{border-color:#bfdbfe}
+.chapter .name{font-weight:600;font-size:14px}
+.chapter .meta{color:var(--muted);font-size:12px;white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700;background:var(--primary-soft);color:var(--primary-dark)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.err{background:var(--err-soft);color:var(--err)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.gray{background:#f1f5f9;color:var(--muted)}
+/* quiz */
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.icon-btn{padding:6px 10px;border-radius:9px;background:#f1f5f9;font-size:13px;font-weight:600;color:var(--muted)}
+.icon-btn:hover{background:#e2e8f0}
+.progress-wrap{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress-bar{height:100%;background:var(--primary);border-radius:99px;transition:width .2s}
+.q-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.q-stem{font-size:16px;font-weight:600;line-height:1.7;margin:0 0 16px;white-space:pre-wrap}
+.options{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:11px 13px;
+  border:1.5px solid var(--line);border-radius:11px;background:#fff;transition:.12s;line-height:1.6}
+.opt:hover:not(.locked){border-color:#93c5fd;background:#f8fbff}
+.opt .key{flex:none;width:25px;height:25px;border-radius:7px;background:#f1f5f9;color:var(--muted);
+  display:grid;place-items:center;font-weight:700;font-size:13px}
+.opt.selected{border-color:var(--primary);background:var(--primary-soft)}
+.opt.selected .key{background:var(--primary);color:#fff}
+.opt.locked{cursor:default}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .key{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--err);background:var(--err-soft)}
+.opt.wrong .key{background:var(--err);color:#fff}
+.opt .txt{flex:1}
+.feedback{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:13.5px}
+.feedback.ok{background:var(--ok-soft);border:1px solid #bbf7d0;color:#166534}
+.feedback.err{background:var(--err-soft);border:1px solid #fecaca;color:#991b1b}
+.feedback .ans{font-weight:700}
+.feedback .note{margin-top:6px;color:var(--warn);font-size:12.5px}
+.quiz-foot{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{padding:9px 16px;border-radius:10px;font-weight:700;font-size:14px;transition:.12s}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn.ghost{background:#f1f5f9;color:var(--text)}
+.btn.ghost:hover{background:#e2e8f0}
+.btn.ok{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:6px 12px;font-size:12.5px}
+.spacer{flex:1}
+.toggle{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--primary)}
+/* answer sheet */
+.sheet-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}
+.sheet-cell{aspect-ratio:1;border-radius:7px;border:1px solid var(--line);background:#f8fafc;
+  font-size:12px;font-weight:700;color:var(--muted);display:grid;place-items:center}
+.sheet-cell.done{background:var(--primary-soft);color:var(--primary-dark);border-color:#bfdbfe}
+.sheet-cell.ok{background:var(--ok-soft);color:var(--ok);border-color:#bbf7d0}
+.sheet-cell.err{background:var(--err-soft);color:var(--err);border-color:#fecaca}
+.sheet-cell.cur{outline:2px solid var(--primary);outline-offset:1px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* subjective */
+.subj-head{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.subj-tab{padding:6px 13px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+.subj-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.answer-body{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:14px 16px;
+  font-size:14px;line-height:1.85;white-space:pre-wrap;margin-top:12px}
+.word-count{font-size:12px;color:var(--muted);margin-top:8px}
+/* search / list */
+.search-input{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;
+  background:#fff;outline:none;font-size:14px}
+.search-input:focus{border-color:var(--primary)}
+.result-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.result-item{text-align:left;width:100%;background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:11px 13px;transition:.12s}
+.result-item:hover{border-color:#bfdbfe}
+.result-item .q{font-size:13.5px;font-weight:600;margin:5px 0 3px;line-height:1.55}
+.result-item .m{font-size:12px;color:var(--muted)}
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}
+.empty .big{font-size:38px;margin-bottom:10px}
+/* result */
+.score-hero{text-align:center;padding:26px 16px}
+.score-num{font-size:52px;font-weight:800;color:var(--primary-dark);line-height:1.1}
+.score-label{color:var(--muted);font-size:13px;margin-top:6px}
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
+.score-cell{background:#f8fafc;border-radius:10px;padding:10px 6px;text-align:center}
+.score-cell b{display:block;font-size:17px}
+.score-cell span{font-size:11.5px;color:var(--muted)}
+.self-grade{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.grade-btn{padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700}
+.grade-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:460px;max-height:85vh;overflow:auto;padding:20px}
+.modal h3{font-size:17px;margin-bottom:10px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#1e293b;color:#fff;
+  padding:9px 16px;border-radius:10px;font-size:13px;z-index:60;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:560px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .actions{grid-template-columns:1fr}
+  .topbar{padding:8px 12px}
+  main{padding:14px 12px 0}
+  .hero h1{font-size:18px}
+  .q-stem{font-size:15px}
+  .sheet-grid{grid-template-columns:repeat(6,1fr)}
+  .brand span.hide-sm{display:none}
+}
+</style>
+
+<!-- HANK_PRO_STUDY_V48 -->
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261227-fast1'">
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@fcd4c097395e9b5d7a79f50f42268a4b34d968b7/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<style>
+/* 让刷题页自己的顶栏贴在 HANK 全站顶栏下方 */
+body.pro .topbar{top:84px}
+@media (max-width:520px){body.pro .topbar{top:80px}}
+body.pro{padding-bottom:64px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" onclick="go('home')"><span class="logo">思</span><span>新思想刷题宝<span class="hide-sm"> · 2026</span></span></button>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="modal-root"></div>
+<div class="toast" id="toast"></div>
+
+<script id="bank-data" type="application/json">{"note":"期末试卷的题型由客观题【单选（50×1分）+多选（20×1分）+判断（20×0.5分）】+主观题（2×10分）组成，客观题在题库中随机抽取，主观题在4题中选考2题（每题要达到300字）：","questions":[{"section":"导 论","type":"single","num":1,"answer":"B","stem":"（ ）是改革开放以来我们党全部理论和实践的鲜明主题。","options":{"A":"贯彻新发展理念","B":"坚持和发展中国特色社会主义","C":"改革开放","D":"以经济建设为中心"},"id":"single-1"},{"section":"导 论","type":"single","num":2,"answer":"A","stem":"（ ）是我们立党立国、兴党兴国的根本指导思想。","options":{"A":"马克思主义","B":"毛泽东思想","C":"邓小平理论","D":"中国特色社会主义理论"},"id":"single-2"},{"section":"导 论","type":"single","num":3,"answer":"B","stem":"如果把习近平新时代中国特色社会主义思想比作一座理论大厦,（ ）就是支撑整座大厦的主体部分。","options":{"A":"“六个必须坚持”","B":"“十个明确”","C":"“十四个坚持”","D":"“十三个方面成就”"},"id":"single-3"},{"section":"导 论","type":"single","num":4,"answer":"A","stem":"习近平新时代中国特色社会主义思想的世界观、方法论和贯穿其中的立场观点方法的重要体现是（ ）。","options":{"A":"“六个必须坚持”","B":"“十个明确”","C":"“十四个坚持”","D":"“十三个方面成就”"},"id":"single-4"},{"section":"导 论","type":"single","num":5,"answer":"B","stem":"我们党创立了（ ）,明确坚持和发展中国特色社会主义的基本方略,提出一系列治国理政新理念新思想新战略,实现了马克思主义中国化时代化新的飞跃。","options":{"A":"中国特色社会主义","B":"新时代中国特色社会主义思想","C":"中国特色社会主义理论","D":"马克思主义中国化时代化"},"id":"single-5"},{"section":"导 论","type":"single","num":6,"answer":"A","stem":"中国共产党第二十次全国代表大会,是在全党全国各族人民迈上全面建设社会主义现代化国家新征程、向（ ）奋斗目标进军的关键时刻召开的一次十分重要的大会。","options":{"A":"第二个百年","B":"第一个百年","C":"社会主义现代化","D":"全面建成小康社会"},"id":"single-6"},{"section":"导 论","type":"single","num":7,"answer":"A","stem":"全面建设社会主义现代化国家的战略布局是（ ）。","options":{"A":"全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党","B":"经济建设、政治建设、文化建设、社会建设、生态文明建设","C":"坚持党的领导、人民当家作主、依法治国有机统一","D":"创新、协调、绿色、开放、共享"},"id":"single-7"},{"section":"导 论","type":"single","num":8,"answer":"A","stem":"中国特色社会主义事业的总体布局是（ ）。","options":{"A":"经济建设、政治建设、文化建设、社会建设、生态文明建设","B":"全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党","C":"物质文明和精神文明两手抓","D":"改革、发展、稳定相统一"},"id":"single-8"},{"section":"导 论","type":"single","num":9,"answer":"D","stem":"一切从实际出发,着眼解决新时代改革开放和社会主义现代化建设的实际问题,不断回答中国之问、世界之问、（ ）、时代之问,作出符合中国实际和时代要求的正确回答,得出符合客观规律的科学认识,形成与时俱进的理论成果,更好指导中国实践。","options":{"A":"国际之问","B":"国情之问","C":"历史之问","D":"人民之问"},"id":"single-9"},{"section":"导 论","type":"single","num":10,"answer":"D","stem":"党的十八大以来,以习近平同志为核心的党中央团结带领全党全国各族人民,坚持以（ ）全面推进中华民族伟大复兴......","options":{"A":"中国特色社会主义","B":"党的创新理论","C":"实现共同富裕","D":"中国式现代化"},"id":"single-10"},{"section":"导 论","type":"single","num":11,"answer":"A","stem":"对新时代党和国家事业发展具有决定性意义的“两个确立”是指（ ）。","options":{"A":"确立习近平同志党中央的核心、全党的核心地位，确立习近平新时代中国特色社会主义思想的指导地位","B":"确立社会主义市场经济体制，确立对外开放格局","C":"确立全面深化改革总目标，确立全面依法治国总目标","D":"确立中国梦，确立中国式现代化"},"id":"single-11"},{"section":"导 论","type":"multi","num":1,"answer":"AB","stem":"中国共产党人深刻认识到,只有把马克思主义基本原理（ ）,坚持运用辩证唯物主义和历史唯物主义,才能正确回答时代和实践提出的重大问题,才能始终保持马克思主义的蓬勃生机和旺盛活力。","options":{"A":"同中国具体实际相结合","B":"同中华优秀传统文化相结合","C":"同各国实践相结合","D":"同各国文化相结合"},"id":"multi-12"},{"section":"导 论","type":"multi","num":2,"answer":"ABCD","stem":"习近平新时代中国特色社会主义思想的主要内容包括（ ）。","options":{"A":"“十个明确”","B":"“十四个坚持”","C":"“十三个方面成就”","D":"“六个必须坚持”"},"id":"multi-13"},{"section":"导 论","type":"multi","num":3,"answer":"ABC","stem":"习近平新时代中国特色社会主义思想创立的时代背景是（ ）。","options":{"A":"世界百年未有之大变局加速演进","B":"中华民族伟大复兴的关键时期","C":"中国式现代化全面推进拓展","D":"中国逐渐成为世界领导角色"},"id":"multi-14"},{"section":"导 论","type":"multi","num":4,"answer":"ABC","stem":"习近平新时代中国特色社会主义思想回答了（ ）重大时代课题。","options":{"A":"新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义","B":"建设什么样的社会主义现代化强国、怎样建设社会主义现代化强国","C":"建设什么样的长期执政的马克思主义政党、怎样建设长期执政的马克思主义政党","D":"建设什么美好的世界、怎样建设美好世界"},"id":"multi-15"},{"section":"导 论","type":"multi","num":5,"answer":"AC","stem":"习近平新时代中国特色社会主义思想是当代中国马克思主义、二十一世纪马克思主义,是（ ）的时代精华,实现了马克思主义中国化时代化新的飞跃。","options":{"A":"中华文化","B":"中华品格","C":"中国精神","D":"中国力量"},"id":"multi-16"},{"section":"导 论","type":"judge","num":1,"answer":"错","stem":"新时代新征程，中国共产党的中心任务就是团结带领全国各族人民全面建成社会主义现代化强国、实现第一个百年奋斗目标。","options":{},"id":"judge-17"},{"section":"导 论","type":"judge","num":2,"answer":"对","stem":"世界面临百年未有之大变局给中华民族伟大复兴带来重大机遇。","options":{},"id":"judge-18"},{"section":"导 论","type":"judge","num":3,"answer":"错","stem":"习近平新时代中国特色社会主义思想是马克思主义中国化的第一次历史性飞跃。","options":{},"id":"judge-19"},{"section":"导 论","type":"judge","num":4,"answer":"对","stem":"三个重大时代课题是站在新时代历史节点上向中国共产党人提出的“时代三问”。","options":{},"id":"judge-20"},{"section":"导 论","type":"judge","num":5,"answer":"对","stem":"我们党的历史就是一部不断推进马克思主义中国化的历史，就是一部不断推进理论创新、进行理论创造的历史。","options":{},"id":"judge-21"},{"section":"导 论","type":"judge","num":6,"answer":"错","stem":"“十个明确”是习近平新时代中国特色社会主义思想的基本方略。","options":{},"id":"judge-22"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"single","num":1,"answer":"B","stem":"进入新时代的重要依据是（ ）","options":{"A":"发展的不平衡","B":"社会主要矛盾变化","C":"发展的不充分","D":"社会基本矛盾变化"},"id":"single-23"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"single","num":2,"answer":"D","stem":"坚持和发展新时代中国特色社会主义,必须统筹推进（ ）“五位一体”总体布局。","options":{"A":"经济建设、政治建设、文化建设、社会建设、精神文明建设","B":"经济建设、政党建设、文化建设、社会建设、精神文明建设","C":"经济建设、政党建设、文化建设、社会建设、生态文明建设","D":"经济建设、政治建设、文化建设、社会建设、生态文明建设"},"id":"single-24"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"single","num":3,"answer":"B","stem":"新时代十年的伟大变革在党史、新中国史、改革开放史、社会主义发展史、（ ）上具有里程碑意义。","options":{"A":"共和国史","B":"中华民族发展史","C":"人类文明发展史","D":"社会主义建设史"},"id":"single-25"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"single","num":4,"answer":"A","stem":"中国特色社会主义进入新时代，意味着（ ）。","options":{"A":"中华民族迎来了从站起来、富起来到强起来的伟大飞跃","B":"我国已经实现全体人民共同富裕","C":"我国社会主要矛盾已经消失","D":"我国已建成社会主义现代化强国"},"id":"single-26"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"single","num":5,"answer":"D","stem":"经过长期努力,中国特色社会主义进入新时代,这是我国发展新的（ ）。","options":{"A":"历史地位","B":"历史时期","C":"历史阶段","D":"历史方位"},"id":"single-27"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"single","num":6,"answer":"A","stem":"当前我国社会主要矛盾（ ）。","options":{"A":"已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾","B":"仍然是无产阶级同资产阶级之间的矛盾","C":"官僚资本同民族资本之间的矛盾","D":"是人民日益增长的物质文化需要同落后的社会生产之间的矛盾。"},"id":"single-28"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"single","num":7,"answer":"A","stem":"中国共产党为什么能,中国特色社会主义为什么好,归根到底是马克思主义行,是（ ）。","options":{"A":"中国化时代化的马克思主义行","B":"中国式现代化行","C":"中华民族伟大复兴战略行","D":"科学社会主义发展规律行"},"id":"single-29"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"single","num":8,"answer":"A","stem":"我国社会主义还处在（ ）,我们还面临很多没有弄清楚的问题和待解的难题,对许多重大问题的认识和处理都还处在不断深化的过程之中,这一点也不容置疑。","options":{"A":"初级阶段","B":"高级阶段","C":"发展阶段","D":"困难阶段"},"id":"single-30"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"multi","num":1,"answer":"ABCD","stem":"我们要坚持对马克思主义的坚定信仰、对中国特色社会主义的坚定信念,坚定（ ）,以更加积极的历史担当和创造精神为发展马克思主义作出新的贡献,既不能刻舟求剑、封闭僵化,也不能照抄照搬、食洋不化。","options":{"A":"道路自信","B":"理论自信","C":"制度自信","D":"文化自信"},"id":"multi-31"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"multi","num":2,"answer":"ABC","stem":"中国特色社会主义进入新时代的重大意义在于（ ）。","options":{"A":"意味着中华民族迎来了从站起来、富起来到强起来的伟大飞跃","B":"意味着科学社会主义在二十一世纪的中国焕发出强大生机活力","C":"意味着中国特色社会主义道路、理论、制度、文化不断发展","D":"意味着我国实现了中华民族伟大复兴"},"id":"multi-32"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"multi","num":3,"answer":"ABCD","stem":"新时代十年的伟大变革,在（ ）、中华民族发展史上具有里程碑意义。","options":{"A":"党史","B":"新中国史","C":"改革开放史","D":"社会主义发展史"},"id":"multi-33"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"multi","num":4,"answer":"ABC","stem":"十年来,我们经历了对党和人民事业具有重大现实意义和深远历史意义的三件大事是:（ ）。","options":{"A":"迎来中国共产党成立一百周年","B":"中国特色社会主义进入新时代","C":"完成脱贫攻坚、全面建成小康社会的历史任务","D":"全面建成社会主义现代化国家"},"id":"multi-34"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"multi","num":5,"answer":"ABCD","stem":"新时代党和国家提出实现中华民族伟大复兴的中国梦，以中国式现代化推进中华民族伟大复兴，统揽（ ），明确“五位一体”总体布局和“四个全面”战略布局。","options":{"A":"伟大斗争","B":"伟大工程","C":"伟大事业","D":"伟大梦想"},"id":"multi-35"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"multi","num":6,"answer":"ABCD","stem":"中国特色社会主义新时代，（ ）。","options":{"A":"是承前启后、继往开来,在新的历史条件下继续夺取中国特色社会主义伟大胜利的时代","B":"是决胜全面建成小康社会、进而全面建设社会主义现代化强国的时代","C":"是全国各族人民团结奋斗、不断创造美好生活、逐步实现全体人民共同富裕的时代","D":"全体中华儿女勠力同心、奋力实现中华民族伟大复兴中国梦的时代"},"id":"multi-36"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"multi","num":7,"answer":"ABCD","stem":"改革开放以来,我们取得一切成绩和进步的根本原因,就是（ ）。","options":{"A":"开辟了中国特色社会主义道路","B":"形成了中国特色社会主义理论体系","C":"确立了中国特色社会主义制度","D":"发展了中国特色社会主义文化"},"id":"multi-37"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"multi","num":8,"answer":"ABC","stem":"新时代我国社会主要矛盾的变化（ ）。","options":{"A":"是在社会主义初级阶段中发生的变化","B":"没有改变对我国社会主义所处历史阶段的判断","C":"我国仍处于并将长期处于社会主义初级阶段的基本国情没有变","D":"我国已变成发达国家中的一员"},"id":"multi-38"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"judge","num":1,"answer":"对","stem":"中国特色社会主义新时代是我国发展新的历史方位。","options":{},"id":"judge-39"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"judge","num":2,"answer":"错","stem":"社会主要矛盾的变化改变了我国仍处于并将长期处于社会主义初级阶段的基本国情。","options":{},"id":"judge-40"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"judge","num":3,"answer":"对","stem":"中国特色社会主义是历史和人民的选择。","options":{},"id":"judge-41"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"judge","num":4,"answer":"错","stem":"中国特色社会主义是科学社会主义的“中国版”，可以照搬其他国家社会主义实践的模式。","options":{},"id":"judge-42"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"judge","num":5,"answer":"错","stem":"坚持和发展中国特色社会主义是一篇大文章，习近平同志为它确定了基本思路和基本原则。","options":{},"id":"judge-43"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"judge","num":6,"answer":"对","stem":"中国特色社会主义是社会主义，不是别的什么主义。","options":{},"id":"judge-44"},{"section":"第一章 新时代坚持和发展中国特色社会主义","type":"judge","num":7,"answer":"对","stem":"中国特色社会主义道路是实现途径,理论体系是行动指南,制度是根本保障,文化是精神力量,四者统一于中国特色社会主义伟大实践。","options":{},"id":"judge-45"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":1,"answer":"B","stem":"通过自身的不断发展与强大，使中华民族再次处于世界领先的地位，这是（ ）的表现。","options":{"A":"人民幸福","B":"民族振兴","C":"国家富强","D":"社会稳定"},"id":"single-46"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":2,"answer":"A","stem":"中国式现代化是强国建设、民族复兴的（ ）。","options":{"A":"康庄大道","B":"一般道路","C":"辅助路径","D":"权宜之计"},"id":"single-47"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":3,"answer":"A","stem":"我们经过接续奋斗，实现了（ ）这个中华民族的千年梦想，我国发展站在了更高历史起点上。","options":{"A":"小康","B":"大同","C":"共同富裕","D":"社会主义现代化"},"id":"single-48"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":4,"answer":"A","stem":"中国式现代化是物质文明和精神文明相协调的现代化，物质富足、（ ）是社会主义现代化的根本要求。","options":{"A":"精神富有","B":"文化繁荣","C":"教育发达","D":"科技发展"},"id":"single-49"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":5,"answer":"C","stem":"我们对新时代党和国家事业发展作出科学完整的战略部署,提出实现中华民族伟大复兴的（ ）,以中国式现代化推进中华民族伟大复兴。","options":{"A":"国家富强","B":"民族振兴","C":"中国梦","D":"人民幸福"},"id":"single-50"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":6,"answer":"A","stem":"中国梦的本质是（ ）。","options":{"A":"国家富强、民族振兴、人民幸福","B":"国家强大、民族振兴、人民富裕","C":"经济发展、政治民主、文化繁荣","D":"社会和谐、生态良好、人民幸福"},"id":"single-51"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":7,"answer":"B","stem":"中国梦归根到底是（ ），必须紧紧依靠人民来实现，必须不断为人民造福。","options":{"A":"国家的梦","B":"人民的梦","C":"民族的梦","D":"世界的梦"},"id":"single-52"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":8,"answer":"C","stem":"“两个一百年”的奋斗目标中第一个百年目标是（ ）。","options":{"A":"建立一个独立的完整的工业体系和国民经济体系","B":"基本实现社会主义现代化","C":"全面建成小康社会","D":"建成社会主义现代化国家"},"id":"single-53"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":9,"answer":"A","stem":"在全面建成小康社会、实现第一个百年奋斗目标之后，我们要乘势而上开启（ ）新征程。","options":{"A":"全面建设社会主义现代化国家","B":"基本实现社会主义现代化","C":"建成社会主义现代化强国","D":"实现共同富裕"},"id":"single-54"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":10,"answer":"A","stem":"从二〇二〇年到二〇三五年，我国发展的目标是（ ）。","options":{"A":"基本实现社会主义现代化","B":"全面建成小康社会","C":"建成社会主义现代化强国","D":"实现中华民族伟大复兴"},"id":"single-55"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":11,"answer":"C","stem":"一百年来，中国共产党团结带领中国人民进行的一切奋斗、一切牺牲、一切创造,归结起来就是一个主题（ ）。","options":{"A":"建立新中国","B":"追求共同富裕","C":"实现中华民族伟大复兴","D":"满足人民对美好生活的向往"},"id":"single-56"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":12,"answer":"D","stem":"实现中国梦必须走中国道路，这就是（ ）。","options":{"A":"中华民族大团结之路","B":"社会发展之路","C":"人民民主专政之路","D":"中国特色社会主义道路"},"id":"single-57"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":13,"answer":"A","stem":"实现中国梦必须凝聚中国力量，这就是（ ）。","options":{"A":"各族人民大团结的力量","B":"中国共产党的领导力量","C":"中高速增长的经济力量","D":"保障有力的军事力量"},"id":"single-58"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":14,"answer":"A","stem":"到本世纪中叶，我国要建成的社会主义现代化强国特征是（ ）。","options":{"A":"富强民主文明和谐美丽","B":"富强民主文明和谐","C":"民主法治公平","D":"繁荣昌盛"},"id":"single-59"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"single","num":15,"answer":"A","stem":"中国式现代化是全体人民共同富裕的现代化，这里的共同富裕是（ ）。","options":{"A":"全体人民物质生活和精神生活都富裕","B":"同步富裕、同等富裕","C":"平均主义","D":"少数人的富裕"},"id":"single-60"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":1,"answer":"ACD","stem":"中国梦的科学内涵是：（ ）。","options":{"A":"国家富强","B":"社会和谐","C":"民族振兴","D":"人民幸福"},"id":"multi-61"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":2,"answer":"ABCD","stem":"中国式现代化是人口规模巨大的现代化，也是（ ）。","options":{"A":"全体人民共同富裕的现代化","B":"是物质文明和精神文明相协调的现代化","C":"是人与自然和谐共生的现代化","D":"是走和平发展道路的现代化"},"id":"multi-62"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":3,"answer":"ABCD","stem":"中国式现代化的本质要求是:（ ）,丰富人民精神世界,实现全体人民共同富裕,促进人与自然和谐共生,推动构建人类命运共同体,创造人类文明新形态。","options":{"A":"坚持中国共产党领导","B":"坚持中国特色社会主义","C":"实现高质量发展","D":"发展全过程人民民主"},"id":"multi-63"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":4,"answer":"AB","stem":"全面建成社会主义现代化强国,总的战略安排是分两步走:（ ）","options":{"A":"从二〇二〇年到二〇三五年基本实现社会主义现代化","B":"从二〇三五年到本世纪中叶把我国建成富强民主文明和谐美丽的社会主义现代化强国","C":"从二〇二〇年到二〇三〇年基本实现社会主义现代化","D":"从二〇三〇年到本世纪中叶把我国建成富强民主文明和谐美丽的社会主义现代化强国"},"id":"multi-64"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":5,"answer":"ABCD","stem":"我国现代化同西方发达国家有很大不同。西方发达国家是一个“串联式”的发展过程,发展到目前水平用了二百多年时间。我们要后来居上,决定了我国发展必然是一个“并联式”的过程,（ ）是叠加发展的。","options":{"A":"工业化","B":"信息化","C":"城镇化","D":"农业现代化"},"id":"multi-65"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":6,"answer":"ACD","stem":"《复兴之路》展览,回顾了中华民族的昨天,展示了中华民族的今天,宣示了中华民族的明天，习近平引用三句诗对这段历史进行了生动叙说，分别是（ ）。","options":{"A":"“雄关漫道真如铁”","B":"“而今迈步从头越”","C":"“人间正道是沧桑”","D":"“长风破浪会有时”"},"id":"multi-66"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":7,"answer":"ABCD","stem":"中国梦是（ ）的梦,与世界各国人民的美好梦想相通。","options":{"A":"和平","B":"发展","C":"合作","D":"共赢"},"id":"multi-67"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":8,"answer":"ABC","stem":"新时代新征程中国共产党的中心任务，就是（ ）。","options":{"A":"团结带领全国各族人民全面建成社会主义现代化强国","B":"实现第二个百年奋斗目标","C":"以中国式现代化全面推进中华民族伟大复兴","D":"贯彻新发展理念，促进高质量发展"},"id":"multi-68"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":9,"answer":"ACD","stem":"中国梦的实现途径是（ ）。","options":{"A":"坚持中国道路","B":"维护世界和平","C":"弘扬中国精神","D":"凝聚中国力量"},"id":"multi-69"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":10,"answer":"ABD","stem":"全面建成了小康社会的重大意义是（ ）。","options":{"A":"意味着中华民族实现千百年来的夙愿","B":"表明我国发展和人民生活水平跃上新的大台阶","C":"表明我国已经实现了由高速发展向高质量发展转变","D":"是实现中华民族伟大复兴征程中的关键一步"},"id":"multi-70"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":11,"answer":"BC","stem":"中国式现代化,深深植根于( ),体现( )的先进本质,借鉴吸收一切人类优秀文明成果,代表人类文明进步的发展方向,是一种全新的人类文明形态。（ ）","options":{"A":"中华五千年灿烂文明","B":"中华优秀传统文化","C":"科学社会主义","D":"中国特色社会主义"},"id":"multi-71"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"multi","num":12,"answer":"AB","stem":"中国式现代化是中国共产党领导的社会主义现代化,这是对中国式现代化的定性,是（ ）的。","options":{"A":"管总","B":"管根本","C":"管长远","D":"管大局"},"id":"multi-72"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"judge","num":1,"answer":"错","stem":"中国式现代化是全体人民同步富裕的现代化。","options":{},"id":"judge-73"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"judge","num":2,"answer":"对","stem":"中国式现代化是物质文明和精神文明相协调的现代化。","options":{},"id":"judge-74"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"judge","num":3,"answer":"对","stem":"实现中国梦必须走中国道路，这就是中国特色社会主义道路。","options":{},"id":"judge-75"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"judge","num":4,"answer":"错","stem":"实现中国梦必须弘扬中国精神，这就是以改革创新为核心的民族精神和以爱国主义为核心的时代精神。","options":{},"id":"judge-76"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"judge","num":5,"answer":"错","stem":"实现中国梦必须凝聚中国力量，这就是世界人民大团结的力量。","options":{},"id":"judge-77"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"judge","num":6,"answer":"对","stem":"中国式现代化是走和平发展道路的现代化，不走一些国家通过战争、殖民、掠夺等方式实现现代化的老路。","options":{},"id":"judge-78"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"judge","num":7,"answer":"对","stem":"为中国人民谋幸福、为中华民族谋复兴是我们党的初心和使命，是党领导现代化建设的出发点和落脚点。","options":{},"id":"judge-79"},{"section":"第二章 以中国式现代化全面推进中华民族伟大复兴","type":"judge","num":8,"answer":"对","stem":"中国式现代化创造了人类文明新形态，为发展中国家走向现代化提供了全新选择。（对） 9. 实现中国梦必须凝聚中国力量，这里的中国力量指的是全国各族人民大团结的力量。","options":{},"id":"judge-80"},{"section":"第三章 坚持党的全面领导","type":"single","num":1,"answer":"A","stem":"中国共产党区别于其他政党的显著标志是（ ）。","options":{"A":"勇于自我革命","B":"实事求是","C":"群众路线","D":"民主集中制"},"id":"single-81"},{"section":"第三章 坚持党的全面领导","type":"single","num":2,"answer":"B","stem":"中国特色社会主义最本质的特征是（ ）。","options":{"A":"改革开放","B":"中国共产党领导","C":"人民当家作主","D":"社会主义"},"id":"single-82"},{"section":"第三章 坚持党的全面领导","type":"single","num":3,"answer":"A","stem":"中国特色社会主义制度的最大优势是（ ）。","options":{"A":"中国共产党领导","B":"人民民主","C":"依法治国","D":"民主集中制"},"id":"single-83"},{"section":"第三章 坚持党的全面领导","type":"single","num":4,"answer":"A","stem":"（ ）是党和国家事业不断发展的“定海神针”。","options":{"A":"党的领导","B":"人民代表大会制度","C":"民主","D":"政治方向"},"id":"single-84"},{"section":"第三章 坚持党的全面领导","type":"single","num":5,"answer":"A","stem":"全党必须牢记（ ）的问题,是检验一个政党、一个政权性质的试金石。","options":{"A":"为什么人","B":"执政宗旨","C":"建党宗旨","D":"权力来源"},"id":"single-85"},{"section":"第三章 坚持党的全面领导","type":"single","num":6,"answer":"D","stem":"把新时代中国特色社会主义这篇大文章继续写好、写精彩，从根本上要靠党的（ ）","options":{"A":"科学决策","B":"民主集中","C":"制度优势","D":"全面领导"},"id":"single-86"},{"section":"第三章 坚持党的全面领导","type":"single","num":7,"answer":"C","stem":"中国共产党的性质决定了党的宗旨是（ ）","options":{"A":"立党为公、执政为民","B":"以人为本、执政为民","C":"全心全意为人民服务","D":"为实现共产主义而奋斗"},"id":"single-87"},{"section":"第三章 坚持党的全面领导","type":"single","num":8,"answer":"A","stem":"坚持和加强党的全面领导，必须健全党的领导制度体系，把党的领导落实到（ ）。","options":{"A":"党和国家事业各领域各方面各环节","B":"经济领域","C":"政治领域","D":"文化领域"},"id":"single-88"},{"section":"第三章 坚持党的全面领导","type":"single","num":9,"answer":"A","stem":"关于中国共产党成立百年的宝贵经验,下列说法不准确的是:（ ）","options":{"A":"爱国统一战线是实现中华民族伟大复兴的战略支撑","B":"勇于自我革命是中国共产党区别于其他政党的显著标志","C":"马克思主义是我们立党立国的根本指导思想","D":"中国特色社会主义是实现中华民族伟大复兴的正确道路"},"id":"single-89"},{"section":"第三章 坚持党的全面领导","type":"single","num":10,"answer":"B","stem":"习近平指出:“一定要认清,中国最大的国情就是（ ）。”","options":{"A":"人口14亿","B":"中国共产党的领导","C":"人均GDP世界第二","D":"发展不平衡不充分"},"id":"single-90"},{"section":"第三章 坚持党的全面领导","type":"single","num":11,"answer":"B","stem":"（ ）是党的领导的最高原则,是党保持团结统一和强大战斗力、不断取得胜利的关键所在。","options":{"A":"民主集中制","B":"党中央集中统一领导","C":"群众路线","D":"实事求是"},"id":"single-91"},{"section":"第三章 坚持党的全面领导","type":"single","num":12,"answer":"A","stem":"中国共产党执政的最深厚基础和最大底气是（ ）。","options":{"A":"人民","B":"制度","C":"军队","D":"经济"},"id":"single-92"},{"section":"第三章 坚持党的全面领导","type":"single","num":13,"answer":"C","stem":"（ ）是我国的根本领导制度，居于统领地位。","options":{"A":"党的组织原则","B":"党的政治原则","C":"党的领导制度","D":"党的性质宗旨"},"id":"single-93"},{"section":"第三章 坚持党的全面领导","type":"single","num":14,"answer":"B","stem":"（ ）是中国共产党的根本政治立场，是马克思主义政党区别于其他政党的显著标志。","options":{"A":"一个中国原则","B":"人民立场","C":"为中国人民谋幸福","D":"为中华民族谋复兴"},"id":"single-94"},{"section":"第三章 坚持党的全面领导","type":"single","num":15,"answer":"A","stem":"习近平总书记指出:“时代是出卷人,我们是答卷人,（ ）是阅卷人。”","options":{"A":"人民","B":"公民","C":"政府","D":"国家"},"id":"single-95"},{"section":"第三章 坚持党的全面领导","type":"single","num":16,"answer":"B","stem":"（ ）是中国特色社会主义的本质要求，是中国式现代化的重要特征。","options":{"A":"美好生活","B":"共同富裕","C":"消灭剥削","D":"共同致富"},"id":"single-96"},{"section":"第三章 坚持党的全面领导","type":"multi","num":1,"answer":"ABCD","stem":"党的领导是全面的,体现在（ ）","options":{"A":"领导对象要全面覆盖","B":"领导内容要全面","C":"领导过程要全面","D":"领导方式要全面"},"id":"multi-97"},{"section":"第三章 坚持党的全面领导","type":"multi","num":2,"answer":"ABCD","stem":"中国共产党是（ ）。","options":{"A":"为中国人民谋幸福的党","B":"为中华民族谋复兴的党","C":"为人类谋进步的党","D":"为世界谋大同的党"},"id":"multi-98"},{"section":"第三章 坚持党的全面领导","type":"multi","num":3,"answer":"ACD","stem":"中国共产党是（ ）。","options":{"A":"中国工人阶级的先锋队","B":"中国农民阶级的先锋队","C":"是中国人民和中华民族的先锋队","D":"是中国特色社会主义事业的领导核心"},"id":"multi-99"},{"section":"第三章 坚持党的全面领导","type":"multi","num":4,"answer":"ABCD","stem":"党章规定的民主集中制要求（ ）。","options":{"A":"党员个人服从党的组织","B":"少数服从多数","C":"下级组织服从上级组织","D":"全党各个组织和全体党员服从党的全国代表大会和中央委员会"},"id":"multi-100"},{"section":"第三章 坚持党的全面领导","type":"multi","num":5,"answer":"ABCD","stem":"要着力提高党（ ）的能力和定力,善于处理各种复杂矛盾,勇于战胜各种艰难险阻,牢牢把握工作主动权,把党总揽全局、协调各方落到实处。","options":{"A":"把方向","B":"谋大局","C":"定政策","D":"促改革"},"id":"multi-101"},{"section":"第三章 坚持党的全面领导","type":"multi","num":6,"answer":"ABD","stem":"确保党始终总揽全局、协调各方,必须增强政治意识、（ ）,自觉维护党中央权威和集中统一领导,自觉在思想上政治上行动上同党中央保持高度一致。","options":{"A":"大局意识","B":"核心意识","C":"中心意识","D":"看齐意识"},"id":"multi-102"},{"section":"第三章 坚持党的全面领导","type":"multi","num":7,"answer":"ABCD","stem":"党的领导是做好党和国家各项工作的根本保证,是我国（ ）的根本点,绝对不能有丝毫动摇。","options":{"A":"民族团结","B":"社会稳定","C":"政治稳定","D":"经济发展"},"id":"multi-103"},{"section":"第三章 坚持党的全面领导","type":"multi","num":8,"answer":"ABC","stem":"中国共产党是中国特色社会主义事业的（ ）。","options":{"A":"开创造","B":"推动者","C":"引领者","D":"发动者"},"id":"multi-104"},{"section":"第三章 坚持党的全面领导","type":"multi","num":9,"answer":"AB","stem":"中国特色社会主义是科学社会主义基本原则同（ ）相结合的产物,是植根于当代中国的科学社会主义。","options":{"A":"当代中国实际","B":"时代特征","C":"社会发展","D":"人民生活"},"id":"multi-105"},{"section":"第三章 坚持党的全面领导","type":"multi","num":10,"answer":"CD","stem":"社区治理得好不好，关键（ ），要把基层党组织这个战斗堡垒建得更强。","options":{"A":"在人民监督","B":"在社会监督","C":"在基层党组织","D":"在广大党员"},"id":"multi-106"},{"section":"第三章 坚持党的全面领导","type":"multi","num":11,"answer":"ABCD","stem":"坚持和加强党的全面领导,使党的（ ）显著增强。","options":{"A":"政治领导力","B":"思想引领力","C":"群众组织力","D":"社会号召力"},"id":"multi-107"},{"section":"第三章 坚持党的全面领导","type":"judge","num":1,"answer":"对","stem":"党的领导是全面的、系统的、整体的，必须全面、系统、整体加以落实。","options":{},"id":"judge-108"},{"section":"第三章 坚持党的全面领导","type":"judge","num":2,"answer":"错","stem":"坚持党中央集中统一领导是党的最高政治原则，这与发扬党内民主是矛盾的。","options":{},"id":"judge-109"},{"section":"第三章 坚持党的全面领导","type":"judge","num":3,"answer":"对","stem":"党的领导、人民当家作主、依法治国是有机统一的，党的领导是根本保证。","options":{},"id":"judge-110"},{"section":"第三章 坚持党的全面领导","type":"judge","num":4,"answer":"错","stem":"党的领导是全面的，所以，党组织包揽包办一切事情。","options":{},"id":"judge-111"},{"section":"第三章 坚持党的全面领导","type":"judge","num":5,"answer":"对","stem":"加强和维护党中央权威和集中统一领导，是全党共同的政治责任，是党和国家事业发展的必然要求。","options":{},"id":"judge-112"},{"section":"第三章 坚持党的全面领导","type":"judge","num":6,"answer":"错","stem":"坚持党中央权威和集中统一领导，就不需要坚持民主集中制。","options":{},"id":"judge-113"},{"section":"第三章 坚持党的全面领导","type":"judge","num":7,"answer":"对","stem":"党的政治领导力、思想引领力、群众组织力、社会号召力是党的领导力的重要体现。","options":{},"id":"judge-114"},{"section":"第四章 坚持以人民为中心","type":"single","num":1,"answer":"C","stem":"必须坚持人民至上，（ ）是马克思主义的本质属性和鲜明品格。","options":{"A":"历史性","B":"时代性","C":"人民性","D":"实践性"},"id":"single-115"},{"section":"第四章 坚持以人民为中心","type":"single","num":2,"answer":"D","stem":"全面落实（ ）的发展思想,必须贯彻党的群众路线,把为人民造福的事情真正办好办实,推动全体人民共同富裕取得更为明显的实质性进展。","options":{"A":"社会主义","B":"以经济建设为中心","C":"新发展理念","D":"以人民为中心"},"id":"single-116"},{"section":"第四章 坚持以人民为中心","type":"single","num":3,"answer":"B","stem":"中国共产党的初心和使命是（ ）","options":{"A":"推翻三座大山,建立新中国","B":"为中国人民谋幸福、为中华民族谋复兴","C":"让全体中国人都过上更好的日子","D":"实现祖国统一大业"},"id":"single-117"},{"section":"第四章 坚持以人民为中心","type":"single","num":4,"answer":"B","stem":"把人民对美好生活的向往作为奋斗目标,从根本上回答了（ ）的问题,是立党为公、执政为民的生动体现,是共产党人始终坚守的政治灵魂和精神支柱。","options":{"A":"“满足谁”","B":"“为了谁”","C":"“需要谁”","D":"“依靠谁”"},"id":"single-118"},{"section":"第四章 坚持以人民为中心","type":"single","num":5,"answer":"B","stem":"中国要飞得高、跑得快,就得汇集和激发近14亿人民的磅礴力量。这是因为,人民群众是:（ ）","options":{"A":"第一生产力","B":"社会实践的主体","C":"社会存在和发展的基础","D":"事物发展的内在动力"},"id":"single-119"},{"section":"第四章 坚持以人民为中心","type":"single","num":6,"answer":"A","stem":"习近平指出:“现代化的最终目标是实现（ ）的发展。”","options":{"A":"人自由而全面","B":"社会主义现代化","C":"共同富裕","D":"中华民族伟大复兴"},"id":"single-120"},{"section":"第四章 坚持以人民为中心","type":"single","num":7,"answer":"B","stem":"（ ）是获得真知灼见的源头活水,是贯彻群众路线的有效途径。","options":{"A":"社会实践","B":"调查研究","C":"马克思主义","D":"中国特色社会主义"},"id":"single-121"},{"section":"第四章 坚持以人民为中心","type":"single","num":8,"answer":"A","stem":"马克思主义政党最鲜明的政治立场是（ ）。","options":{"A":"人民立场","B":"阶级立场","C":"国家立场","D":"民族立场"},"id":"single-122"},{"section":"第四章 坚持以人民为中心","type":"single","num":9,"answer":"B","stem":"（ ）是最大的政治,决定事业兴衰成败。","options":{"A":"就业","B":"民心","C":"人民","D":"民主"},"id":"single-123"},{"section":"第四章 坚持以人民为中心","type":"single","num":10,"answer":"A","stem":"人民在一个国家的地位是由这个国家的（ ）决定的。","options":{"A":"政权性质","B":"社会性质","C":"政治体制","D":"基本国情"},"id":"single-124"},{"section":"第四章 坚持以人民为中心","type":"single","num":11,"answer":"A","stem":"（ ）就是党的奋斗目标,这体现了我国社会主要矛盾转化对党和国家工作的新要求。","options":{"A":"人民对美好生活的向往","B":"共同富裕","C":"中华民族伟大复兴","D":"社会主义现代化强国"},"id":"single-125"},{"section":"第四章 坚持以人民为中心","type":"single","num":12,"answer":"A","stem":"依靠人民创造历史伟业,必须尊重（ ）地位。","options":{"A":"人民主体","B":"党的领导","C":"法治中国","D":"人民群众"},"id":"single-126"},{"section":"第四章 坚持以人民为中心","type":"single","num":13,"answer":"A","stem":"习近平指出:“（ ）是我们党的生命线和根本工作路线,是我们党永葆青春活力和战斗力的重要传家宝。”","options":{"A":"群众路线","B":"思想路线","C":"组织路线","D":"政治路线"},"id":"single-127"},{"section":"第四章 坚持以人民为中心","type":"multi","num":1,"answer":"ABCD","stem":"我们深入贯彻以人民为中心的发展思想,在（ ）、老有所养、住有所居、弱有所扶上持续用力,人民生活全方位改善。","options":{"A":"幼有所育","B":"学有所教","C":"劳有所得","D":"病有所医"},"id":"multi-128"},{"section":"第四章 坚持以人民为中心","type":"multi","num":2,"answer":"ABC","stem":"坚持以人民为中心的发展思想。就要（ ）","options":{"A":"维护人民根本利益,增进民生福祉","B":"不断实现发展为了人民、发展依靠人民、发展成果由人民共享","C":"让现代化建设成果更多更公平惠及全体人民","D":"让全体人民同步富裕"},"id":"multi-129"},{"section":"第四章 坚持以人民为中心","type":"multi","num":3,"answer":"AB","stem":"江山就是人民,人民就是江山,这是由我们党的（ ）决定的。","options":{"A":"性质","B":"宗旨","C":"原则","D":"纲领"},"id":"multi-130"},{"section":"第四章 坚持以人民为中心","type":"multi","num":4,"answer":"AB","stem":"（ ）是中国共产党人的初心和使命,是激励一代代中国共产党人前仆后继、英勇奋斗的根本动力。","options":{"A":"为中国人民谋幸福","B":"为中华民族谋复兴","C":"为人类谋解放","D":"为世界谋大同"},"id":"multi-131"},{"section":"第四章 坚持以人民为中心","type":"multi","num":5,"answer":"ABD","stem":"坚持人民立场,就要（ ）。","options":{"A":"热爱人民","B":"尊重人民","C":"回报人民","D":"敬畏人民"},"id":"multi-132"},{"section":"第四章 坚持以人民为中心","type":"multi","num":6,"answer":"BCD","stem":"人民是我们党的（ ）。","options":{"A":"生存之本","B":"生命之根","C":"执政之基","D":"力量之源"},"id":"multi-133"},{"section":"第四章 坚持以人民为中心","type":"multi","num":7,"answer":"ABC","stem":"要始终（ ）,作为检验工作的最终评判标准。","options":{"A":"把人民放在心中最高位置","B":"树立正确的政绩观","C":"以人民满意不满意","D":"人民生活幸福程度"},"id":"multi-134"},{"section":"第四章 坚持以人民为中心","type":"multi","num":8,"answer":"ABCD","stem":"只要我们始终（ ）,就没有克服不了的困难,就没有越不过的险滩,就没有完成不了的任务。","options":{"A":"保持同人民群众的血肉联系","B":"紧紧依靠人民","C":"不断造福人民","D":"牢牢植根人民"},"id":"multi-135"},{"section":"第四章 坚持以人民为中心","type":"multi","num":9,"answer":"AD","stem":"以人民为中心是我们党（ ）的生动体现,是全心全意为人民服务的时代彰显。","options":{"A":"立党为公","B":"落实群众路线","C":"坚持宗旨原则","D":"执政为民"},"id":"multi-136"},{"section":"第四章 坚持以人民为中心","type":"multi","num":10,"answer":"ABC","stem":"要坚持以人民为中心的执政理念,始终保持同人民群众的血肉联系,始终接受人民批评和监督,始终同人民（ ）","options":{"A":"同呼吸","B":"共命运","C":"心连心","D":"同担当"},"id":"multi-137"},{"section":"第四章 坚持以人民为中心","type":"judge","num":1,"answer":"对","stem":"江山就是人民，人民就是江山，打江山、守江山，守的是人民的心。","options":{},"id":"judge-138"},{"section":"第四章 坚持以人民为中心","type":"judge","num":2,"answer":"对","stem":"坚持以人民为中心的发展思想，必须把人民对美好生活的向往作为奋斗目标。","options":{},"id":"judge-139"},{"section":"第四章 坚持以人民为中心","type":"judge","num":3,"answer":"错","stem":"共同富裕是需要实现同时富裕、同步富裕、同等富裕。","options":{},"id":"judge-140"},{"section":"第四章 坚持以人民为中心","type":"judge","num":4,"answer":"对","stem":"检验我们一切工作的成效，最终要看人民是否真正得到了实惠，人民生活是否真正得到了改善。","options":{},"id":"judge-141"},{"section":"第四章 坚持以人民为中心","type":"judge","num":5,"answer":"错","stem":"党性立场是中国共产党的根本政治立场，是马克思主义政党区别于其他政党的显著标志。","options":{},"id":"judge-142"},{"section":"第四章 坚持以人民为中心","type":"judge","num":6,"answer":"错","stem":"组织路线始终是党的生命线和根本工作路线,是我们党永葆青春活力和战斗力的重要传家宝。","options":{},"id":"judge-143"},{"section":"第四章 坚持以人民为中心","type":"judge","num":7,"answer":"对","stem":"在中国共产党领导的社会主义中国,党性和人民性是一致的、统一的。","options":{},"id":"judge-144"},{"section":"第四章 坚持以人民为中心","type":"judge","num":8,"answer":"对","stem":"我们要实现14亿人共同富裕,必须脚踏实地、久久为功,不是所有人都同时富裕,也不是所有地区同时达到一个富裕水准,不可能齐头并进。","options":{},"id":"judge-145"},{"section":"第四章 坚持以人民为中心","type":"judge","num":9,"answer":"错","stem":"中国共产党的根基在人民、血脉在党性、力量在自身。","options":{},"id":"judge-146"},{"section":"第五章 全面深化改革开放","type":"single","num":1,"answer":"C","stem":"当前,我国发展进入新阶段,改革进入（ ）。","options":{"A":"平缓期和深水区","B":"攻坚期和稳定区","C":"攻坚期和深水区","D":"平缓期和稳定区"},"id":"single-147"},{"section":"第五章 全面深化改革开放","type":"single","num":2,"answer":"C","stem":"当前,国内外环境都在发生极为广泛而深刻的变化,我国发展面临一系列突出矛盾和挑战,前进道路上还有不少困难和问题，解决这些问题,关键在于（ ）。","options":{"A":"对外开放","B":"一国两制","C":"深化改革","D":"改革开放"},"id":"single-148"},{"section":"第五章 全面深化改革开放","type":"single","num":3,"answer":"D","stem":"我们实行更加积极主动的（ ）,构建面向全球的高标准自由贸易区网络,共建“一带一路”成为当今世界深受欢迎的国际公共产品和国际合作平台。","options":{"A":"国际战略","B":"发展战略","C":"目标战略","D":"开放战略"},"id":"single-149"},{"section":"第五章 全面深化改革开放","type":"single","num":4,"answer":"A","stem":"（ ）是决定当代中国命运的关键一招。","options":{"A":"改革开放","B":"中华人民共和国成立","C":"中国共产党成立","D":"一国两制"},"id":"single-150"},{"section":"第五章 全面深化改革开放","type":"single","num":5,"answer":"D","stem":"改革开放40多年来,我国经济一直保持（ ）增长,在世界主要国家中名列前茅。","options":{"A":"中低速下降","B":"中高速下降","C":"中低速增长","D":"中高速增长"},"id":"single-151"},{"section":"第五章 全面深化改革开放","type":"single","num":6,"answer":"A","stem":"“全面深化改革”这项工程极为宏大,零敲碎打调整不行,碎片化修补也不行,必须是全面的系统的改革和改进,是各领域改革和改进的（ ）,在国家治理体系和治理能力现代化上形成总体效应、取得总体效果。","options":{"A":"联动和集成","B":"碎片和调整","C":"增长与补短","D":"修补和完善"},"id":"single-152"},{"section":"第五章 全面深化改革开放","type":"single","num":7,"answer":"D","stem":"坚持和完善中国特色社会主义制度、推进国家治理体系和治理能力现代化,不仅要建立完善的制度体系,还要在不断提高（ ）上狠下功夫。","options":{"A":"民主与法治","B":"制度创新和社会和谐","C":"社会发展和经济增速","D":"制度执行力和治理能力"},"id":"single-153"},{"section":"第五章 全面深化改革开放","type":"single","num":8,"answer":"A","stem":"全面深化改革的总目标是（ ）。","options":{"A":"完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化","B":"全面建成小康社会","C":"实现中华民族伟大复兴","D":"建设现代化经济体系"},"id":"single-154"},{"section":"第五章 全面深化改革开放","type":"single","num":9,"answer":"A","stem":"全面深化改革必须始终站稳人民立场,坚持（ ）的改革价值取向。","options":{"A":"以人民为中心","B":"社会主义本质要求","C":"党的性质宗旨","D":"社会主义发展"},"id":"single-155"},{"section":"第五章 全面深化改革开放","type":"single","num":10,"answer":"B","stem":"全面深化改革能否顺利推进,关键取决于党,取决于（ ）。","options":{"A":"全体人民的共同参与","B":"党的集中统一领导","C":"全方位对外开放","D":"社会主义的发展方向"},"id":"single-156"},{"section":"第五章 全面深化改革开放","type":"single","num":11,"answer":"A","stem":"（ ）是运用国家制度管理国家各方面事务的能力。","options":{"A":"治理能力","B":"治理体系","C":"管理能力","D":"协调能力"},"id":"single-157"},{"section":"第五章 全面深化改革开放","type":"single","num":12,"answer":"A","stem":"推进改革的目的是要不断推进我国社会主义制度（ ）,赋予社会主义新的生机活力。","options":{"A":"自我完善和发展","B":"现实性和实效性","C":"人民性和整体性","D":"整体推进和全面发展"},"id":"single-158"},{"section":"第五章 全面深化改革开放","type":"single","num":13,"answer":"A","stem":"（ ）,是开启改革开放事业的思想前提,也是新时代全面深化改革开放的思想前提","options":{"A":"解放思想","B":"实事求是","C":"与时俱进","D":"开拓创新"},"id":"single-159"},{"section":"第五章 全面深化改革开放","type":"single","num":14,"answer":"A","stem":"（ ）,是一个国家现代化的重要标志。","options":{"A":"国家治理体系和治理能力现代化","B":"实现全体人民共同富裕","C":"社会主义大繁荣大发展","D":"进入世界发达国家行列"},"id":"single-160"},{"section":"第五章 全面深化改革开放","type":"multi","num":1,"answer":"CD","stem":"全面深化改革的总目标是（ ）","options":{"A":"实现两个百年目标","B":"实现中国梦","C":"完善和发展中国特色社会主义制度","D":"推进国家治理体系和治理能力现代化"},"id":"multi-161"},{"section":"第五章 全面深化改革开放","type":"multi","num":2,"answer":"BC","stem":"（ ）是全面深化改革的出发点和落脚点。","options":{"A":"实现两个百年目标","B":"促进社会公平正义","C":"增进入民福祉","D":"建成世界一流强国"},"id":"multi-162"},{"section":"第五章 全面深化改革开放","type":"multi","num":3,"answer":"ABC","stem":"治理能力是运用国家制度管理国家各方面事务的能力,它包括（ ）等各个方面各个领域的治理能力。","options":{"A":"改革发展稳定","B":"内政外交国防","C":"治党治国治军","D":"社会和谐进步"},"id":"multi-163"},{"section":"第五章 全面深化改革开放","type":"multi","num":4,"answer":"ABCD","stem":"全面深化改革（ ）","options":{"A":"必须坚持党对改革的集中统一领导","B":"必须坚持改革沿着中国特色社会主义方向前进","C":"必须坚持改革往有利于维护社会公平正义、增进人民福祉方向前进","D":"必须坚持社会主义市场经济改革方向"},"id":"multi-164"},{"section":"第五章 全面深化改革开放","type":"multi","num":5,"answer":"ACD","stem":"只有社会主义才能救中国,只有改革开放才能（ ）。","options":{"A":"发展中国","B":"发展世界","C":"发展社会主义","D":"发展马克思主义"},"id":"multi-165"},{"section":"第五章 全面深化改革开放","type":"multi","num":6,"answer":"ABC","stem":"全面深化改革开放是在多年改革开放基础上的深化,是一场（ ）的制度创新。","options":{"A":"全面","B":"系统","C":"整体","D":"多元"},"id":"multi-166"},{"section":"第五章 全面深化改革开放","type":"multi","num":7,"answer":"AB","stem":"社会主义改革开放的出发点和落脚点,是（ ）。","options":{"A":"为了更好实现和维护人民利益","B":"为了让老百姓过上好日子","C":"为了巩固中国共产党的执政之基","D":"为了实现中华民族伟大复兴"},"id":"multi-167"},{"section":"第五章 全面深化改革开放","type":"multi","num":8,"answer":"AD","stem":"（ ）如鸟之两翼、车之两轮,相辅相成、相伴而生。","options":{"A":"改革","B":"发展","C":"稳定","D":"法治"},"id":"multi-168"},{"section":"第五章 全面深化改革开放","type":"multi","num":9,"answer":"BC","stem":"要把（ ）作为根本标准,审视我们的各项改革开放措施,哪里不符合人民需要,哪里就需要调整。","options":{"A":"社会发不发展","B":"人民满意不满意","C":"高兴不高兴","D":"现代化能否实现"},"id":"multi-169"},{"section":"第五章 全面深化改革开放","type":"multi","num":10,"answer":"BCD","stem":"必须有利于（ ）,既是改革的目的,又是改革的条件。","options":{"A":"人民生活水平提高","B":"进一步解放思想","C":"进一步解放和发展社会生产力","D":"进一步解放和增强社会活力"},"id":"multi-170"},{"section":"第五章 全面深化改革开放","type":"multi","num":11,"answer":"ABC","stem":"（ ）是我国社会主义现代化建设的三个重要支点。","options":{"A":"改革","B":"发展","C":"稳定","D":"共赢"},"id":"multi-171"},{"section":"第五章 全面深化改革开放","type":"multi","num":12,"answer":"ABC","stem":"中国将坚持实施（ ）对外开放,坚持走中国式现代化道路,建设更高水平开放型经济新体制。","options":{"A":"更大范围","B":"更宽领域","C":"更深层次","D":"更多方面"},"id":"multi-172"},{"section":"第五章 全面深化改革开放","type":"judge","num":1,"answer":"对","stem":"全面深化改革开放必须坚持社会主义市场经济改革方向。","options":{},"id":"judge-173"},{"section":"第五章 全面深化改革开放","type":"judge","num":2,"answer":"错","stem":"全面深化改革要坚持顶层设计和齐头并进相结合。","options":{},"id":"judge-174"},{"section":"第五章 全面深化改革开放","type":"judge","num":3,"answer":"对","stem":"改革是由问题倒逼而产生,改革进程中的矛盾只能用改革的办法来解决。","options":{},"id":"judge-175"},{"section":"第五章 全面深化改革开放","type":"judge","num":4,"answer":"错","stem":"凡属重大改革不必于法有据,需要修改法律的可以不用先修改法律,先破后立。","options":{},"id":"judge-176"},{"section":"第五章 全面深化改革开放","type":"judge","num":5,"answer":"对","stem":"对外开放是我国的一项基本国策，必须坚持互利共赢的开放战略。","options":{},"id":"judge-177"},{"section":"第五章 全面深化改革开放","type":"judge","num":6,"answer":"对","stem":"改革和法治如鸟之两翼、车之两轮，要坚持在法治下推进改革、在改革中完善法治。","options":{},"id":"judge-178"},{"section":"第五章 全面深化改革开放","type":"judge","num":7,"answer":"对","stem":"制度型开放是指稳步扩大规则、规制、管理、标准等制度型开放。","options":{},"id":"judge-179"},{"section":"第六章 推动高质量发展","type":"single","num":1,"answer":"D","stem":"（ ）的发展理念,相互贯通.相互促进,是具有内在联系的集合体,要统一贯彻,不能顾此失彼,也不能相互替代。","options":{"A":"改革、和谐、绿色、开放、共享","B":"创新、协调、和谐、开放、共赢","C":"创新、和谐、绿色、开放、发展","D":"创新、协调、绿色、开放、共享"},"id":"single-180"},{"section":"第六章 推动高质量发展","type":"single","num":2,"answer":"B","stem":"（ ）发展体现了我们党全心全意为人民服务的根本宗旨,体现了人民是推动发展的根本力量的唯物史观。","options":{"A":"创新","B":"共享","C":"绿色","D":"开放"},"id":"single-181"},{"section":"第六章 推动高质量发展","type":"single","num":3,"answer":"B","stem":"（ ）是全面建设社会主义现代化国家的首要任务,是遵循经济规律发展的必然要求。","options":{"A":"高水平发展","B":"高质量发展","C":"全面发展","D":"经济发展"},"id":"single-182"},{"section":"第六章 推动高质量发展","type":"single","num":4,"answer":"D","stem":"我们是在中国共产党领导和社会主义制度的大前提下发展市场经济,什么时候都不能忘了“（ ）”这个定语。","options":{"A":"现代化","B":"西方化","C":"资本主义","D":"社会主义"},"id":"single-183"},{"section":"第六章 推动高质量发展","type":"single","num":5,"answer":"D","stem":"我们提出并贯彻（ ）,着力推进高质量发展,推动构建新发展格局,实施供给侧结构性改革,制定一系列具有全局性意义的区域重大战略,我国经济实力实现历史性跃升。","options":{"A":"新发展思想","B":"新思想举措","C":"新发展举措","D":"新发展理念"},"id":"single-184"},{"section":"第六章 推动高质量发展","type":"single","num":6,"answer":"D","stem":"坚持把发展经济的着力点放在（ ）上,推进新型工业化,加快建设制造强国、质量强国、航天强国、交通强国、网络强国、数字中国。","options":{"A":"虚拟经济","B":"网络经济","C":"科技发展","D":"实体经济"},"id":"single-185"},{"section":"第六章 推动高质量发展","type":"single","num":7,"answer":"B","stem":"（ ）是根据我国发展阶段、环境、条件变化提出来的,是重塑我国国际合作和竞争新优势的战略抉择,是把握未来发展主动权的战略性布局和先手棋。","options":{"A":"新发展理念","B":"新发展格局","C":"新发展阶段","D":"新发展时期"},"id":"single-186"},{"section":"第六章 推动高质量发展","type":"single","num":8,"answer":"A","stem":"新发展理念中的（ ）注重解决发展动力问题。","options":{"A":"创新","B":"绿色","C":"开放","D":"共享"},"id":"single-187"},{"section":"第六章 推动高质量发展","type":"single","num":9,"answer":"C","stem":"贯彻新发展理念,建设现代化经济体系,必须坚持质量第一,效益优先,以（ ）为主线。","options":{"A":"转变发展方式","B":"优化经济结构","C":"供给侧结构性改革","D":"转换增长动力"},"id":"single-188"},{"section":"第六章 推动高质量发展","type":"single","num":10,"answer":"B","stem":"（ ）是永续发展的必要条件和人民对美好生活追求的重要体现。","options":{"A":"创新","B":"绿色","C":"开放","D":"共享"},"id":"single-189"},{"section":"第六章 推动高质量发展","type":"single","num":11,"answer":"A","stem":"供给侧结构性改革的根本目的是（ ）","options":{"A":"提高社会生产力水平","B":"解决大学生就业问题","C":"提高全要素生产率","D":"提高金融对实体经济的支撑"},"id":"single-190"},{"section":"第六章 推动高质量发展","type":"single","num":12,"answer":"C","stem":"我们乘势而上开启全面建设社会主义现代化国家新征程、向第二个百年奋斗目标进军,这标志着我国进入了一个（ ）","options":{"A":"新发展时期","B":"新发展方位","C":"新发展阶段","D":"新发展格局"},"id":"single-191"},{"section":"第六章 推动高质量发展","type":"single","num":13,"answer":"D","stem":"我国经济发展阶段也在发生历史性变化，发展中的矛盾和问题主要就集中在（ ）上。","options":{"A":"发展水平","B":"发展效率","C":"发展结构","D":"发展质量"},"id":"single-192"},{"section":"第六章 推动高质量发展","type":"single","num":14,"answer":"A","stem":"深入实施（ ）战略、区域重大战略、主体功能区战略、新型城镇化战略,优化重大生产力布局,构建优势互补、高质量发展的区域经济布局和国土空间体系。","options":{"A":"区域协调发展","B":"地区协调发展","C":"城乡协调发展","D":"城市协调发展"},"id":"single-193"},{"section":"第六章 推动高质量发展","type":"single","num":15,"answer":"D","stem":"（ ）是非公有制经济的主要经济组织形式,是推进中国式现代化的生力军,是高质量发展的重要基础。","options":{"A":"混合所有制经济","B":"国营经济","C":"外资经济","D":"民营经济"},"id":"single-194"},{"section":"第六章 推动高质量发展","type":"single","num":16,"answer":"C","stem":"马克思主义政治经济学认为,（ ）决定于生产,又反作用于生产。","options":{"A":"发展","B":"消费","C":"分配","D":"制度"},"id":"single-195"},{"section":"第六章 推动高质量发展","type":"single","num":17,"answer":"B","stem":"（ ）是党和国家治理经济的重要方式,体现了中国特色社会主义制度的独特优势。","options":{"A":"市场","B":"宏观调控","C":"经济改革","D":"对外开放"},"id":"single-196"},{"section":"第六章 推动高质量发展","type":"single","num":18,"answer":"C","stem":"（ ）是社会主义现代化强国的根基。","options":{"A":"数字经济","B":"实体经济","C":"农业强国","D":"现代化农业"},"id":"single-197"},{"section":"第六章 推动高质量发展","type":"multi","num":1,"answer":"BCD","stem":"我国经济发展进入新常态,已由高速增长阶段转向高质量发展阶段,面临（ ）“三期叠加”的复杂局面。","options":{"A":"发展质量提高期","B":"增长速度换挡期","C":"结构调整阵痛期","D":"前期刺激政策消化期"},"id":"multi-198"},{"section":"第六章 推动高质量发展","type":"multi","num":2,"answer":"BC","stem":"全面建成小康社会、实现第一个百年奋斗目标之后,我们要乘势而上开启（ ）,这标志着我国进入了一个新发展阶段。","options":{"A":"中国式现代化新阶段","B":"全面建设社会主义现代化国家新征程","C":"向第二个百年奋斗目标进军","D":"向社会主义现代化强国迈进"},"id":"multi-199"},{"section":"第六章 推动高质量发展","type":"multi","num":3,"answer":"ABC","stem":"推进中国特色社会主义经济发展必须坚持习近平经济思想,把深化供给侧结构性改革作为经济工作的主线,推动经济发展（ ）,实现经济高质量发展,建设现代化经济体系。","options":{"A":"质量变革","B":"效率变革","C":"动力变革","D":"制度变革"},"id":"multi-200"},{"section":"第六章 推动高质量发展","type":"multi","num":4,"answer":"ABCD","stem":"发展理念是发展行动的先导,是（ ）的东西,是发展思路、发展方式、发展着力点的集中体现。","options":{"A":"管全局","B":"管根本","C":"管方向","D":"管长远"},"id":"multi-201"},{"section":"第六章 推动高质量发展","type":"multi","num":5,"answer":"ABCD","stem":"非公有制经济包括（ ）以及混合所有制经济中的非国有成分和非集体成分。","options":{"A":"个体经济","B":"私营经济","C":"港澳台投资经济","D":"外商投资经济"},"id":"multi-202"},{"section":"第六章 推动高质量发展","type":"multi","num":6,"answer":"AC","stem":"从我国生产力与生产关系的实际出发,我们确立了（ ）的分配制度,形成了我国的基本分配制度。","options":{"A":"按劳分配为主体","B":"按需分配为主体","C":"多种分配方式并存","D":"多劳多得的分配方式并存"},"id":"multi-203"},{"section":"第六章 推动高质量发展","type":"multi","num":7,"answer":"AB","stem":"基本分配制度是由我国（ ）决定的。","options":{"A":"社会主义性质","B":"基本国情","C":"人民生活水平","D":"社会制度"},"id":"multi-204"},{"section":"第六章 推动高质量发展","type":"multi","num":8,"answer":"AD","stem":"坚持和完善基本分配制度,要努力推动（ ）。","options":{"A":"居民收入增长和经济增长同步","B":"居民收入增长和劳动生产率提高同步","C":"劳动报酬提高和经济增长同步","D":"劳动报酬提高和劳动生产率提高同步"},"id":"multi-205"},{"section":"第六章 推动高质量发展","type":"multi","num":9,"answer":"CD","stem":"构建高水平社会主义市场经济体制,关键是要处理好（ ）的关系。","options":{"A":"改革","B":"发展","C":"政府","D":"市场"},"id":"multi-206"},{"section":"第六章 推动高质量发展","type":"multi","num":10,"answer":"AB","stem":"构建以（ ）相互促进的新发展格局,是根据我国发展阶段、发展环境、条件变化,特别是基于我国比较优势变化,审时度势作出的重大决策。","options":{"A":"国内大循环为主体","B":"国内国际双循环","C":"国际大循环为主体","D":"国内国外双循环"},"id":"multi-207"},{"section":"第六章 推动高质量发展","type":"multi","num":11,"answer":"AB","stem":"农业强国建设的总目标是（ ）。","options":{"A":"乡村振兴战略","B":"农业农村现代化","C":"城镇化水平","D":"新农村建设"},"id":"multi-208"},{"section":"第六章 推动高质量发展","type":"judge","num":1,"answer":"对","stem":"坚持“两个毫不动摇”，毫不动摇巩固和发展公有制经济，毫不动摇鼓励、支持、引导非公有制经济发展。","options":{},"id":"judge-209"},{"section":"第六章 推动高质量发展","type":"judge","num":2,"answer":"错","stem":"经济体制改革的核心问题是处理好政府和市场的关系，使政府在资源配置中起决定性作用，更好发挥政府作用。","options":{},"id":"judge-210"},{"section":"第六章 推动高质量发展","type":"judge","num":3,"answer":"对","stem":"我国实行按劳分配为主体、多种分配方式并存的分配制度，这是由社会主义性质和初级阶段基本国情决定的。","options":{},"id":"judge-211"},{"section":"第六章 推动高质量发展","type":"judge","num":4,"answer":"错","stem":"构建新发展格局是把握未来发展主动权的战略性布局和先手棋，关键在对外开放畅通。","options":{},"id":"judge-212"},{"section":"第六章 推动高质量发展","type":"judge","num":5,"answer":"对","stem":"共享发展注重的是解决社会公平正义问题，是中国特色社会主义的本质要求。","options":{},"id":"judge-213"},{"section":"第六章 推动高质量发展","type":"judge","num":6,"answer":"对","stem":"高质量发展是全面建设社会主义现代化国家的首要任务。","options":{},"id":"judge-214"},{"section":"第六章 推动高质量发展","type":"judge","num":7,"answer":"对","stem":"全面推进乡村振兴，坚持农业农村优先发展，是全面建设社会主义现代化国家的重大任务。","options":{},"id":"judge-215"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":1,"answer":"C","stem":"教育、科技、（ ）是全面建设社会主义现代化国家的基础性、战略性支撑。","options":{"A":"创新","B":"基础设施","C":"人才","D":"资源"},"id":"single-216"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":2,"answer":"A","stem":"实现高水平科技自立自强的重要制度保障是（ ）。","options":{"A":"健全新型举国体制，强化国家战略科技力量","B":"扩大技术出口","C":"增加固定资产投资","D":"引进国外先进技术"},"id":"single-217"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":3,"answer":"A","stem":"要坚持教育优先发展、科技自立自强、人才引领驱动,加快建设（ ）、科技强国、人才强国。","options":{"A":"教育强国","B":"现代化强国","C":"经济强国","D":"文化强国"},"id":"single-218"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":4,"answer":"A","stem":"人才培养是育人和育才相统一的过程，坚持落实（ ）根本任务。","options":{"A":"立德树人","B":"为国育才","C":"为党育才","D":"拔苗育穗"},"id":"single-219"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":5,"answer":"A","stem":"在我国现代化建设全局中处于核心地位的是（ ）。","options":{"A":"创新","B":"投资","C":"出口","D":"消费"},"id":"single-220"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":6,"answer":"D","stem":"深入实施科教兴国战略,有助于提升我国在重大科学问题和关键核心技术上的攻关能力,把握好（ ）这一战略资源,在全球竞争中掌握主动权。","options":{"A":"发展","B":"创新","C":"科技","D":"人才"},"id":"single-221"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":7,"answer":"A","stem":"战略人才站在国际科技前沿、引领科技自主创新、承担国家战略科技任务,是支撑我国高水平科技自立自强的重要力量,要把建设战略人才力量作为重中之重来抓。其中,战略科学家是科学帅才,是国家战略人才力量中的“（ ）”。","options":{"A":"关键少数","B":"绝大多数","C":"平均数","D":"关键多数"},"id":"single-222"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":8,"answer":"B","stem":"党的十八大以来,在以习近平同志为核心的党中央的坚强领导下,我国把科技自立自强作为国家发展的战略支撑,持续深入实施创新驱动发展战略,大力建设创新型国家和科技强国,我国已成功进入（ ）。","options":{"A":"科技强国行列","B":"创新型国家行列","C":"现代化强国行列","D":"发达国家行列"},"id":"single-223"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":9,"answer":"A","stem":"实施创新驱动发展战略,提高（ ）是关键环节。","options":{"A":"自主创新能力","B":"主动学习能力","C":"自主借鉴能力","D":"主动外交能力"},"id":"single-224"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":10,"answer":"D","stem":"全球科技革命发展的主要特征是从“科学”到“（ ）”转化,基本要求是重大基础研究成果产业化。","options":{"A":"成果","B":"经验","C":"知识","D":"技术"},"id":"single-225"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":11,"answer":"A","stem":"我国实施创新驱动发展战略，必须把（ ）摆在国家发展全局的核心位置。","options":{"A":"创新","B":"投资","C":"出口","D":"消费"},"id":"single-226"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":12,"answer":"B","stem":"要加快科技自立自强步伐,解决外国“（ ）”问题,力争尽早成为世界主要科学中心和创新高地。","options":{"A":"创新","B":"卡脖子","C":"从无到有","D":"阻断"},"id":"single-227"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":13,"answer":"A","stem":"国之大计、党之大计，功在当代、利在千秋的德政工程是（ ）。","options":{"A":"教育","B":"科技","C":"人才","D":"创新"},"id":"single-228"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":14,"answer":"C","stem":"教育无论发展到什么程度,第一位的是（ ）,引导学生树立正确的世界观、人生观、价值观,全面发展、学有所长,培养出党和国家需要、对社会有用的人。","options":{"A":"铸魂育人","B":"以文化人","C":"立德树人","D":"培根铸魂"},"id":"single-229"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":15,"answer":"A","stem":"（ ）是落实立德树人根本任务的关键课程,要坚持不懈传播马克思主义科学理论,用党的创新理论武装学生,不断提高学生思想水平、政治觉悟、道德品质。","options":{"A":"思想政治理论课","B":"育人工程课","C":"专业课","D":"社会实践课"},"id":"single-230"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":16,"answer":"A","stem":"培养什么人、怎样培养人、为谁培养人是教育的（ ）。","options":{"A":"根本问题","B":"一般问题","C":"具体问题","D":"技术问题"},"id":"single-231"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"single","num":17,"answer":"A","stem":"（ ）是国家强盛之基、安全之要。","options":{"A":"科技自立自强","B":"社会进步发展","C":"教育强国战略","D":"人才强国战略"},"id":"single-232"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":1,"answer":"ABC","stem":"（ ）是教育的根本问题。","options":{"A":"培养什么人","B":"怎样培养人","C":"为谁培养人","D":"谁来培养人"},"id":"multi-233"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":2,"answer":"ABC","stem":"全面建设社会主义现代化国家的基础性、战略性支撑是（ ）。","options":{"A":"教育","B":"科技","C":"人才","D":"发展"},"id":"multi-234"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":3,"answer":"ABCD","stem":"必须坚持教育（ ）。","options":{"A":"为人民服务","B":"为中国共产党治国理政服务","C":"为巩固和发展中国特色社会主义制度服务","D":"为改革开放和社会主义现代化建设服务"},"id":"multi-235"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":4,"answer":"ABCD","stem":"我们培养的人,（ ）。","options":{"A":"要坚定共产主义远大理想和中国特色社会主义共同理想","B":"要有高尚的道德品质,厚植爱国主义情怀","C":"要养成刻苦学习的习惯","D":"要积极投身社会实践,增长经验和技能"},"id":"multi-236"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":5,"answer":"ACD","stem":"实施（ ）,是增强综合国力、满足人民群众美好生活需要的必然要求","options":{"A":"科教兴国战略","B":"金融强国战略","C":"人才强国战略","D":"创新驱动发展战略"},"id":"multi-237"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":6,"answer":"BCD","stem":"要在全社会树立科学的（ ）,加快扭转教育功利化倾向,形成健康的教育环境和生态。","options":{"A":"价值观","B":"人才观","C":"成才观","D":"教育观"},"id":"multi-238"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":7,"answer":"ABD","stem":"自主创新,就是从增强国家创新能力出发,加强（ ）,确保国家拥有自主可控的科技创新能力。","options":{"A":"原始创新","B":"集成创新","C":"多元创新","D":"开放创新"},"id":"multi-239"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":8,"answer":"ABCD","stem":"全面建设社会主义现代化国家,必须坚持党管人才原则,（ ）,培养造就大批德才兼备的高素质人才,聚天下英才而用之,推动我国由人才大国迈向人才强国。","options":{"A":"尊重劳动","B":"尊重知识","C":"尊重人才","D":"尊重创造"},"id":"multi-240"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":9,"answer":"ABCD","stem":"教育优先发展,要做到（ ）,使我国教育越办越好。","options":{"A":"经济社会发展规划优先安排教育发展","B":"财政资金投入优先保障教育投入","C":"公共资源配置优先满足教育和人力资源开发需要","D":"推动健全优先发展教育事业的体制机制"},"id":"multi-241"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"multi","num":10,"answer":"ABCD","stem":"关于科技教育人才一体化推进，下列说法正确的有（　）","options":{"A":"要坚持教育优先发展","B":"要坚持科技自立自强","C":"要坚持人才引领驱动","D":"三者要协同发力、一体推进"},"id":"multi-242"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"judge","num":1,"answer":"错","stem":"创新驱动实质上是教育驱动。","options":{},"id":"judge-243"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"judge","num":2,"answer":"对","stem":"教育、科技、人才是全面建设社会主义现代化国家的基础性、战略性支撑。","options":{},"id":"judge-244"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"judge","num":3,"answer":"错","stem":"人才是国之大计、党之大计,是国家经济社会发展的支撑力量,在国家发展中始终具有基础性先导性全局性地位。","options":{},"id":"judge-245"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"judge","num":4,"answer":"对","stem":"全面建成社会主义现代化强国关键看科技自立自强。","options":{},"id":"judge-246"},{"section":"第七章 社会主义现代化建设的教育、科技、人才战略","type":"judge","num":5,"answer":"错","stem":"科技创新的核心是资金投入。","options":{},"id":"judge-247"},{"section":"第八章 发展全过程人民民主","type":"single","num":1,"answer":"A","stem":"（ ）是社会主义的生命,是全面建设社会主义现代化国家的应有之义。","options":{"A":"人民民主","B":"中国共产党领导","C":"人民民主专政","D":"全国人民代表大会制度"},"id":"single-248"},{"section":"第八章 发展全过程人民民主","type":"single","num":2,"answer":"B","stem":"坚持走中国特色社会主义政治发展道路,全面发展（ ）,社会主义民主政治制度化、规范化、程序化全面推进。","options":{"A":"社会主义民主","B":"全过程人民民主","C":"人民民主专政","D":"社会主义政治"},"id":"single-249"},{"section":"第八章 发展全过程人民民主","type":"single","num":3,"answer":"D","stem":"全过程人民民主是社会主义民主政治的本质属性，其制度载体不包括（ ）。","options":{"A":"人民代表大会制度","B":"中国共产党领导的多党合作和政治协商制度","C":"基层群众自治制度","D":"三权分立制度"},"id":"single-250"},{"section":"第八章 发展全过程人民民主","type":"single","num":4,"answer":"C","stem":"（ ）是社会主义民主政治的本质属性,是最广泛、最真实、最管用的民主。","options":{"A":"民主集中制","B":"中国共产党领导","C":"全过程人民民主","D":"人民当家作主"},"id":"single-251"},{"section":"第八章 发展全过程人民民主","type":"single","num":5,"answer":"B","stem":"（ ）是中国发展全过程人民民主的根本保证。","options":{"A":"民主集中制","B":"中国共产党领导","C":"全过程人民民主","D":"人民当家作主"},"id":"single-252"},{"section":"第八章 发展全过程人民民主","type":"single","num":6,"answer":"A","stem":"发展全过程人民民主，保证人民依法实行民主选举、民主协商、民主决策、民主管理、民主监督，其根本保证是（ ）。","options":{"A":"中国共产党的领导","B":"人民代表大会制度","C":"多党合作制度","D":"基层群众自治"},"id":"single-253"},{"section":"第八章 发展全过程人民民主","type":"single","num":7,"answer":"C","stem":"党和人民共同意志体现并成为（ ）。","options":{"A":"国体","B":"政体","C":"宪法和法律","D":"全过程人民民主"},"id":"single-254"},{"section":"第八章 发展全过程人民民主","type":"single","num":8,"answer":"A","stem":"一个国家是不是民主,应该由这个国家的（ ）来评判,而不应该由外部少数人指手画脚来评判。","options":{"A":"人民","B":"执政党","C":"社会团体","D":"国家性质"},"id":"single-255"},{"section":"第八章 发展全过程人民民主","type":"single","num":9,"answer":"A","stem":"（ ）是党克敌制胜、执政兴国的重要法宝,是团结海内外全体中华儿女实现中华民族伟大复兴的重要法宝,必须长期坚持。","options":{"A":"统一战线","B":"人民当家做主","C":"实事求是","D":"独立自主"},"id":"single-256"},{"section":"第八章 发展全过程人民民主","type":"single","num":10,"answer":"A","stem":"加强新时代统一战线工作,根本在于（ ）。","options":{"A":"坚持党的领导","B":"促进非公有制经济健康发展","C":"加强海外爱国力量建设","D":"做好网络统战工作"},"id":"single-257"},{"section":"第八章 发展全过程人民民主","type":"single","num":11,"answer":"C","stem":"必须坚定不移走中国特色社会主义政治发展道路,坚持（ ）、人民当家作主、依法治国有机统一。","options":{"A":"人民民主","B":"多党合作","C":"党的领导","D":"政治协商"},"id":"single-258"},{"section":"第八章 发展全过程人民民主","type":"single","num":12,"answer":"D","stem":"要坚持和完善人民当家作主制度体系,不断推进社会主义民主政治制度化、规范化、程序化,更好把制度优势转化为（ ）。","options":{"A":"治理能力","B":"治理体系","C":"治理效率","D":"治理效能"},"id":"single-259"},{"section":"第八章 发展全过程人民民主","type":"single","num":13,"answer":"A","stem":"衡量一个国家是不是民主，应该由这个国家的（ ）来评判。","options":{"A":"人民","B":"执政党","C":"社会团体","D":"外部势力"},"id":"single-260"},{"section":"第八章 发展全过程人民民主","type":"single","num":14,"answer":"B","stem":"习近平指出:“我们党自成立之日起就致力于建设（ ）的新社会,提出了关于未来国家制度的主张,并领导人民为之进行斗争。”","options":{"A":"文明法治","B":"人民当家作主","C":"人民民主","D":"繁荣发展"},"id":"single-261"},{"section":"第八章 发展全过程人民民主","type":"single","num":15,"answer":"B","stem":"从“小院议事厅”到“板凳民主”,从线下“圆桌会”到线上“议事群”体现的民主形式是（ ）","options":{"A":"协商民主","B":"基层民主","C":"依法监督","D":"长期民主"},"id":"single-262"},{"section":"第八章 发展全过程人民民主","type":"multi","num":1,"answer":"ABC","stem":"坚定不移走中国特色社会主义政治发展道路,坚持（ ）有机统一,坚持人民主体地位,充分体现人民意志.保障人民权益.激发人民创造活力。","options":{"A":"党的领导","B":"人民当家作主","C":"依法治国","D":"人民民主专政"},"id":"multi-263"},{"section":"第八章 发展全过程人民民主","type":"multi","num":2,"answer":"ABCD","stem":"我们要健全人民当家作主制度体系,扩大人民有序政治参与,保证人民依法实行（ ）、民主监督,发挥人民群众积极性、主动性、创造性,巩固和发展生动活泼、安定团结的政治局面。","options":{"A":"民主选举","B":"民主协商","C":"民主决策","D":"民主管理"},"id":"multi-264"},{"section":"第八章 发展全过程人民民主","type":"multi","num":3,"answer":"ABCD","stem":"完善协商民主体系,统筹推进（ ）、人民团体协商、基层协商以及社会组织协商,健全各种制度化协商平台,推进协商民主广泛多层制度化发展。","options":{"A":"政党协商","B":"人大协商","C":"政府协商","D":"政协协商"},"id":"multi-265"},{"section":"第八章 发展全过程人民民主","type":"multi","num":4,"answer":"ABC","stem":"全过程人民民主是社会主义民主政治的本质属性,是（ ）的民主。","options":{"A":"最广泛","B":"最真实","C":"最管用","D":"最完善"},"id":"multi-266"},{"section":"第八章 发展全过程人民民主","type":"multi","num":5,"answer":"BCD","stem":"全过程人民民主是（ ）的民主,是最广泛、最真实、最管用的社会主义民主。","options":{"A":"全方面","B":"全链条","C":"全方位","D":"全覆盖"},"id":"multi-267"},{"section":"第八章 发展全过程人民民主","type":"multi","num":6,"answer":"ABCD","stem":"全过程人民民主实现了（ ）。","options":{"A":"过程民主和成果民主相统一","B":"程序民主和实质民主相统一","C":"直接民主和间接民主相统一","D":"人民民主和国家意志相统一"},"id":"multi-268"},{"section":"第八章 发展全过程人民民主","type":"multi","num":7,"answer":"ABCD","stem":"在人民民主的共同旗帜下,中国共产党与各民主党派（ ）。","options":{"A":"长期共存","B":"互相监督","C":"肝胆相照","D":"荣辱与共"},"id":"multi-269"},{"section":"第八章 发展全过程人民民主","type":"multi","num":8,"answer":"AD","stem":"发展社会主义民主政治是中国共产党始终不渝的奋斗目标,是实现中华民族伟大复兴的（ ）。","options":{"A":"必要条件","B":"根本标志","C":"重要标准","D":"显著标识"},"id":"multi-270"},{"section":"第八章 发展全过程人民民主","type":"multi","num":9,"answer":"ABCD","stem":"铸牢中华民族共同体意识,就是要引导各族人民牢固树立（ ）的共同体理念。","options":{"A":"休戚与共","B":"荣辱与共","C":"生死与共","D":"命运与共"},"id":"multi-271"},{"section":"第八章 发展全过程人民民主","type":"multi","num":10,"answer":"ABC","stem":"全过程人民民主把（ ）紧密融合在一起,充分彰显了人民的主体地位,彰显了人民民主的真实性。","options":{"A":"党的主张","B":"国家意志","C":"人民意愿","D":"社会需求"},"id":"multi-272"},{"section":"第八章 发展全过程人民民主","type":"judge","num":1,"answer":"错","stem":"民族区域自治制度是我国的根本政治制度。","options":{},"id":"judge-273"},{"section":"第八章 发展全过程人民民主","type":"judge","num":2,"answer":"错","stem":"我国是工人阶级领导的、以农民阶级为基础的人民民主专政的社会主义国家。","options":{},"id":"judge-274"},{"section":"第八章 发展全过程人民民主","type":"judge","num":3,"answer":"错","stem":"走中国特色社会主义政治发展道路，必须坚持党的领导、人民民主专政、依法治国有机统一。","options":{},"id":"judge-275"},{"section":"第八章 发展全过程人民民主","type":"judge","num":4,"answer":"对","stem":"党的领导是人民当家作主和依法治国的根本保证。","options":{},"id":"judge-276"},{"section":"第八章 发展全过程人民民主","type":"judge","num":5,"answer":"对","stem":"人民民主是社会主义的生命,没有民主就没有社会主义。","options":{},"id":"judge-277"},{"section":"第八章 发展全过程人民民主","type":"judge","num":6,"answer":"错","stem":"民主就是指民主选举，不搞“一人一票”竞选就是“不民主”。","options":{},"id":"judge-278"},{"section":"第八章 发展全过程人民民主","type":"judge","num":7,"answer":"对","stem":"中国共产党领导的多党合作和政治协商制度是我国的一项基本政治制度。","options":{},"id":"judge-279"},{"section":"第八章 发展全过程人民民主","type":"judge","num":8,"answer":"对","stem":"统一战线的工作对象为党外人士,重点是其中的代表人士。","options":{},"id":"judge-280"},{"section":"第九章 全面依法治国","type":"single","num":1,"answer":"D","stem":"（ ）作为治国安邦的总章程和国家的根本法,具有最高的法律效力。","options":{"A":"民法","B":"公务员法","C":"政府组织法","D":"宪法"},"id":"single-281"},{"section":"第九章 全面依法治国","type":"single","num":2,"answer":"A","stem":"全面依法治国最广泛、最深厚的基础是（ ）。","options":{"A":"人民","B":"党的领导","C":"司法机关","D":"行政机关"},"id":"single-282"},{"section":"第九章 全面依法治国","type":"single","num":3,"answer":"A","stem":"推进全面依法治国的根本保证是（ ）。","options":{"A":"党的领导","B":"人民当家作主","C":"社会和谐稳定","D":"经济社会发展"},"id":"single-283"},{"section":"第九章 全面依法治国","type":"single","num":4,"answer":"A","stem":"（ ）是国家治理的一场深刻革命,关系党执政兴国,关系人民幸福安康,关系党和国家长治久安。","options":{"A":"全面依法治国","B":"全面从严治党","C":"全面深化改革","D":"全面建设社会主义现代化"},"id":"single-284"},{"section":"第九章 全面依法治国","type":"single","num":6,"answer":"B","stem":"（ ）是推进全面依法治国的总抓手。","options":{"A":"中国特色社会主义法治国家","B":"中国特色社会主义法治体系","C":"中国特色社会主义法治道路","D":"中国特色社会主义法治制度"},"id":"single-285"},{"section":"第九章 全面依法治国","type":"single","num":7,"answer":"B","stem":"（ ）是我国宪法明确规定的社会主义法治的基本原则。","options":{"A":"司法独立","B":"法律面前人人平等","C":"树立和维护法律权威","D":"严格依法办事"},"id":"single-286"},{"section":"第九章 全面依法治国","type":"single","num":8,"answer":"D","stem":"建设中国特色社会主义法治体系,必须坚持立法先行,抓住提高（ ）这个关键。","options":{"A":"立法规则","B":"立法数量","C":"立法原则","D":"立法质量"},"id":"single-287"},{"section":"第九章 全面依法治国","type":"single","num":10,"answer":"B","stem":"（ ）是中国特色社会主义的本质要求和重要保障。","options":{"A":"全面建设社会主义现代化国家","B":"全面依法治国","C":"全面深化改革","D":"全面从严治党"},"id":"single-288"},{"section":"第九章 全面依法治国","type":"single","num":11,"answer":"C","stem":"全面依法治国最广泛、最深厚的基础是（ ）","options":{"A":"党的领导","B":"社会稳定","C":"人民","D":"社会主义民主"},"id":"single-289"},{"section":"第九章 全面依法治国","type":"single","num":12,"answer":"A","stem":"全面依法治国的总目标是（ ）。","options":{"A":"建设中国特色社会主义法治体系、建设社会主义法治国家","B":"建设法治政府","C":"建设法治社会","D":"实现司法独立"},"id":"single-290"},{"section":"第九章 全面依法治国","type":"single","num":13,"answer":"A","stem":"（ ）是国家治理体系和治理能力的重要依托。","options":{"A":"法治","B":"民主","C":"人民","D":"党的领导"},"id":"single-291"},{"section":"第九章 全面依法治国","type":"single","num":14,"answer":"A","stem":"（ ）是司法的灵魂和生命。","options":{"A":"公平正义","B":"民主法治","C":"诚信友善","D":"社会和谐"},"id":"single-292"},{"section":"第九章 全面依法治国","type":"single","num":15,"answer":"C","stem":"（ ）是社会主义民主政治的本质特征。","options":{"A":"社会主义制度","B":"党的领导","C":"人民当家作主","D":"依法治国"},"id":"single-293"},{"section":"第九章 全面依法治国","type":"single","num":16,"answer":"A","stem":"法治的生命线是（ ）。","options":{"A":"公正","B":"效率","C":"权威","D":"秩序"},"id":"single-294"},{"section":"第九章 全面依法治国","type":"single","num":17,"answer":"C","stem":"（ ）是维护社会公平正义的最后一道防线。","options":{"A":"科学立法","B":"严格执法","C":"公正司法","D":"全民守法"},"id":"single-295"},{"section":"第九章 全面依法治国","type":"single","num":18,"answer":"C","stem":"到（ ）,法治国家、法治政府、法治社会基本建成,中国特色社会主义法治体系基本形成。","options":{"A":"2020年","B":"2025年","C":"2035年","D":"2050年"},"id":"single-296"},{"section":"第九章 全面依法治国","type":"multi","num":1,"answer":"ABCD","stem":"准确把握全面推进依法治国重点任务,着力推进（ ）。","options":{"A":"科学立法","B":"严格执法","C":"公正司法","D":"全民守法"},"id":"multi-297"},{"section":"第九章 全面依法治国","type":"multi","num":2,"answer":"AD","stem":"要坚持（ ）相结合,实现法治和德治相辅相成、相得益彰,法安天下,德润人心。","options":{"A":"依法治国","B":"协同发展","C":"全面发展","D":"以德治国"},"id":"multi-298"},{"section":"第九章 全面依法治国","type":"multi","num":3,"answer":"ACD","stem":"坚持以宪法为最高法律规范,完善以宪法为核心的中国特色社会主义法律体系,加强（ ）立法,把国家各项事业和各项工作纳入法制轨道。","options":{"A":"重点领域","B":"关键领域","C":"新兴领域","D":"涉外领域"},"id":"multi-299"},{"section":"第九章 全面依法治国","type":"multi","num":4,"answer":"ABCD","stem":"全面推进依法治国,必须大力提高法治工作队伍思想政治素质、业务工作能力、职业道德水准,着力建设一支（ ）的社会主义法治工作队伍。","options":{"A":"忠于党","B":"忠于国家","C":"忠于人民","D":"忠于法律"},"id":"multi-300"},{"section":"第九章 全面依法治国","type":"multi","num":5,"answer":"ABCD","stem":"习近平指出:“全面依法治国必须正确处理（ ）的关系。”","options":{"A":"政治和法治","B":"改革和法治","C":"依法治国和以德治国","D":"依法治国和依规治党"},"id":"multi-301"},{"section":"第九章 全面依法治国","type":"multi","num":6,"answer":"ABC","stem":"（ ）,三者相互联系、内在统一,是法治中国建设的三大支柱。","options":{"A":"法治国家","B":"法治政府","C":"法治社会","D":"法治个人"},"id":"multi-302"},{"section":"第九章 全面依法治国","type":"multi","num":7,"answer":"AC","stem":"全面推进依法治国总目标是（ ）。","options":{"A":"建设中国特色社会主义法治体系","B":"建设社会主义现代化国家","C":"建设社会主义法治国家","D":"建设社会主义法治政府"},"id":"multi-303"},{"section":"第九章 全面依法治国","type":"multi","num":8,"answer":"ABCD","stem":"全面依法治国是（ ）。","options":{"A":"国家治理的一场深刻革命,关系党执政兴国,关系人民幸福安康","B":"完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化的重要方面","C":"坚持和发展中国特色社会主义的本质要求和重要保障","D":"“四个全面”战略布局之一"},"id":"multi-304"},{"section":"第九章 全面依法治国","type":"multi","num":9,"answer":"ABCD","stem":"正确处理依法治国和依规治党的关系, 要做到（ ）。","options":{"A":"要发挥依法治国和依规治党的互补性作用,确保党既依据宪法法律治国理政,又依据党内法规管党治党","B":"要正确处理党的政策和国家法律的关系,两者都是人民根本意志的反映","C":"党的政策是国家法律的先导和指引","D":"要通过法律保障党的政策有效实施"},"id":"multi-305"},{"section":"第九章 全面依法治国","type":"multi","num":10,"answer":"ABCD","stem":"建设更高水平的法治中国,必须（ ）。","options":{"A":"完善以宪法为核心的中国特色社会主义法律体系","B":"扎实推进依法行政","C":"严格公正司法","D":"加快建设法治社会"},"id":"multi-306"},{"section":"第九章 全面依法治国","type":"judge","num":1,"answer":"对","stem":"全面依法治国是国家治理的一场深刻革命,关系党执政兴国,关系人民幸福安康,关系党和国家长治久安。","options":{},"id":"judge-307"},{"section":"第九章 全面依法治国","type":"judge","num":2,"answer":"对","stem":"党的领导和社会主义法治是一致的,社会主义法治必须坚持党的领导,党的领导必须依靠社会主义法治。","options":{},"id":"judge-308"},{"section":"第九章 全面依法治国","type":"judge","num":3,"answer":"对","stem":"中国特色社会主义法治道路是社会主义法治建设成就和经验的集中体现,是建设社会主义法治国家的唯一正确道路。","options":{},"id":"judge-309"},{"section":"第九章 全面依法治国","type":"judge","num":4,"answer":"对","stem":"坚持依法执政首先要坚持依宪执政。","options":{},"id":"judge-310"},{"section":"第九章 全面依法治国","type":"judge","num":5,"answer":"错","stem":"法治可以脱离一定社会经济、政治和文化所提供的社会条件。","options":{},"id":"judge-311"},{"section":"第九章 全面依法治国","type":"judge","num":6,"answer":"对","stem":"全面依法治国,必须加快完善中国特色社会主义法律体系,使之更加科学完备、统一权威。","options":{},"id":"judge-312"},{"section":"第十章 建设社会主义文化强国","type":"single","num":1,"answer":"C","stem":"关于发展社会主义先进文化,错误的是（ ）","options":{"A":"必须坚定文化自信,牢牢把握社会主义先进文化前进方向","B":"围绕举旗帜、聚民心、育新人、兴文化、展形象的使命任务","C":"坚持为人民服务、为发展市场经济服务","D":"更好构筑中国精神、中国价值、中国力量"},"id":"single-313"},{"section":"第十章 建设社会主义文化强国","type":"single","num":2,"answer":"A","stem":"（ ）是更基础、更广泛、更深厚的自信,是一个国家、一个民族发展中最基本、最深沉、最持久的力量。","options":{"A":"文化自信","B":"文化自觉","C":"文化软实力","D":"中国特色社会主义文化"},"id":"single-314"},{"section":"第十章 建设社会主义文化强国","type":"single","num":3,"answer":"A","stem":"（ ）是中华文明的智慧结晶和精华所在,是中华民族的根和魂,是我们在世界文化激荡中站稳脚跟的根基。","options":{"A":"中华优秀传统文化","B":"社会主义先进文化","C":"革命文化","D":"中国特色社会主义文化"},"id":"single-315"},{"section":"第十章 建设社会主义文化强国","type":"single","num":4,"answer":"A","stem":"中国共产党人精神谱系的源头是（ ）。","options":{"A":"伟大建党精神","B":"井冈山精神","C":"红船精神","D":"长征精神"},"id":"single-316"},{"section":"第十章 建设社会主义文化强国","type":"single","num":5,"answer":"C","stem":"全面建设社会主义现代化国家,必须坚持中国特色社会主义文化发展道路,增强（ ）,围绕举旗帜、聚民心、育新人、兴文化、展形象建设社会主义文化强国。","options":{"A":"制度自信","B":"道路自信","C":"文化自信","D":"理论自信"},"id":"single-317"},{"section":"第十章 建设社会主义文化强国","type":"single","num":6,"answer":"A","stem":"坚持（ ）在意识形态领域指导地位的根本制度，是坚持和加强党对宣传文化事业全面领导的本质要求。","options":{"A":"马克思主义","B":"毛泽东思想","C":"邓小平理论","D":"科学发展观"},"id":"single-318"},{"section":"第十章 建设社会主义文化强国","type":"single","num":7,"answer":"B","stem":"坚持把（ ）放在首位、社会效益和经济效益相统一,深化文化体制改革,完善文化产业规划和政策,加强文化市场体系建设,扩大优质文化产品供给。","options":{"A":"文化产品","B":"社会效益","C":"经济效益","D":"文化产业"},"id":"single-319"},{"section":"第十章 建设社会主义文化强国","type":"single","num":8,"answer":"A","stem":"社会主义核心价值观回答的重大问题是（ ）。","options":{"A":"建设什么样的国家、建设什么样的社会、培育什么样的公民","B":"建设什么样的世界","C":"建设什么样的政党","D":"建设什么样的军队"},"id":"single-320"},{"section":"第十章 建设社会主义文化强国","type":"single","num":9,"answer":"D","stem":"一个民族的文明进步,一个国家的发展壮大,需要一代又一代人接力努力,需要很多力量来推动,（ ）是其中最持久最深沉的力量。","options":{"A":"社会主义荣辱观","B":"以爱国主义为核心的民族精神和以改革创新为核心的时代精神","C":"马克思主义指导思想","D":"社会主义核心价值观"},"id":"single-321"},{"section":"第十章 建设社会主义文化强国","type":"single","num":10,"answer":"B","stem":"党的领导是担负文化使命、实现中华民族伟大复兴的（ ）","options":{"A":"根本方向","B":"根本保证","C":"精神标识","D":"重要基础"},"id":"single-322"},{"section":"第十章 建设社会主义文化强国","type":"single","num":11,"answer":"A","stem":"文化的影响力首先是（ ）的影响力。","options":{"A":"价值观念","B":"政治立场","C":"经济实力","D":"军事力量"},"id":"single-323"},{"section":"第十章 建设社会主义文化强国","type":"single","num":12,"answer":"C","stem":"文化的影响力首先是（ ）的影响力。","options":{"A":"政治立场","B":"意识形态","C":"价值观念","D":"民族精神"},"id":"single-324"},{"section":"第十章 建设社会主义文化强国","type":"single","num":13,"answer":"C","stem":"一个国家的文化软实力,从根本上取决于其（ ）的生命力、凝聚力、感召力。","options":{"A":"文化","B":"中国精神","C":"核心价值观","D":"民族"},"id":"single-325"},{"section":"第十章 建设社会主义文化强国","type":"single","num":14,"answer":"A","stem":"讲好中国故事、传播好中国声音，根本在于（ ）。","options":{"A":"传播理念，以我为主，以理服人，以情动人","B":"增强文化软实力","C":"增加国家经济实力","D":"扩大影响力"},"id":"single-326"},{"section":"第十章 建设社会主义文化强国","type":"single","num":15,"answer":"D","stem":"（  ）关乎旗帜、关乎道路、关乎国家政治安全，决定文化前进方向和发展道路","options":{"A":"马克思主义信仰","B":"社会主义制度","C":"中国共产党领导","D":"意识形态"},"id":"single-327"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":1,"answer":"ACD","stem":"社会主义核心价值观涉及国家、社会、公民三个层面的价值要求,具体表达为（ ）。","options":{"A":"富强、民主、文明、和谐","B":"自由、民族、公正、法治","C":"自由、平等、公正、法治","D":"爱国、敬业、诚信、友善"},"id":"multi-328"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":2,"answer":"CD","stem":"要坚持把马克思主义基本原理同中华优秀传统文化相结合，推动中华优秀传统文化（  ），让中华文明展现出永久魅力和时代风采","options":{"A":"改革式转化","B":"革命性发展","C":"创造性转化","D":"创新性发展"},"id":"multi-329"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":3,"answer":"AB","stem":"坚持（ ）的根本方向,是决定社会主义文化事业前途命运的关键。","options":{"A":"为人民服务","B":"为社会主义服务","C":"为实现中华民族伟大复兴","D":"为人类社会发展"},"id":"multi-330"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":4,"answer":"BCD","stem":"要把社会主义核心价值观的基本内容和要求渗透到学校教育教学之中,体现在学校日常管理中,做到（ ）,让社会主义核心价值观在青少年的心田中生根发芽。","options":{"A":"进寝室","B":"进教材","C":"进课堂","D":"进头脑"},"id":"multi-331"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":5,"answer":"BC","stem":"培育和践行社会主义核心价值观,必须立足（ ）。","options":{"A":"世界文化","B":"中华优秀传统文化","C":"革命文化","D":"国潮文化"},"id":"multi-332"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":6,"answer":"ABCD","stem":"建设社会主义文化强国,必须（ ）。","options":{"A":"坚持马克思主义在意识形态领域指导地位的根本制度","B":"牢牢把握意识形态工作领导权","C":"弘扬社会主义核心价值观","D":"繁荣和发展社会主义文化"},"id":"multi-333"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":7,"answer":"ACD","stem":"（ ）,是当代中国文艺的崇高使命。","options":{"A":"举精神旗帜","B":"续精神根脉","C":"立精神支柱","D":"建精神家园"},"id":"multi-334"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":8,"answer":"ABCD","stem":"100多年前,中国共产党的先驱们创建了中国共产党,形成了（ ）的伟大建党精神。","options":{"A":"坚持真理、坚守理想","B":"践行初心、担当使命","C":"不怕牺牲、英勇斗争","D":"对党忠诚、不负人民"},"id":"multi-335"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":9,"answer":"BCD","stem":"社会主义核心价值观,把涉及国家、社会、公民的价值要求融为一体,回答了我们要（ ）的重大问题。","options":{"A":"构建什么样的世界","B":"建设什么样的国家","C":"建设什么样的社会","D":"培育什么样的公民"},"id":"multi-336"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":10,"answer":"CD","stem":"坚持（ ）,是繁荣发展社会主义文化的重要方针。","options":{"A":"美美与共","B":"天下大同","C":"百花齐放","D":"百家争鸣"},"id":"multi-337"},{"section":"第十章 建设社会主义文化强国","type":"multi","num":11,"answer":"ABCD","stem":"中国特色社会主义文化,（ ）。","options":{"A":"是激励全党全国各族人民奋勇前进的强大精神力量","B":"它源自于5000多年文明历史的中华优秀传统文化","C":"熔铸于党领导人民在革命、建设、改革中创造的革命文化和社会主义先进文化","D":"植根于中国特色社会主义伟大实践"},"id":"multi-338"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":1,"answer":"对","stem":"意识形态工作是为国家立心、为民族立魂的工作，必须牢牢掌握意识形态工作领导权。","options":{},"id":"judge-339"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":2,"answer":"错","stem":"建设社会主义文化强国，就应该全面抵制西方文化。","options":{},"id":"judge-340"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":3,"answer":"对","stem":"实现中华民族伟大复兴，迫切要求我国由一个文化大国转变成为文化强国。","options":{},"id":"judge-341"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":5,"answer":"对","stem":"社会主义核心价值观是社会主义核心价值体系的内核凝练和集中表达。","options":{},"id":"judge-342"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":6,"answer":"对","stem":"意识形态工作是为国家立心、为民族立魂的工作。","options":{},"id":"judge-343"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":7,"answer":"对","stem":"互联网是意识形态工作的主阵地、主战场、最前沿。","options":{},"id":"judge-344"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":8,"answer":"对","stem":"中华文明形成了中国人看待世界、看待社会、看待人生的独特价值体系、文化内涵和精神品质,铸就了中华民族博采众长的文化自信。","options":{},"id":"judge-345"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":9,"answer":"错","stem":"文化的影响力首先是政治立场的影响力。","options":{},"id":"judge-346"},{"section":"第十章 建设社会主义文化强国","type":"judge","num":10,"answer":"对","stem":"一个国家、一个民族的强盛,总是以文化兴盛为支撑的。","options":{},"id":"judge-347"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":1,"answer":"D","stem":"（ ）是坚持立党为公、执政为民的本质要求。","options":{"A":"反腐败","B":"艰苦奋斗","C":"深化改革","D":"增进民生福祉"},"id":"single-348"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":2,"answer":"A","stem":"我国脱贫攻坚战取得全面胜利，历史性地解决了（ ）问题。","options":{"A":"绝对贫困","B":"相对贫困","C":"区域贫困","D":"城市贫困"},"id":"single-349"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":3,"answer":"B","stem":"扎实推动共同富裕,不断增强人民群众（ ）","options":{"A":"获得感、满足感、安定感","B":"获得感、幸福感、安全感","C":"得到感、满足感、安全感","D":"得到感、幸福感、安定感"},"id":"single-350"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":4,"answer":"A","stem":"破除妨碍劳动力、人才流动的体制和政策弊端，要统筹（ ）就业政策体系。","options":{"A":"城乡","B":"城市","C":"农村","D":"区域"},"id":"single-351"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":5,"answer":"A","stem":"完善劳动者权益保障制度，要加强（ ）劳动者权益保障。","options":{"A":"灵活就业和新就业形态","B":"正式职工","C":"公务员","D":"事业单位人员"},"id":"single-352"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":6,"answer":"A","stem":"我国住房制度定位坚持房子是用来（ ）的、不是用来炒的。","options":{"A":"住","B":"租","C":"卖","D":"购"},"id":"single-353"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":7,"answer":"A","stem":"（）是解决民生问题的“总钥匙”。","options":{"A":"就业","B":"发展","C":"教育","D":"科技"},"id":"single-354"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":8,"answer":"B","stem":"浙江诸暨枫桥干部群众创造了“发动和依靠群众,坚持矛盾不上交,就地解决,实现捕人少、治安好”的“（ ）”。","options":{"A":"诸暨经验","B":"枫桥经验","C":"浙江经验","D":"中国经验"},"id":"single-355"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":9,"answer":"A","stem":"在（ ）的基础上不断提高人民生活水平,实现人民群众对美好生活的向往,是党和国家一切工作的根本目的。","options":{"A":"发展经济","B":"发展文化","C":"深化改革","D":"保护生态"},"id":"single-356"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":10,"answer":"C","stem":"要把握好发展经济与改善民生的关系。经济发展是改善民生的（ ）,离开了经济发展,改善民生就会成为无源之水、无本之木。","options":{"A":"保障","B":"目的","C":"前提","D":"根本"},"id":"single-357"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":11,"answer":"A","stem":"把保障人民健康放在优先发展的战略位置,坚持（ ）为主的方针,深入实施健康中国行动,建设体育强国,完善国民健康促进政策,织牢国家公共卫生防护网,为人民提供全方位全生命期健康服务。","options":{"A":"预防","B":"重病","C":"儿童","D":"老人"},"id":"single-358"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":12,"answer":"A","stem":"健全社会保障体系，要坚持（ ）原则。","options":{"A":"应保尽保","B":"效率优先","C":"城市优先","D":"平均主义"},"id":"single-359"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":13,"answer":"D","stem":"（ ）是社会治理最基本的单元,是党和政府联系、服务居民群众的“最后一公里”。","options":{"A":"乡村人民政府","B":"居委会","C":"基层党支部","D":"城乡社区"},"id":"single-360"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":14,"answer":"D","stem":"要坚持（ ）为主体,提高劳动报酬在初次分配中的比重,完善按要素分配政策。","options":{"A":"按生产要素","B":"按社会制度","C":"按人民需求","D":"按劳分配"},"id":"single-361"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":15,"answer":"C","stem":"（ ）是最大的民生工程、民心工程、根基工程,是社会稳定的重要保障。","options":{"A":"生产","B":"共同富裕","C":"就业","D":"生活水平"},"id":"single-362"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"single","num":16,"answer":"C","stem":"（ ）是社会文明进步的基础,是民族昌盛和国家富强的重要标志,是促进人的全面发展的必然要求。","options":{"A":"改善民生","B":"社会保障体系","C":"人民健康","D":"就业"},"id":"single-363"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":1,"answer":"BC","stem":"改善民生要坚持（ ）的统一。","options":{"A":"一鼓作气","B":"尽力而为","C":"量力而行","D":"一气呵成"},"id":"multi-364"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":2,"answer":"ABC","stem":"加强和创新社会治理,逐步实现社会（ ）,有力推进国家治理现代化。","options":{"A":"治理结构的合理化","B":"治理方式的科学化","C":"治理过程的民主化","D":"治理结果的公开化"},"id":"multi-365"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":3,"answer":"BC","stem":"“枫桥经验”,是指20世纪60年代浙江诸暨枫桥镇干部群众创造的“发动和依靠群众,坚持（ ）。","options":{"A":"矛盾及时上交","B":"矛盾不上交","C":"就地解决","D":"公开解决"},"id":"multi-366"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":4,"answer":"ABD","stem":"要继续深化收入分配制度改革，进一步优化收入分配结构，构建（ ）协调配套的制度体系。（）","options":{"A":"初次分配","B":"再分配","C":"第二次分配","D":"第三次分配"},"id":"multi-367"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":5,"answer":"ABCD","stem":"新时代加强和创新社会治理,要坚持（ ）,探索一条符合中国社会发展实际、更可持续的中国特色社会主义社会治理之路。","options":{"A":"系统治理","B":"依法治理","C":"综合治理","D":"源头治理"},"id":"multi-368"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":6,"answer":"ABCD","stem":"保障和改善民生,不断提高人民生活品质,要做到（ ）。","options":{"A":"完善分配制度","B":"实施就业优先战略","C":"健全社会保障体系","D":"推进健康中国建设"},"id":"multi-369"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":7,"answer":"ABCD","stem":"（ ）,是保障和改善民生的工作思路。","options":{"A":"坚守底线","B":"突出重点","C":"完善制度","D":"引导预期"},"id":"multi-370"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":8,"answer":"ABCD","stem":"中国特色的社会保障体系,是在（ ）基础上建立起来的。","options":{"A":"坚持社会主义原则","B":"立足中国实际","C":"总结我国社会保障实践经验","D":"学习借鉴国外有益经验"},"id":"multi-371"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":9,"answer":"CD","stem":"运用（ ）统筹社会力量、平衡社会利益、调节社会关系、规范社会行为、化解社会矛盾。","options":{"A":"法律制度","B":"法律思维","C":"法治思维","D":"法治方式"},"id":"multi-372"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"multi","num":10,"answer":"ABC","stem":"正确处理发展经济与改善民生的关系，必须认识到（ ）。","options":{"A":"经济发展是改善民生的前提","B":"改善民生是经济发展的目的","C":"离开经济发展，改善民生就会成为无源之水","D":"改善民生与发展经济相互对立"},"id":"multi-373"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"judge","num":1,"answer":"对","stem":"就业是最基本的民生,是劳动者赖以生存和发展的基础。","options":{},"id":"judge-374"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"judge","num":2,"answer":"错","stem":"健全社会保障体系，要坚持城市优先原则，按兜底线、织密网、建机制的要求推进。","options":{},"id":"judge-375"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"judge","num":3,"answer":"对","stem":"城乡社区是党和政府联系、服务居民群众的“最后一公里”，社会治理的重心必须落到城乡社区。","options":{},"id":"judge-376"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"judge","num":4,"answer":"对","stem":"让人民生活幸福是“国之大者”。","options":{},"id":"judge-377"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"judge","num":5,"answer":"对","stem":"发展是解决民生问题的“总钥匙”,民生是发展的“指南针”。","options":{},"id":"judge-378"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"judge","num":6,"answer":"对","stem":"解决人民群众最关心最直接最现实的利益问题,是保障和改善民生的重中之重。","options":{},"id":"judge-379"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"judge","num":7,"answer":"对","stem":"保障和改善民生，既要尽力而为，又要量力而行，不能脱离发展阶段盲目承诺。","options":{},"id":"judge-380"},{"section":"第十一章 以保障和改善民生为重点加强社会建设","type":"judge","num":8,"answer":"对","stem":"推进社会治理现代化的目标是建设人人有责、人人尽责、人人享有的社会治理共同体。","options":{},"id":"judge-381"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":1,"answer":"C","stem":"人类经历了原始文明、业文明、工业文明,人与自然的关系也经历了相应的变化。（ ）是工业文明发展到一定阶段的产物,是人类社会进步的重大成果。","options":{"A":"人类文明","B":"科技文明","C":"生态文明","D":"自然文明"},"id":"single-382"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":2,"answer":"B","stem":"党的十八大以来,我国全面加强（ ）建设,决心之大、力度之大、成效之大前所未有。","options":{"A":"生态","B":"生态文明","C":"环境","D":"绿化"},"id":"single-383"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":3,"answer":"C","stem":"保护生态环境必须依靠最严格的制度、最（ ）的法治。","options":{"A":"健全","B":"规范","C":"严密","D":"以上都对"},"id":"single-384"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":4,"answer":"A","stem":"全面建设社会主义现代化国家的内在要求包括尊重自然、顺应自然和（ ）自然。","options":{"A":"保护","B":"开发","C":"利用","D":"改造"},"id":"single-385"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":5,"answer":"C","stem":"我们要推进（ ）建设,坚持山水林田湖草沙一体化保护和系统治理,统筹产业结构调整、污染治理、生态保护、应对气候变化,协同推进降碳、减污、扩绿、增长,推进生态优先、节约集约、绿色低碳发展。","options":{"A":"生态中国","B":"绿色中国","C":"美丽中国","D":"环境中国"},"id":"single-386"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":6,"answer":"A","stem":"实施长江十年禁渔，主要目的是（ ）。","options":{"A":"修复长江生态环境、推动长江经济带发展","B":"增加渔业产量","C":"扩大水产品出口","D":"发展沿江旅游"},"id":"single-387"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":7,"answer":"C","stem":"加快构建生态文明体系,使我国经济发展质量和效益显著提升,确保到（ ）美丽中国目标基本实现,到本世纪中叶建成美丽中国。","options":{"A":"2020年","B":"2025年","C":"2035年","D":"2045年"},"id":"single-388"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":8,"answer":"B","stem":"生态文明体制改革是（ ）的重要领域,也是打好污染防治攻坚战的重要保障。","options":{"A":"全面依法治国","B":"全面深化改革","C":"全面从严治党","D":"全面建设小康社会"},"id":"single-389"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":9,"answer":"B","stem":"党的（ ）把生态文明建设纳入中国特色社会主义“五位一体”总体布局。","options":{"A":"十七大","B":"十八大","C":"十九大","D":"二十大"},"id":"single-390"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":10,"answer":"C","stem":"处理好绿水青山和金山银山的关系,关键在人,关键在（ ）。","options":{"A":"效益","B":"钱","C":"思路","D":"高质量发展"},"id":"single-391"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":11,"answer":"B","stem":"必须坚持全国统筹、（ ）优先、双轮驱动、内外畅通、防范风险的原则,更好发挥我国制度优势、资源条件、技术潜力、市场活力。","options":{"A":"处理","B":"节约","C":"保护","D":"防范"},"id":"single-392"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":12,"answer":"A","stem":"（  ）是关系中华民族永续发展的根本大计","options":{"A":"生态文明建设","B":"保护环境","C":"绿色低碳","D":"生物多样性"},"id":"single-393"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":13,"answer":"D","stem":"中国始终秉持（ ）理念,积极开展生物多样性保护国际合作。","options":{"A":"合作共赢","B":"互惠互利","C":"生态和谐","D":"人类命运共同体"},"id":"single-394"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":14,"answer":"A","stem":"大自然是人类赖以生存发展的基本条件。尊重自然、顺应自然、保护自然,是全面建设社会主义现代化国家的（ ）。","options":{"A":"内在要求","B":"终极目标","C":"基本属性","D":"以上都对"},"id":"single-395"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":15,"answer":"B","stem":"“天地与我并生,而万物与我为一”的“天人合一”思想,代表着我们祖先对处理（ ）的关系的重要认识。","options":{"A":"天与地","B":"人与自然","C":"人与社会","D":"人与人"},"id":"single-396"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":16,"answer":"A","stem":"生态文明建设必须坚持的方针是（ ）。","options":{"A":"节约优先、保护优先、自然恢复为主","B":"开发优先、利用优先、人工修复为主","C":"效率优先、增长优先、末端治理为主","D":"城市优先、工业优先、先污染后治理"},"id":"single-397"},{"section":"第十二章 建设社会主义生态文明","type":"single","num":17,"answer":"C","stem":"习近平指出:“（ ）是最公平的公共产品,是最普惠的民生福祉。”","options":{"A":"生活环境","B":"社会福利","C":"良好的生态环境","D":"土地"},"id":"single-398"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":1,"answer":"ABCD","stem":"生态是统一的自然系统,山、( )草沙是生命共同体。","options":{"A":"水","B":"林","C":"田","D":"湖"},"id":"multi-399"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":2,"answer":"ABCD","stem":"下面属于我们坚持绿水青山就是金山银山的理念,在生态文明建设取得的成绩包括:（ ）。","options":{"A":"坚持山水林田湖草沙一体化保护和系统治理,全方位、全地域、全过程加强生态环境保护","B":"生态文明制度体系更加健全,污染防治攻坚向纵深推进,绿色、循环、低碳发展迈出坚实步伐","C":"生态环境保护发生历史性、转折性、全局性变化","D":"我们的祖国天更蓝、山更绿、水更清"},"id":"multi-400"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":3,"answer":"ABD","stem":"在整个发展过程中,我们都要坚持（ ）为主的方针,要像保护眼睛一样保护生态环境,像对待生命一样对待生态环境,让群众望得见山、看得见水、记得住乡愁,让自然生态美景永驻人间,还自然以宁静、和谐、美丽。","options":{"A":"节约优先","B":"保护优先","C":"人为介入","D":"自然恢复"},"id":"multi-401"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":4,"answer":"ABCD","stem":"绿水青山是（ ）。","options":{"A":"自然财富","B":"生态财富","C":"社会财富","D":"经济财富"},"id":"multi-402"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":5,"answer":"ABCD","stem":"生态文明建设是（ ）。","options":{"A":"重大的经济问题","B":"关系党的使命宗旨的重大政治问题","C":"关系民生福祉的重大社会问题","D":"“五位一体”总体布局之一"},"id":"multi-403"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":6,"answer":"ABCD","stem":"加快形成绿色生产方式和生活方式,要（ ）。","options":{"A":"加快推动产业结构、能源结构、交通运输结构等调整优化","B":"推进各类资源节约集约利用","C":"积极稳妥推进碳达峰碳中和","D":"健全绿色发展的保障体系"},"id":"multi-404"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":7,"answer":"ABCD","stem":"共建清洁美丽世界,必须（ ）。","options":{"A":"坚持以人为本","B":"坚持多边主义","C":"坚持共同但有区别的责任原则","D":"坚持科学治理"},"id":"multi-405"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":8,"answer":"ABCD","stem":"推动全球可持续发展,我国必须（ ）。","options":{"A":"积极参与全球气候治理","B":"积极推进全球生物多样性治理","C":"积极打造绿色“一带一路”","D":"积极落实联合国生态系统恢复十年行动计划,实施生物多样性保护修复重大工程"},"id":"multi-406"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":9,"answer":"AB","stem":"实现（ ）是我国向世界作出的庄严承诺,也是一场广泛而深刻的经济社会变革,绝不是轻轻松松就能实现的。","options":{"A":"碳达峰","B":"碳中和","C":"建设美丽世界","D":"构建人与自然的生命共同体"},"id":"multi-407"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":10,"answer":"ABCD","stem":"继续促进可持续发展,把一个清洁美丽的世界留给子孙后代,需要国际社会加强合作,秉持（ ）,共建地球生命共同体,共建清洁美丽世界,书写人与自然和谐共生的美好画卷。","options":{"A":"生态文明理念","B":"以绿色转型为驱动","C":"以人民福祉为中心","D":"以国际法为基础"},"id":"multi-408"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":11,"answer":"ABCD","stem":"健全（ ）的生态环境保护体系。","options":{"A":"源头预防","B":"过程控制","C":"损害赔偿","D":"责任追究"},"id":"multi-409"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":12,"answer":"ABD","stem":"强化国土空间规划和用途管控,划定落实（ ）三条控制线以及各类海域保护线。","options":{"A":"生态保护红线","B":"永久基本农田","C":"环境科学治理","D":"城镇开发边界"},"id":"multi-410"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":13,"answer":"AB","stem":"生态环境问题归根到底是（ ）问题。","options":{"A":"经济发展方式","B":"生活方式","C":"社会发展方式","D":"教育方式"},"id":"multi-411"},{"section":"第十二章 建设社会主义生态文明","type":"multi","num":14,"answer":"BC","stem":"绿水青山就是金山银山，阐述了（  ）的关系","options":{"A":"社会和谐","B":"经济发展","C":"生态环境保护","D":"人类生存"},"id":"multi-412"},{"section":"第十二章 建设社会主义生态文明","type":"judge","num":1,"answer":"对","stem":"生态文明建设关乎人类未来，保护生态环境、应对气候变化需要世界各国同舟共济、共同努力。","options":{},"id":"judge-413"},{"section":"第十二章 建设社会主义生态文明","type":"judge","num":2,"answer":"对","stem":"尊重自然、顺应自然、保护自然，是全面建设社会主义现代化国家的内在要求。","options":{},"id":"judge-414"},{"section":"第十二章 建设社会主义生态文明","type":"judge","num":3,"answer":"错","stem":"“生态兴则文明兴,生态衰则文明衰。”生态环境是人类生存和发展的根基,生态环境变化可能影响文明兴衰演替。","options":{},"id":"judge-415"},{"section":"第十二章 建设社会主义生态文明","type":"judge","num":4,"answer":"对","stem":"保护生态环境就是保护生产力，改善生态环境就是发展生产力。","options":{},"id":"judge-416"},{"section":"第十二章 建设社会主义生态文明","type":"judge","num":5,"answer":"对","stem":"要坚持生态惠民、生态利民、生态为民,重点解决损害群众健康的突出环境问题,加快改善生态环境质量。","options":{},"id":"judge-417"},{"section":"第十二章 建设社会主义生态文明","type":"judge","num":6,"answer":"错","stem":"绿水青山可带来金山银山,金山银山也可买到绿水青山。","options":{},"id":"judge-418"},{"section":"第十二章 建设社会主义生态文明","type":"judge","num":7,"answer":"错","stem":"生态环境保护和经济发展是矛盾对立的关系,是鱼和熊掌不可兼得的。","options":{},"id":"judge-419"},{"section":"第十五、十六、十七章","type":"single","num":1,"answer":"A","stem":"构建人类命运共同体理念回答的重大时代之问是（ ）。","options":{"A":"建设什么样的世界、怎样建设世界","B":"建设什么样的国家、怎样建设国家","C":"建设什么样的政党、怎样建设政党","D":"建设什么样的社会、怎样建设社会"},"id":"single-420"},{"section":"第十五、十六、十七章","type":"single","num":2,"answer":"A","stem":"推动“一带一路”建设，要坚持的原则是（ ）。","options":{"A":"共商共建共享","B":"平等协商","C":"互利共赢","D":"和平共处"},"id":"single-421"},{"section":"第十五、十六、十七章","type":"single","num":3,"answer":"A","stem":"构建新型国际关系，其核心是（ ）。","options":{"A":"相互尊重、公平正义、合作共赢","B":"霸权稳定","C":"实力至上","D":"阵营对抗"},"id":"single-422"},{"section":"第十五、十六、十七章","type":"single","num":4,"answer":"D","stem":"（ ）是党永葆生机活力、走好新的赶考之路的必由之路,是新时代党的建设的鲜明主题。","options":{"A":"勇于自我革命","B":"开拓创新","C":"与时俱进","D":"全面从严治党"},"id":"single-423"},{"section":"第十五、十六、十七章","type":"single","num":5,"answer":"C","stem":"经过不懈努力,党找到了（ ）这一跳出治乱兴衰历史周期率的第二个答案,确保党永远不变质、不变色、不变味。","options":{"A":"人民民主","B":"从严治党","C":"自我革命","D":"深化改革"},"id":"single-424"},{"section":"第十五、十六、十七章","type":"single","num":6,"answer":"B","stem":"只要存在腐败问题产生的土壤和条件,反腐败斗争就一刻不能停,必须永远吹冲锋号,坚持不敢腐、不能腐、不想腐一体推进,以（ ）态度反腐惩恶,决不姑息。","options":{"A":"严格","B":"零容忍","C":"认真","D":"严谨"},"id":"single-425"},{"section":"第十五、十六、十七章","type":"single","num":7,"answer":"A","stem":"党中央从制定和落实中央八项规定开局破题,开启了作风建设的历史新篇章。加强对（ ）特别是“一把手”和领导班子的监督。","options":{"A":"“关键少数”","B":"“绝大多数”","C":"领导干部","D":"知识分子"},"id":"single-426"},{"section":"第十五、十六、十七章","type":"single","num":8,"answer":"A","stem":"人民军队的建军之本、强军之魂是（ ）。","options":{"A":"坚持党对军队的绝对领导","B":"现代化武器装备","C":"高技术人才","D":"后勤保障"},"id":"single-427"},{"section":"第十五、十六、十七章","type":"single","num":9,"answer":"A","stem":"党在新时代的强军目标是（ ）。","options":{"A":"建设听党指挥、能打胜仗、作风优良的人民军队，把人民军队建设成为世界一流军队","B":"建设数量规模最大的军队","C":"实现武器装备全面现代化","D":"建成世界一流海军"},"id":"single-428"},{"section":"第十五、十六、十七章","type":"single","num":10,"answer":"A","stem":"解决台湾问题、实现祖国完全统一，必须坚持的基本方针是（ ）。","options":{"A":"和平统一、一国两制","B":"武力统一","C":"维持现状","D":"国际共管"},"id":"single-429"},{"section":"第十五、十六、十七章","type":"single","num":11,"answer":"A","stem":"新时代党的建设总要求明确，以（ ）为根基。","options":{"A":"坚定理想信念宗旨","B":"调动全党积极性","C":"党的执政能力建设","D":"反腐倡廉"},"id":"single-430"},{"section":"第十五、十六、十七章","type":"single","num":12,"answer":"A","stem":"中国外交政策的宗旨是（ ）。","options":{"A":"维护世界和平、促进共同发展","B":"称霸世界","C":"输出意识形态","D":"孤立发展"},"id":"single-431"},{"section":"第十五、十六、十七章","type":"single","num":13,"answer":"A","stem":"“一国两制”伟大构想，最早是针对（ ）提出来的。","options":{"A":"台湾问题","B":"香港问题","C":"澳门问题","D":"殖民问题"},"id":"single-432"},{"section":"第十五、十六、十七章","type":"single","num":14,"answer":"A","stem":"对两岸关系和平发展的最大现实威胁是（ ）","options":{"A":"“台独”势力及其分裂活动","B":"制度不统一","C":"台湾当局","D":"台独"},"id":"single-433"},{"section":"第十五、十六、十七章","type":"single","num":15,"answer":"B","stem":"新型国际关系新在（　）。","options":{"A":"经济发展","B":"合作共赢","C":"开放包容","D":"人类文明"},"id":"single-434"},{"section":"第十五、十六、十七章","type":"single","num":16,"answer":"B","stem":"中国特色大国外交以推动构建（　）为总目标。","options":{"A":"世界和平","B":"人类命运共同体","C":"文明交流","D":"共同发展"},"id":"single-435"},{"section":"第十五、十六、十七章","type":"single","num":17,"answer":"C","stem":"中国特色大国外交坚持以（　）为底线。","options":{"A":"经济利益","B":"国家安全","C":"国家核心利益","D":"人类正义"},"note":"原题未标注答案，依教材补充：以国家核心利益为底线","id":"single-436"},{"section":"第十五、十六、十七章","type":"single","num":18,"answer":"A","stem":"（　）是党永葆生机活力、走好新的赶考之路的必由之路，是新时代党的建设的鲜明主题。","options":{"A":"全面从严治党","B":"自我革命","C":"为人民服务","D":"不忘初心、牢记使命"},"id":"single-437"},{"section":"第十五、十六、十七章","type":"single","num":19,"answer":"C","stem":"（　）是党的根本性建设。","options":{"A":"党的思想建设","B":"党的制度建设","C":"党的政治建设","D":"党的作风建设"},"id":"single-438"},{"section":"第十五、十六、十七章","type":"single","num":20,"answer":"A","stem":"（　）是最彻底的自我革命，是全面从严治党的 “必答题”。","options":{"A":"反腐败","B":"党内监督","C":"全面从严治党","D":"廉政教育"},"id":"single-439"},{"section":"第十五、十六、十七章","type":"multi","num":1,"answer":"ABCD","stem":"牢牢把握两岸关系主导权和主动权,要做到（ ）。","options":{"A":"坚持一个中国原则和“九二共识”,坚决反对“台独”分裂行径,坚决反对外部势力干涉。","B":"坚定支持岛内爱国统一力量,坚定反“独”促统。","C":"促进两岸经济文化交流合作,深化两岸各领域融合发展。","D":"坚持以最大诚意.尽最大努力争取和平统一的前景,但决不承诺放弃使用武力。"},"id":"multi-440"},{"section":"第十五、十六、十七章","type":"multi","num":2,"answer":"ABCD","stem":"构建人类命运共同体,其核心就是建设持久和平、（ ）的世界。","options":{"A":"清洁美丽","B":"普遍安全","C":"共同繁荣","D":"开放包容"},"id":"multi-441"},{"section":"第十五、十六、十七章","type":"multi","num":3,"answer":"ABD","stem":"中国共产党人必须始终牢记的“三个务必”是（ ）。","options":{"A":"务必不忘初心、牢记使命","B":"务必谦虚谨慎、艰苦奋斗","C":"务必敢于斗争、善于斗争","D":"务必贯彻好群众路线"},"id":"multi-442"},{"section":"第十五、十六、十七章","type":"multi","num":4,"answer":"AC","stem":"“一国两制”的根本宗旨是（ ）。","options":{"A":"维护国家主权、安全、发展利益","B":"坚持党的领导","C":"保持香港、澳门长期繁荣稳定","D":"坚定一个中国原则"},"id":"multi-443"},{"section":"第十五、十六、十七章","type":"multi","num":5,"answer":"ACD","stem":"把握两岸关系主导权和主动权，推动两岸关系朝着正确方向发展，必须（ ）。","options":{"A":"坚持一个中国原则和“九二共识”","B":"承诺放弃使用武力","C":"坚决反对“台独”分裂行径","D":"坚决反对外部势力干涉"},"id":"multi-444"},{"section":"第十五、十六、十七章","type":"multi","num":6,"answer":"ABC","stem":"香港特别行政区依法享有哪些自主权力?（）","options":{"A":"行政管理权","B":"立法权","C":"独立的司法权","D":"自主外交权"},"id":"multi-445"},{"section":"第十五、十六、十七章","type":"multi","num":7,"answer":"ABC","stem":"习近平外交思想指出，推动 “一带一路” 建设，必须坚持的原则是（　）。","options":{"A":"共商","B":"共建","C":"共享","D":"共治"},"id":"multi-446"},{"section":"第十五、十六、十七章","type":"multi","num":8,"answer":"ABC","stem":"习近平指出，全人类的共同价值就是（　）。","options":{"A":"和平、发展","B":"富强、民主","C":"公平、正义","D":"民主、自由"},"id":"multi-447"},{"section":"第十五、十六、十七章","type":"multi","num":9,"answer":"ACD","stem":"构建新型国际政党关系需要秉持的观念是（　）。","options":{"A":"求同存异","B":"零和博弈","C":"相互尊重","D":"互学互鉴"},"id":"multi-448"},{"section":"第十五、十六、十七章","type":"multi","num":10,"answer":"AC","stem":"反腐倡廉的核心是（　）。","options":{"A":"权力制约","B":"制度制约","C":"监督权力","D":"依法监督"},"id":"multi-449"},{"section":"第十五、十六、十七章","type":"judge","num":1,"answer":"对","stem":"解决台湾问题、实现祖国完全统一，是党矢志不渝的历史任务，是全体中华儿女的共同愿望。","options":{},"id":"judge-450"},{"section":"第十五、十六、十七章","type":"judge","num":2,"answer":"对","stem":"当今世界百年未有之大变局加速演进，但和平与发展仍然是时代主题。","options":{},"id":"judge-451"},{"section":"第十五、十六、十七章","type":"judge","num":3,"answer":"对","stem":"党的政治建设是根本性建设,决定党的建设的方向和效果,只有党的政治建设抓好了,党的建设才能夯基固本。","options":{},"id":"judge-452"},{"section":"第十五、十六、十七章","type":"judge","num":4,"answer":"错","stem":"我们坚持以最大诚意、尽最大努力争取和平统一的前景，承诺放弃使用武力。","options":{},"id":"judge-453"},{"section":"第十五、十六、十七章","type":"judge","num":5,"answer":"错","stem":"香港有所谓“固有权力”“自主权力”等，可以否认或抗拒中央对香港的管治权。","options":{},"id":"judge-454"},{"section":"第十五、十六、十七章","type":"judge","num":6,"answer":"错","stem":"当前，世界百年未有之大变局加速演进，世界进入新的发展机遇期。","options":{},"id":"judge-455"},{"section":"第十五、十六、十七章","type":"judge","num":7,"answer":"对","stem":"全面从严治党，核心是加强党的领导，基础在全面，关键在严，要害在治。","options":{},"id":"judge-456"},{"section":"第十五、十六、十七章","type":"judge","num":8,"answer":"错","stem":"党的自我革命是跳出历史周期率的第一个答案。","options":{},"id":"judge-457"},{"section":"第十五、十六、十七章","type":"judge","num":9,"answer":"对","stem":"党的政治建设是根本性建设，决定党的建设的方向和效果。","options":{},"id":"judge-458"},{"section":"第十五、十六、十七章","type":"judge","num":10,"answer":"错","stem":"政治建设是党永葆生机活力、走好新的赶考之路的必由之路。","options":{},"id":"judge-459"},{"section":"主观题","type":"subjective","num":1,"stem":"中国式现代化有哪些中国特色？请结合自身专业学习和个人发展规划，谈谈你能为全面建成社会主义现代化强国做哪些贡献？","answer":"中国式现代化是中国共产党领导的社会主义现代化，既有各国现代化的共同特征，更有基于自己国情的中国特色，集中体现为五个方面：一是人口规模巨大的现代化，十四亿多人口整体迈进现代化社会，规模超过现有发达国家人口的总和，艰巨性和复杂性前所未有；二是全体人民共同富裕的现代化，坚持把实现人民对美好生活的向往作为出发点和落脚点，在高质量发展中促进共同富裕，坚决防止两极分化；三是物质文明和精神文明相协调的现代化，既要求物质财富极大丰富，也要求精神文化繁荣兴盛，促进人的全面发展；四是人与自然和谐共生的现代化，坚持绿水青山就是金山银山，走生产发展、生活富裕、生态良好的文明发展道路；五是走和平发展道路的现代化，不走一些国家通过战争、殖民、掠夺等方式实现现代化的老路，在维护世界和平与发展中谋求自身发展。中国式现代化的本质要求是：坚持中国共产党领导，坚持中国特色社会主义，实现高质量发展，发展全过程人民民主，丰富人民精神世界，实现全体人民共同富裕，促进人与自然和谐共生，推动构建人类命运共同体，创造人类文明新形态。\n\n结合自身专业学习和个人发展规划，我将从三个方面为全面建成社会主义现代化强国贡献力量：其一，筑牢思想根基，系统学习习近平新时代中国特色社会主义思想，深刻理解中国式现代化的历史逻辑、理论逻辑和实践逻辑，把个人理想融入国家和民族事业之中；其二，练就过硬本领，立足所学专业夯实理论基础、跟踪学科前沿，积极参与课程实践、科研训练与社会服务，努力把专业知识转化为服务产业升级、科技创新和经济社会发展的实际能力；其三，强化责任担当，自觉把个人职业选择同国家战略需要结合起来，愿意到基层一线、到祖国最需要的地方建功立业，以脚踏实地、久久为功的奋斗，为以中国式现代化全面推进中华民族伟大复兴贡献青春力量。","id":"subjective-460"},{"section":"主观题","type":"subjective","num":2,"stem":"什么是高质量发展？体现了怎样的新发展理念？结合实际谈谈，我国在经济社会方面取得了哪些高质量发展的成就？","answer":"高质量发展是全面建设社会主义现代化国家的首要任务，是能够很好满足人民日益增长的美好生活需要的发展，是体现创新、协调、绿色、开放、共享新发展理念的发展，是推动经济实现质的有效提升和量的合理增长的发展。它要求坚持稳中求进工作总基调，以推动高质量发展为主题，以深化供给侧结构性改革为主线，以改革创新为根本动力，以满足人民日益增长的美好生活需要为根本目的，统筹发展和安全，加快形成新质生产力，实现从规模速度型向质量效率型的转变。\n\n高质量发展集中体现了新发展理念：创新是第一动力，解决发展动力问题；协调解决发展不平衡问题，促进城乡区域、经济社会、物质文明与精神文明协调发展；绿色解决人与自然和谐共生问题，推动经济社会发展全面绿色转型；开放解决发展内外联动问题，稳步扩大制度型开放，推动建设开放型世界经济；共享解决社会公平正义问题，让发展成果更多更公平惠及全体人民。五大理念相互贯通、相互促进，是新发展阶段的指挥棒、红绿灯。\n\n结合实际来看，我国在经济社会领域取得了系列高质量发展成就：经济总量稳居世界第二位，制造业规模、外汇储备稳居世界第一，粮食和重要农产品供给安全保障有力；创新驱动成果丰硕，载人航天、探月探火、北斗导航、国产大飞机、量子科技等取得重大突破，新能源汽车、锂电池、光伏产品等绿色低碳产业竞争力显著提升，新质生产力加快培育；脱贫攻坚战取得全面胜利，近一亿农村贫困人口全部脱贫，全面建成小康社会，建成世界上规模最大的教育体系、社会保障体系和医疗卫生体系；生态文明建设发生历史性、转折性、全局性变化，可再生能源装机规模居世界首位，单位国内生产总值能耗持续下降，生态环境质量稳步改善；建成世界最大的高速铁路网、高速公路网，区域协调发展和乡村振兴扎实推进，共建\"一带一路\"走深走实。这些成就充分说明，以新发展理念为引领的高质量发展之路越走越宽广。","id":"subjective-461"},{"section":"主观题","type":"subjective","num":3,"stem":"中国特色社会主义制度的最大优势是什么？请结合所学知识和时事热点，谈谈这一最大优势是如何体现的？","answer":"中国特色社会主义制度的最大优势是中国共产党领导。中国共产党领导是中国特色社会主义最本质的特征，党是最高政治领导力量，党政军民学、东西南北中，党是领导一切的。这一最大优势，既源于马克思主义政党理论同中国具体实际相结合的理论逻辑，也源于党带领人民实现民族独立、人民解放和国家富强、人民幸福的历史逻辑，更源于新中国成立以来特别是新时代伟大变革的实践逻辑。党的领导是全面的、系统的、整体的，发挥总揽全局、协调各方的作用，为国家长治久安和事业发展提供了根本政治保证。\n\n结合所学知识和时事热点，这一最大优势主要体现在三个方面：一是坚持以人民为中心、集中力量办大事的制度效能。脱贫攻坚战中，党中央统一部署、五级书记抓扶贫，数百万驻村干部和第一书记奔赴一线，历史性地解决了绝对贫困问题；面对新冠疫情以及暴雨洪涝、地震等重大突发事件，坚持人民至上、生命至上，迅速统筹调配全国人力物力，最大限度保护人民生命财产安全，充分彰显了\"全国一盘棋\"的强大组织力和执行力。二是统筹发展和安全、攻坚重大战略任务的能力。面对复杂严峻的外部环境与国内转型升级压力，党中央科学研判、精准施策，深入推进科技自立自强、保障产业链供应链安全稳定、统筹推进\"十五五\"规划实施；在载人航天、探月工程、国产大飞机、重大水利工程等项目中，发挥新型举国体制优势，集中力量突破关键核心技术，把制度优势转化为治理效能和创新效能。三是勇于自我革命、永葆生机活力的政治品格。党中央以中央八项规定破题，持之以恒正风肃纪反腐，坚持严的基调、严的措施、严的氛围，推进全面从严治党向纵深发展，确保党始终成为中国特色社会主义事业的坚强领导核心。\n\n时事反复证明，无论风险挑战多大，只要有党的坚强领导，就能凝聚起攻坚克难的磅礴力量。坚持和加强党的全面领导，是推进中国式现代化、实现中华民族伟大复兴的根本保证。","id":"subjective-462"},{"section":"主观题","type":"subjective","num":4,"stem":"如何推动中华优秀传统文化创造性转化、创新性发展？结合自身实际，谈谈青年学生在推动文化繁荣、建设文化强国、建设中华民族现代文明中能够做些什么？","answer":"推动中华优秀传统文化创造性转化、创新性发展，必须坚持马克思主义这个魂脉和中华优秀传统文化这个根脉，把\"两个结合\"特别是\"第二个结合\"落到实处，做到守正创新。守正，就是坚守中华文化立场，守护好中华优秀传统文化中讲仁爱、重民本、守诚信、崇正义、尚和合、求大同的时代精华，守住中华民族的根和魂；创新，就是按照时代特点和要求，对仍有借鉴价值的内涵和陈旧的表现形式加以改造，赋予其新的时代内涵和现代表达形式，对优秀传统文化内涵加以补充、拓展、完善，不断增强其影响力和感召力。具体路径包括：深入实施中华优秀传统文化传承发展工程，加强文物和文化遗产系统性保护与活化利用，推动非物质文化遗产活态传承；运用数字技术、影视、动漫、游戏、沉浸式文旅等新载体新业态，让收藏在博物馆里的文物、书写在古籍里的文字真正\"活起来\"；将优秀传统文化融入国民教育、家风建设、社会治理与对外传播，以文化人、以文育人；坚持平等交流、互学互鉴，在推动中华文化更好走向世界的过程中彰显中华文明突出的连续性、创新性、统一性、包容性、和平性，建设属于我们这个时代的新文化，建设中华民族现代文明。\n\n作为青年学生，我们既是中华优秀传统文化的继承者，也是文化繁荣发展的参与者，可以从四个方面身体力行：一是深学细悟，认真研读文史经典与中华文明史，准确把握中华文化精神标识，坚定文化自信，增强做中国人的志气、骨气、底气；二是躬身实践，积极参与非遗体验、文物志愿讲解、传统节日民俗活动和地方文化调研，把课堂所学与文化传承结合起来；三是善用新媒体，以短视频、图文、数字文创等青年熟悉的方式讲述中国故事、传播优秀传统文化，注重尊重原创与规范表达，提升传播效果；四是明辨笃行，在网络空间与对外交流中理性辨析，自觉抵制历史虚无主义和文化虚无主义，并发挥专业所长为文化数字化、创意设计和国际传播贡献力量。把个人成长融入建设文化强国、建设中华民族现代文明的实践，青年学生定能书写有价值的文化答卷。","id":"subjective-463"}]}</script>
+<script>
+const BANK = JSON.parse(document.getElementById('bank-data').textContent);
+const QS = BANK.questions;
+const BY_ID = Object.fromEntries(QS.map(q => [q.id, q]));
+const OBJ = QS.filter(q => q.type !== 'subjective');
+const SUBJ = QS.filter(q => q.type === 'subjective');
+const SECTIONS = [...new Set(OBJ.map(q => q.section))];
+const TYPE_NAME = {single:'单选题', multi:'多选题', judge:'判断题', subjective:'主观题'};
+const LETTERS = ['A','B','C','D'];
+const STORE_KEY = 'xinsixiang_quiz_v1';
+
+let store = (() => {
+  try { return Object.assign({wrong:[], fav:[], mastered:[], views:{}}, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); }
+  catch(e) { return {wrong:[], fav:[], mastered:[], views:{}}; }
+})();
+function saveStore(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} }
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 1800);
+}
+function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function norm(a){ return [...String(a||'')].sort().join(''); }
+function isCorrect(q, ans){ return !!ans && norm(ans) === norm(q.answer); }
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+let view = 'home';
+let session = null;
+let searchText = '';
+let searchScope = 'all';
+let sheetOpen = false;
+let subjExamOpen = false;
+
+function go(v){
+  view = v; sheetOpen = false; subjExamOpen = false;
+  if (v === 'home') session = null;
+  render(); window.scrollTo({top:0, behavior:'instant'});
+}
+function renderTabs(){
+  const items = [
+    ['home','首页'], ['quiz','刷题'], ['subjective','主观题'], ['wrong','错题本'], ['search','搜题']
+  ];
+  document.getElementById('tabs').innerHTML = items.map(([k,t]) =>
+    `<button class="tab ${view===k?'active':''}" onclick="go('${k}')">${t}</button>`).join('');
+}
+function render(){
+  renderTabs();
+  const m = document.getElementById('main');
+  if (view === 'home') m.innerHTML = renderHome();
+  else if (view === 'quiz') m.innerHTML = session ? renderQuiz() : renderHome();
+  else if (view === 'subjective') m.innerHTML = renderSubjective();
+  else if (view === 'wrong') m.innerHTML = renderWrong();
+  else if (view === 'search') m.innerHTML = renderSearch();
+  else if (view === 'result') m.innerHTML = renderResult();
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  const cnt = t => QS.filter(q=>q.type===t).length;
+  const wrongN = store.wrong.length;
+  const chapterHtml = SECTIONS.map(sec => {
+    const qs = OBJ.filter(q=>q.section===sec);
+    const s = qs.filter(q=>q.type==='single').length;
+    const m = qs.filter(q=>q.type==='multi').length;
+    const j = qs.filter(q=>q.type==='judge').length;
+    return `<button class="chapter" onclick="startSession('chapter','${esc(sec)}')">
+      <span class="name">${esc(sec)}</span>
+      <span class="meta">单选${s} · 多选${m} · 判断${j}</span></button>`;
+  }).join('');
+  return `
+  <div class="card hero">
+    <h1>《习近平新时代中国特色社会主义思想概论》</h1>
+    <div class="sub">2026年版 · 客观题 + 主观题参考答案 · 共 ${QS.length} 题</div>
+    <div class="stats">
+      <div class="stat"><b>${cnt('single')}</b><span>单选题</span></div>
+      <div class="stat"><b>${cnt('multi')}</b><span>多选题</span></div>
+      <div class="stat"><b>${cnt('judge')}</b><span>判断题</span></div>
+      <div class="stat"><b>${cnt('subjective')}</b><span>主观题</span></div>
+    </div>
+  </div>
+  <div class="note-box"><b>期末试卷题型：</b>${esc(BANK.note)}</div>
+  <div class="sec-title"><h2>快速开始</h2><small>进度自动保存在本机</small></div>
+  <div class="actions">
+    <button class="action" onclick="startSession('sequential','顺序练习')">
+      <div class="t"><span class="ico">📖</span>顺序练习</div><div class="d">按题库原顺序逐题刷，适合系统复习</div></button>
+    <button class="action" onclick="startSession('random','随机练习')">
+      <div class="t"><span class="ico">🔀</span>随机练习</div><div class="d">打乱全部客观题，检验真实掌握度</div></button>
+    <button class="action" onclick="startSession('exam','模拟考试')">
+      <div class="t"><span class="ico">📝</span>模拟考试</div><div class="d">单选50 + 多选20 + 判断20 + 主观2，按试卷分值计分</div></button>
+    <button class="action" onclick="go('wrong')">
+      <div class="t"><span class="ico">⭐</span>错题本 <span class="pill ${wrongN?'err':'gray'}">${wrongN}</span></div>
+      <div class="d">答错自动收录，答对自动移出，可反复重刷</div></button>
+    <button class="action" onclick="go('subjective')">
+      <div class="t"><span class="ico">✍️</span>主观题背诵</div><div class="d">4 道大题 + 300 字以上参考答案，可标记已掌握</div></button>
+    <button class="action" onclick="go('search')">
+      <div class="t"><span class="ico">🔍</span>搜题</div><div class="d">按题干、选项或答案快速定位题目</div></button>
+  </div>
+  <div class="sec-title"><h2>按章节练习</h2><small>共 ${SECTIONS.length} 个章节块</small></div>
+  <div class="chapter-list">${chapterHtml}</div>`;
+}
+
+/* ---------- 会话 ---------- */
+function startSession(mode, title, section, typeFilter, queue){
+  let list;
+  if (queue) list = [...queue];
+  else if (mode === 'chapter') list = OBJ.filter(q => q.section === section && (!typeFilter || typeFilter === 'all' || q.type === typeFilter)).map(q=>q.id);
+  else list = OBJ.map(q=>q.id);
+  if (mode === 'random') list = shuffle(list);
+  if (mode === 'exam'){
+    const singles = shuffle(OBJ.filter(q=>q.type==='single').map(q=>q.id)).slice(0,50);
+    const multis = shuffle(OBJ.filter(q=>q.type==='multi').map(q=>q.id)).slice(0,20);
+    const judges = shuffle(OBJ.filter(q=>q.type==='judge').map(q=>q.id)).slice(0,20);
+    list = [...singles, ...multis, ...judges];
+  }
+  if (!list.length){ toast('该范围内暂无题目'); return; }
+  session = {
+    mode, title, section, typeFilter: typeFilter||'all', queue: list, idx: 0,
+    answers:{}, submitted:{}, recite:false, examSubj: shuffle(SUBJ.map(q=>q.id)).slice(0,2),
+    grades:{}, startAt: Date.now(), elapsed:0, finished:false
+  };
+  clearInterval(window._timer);
+  if (mode === 'exam'){
+    window._timer = setInterval(()=>{
+      if (session && session.mode==='exam' && !session.finished){
+        session.elapsed = Math.floor((Date.now()-session.startAt)/1000);
+        const el = document.getElementById('timer');
+        if (el) el.textContent = formatTime(session.elapsed);
+      }
+    }, 1000);
+  }
+  view = 'quiz'; sheetOpen = false; render(); window.scrollTo({top:0, behavior:'instant'});
+}
+function formatTime(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function goIdx(i){
+  if (!session) return;
+  session.idx = Math.max(0, Math.min(session.queue.length-1, i));
+  sheetOpen = false; render(); window.scrollTo({top:0, behavior:'instant'});
+}
+function toggleRecite(){ session.recite = !session.recite; render(); }
+function pick(key){
+  if (!session) return;
+  const q = BY_ID[session.queue[session.idx]];
+  if (session.submitted[q.id] || session.recite) return;
+  const cur = session.answers[q.id] || '';
+  let next;
+  if (q.type === 'multi'){
+    next = cur.includes(key) ? [...cur].filter(x=>x!==key).join('') : (cur + key).split('').sort().join('');
+  } else next = key;
+  session.answers[q.id] = next;
+  if (q.type !== 'multi') submitAnswer();
+  else render();
+}
+function submitAnswer(){
+  if (!session) return;
+  const q = BY_ID[session.queue[session.idx]];
+  const ans = session.answers[q.id];
+  if (!ans){ toast('请先选择答案'); return; }
+  session.submitted[q.id] = true;
+  if (session.mode !== 'exam'){
+    if (isCorrect(q, ans)){
+      store.wrong = store.wrong.filter(id => id !== q.id);
+      toast('回答正确 ✓');
+    } else {
+      if (!store.wrong.includes(q.id)) store.wrong.push(q.id);
+      toast('回答错误，已加入错题本');
+    }
+    saveStore();
+  }
+  render();
+}
+function toggleFav(){
+  const q = BY_ID[session.queue[session.idx]];
+  store.fav = store.fav.includes(q.id) ? store.fav.filter(x=>x!==q.id) : [...store.fav, q.id];
+  saveStore(); render();
+}
+function renderQuiz(){
+  const s = session;
+  const id = s.queue[s.idx];
+  const q = BY_ID[id];
+  const ans = s.answers[id] || '';
+  const done = !!s.submitted[id] || s.recite;
+  const ok = done && isCorrect(q, ans);
+  const isExam = s.mode === 'exam';
+  const pct = Math.round((s.idx + 1) / s.queue.length * 100);
+
+  let opts = '';
+  if (q.type === 'judge'){
+    opts = ['对','错'].map((k,i)=>optHtml(k, k, i, ans, done, q)).join('');
+  } else {
+    opts = LETTERS.map((k,i)=>optHtml(k, q.options[k]||'', i, ans, done, q)).join('');
+  }
+  const correctLabel = q.type === 'judge' ? q.answer : q.answer.split('').join('、');
+  const feedback = done ? `<div class="feedback ${s.recite ? 'ok' : (ok?'ok':'err')}">
+      ${s.recite ? '背诵模式 · ' : (ok ? '✓ 回答正确' : '✗ 回答错误')}
+      <span class="ans">正确答案：${esc(correctLabel)}</span>
+      ${(!s.recite && !ok) ? `<div>你选的是：${esc(ans || '未作答')}</div>` : ''}
+      ${q.note ? `<div class="note">注：${esc(q.note)}</div>` : ''}
+    </div>` : '';
+
+  const showSubmit = !done && !s.recite && q.type === 'multi';
+  const isLast = s.idx === s.queue.length - 1;
+  return `
+  <div class="quiz-head">
+    <button class="icon-btn" onclick="confirmExit()">← 退出</button>
+    <div style="font-weight:700;font-size:14px">${esc(s.title)}</div>
+    ${isExam ? `<span class="pill warn" id="timer">${formatTime(s.elapsed)}</span><span class="pill">${s.idx+1} / ${s.queue.length}</span>`
+             : `<span class="pill">${s.idx+1} / ${s.queue.length}</span>`}
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+  <div class="card">
+    <div class="q-meta">
+      <span class="pill ${q.type==='multi'?'warn':''}">${TYPE_NAME[q.type]}</span>
+      <span class="pill gray">${esc(q.section)}</span>
+      ${q.num ? `<span class="pill gray">第${q.num}题</span>` : ''}
+      <span class="spacer"></span>
+      <button class="icon-btn" onclick="toggleFav()">${store.fav.includes(q.id)?'★ 已收藏':'☆ 收藏'}</button>
+    </div>
+    <p class="q-stem">${esc(q.stem)}</p>
+    <div class="options">${opts}</div>
+    ${feedback}
+    <div class="quiz-foot">
+      ${showSubmit ? `<button class="btn primary" onclick="submitAnswer()">${q.type==='multi'?'提交答案':'确认作答'}</button>` : ''}
+      <button class="btn ghost" onclick="goIdx(${s.idx-1})" ${s.idx===0?'disabled':''}>上一题</button>
+      <button class="btn primary" onclick="${isLast ? (isExam?'askFinishExam()':'finishPractice()') : 'goIdx('+(s.idx+1)+')'}">
+        ${isLast ? (isExam?'交卷看成绩':'完成练习') : '下一题 →'}</button>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" onclick="sheetOpen=!sheetOpen;render()">答题卡</button>
+      ${!isExam ? `<label class="toggle"><input type="checkbox" ${s.recite?'checked':''} onchange="toggleRecite()">背题</label>` : ''}
+    </div>
+  </div>
+  ${sheetOpen ? renderSheet() : ''}
+  ${isExam ? `<div class="card" style="margin-top:14px">
+      <div style="font-size:13.5px;font-weight:700">主观题（4 题中选考 2 题，每题 10 分，需达 300 字）</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px">当前选考：${s.examSubj.map(x=>'第'+BY_ID[x].num+'题').join('、')}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" onclick="openExamSubj()">选择/更换主观题</button>
+        <button class="btn ghost sm" onclick="goExamSubj()">查看主观题与参考答案</button>
+      </div>
+    </div>` : ''}
+  `;
+}
+function askFinishExam(){
+  const s = session;
+  const left = s.queue.filter(id=>!s.submitted[id]).length;
+  const body = left ? `还有 ${left} 道客观题未作答，确定现在交卷吗？` : '全部客观题已作答，确定交卷并进入主观题自评吗？';
+  openModal('交卷确认', body, [
+    {text:'继续答题', cls:'ghost', fn:closeModal},
+    {text:'确定交卷', cls:'primary', fn:()=>{ closeModal(); finishExam(); }}
+  ]);
+}
+function optHtml(key, text, i, ans, done, q){
+  const selected = ans.includes(key);
+  const right = q.answer.includes(key);
+  let cls = 'opt';
+  if (done){
+    cls += ' locked';
+    if (right) cls += ' correct';
+    else if (selected) cls += ' wrong';
+  } else if (selected) cls += ' selected';
+  return `<button class="${cls}" onclick="pick('${key}')">
+    <span class="key">${key}</span><span class="txt">${esc(text)}</span></button>`;
+}
+function renderSheet(){
+  const s = session;
+  const cells = s.queue.map((id,i)=>{
+    let c = '';
+    if (s.submitted[id]) c = isCorrect(BY_ID[id], s.answers[id]) ? 'ok' : 'err';
+    else if (s.answers[id]) c = 'done';
+    if (i === s.idx) c += ' cur';
+    return `<button class="sheet-cell ${c}" onclick="goIdx(${i})">${i+1}</button>`;
+  }).join('');
+  return `<div class="card" style="margin-top:14px">
+    <h3 style="font-size:14px">答题卡 <span style="color:var(--muted);font-weight:400">· 点击跳转</span></h3>
+    <div class="sheet-grid">${cells}</div>
+    <div class="legend">
+      <span><i style="background:var(--ok-soft);border:1px solid #bbf7d0"></i>正确</span>
+      <span><i style="background:var(--err-soft);border:1px solid #fecaca"></i>错误</span>
+      <span><i style="background:var(--primary-soft);border:1px solid #bfdbfe"></i>已选</span>
+      <span><i style="background:#f8fafc;border:1px solid var(--line)"></i>未答</span>
+    </div>
+  </div>`;
+}
+function confirmExit(){
+  openModal('退出当前练习', '当前作答进度不会保存，确定退出吗？', [
+    {text:'继续练习', cls:'ghost', fn:closeModal},
+    {text:'确定退出', cls:'primary', fn:()=>{ closeModal(); clearInterval(window._timer); go('home'); }}
+  ]);
+}
+function finishPractice(){
+  const s = session;
+  const answered = s.queue.filter(id=>s.submitted[id]);
+  const right = answered.filter(id=>isCorrect(BY_ID[id], s.answers[id])).length;
+  s.result = {title:s.title, total:s.queue.length, answered:answered.length, right, wrong:answered.length-right,
+    wrongIds:answered.filter(id=>!isCorrect(BY_ID[id], s.answers[id])), mode:'practice'};
+  clearInterval(window._timer);
+  view = 'result'; render(); window.scrollTo({top:0, behavior:'instant'});
+}
+function finishExam(){
+  const s = session;
+  const answered = s.queue.filter(id=>s.submitted[id]);
+  const right = answered.filter(id=>isCorrect(BY_ID[id], s.answers[id])).length;
+  let score = 0;
+  s.queue.forEach(id=>{
+    const q = BY_ID[id];
+    if (!isCorrect(q, s.answers[id])) return;
+    score += q.type==='single' ? 1 : (q.type==='multi' ? 1 : 0.5);
+  });
+  const subjScore = s.examSubj.reduce((sum,id)=>sum+(Number(s.grades[id])||0), 0);
+  s.result = {title:'模拟考试', total:s.queue.length, answered:answered.length, right,
+    wrong:answered.length-right, wrongIds:answered.filter(id=>!isCorrect(BY_ID[id], s.answers[id])),
+    mode:'exam', objScore:score, subjScore, totalScore:score+subjScore, elapsed:s.elapsed};
+  answered.filter(id=>!isCorrect(BY_ID[id], s.answers[id])).forEach(id=>{
+    if (!store.wrong.includes(id)) store.wrong.push(id);
+  });
+  saveStore(); clearInterval(window._timer);
+  view = 'result'; render(); window.scrollTo({top:0, behavior:'instant'});
+}
+function renderResult(){
+  const r = session.result;
+  const acc = r.answered ? Math.round(r.right/r.answered*100) : 0;
+  return `<div class="card score-hero">
+    <div style="font-size:14px;color:var(--muted)">${esc(r.title)} · 完成</div>
+    <div class="score-num" style="margin-top:10px">${r.mode==='exam' ? r.totalScore : acc+'%'}</div>
+    <div class="score-label">${r.mode==='exam' ? '总分（满分 100 分，主观题按自评计分）' : '正确率'}</div>
+    <div class="score-grid">
+      <div class="score-cell"><b>${r.answered}/${r.total}</b><span>已作答</span></div>
+      <div class="score-cell"><b style="color:var(--ok)">${r.right}</b><span>答对</span></div>
+      <div class="score-cell"><b style="color:var(--err)">${r.wrong}</b><span>答错</span></div>
+    </div>
+    ${r.mode==='exam' ? `<div class="note-box" style="text-align:left">
+      客观题：${r.objScore} / 80 分（单选50×1 + 多选20×1 + 判断20×0.5）；
+      主观题自评：${r.subjScore} / 20 分；用时：${formatTime(r.elapsed || 0)}。
+      ${session.examSubj.map(id=>`<div style="margin-top:6px">第${BY_ID[id].num}题自评：
+        ${[0,4,6,8,10].map(g=>`<button class="grade-btn ${(session.grades[id]||0)===g?'active':''}"
+          onclick="session.grades['${id}']=${g};finishExam()">${g}分</button>`).join(' ')}</div>`).join('')}
+    </div>` : ''}
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+      <button class="btn primary" onclick="go('home')">返回首页</button>
+      ${r.wrongIds.length ? `<button class="btn ghost" onclick="startSession('wrong','重做本次错题',null,null,r.wrongIds)">重做错题(${r.wrongIds.length})</button>` : ''}
+      <button class="btn ghost" onclick="startSession('random','再来一组')">随机再刷</button>
+      <button class="btn ghost" onclick="go('subjective')">查看主观题参考答案</button>
+    </div>
+  </div>
+  ${r.wrongIds.length ? `<div class="card"><h3 style="font-size:15px;margin-bottom:10px">本次错题回顾</h3>
+    <div class="result-list">${r.wrongIds.map(id=>qLine(BY_ID[id])).join('')}</div></div>` : ''}`;
+}
+function qLine(q){
+  return `<button class="result-item" onclick="startSession('single','单题练习',null,null,['${q.id}'])">
+    <div><span class="pill ${q.type==='multi'?'warn':''}">${TYPE_NAME[q.type]}</span>
+    <span class="pill gray">${esc(q.section)}</span></div>
+    <div class="q">${esc(q.stem)}</div>
+    <div class="m">正确答案：${esc(q.answer)} ${q.note?'· '+esc(q.note):''}</div></button>`;
+}
+
+/* ---------- 主观题 ---------- */
+let subjIdx = 0;
+function renderSubjective(){
+  const q = SUBJ[subjIdx];
+  const mastered = store.mastered.includes(q.id);
+  const inExam = session && session.mode === 'exam';
+  const tabs = SUBJ.map((x,i)=>`<button class="subj-tab ${i===subjIdx?'active':''}" onclick="subjIdx=${i};render()">第${x.num}题${store.mastered.includes(x.id)?' ✓':''}</button>`).join('');
+  return `<div class="quiz-head">
+      <button class="icon-btn" onclick="go('home')">← 首页</button>
+      <div style="font-weight:700">主观题（4 选 2 · 每题 10 分 · 不少于 300 字）</div>
+      <span class="pill">${subjIdx+1} / ${SUBJ.length}</span>
+    </div>
+    <div class="card">
+      <div class="subj-head">${tabs}</div>
+      <p class="q-stem">${esc(q.stem)}</p>
+      ${inExam ? `<div class="note-box" style="margin-top:0;margin-bottom:8px">考试作答提示：请先在纸上或草稿中完成不少于 300 字的作答，再展开参考答案自评。</div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" onclick="toggleSubjAnswer()">显示 / 隐藏参考答案</button>
+        <button class="btn ${mastered?'ok':'ghost'}" onclick="toggleMaster('${q.id}')">${mastered?'✓ 已掌握':'标记已掌握'}</button>
+      </div>
+      <div class="answer-body" id="subj-answer" style="display:none">
+        ${q.answer.split(/\n\n+/).map(p=>`<p style="margin:0 0 10px">${esc(p)}</p>`).join('')}
+        <div class="word-count">参考答案约 ${q.answer.replace(/\s/g,'').length} 字，满足 300 字要求</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn ghost" onclick="subjIdx=Math.max(0,subjIdx-1);render()" ${subjIdx===0?'disabled':''}>上一题</button>
+      <span class="spacer"></span>
+      <button class="btn primary" onclick="subjIdx=Math.min(${SUBJ.length-1},subjIdx+1);render()" ${subjIdx===SUBJ.length-1?'disabled':''}>下一题</button>
+    </div>`;
+}
+function toggleSubjAnswer(){
+  const el = document.getElementById('subj-answer');
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+function toggleMaster(id){
+  store.mastered = store.mastered.includes(id) ? store.mastered.filter(x=>x!==id) : [...store.mastered, id];
+  saveStore(); render();
+}
+function goExamSubj(){ view='subjective'; subjIdx=0; render(); }
+function openExamSubj(){
+  const sel = session.examSubj;
+  const rows = SUBJ.map(q=>`<label style="display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer">
+    <input type="checkbox" class="esub" value="${q.id}" ${sel.includes(q.id)?'checked':''} style="margin-top:4px;accent-color:var(--primary)">
+    <span style="font-size:13.5px"><b>第${q.num}题</b> ${esc(q.stem)}</span></label>`).join('');
+  showModal(`<h3>选择本次考试作答的 2 道主观题</h3><div>${rows}</div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">取消</button>
+    <button class="btn primary" onclick="saveExamSubj()">确定</button></div>`);
+}
+function saveExamSubj(){
+  const checked = [...document.querySelectorAll('.esub:checked')].map(x=>x.value);
+  if (checked.length !== 2){ toast('请恰好选择 2 道题'); return; }
+  session.examSubj = checked; closeModal(); render();
+}
+
+/* ---------- 错题本 ---------- */
+function renderWrong(){
+  const ids = store.wrong.filter(id=>BY_ID[id]);
+  return `<div class="quiz-head">
+      <button class="icon-btn" onclick="go('home')">← 首页</button>
+      <div style="font-weight:700">错题本</div>
+      <span class="pill err">${ids.length} 题</span>
+    </div>
+    ${ids.length ? `<div class="card" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" onclick="startSession('wrong','错题重刷',null,null,${JSON.stringify(ids)})">开始刷错题</button>
+      <button class="btn ghost" onclick="startSession('random','错题随机',null,null,${JSON.stringify(shuffle(ids))})">随机顺序</button>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" onclick="clearWrong()">清空错题本</button>
+    </div>
+    <div class="result-list">${ids.map(id=>qLine(BY_ID[id])).join('')}</div>`
+    : `<div class="card empty"><div class="big">🎉</div><div>还没有错题，继续保持！</div>
+       <button class="btn primary" style="margin-top:14px" onclick="startSession('random','随机练习')">去刷题</button></div>`}`;
+}
+function clearWrong(){
+  openModal('清空错题本','确定要清空全部错题记录吗？',[
+    {text:'取消',cls:'ghost',fn:closeModal},
+    {text:'确定清空',cls:'primary',fn:()=>{store.wrong=[];saveStore();closeModal();render();toast('已清空');}}
+  ]);
+}
+
+/* ---------- 搜题 ---------- */
+function renderSearch(){
+  return `<div class="card">
+      <h2 style="font-size:16px;margin-bottom:12px">搜索题目</h2>
+      <input class="search-input" id="search-box" placeholder="输入关键词，如：中国式现代化、高质量发展、共同富裕…" value="${esc(searchText)}"
+        oninput="searchText=this.value;renderSearchOnly()">
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        ${[['all','全部'],['single','单选'],['multi','多选'],['judge','判断'],['subjective','主观题']].map(([k,t])=>
+          `<button class="subj-tab ${searchScope===k?'active':''}" onclick="searchScope='${k}';render()">${t}</button>`).join('')}
+      </div>
+    </div>
+    <div id="search-results">${searchResultsHtml()}</div>`;
+}
+function searchResultsHtml(){
+  const kw = searchText.trim().toLowerCase();
+  let list = QS;
+  if (searchScope !== 'all') list = list.filter(q=>q.type===searchScope);
+  if (kw) list = list.filter(q => (q.stem + ' ' + Object.values(q.options||{}).join(' ') + ' ' + q.answer + ' ' + q.section).toLowerCase().includes(kw));
+  if (!kw) return `<div class="card empty"><div class="big">🔍</div><div>输入关键词即可搜索题干、选项和答案</div></div>`;
+  const shown = list.slice(0, 100);
+  return `<div class="sec-title"><h2>找到 ${list.length} 题</h2><small>${list.length>100?'仅显示前 100 题':''}</small></div>
+    <div class="result-list">${shown.map(qLine).join('') || '<div class="card empty">没有匹配的题目</div>'}</div>`;
+}
+function renderSearchOnly(){
+  const el = document.getElementById('search-results');
+  if (el) el.innerHTML = searchResultsHtml();
+}
+
+/* ---------- 弹窗 ---------- */
+function showModal(html){ document.getElementById('modal-root').innerHTML = `<div class="mask" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal(){ document.getElementById('modal-root').innerHTML = ''; }
+function openModal(title, body, btns){
+  showModal(`<h3>${esc(title)}</h3><div style="color:var(--muted);font-size:14px">${esc(body)}</div>
+    <div class="modal-actions">${btns.map((b,i)=>`<button class="btn ${b.cls}" onclick="_modalBtn(${i})">${esc(b.text)}</button>`).join('')}</div>`);
+  window._modalBtns = btns;
+}
+function _modalBtn(i){ if(window._modalBtns && window._modalBtns[i]) window._modalBtns[i].fn(); }
+
+/* ---------- 快捷键 ---------- */
+document.addEventListener('keydown', e=>{
+  if (view !== 'quiz' || !session || document.querySelector('.mask')) return;
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const q = BY_ID[session.queue[session.idx]];
+  if (['1','2','3','4'].includes(e.key) && !session.submitted[q.id] && !session.recite){
+    pick(LETTERS[Number(e.key)-1]);
+  } else if (e.key === 'Enter'){
+    if (!session.submitted[q.id] && !session.recite && session.answers[q.id]) submitAnswer();
+    else if (session.idx < session.queue.length-1) goIdx(session.idx+1);
+  } else if (e.key === 'ArrowLeft') goIdx(session.idx-1);
+  else if (e.key === 'ArrowRight') goIdx(session.idx+1);
+});
+
+render();
+</script>
+</body>
+</html>
