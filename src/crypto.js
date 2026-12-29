@@ -1047,7 +1047,7 @@
         publishSignalScores();
         S();
         l.lastTickerAt = Date.now();
-        v('<span class="cr-dot cr-dot-ok"></span>实时拉取完成 ' + g(l.loadedAt) + " · 来源 " + l.source + " · 覆盖 " + l.models.length + "/" + COINS.length + " 个合约 · 每 30 秒刷新", "ok");
+        v('<span class="cr-dot cr-dot-ok"></span>实时拉取完成 ' + g(l.loadedAt) + " · 来源 " + l.source + " · 覆盖 " + l.models.length + "/" + COINS.length + " 个合约 · 每 15 秒刷新", "ok");
       } catch (err) {
         showLoadError(err);
       }
