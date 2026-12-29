@@ -186,12 +186,11 @@
     nEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') pEl.focus(); });
     setTimeout(function () { try { nEl.focus(); } catch (e) {} }, 60);
   }
-  /* 头部同步执行：未登录先把页面藏起来，避免内容闪现 */
+  /* 头部同步执行：未登录立刻隐藏页面并直接弹出门禁，不等 DOMContentLoaded，避免白屏/内容闪现 */
   if (!IS_ACCOUNT_PAGE && !logged()) {
     injectGateStyle();
     document.documentElement.classList.add('hank-locked');
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showGate);
-    else showGate();
+    showGate();
   }
 
   /* 本地数据变了自动延迟上传（自选/持仓等），下载写回时跳过 */
