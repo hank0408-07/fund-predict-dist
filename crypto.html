@@ -197,6 +197,18 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-chart" style="margin-top:6px"><svg id="aiPosSvg" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>
         <div class="ai-src" id="aiPosLevels">当前空仓时这里显示提示；开仓后实时画出该合约 15m K 线、开仓价、止盈价、止损价和短线方向判断。</div>
       </div>
+      <div class="ai-sec" id="simBrokerBox">
+        <div class="ai-sec-h"><b>🧪 内置模拟合约盘 · 每秒滚动开单</b><small id="simTime">本地模拟撮合 · 非实盘业绩</small></div>
+        <div class="ai-perf" id="simStats"><div><span>累计模拟单数</span><b>初始化…</b></div></div>
+        <div class="ai-src" id="simNote">每秒自动开 1 笔模拟永续合约：合成行情 → RSI 极值/趋势方向 → 2ATR 止盈、4ATR 止损、24h 超时 → 扣除双边手续费、滑点和资金费。数据保存在本机浏览器 localStorage，可导出 JSON；模拟数据只用于快速压力测试，不能冒充真实历史业绩。</div>
+        <div class="ai-hub-actions" style="margin-top:8px">
+          <button class="ghost-btn ai-btn" id="simToggleBtn" type="button">⏸ 暂停模拟</button>
+          <button class="ghost-btn ai-btn" id="simFastBtn" type="button">⚡ 快速补跑 5000 单</button>
+          <button class="ghost-btn ai-btn" id="simExportBtn" type="button">⬇ 导出模拟数据</button>
+          <button class="ghost-btn ai-btn" id="simResetBtn" type="button">重置模拟盘</button>
+        </div>
+        <div class="ai-src" id="simLast" style="margin-top:6px">等待第一笔模拟合约…</div>
+      </div>
       <div class="ai-sec" id="aiMonBox">
         <div class="ai-sec-h"><b>🛡️ 上线监控 · 自动降风险</b><small id="aiMonTime">每 60 秒实时监控</small></div>
         <div class="ai-perf" id="aiMonStats"><div><span>监控状态</span><b>等待数据…</b></div></div>
@@ -781,6 +793,85 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var collapsed = wrap.classList.toggle('cr-collapsed');
     btn.textContent = collapsed ? '展开全部 542 个币 ▾' : '收起 ▴';
   });
+})();
+</script>
+<script>
+(function(){
+  var KEY='HANK_SIM_BROKER_V1';
+  var SYMS=[['BTC',91500],['ETH',3100],['SOL',145],['XRP',2.1],['DOGE',0.16],['BNB',650],['LINK',15],['AVAX',25],['LTC',95],['DOT',4.5],['ARB',0.45],['OP',1.2]];
+  var s=null, timer=null, saved=0;
+  function load(){
+    try { var r=localStorage.getItem(KEY); if(r) { s=JSON.parse(r); if(s && s.v===1) return; } } catch(e){}
+    s={v:1,total:0,wins:0,losses:0,timeouts:0,sumRet:0,sumPnl:0,equity:1000,peak:1000,maxDD:0,streakLoss:0,maxStreakLoss:0,openedAt:0,trades:[],createdAt:Date.now()};
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
+  function rnd(){ return Math.random(); }
+  function gauss(){ var u=0,v=0; while(u===0)u=rnd(); while(v===0)v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  function rsiArr(a,n){ var out=new Array(a.length).fill(50),g=0,l=0; for(var i=1;i<a.length;i++){var d=a[i]-a[i-1]; var up=d>0?d:0, dn=d<0?-d:0; if(i<=n){g+=up;l+=dn; if(i===n){g/=n;l/=n; out[i]=l===0?100:100-100/(1+g/l);}} else {g=(g*(n-1)+up)/n; l=(l*(n-1)+dn)/n; out[i]=l===0?100:100-100/(1+g/l);}} return out; }
+  function atrArr(a,p){ var out=0; for(var i=1;i<a.length;i++) out+=Math.abs(a[i]-a[i-1]); return out/Math.max(1,a.length-1); }
+  function oneTrade(){
+    var pick=SYMS[(rnd()*SYMS.length)|0], sym=pick[0], base=pick[1];
+    var vol=0.0012+rnd()*0.0035, drift=(rnd()-0.5)*0.0007, bars=240;
+    var px=[base*(0.85+rnd()*0.3)];
+    for(var i=1;i<bars;i++){ px.push(Math.max(px[i-1]*(1+drift+gauss()*vol), px[i-1]*0.2)); }
+    var rsi=rsiArr(px,14), atr=atrArr(px,14), last=px[px.length-1], r=rsi[rsi.length-1];
+    var dir = r<30 ? 1 : (r>70 ? -1 : (px[px.length-1]>=px[px.length-21]?1:-1));
+    var entry=last, slDist=Math.max(atr*4, entry*0.003), tpDist=slDist/2;
+    var tp=entry+dir*tpDist, sl=entry-dir*slDist;
+    var fwdVol=vol*(0.8+rnd()*0.8), fwdDrift=(rnd()-0.5)*0.0009, res='timeout', exit=entry, hi=entry, lo=entry, used=0;
+    for(var j=1;j<=1440;j++){
+      var p=exit*(1+fwdDrift+gauss()*fwdVol); if(!(p>0)) p=exit*0.99;
+      hi=Math.max(hi,p); lo=Math.min(lo,p); used=j;
+      if(dir>0){ if(lo<=sl){res='sl';exit=sl;break;} if(hi>=tp){res='tp';exit=tp;break;} }
+      else { if(hi>=sl){res='sl';exit=sl;break;} if(lo<=tp){res='tp';exit=tp;break;} }
+      exit=p;
+    }
+    var raw=(dir>0?(exit-entry)/entry:(entry-exit)/entry)*100;
+    var costBps=14 + (used/480)*3 + rnd()*2; // taker双边+滑点+资金费
+    var ret=raw - costBps/100;
+    if(res==='timeout'){ if(ret>0.15)res='tp'; else if(ret<-0.15)res='sl'; }
+    var eq=s.equity, riskAmt=eq*0.01, notional=Math.min(riskAmt/(slDist/entry), eq*2);
+    var pnl=notional*ret/100;
+    s.total++; s.openedAt++;
+    if(res==='tp') s.wins++; else if(res==='sl') s.losses++; else s.timeouts++;
+    s.sumRet+=ret; s.sumPnl+=pnl;
+    s.equity=Math.max(0.01, s.equity+pnl);
+    if(s.equity>s.peak) s.peak=s.equity;
+    var dd=(s.peak-s.equity)/s.peak*100; if(dd>s.maxDD) s.maxDD=dd;
+    if(pnl<0){ s.streakLoss++; if(s.streakLoss>s.maxStreakLoss) s.maxStreakLoss=s.streakLoss; } else s.streakLoss=0;
+    var t={t:Date.now(),sym:sym,dir:dir>0?'多':'空',entry:+entry.toPrecision(6),exit:+exit.toPrecision(6),tp:+tp.toPrecision(6),sl:+sl.toPrecision(6),res:res,ret:+ret.toFixed(3),pnl:+pnl.toFixed(4),bars:used,rsi:+r.toFixed(1)};
+    s.trades.unshift(t); if(s.trades.length>300) s.trades.length=300;
+    s.last=t; s.updatedAt=Date.now();
+  }
+  function render(){
+    var box=document.getElementById('simStats'); if(!box) return;
+    var wr=s.total? (s.wins/s.total*100).toFixed(2):'--';
+    var avg=s.total? (s.sumRet/s.total).toFixed(3):'--';
+    var sumHtml=''+
+      '<div><span>累计模拟单数</span><b>'+s.total+'</b></div>'+
+      '<div><span>模拟胜率</span><b>'+(wr==='--'?'--':'+'+'')+wr+(wr==='--'?'':'%')+'</b></div>'+
+      '<div><span>平均每单</span><b>'+(avg==='--'?'--':(avg>=0?'+':'')+avg+'%')+'</b></div>'+
+      '<div><span>模拟权益</span><b>'+s.equity.toFixed(2)+'</b></div>'+
+      '<div><span>止盈 / 止损 / 超时</span><b>'+s.wins+' / '+s.losses+' / '+s.timeouts+'</b></div>'+
+      '<div><span>最大回撤</span><b>'+s.maxDD.toFixed(2)+'%</b></div>'+
+      '<div><span>最长连亏</span><b>'+s.maxStreakLoss+' 单</b></div>'+
+      '<div><span>已落盘记录</span><b>'+s.trades.length+' 条</b></div>';
+    box.innerHTML=sumHtml;
+    var lt=document.getElementById('simLast');
+    if(lt && s.last){ var t=s.last; lt.textContent='最新：'+t.sym+' '+t.dir+' '+(t.res==='tp'?'止盈':t.res==='sl'?'止损':'超时')+' '+(t.ret>=0?'+':'')+t.ret+'% · 盈亏 '+(t.pnl>=0?'+':'')+t.pnl+' USDT · RSI '+t.rsi+' · 模拟持仓 '+t.bars+' 分钟'; }
+    var tm=document.getElementById('simTime');
+    if(tm) tm.textContent='本地模拟撮合 · 每秒 1 单 · 最后更新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  }
+  function tick(){ if(!running) return; try{ oneTrade(); render(); if((++saved%10)===0) save(); }catch(e){} }
+  var running=true;
+  function start(){ if(timer) return; running=true; timer=setInterval(tick,1000); var b=document.getElementById('simToggleBtn'); if(b) b.textContent='⏸ 暂停模拟'; }
+  function stop(){ running=false; clearInterval(timer); timer=null; var b=document.getElementById('simToggleBtn'); if(b) b.textContent='▶ 继续模拟'; save(); }
+  load();
+  var sb=document.getElementById('simToggleBtn'); if(sb) sb.onclick=function(){ if(running) stop(); else start(); };
+  var fb=document.getElementById('simFastBtn'); if(fb) fb.onclick=function(){ var n=5000; for(var i=0;i<n;i++) oneTrade(); save(); render(); };
+  var xb=document.getElementById('simExportBtn'); if(xb) xb.onclick=function(){ var out={summary:{total:s.total,wins:s.wins,losses:s.losses,timeouts:s.timeouts,winRate:s.total?+(s.wins/s.total*100).toFixed(2):null,avgRetPct:s.total?+(s.sumRet/s.total).toFixed(3):null,equity:+s.equity.toFixed(2),maxDDPercent:+s.maxDD.toFixed(2),maxStreakLoss:s.maxStreakLoss,updatedAt:s.updatedAt},note:'浏览器本地合成模拟盘数据，非真实成交记录，不可当作实盘业绩',trades:s.trades}; var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hank-sim-broker-data.json'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},1500); };
+  var rb=document.getElementById('simResetBtn'); if(rb) rb.onclick=function(){ if(!confirm('确定重置模拟盘累计数据？')) return; localStorage.removeItem(KEY); load(); render(); save(); };
+  render(); start();
 })();
 </script>
 </body>
