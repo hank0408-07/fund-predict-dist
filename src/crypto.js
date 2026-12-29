@@ -448,15 +448,59 @@
   function fetchTickers() {
     if (_tickerMap && Date.now() - _tickerAt < 15000) return Promise.resolve(_tickerMap);
     if (_tickerPromise) return _tickerPromise;
-    _tickerPromise = requestWithRetry(GATE_TICKERS, 15000).then(function (list) {
-      if (!Array.isArray(list)) throw new Error("bad tickers");
-      var map = {};
-      list.forEach(function (x) { if (x && x.contract) map[x.contract] = x; });
+    function accept(map) {
+      if (!map || !Object.keys(map).length) throw new Error("empty tickers");
       _tickerMap = map;
       _tickerAt = Date.now();
       saveTickerCache(map);
       try { if (typeof window !== "undefined") window.CRYPTO_TICKER_MAP = { ts: _tickerAt, map: map }; } catch (e) {}
       return map;
+    }
+    // 主源：Gate 永续 tickers
+    function fromGate() {
+      return requestWithRetry(GATE_TICKERS, 12000).then(function (list) {
+        if (!Array.isArray(list)) throw new Error("bad tickers");
+        var map = {};
+        list.forEach(function (x) { if (x && x.contract) map[x.contract] = x; });
+        return accept(map);
+      });
+    }
+    // 备用源 1：Binance U 本位永续 24h tickers（手机网络 Gate 偶发超时/被拦时兜底）
+    function fromBinance() {
+      return fetchJson("https://fapi.binance.com/fapi/v1/tickers", 12000).then(function (list) {
+        if (!Array.isArray(list) || !list.length) throw new Error("bad binance tickers");
+        var bySym = {};
+        list.forEach(function (x) { if (x && x.symbol) bySym[x.symbol] = x; });
+        var map = {};
+        COINS.forEach(function (c) {
+          var x = bySym[c.sym + "USDT"];
+          if (!x || !(+x.lastPrice > 0)) return;
+          map[c.gate] = { contract: c.gate, last: x.lastPrice, change_percentage: x.priceChangePercent, volume_24h_quote: x.quoteVolume, volume_24h_base: x.volume, high_24h: x.highPrice, low_24h: x.lowPrice };
+        });
+        return accept(map);
+      });
+    }
+    // 备用源 2：OKX 永续 tickers
+    function fromOkx() {
+      return fetchJson("https://www.okx.com/api/v5/market/tickers?instType=SWAP", 12000).then(function (r) {
+        var list = r && r.data;
+        if (!Array.isArray(list) || !list.length) throw new Error("bad okx tickers");
+        var byId = {};
+        list.forEach(function (x) { if (x && x.instId) byId[x.instId] = x; });
+        var map = {};
+        COINS.forEach(function (c) {
+          var x = byId[c.sym + "-USDT-SWAP"];
+          if (!x || !(+x.last > 0)) return;
+          var op = +x.open24h || 0;
+          map[c.gate] = { contract: c.gate, last: x.last, change_percentage: op > 0 ? (((+x.last / op - 1) * 100).toFixed(2)) : 0, volume_24h_quote: x.volCcy24h, volume_24h_base: x.vol24h, high_24h: x.high24h, low_24h: x.low24h };
+        });
+        return accept(map);
+      });
+    }
+    _tickerPromise = fromGate().catch(function (e1) {
+      return fromBinance().catch(function () {
+        return fromOkx().catch(function () { throw e1; });
+      });
     }).finally(function () { _tickerPromise = null; });
     return _tickerPromise;
   }
