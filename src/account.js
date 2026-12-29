@@ -236,6 +236,14 @@
     injectLogoutBtn();
   }
   /* ===== 取消旧的本机密码门（hank0408 / 070408）：登录 HANK 账号后直接放行基金/虚拟币页面 ===== */
+  /* 手机端顶栏防溢出：窄屏隐藏顶栏账号/退出按钮，统一收进右上角菜单，保证菜单按钮始终可点 */
+  (function () {
+    if (document.getElementById('hankHeaderCss')) return;
+    var st = document.createElement('style');
+    st.id = 'hankHeaderCss';
+    st.textContent = '@media (max-width:760px){.pro-cta{display:none!important}.pro-menu{margin-left:auto!important;flex-shrink:0!important}}@media (max-width:1180px){#proAccBtn{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:1.35}#proLogoutBtn{padding:8px 9px}}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
   function injectLegacyCss() {
     if (IS_ACCOUNT_PAGE || document.getElementById('hankLegacyCss')) return;
     var st = document.createElement('style');
