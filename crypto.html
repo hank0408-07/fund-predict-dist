@@ -564,7 +564,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       tier[i].classList.toggle('cur', !!hit);
     }
   }
-  var AUDIT_URLS = ['http://127.0.0.1:8791/audit', 'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-audit.json', 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-audit.json'];
+  var AUDIT_API = 'https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state';
+  var AUDIT_CACHE_KEY = 'HANK_AUDIT_LAST_GOOD_V1';
   var _auditShown = false;
   var CAP_FALLBACK = { ts: Date.now(), time: '离线兜底', capTotal: 75, grade: 'B+', verdict: '离线兜底显示，联网后自动更新', scores: [
     { k: '策略与研究', v: 70, note: '真实历史验证 S2 趋势动量，实盘样本仍短' },
@@ -575,12 +576,23 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     { k: '实盘成绩与可信度', v: 55, note: '实盘 9 单 · 样本仍少，待长期验证' }
   ] };
   function fetchAudit(){
-    var ps = AUDIT_URLS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
-    Promise.all(ps).then(function(rs){
+    /* 优先本机接口；手机端用 GitHub API 原始文件，绕开 CDN 旧缓存（旧缓存曾停在 96 分） */
+    var pLocal = fetchJ('http://127.0.0.1:8791/audit?t=' + Date.now(), null, 3000).catch(function(){ return null; });
+    var pGithub = fetch(AUDIT_API + '&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(8000) })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    Promise.all([pLocal, pGithub]).then(function(rs){
       var best = null;
-      rs.forEach(function(r){ if (r && r.ts && (!best || r.ts > best.ts)) best = r; });
-      if (best) { _auditShown = true; renderAudit(best); }
-      else if (!_auditShown) renderAudit(CAP_FALLBACK);
+      rs.forEach(function(r){ if (r && r.ts && r.capTotal != null && (!best || r.ts > best.ts)) best = r; });
+      if (best) {
+        _auditShown = true; renderAudit(best);
+        try { localStorage.setItem(AUDIT_CACHE_KEY, JSON.stringify(best)); } catch (e) {}
+        return;
+      }
+      if (!_auditShown) {
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem(AUDIT_CACHE_KEY) || 'null'); } catch (e) {}
+        renderAudit(saved && saved.capTotal != null ? saved : CAP_FALLBACK);
+      }
     });
   }
   /* ---------- 自研策略说明（读取托管下发的 strategy 字段） ---------- */
