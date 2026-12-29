@@ -203,11 +203,37 @@
       timer = setTimeout(function () { upload(true).catch(function () {}); }, 4000);
     }
   };
+  function doHankLogout() {
+    if (!window.confirm('确定退出登录？')) return;
+    logout();
+    try { location.href = 'account.html'; } catch (e) { location.reload(); }
+  }
+  function injectLogoutBtn() {
+    if (IS_ACCOUNT_PAGE || !logged()) return;
+    var cta = document.querySelector('.pro-cta');
+    if (cta && !document.getElementById('proLogoutBtn')) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'proLogoutBtn'; b.className = 'pro-btn'; b.textContent = '🚪 退出'; b.title = '退出登录';
+      b.style.cssText = 'cursor:pointer;font-family:inherit;border:1px solid rgba(255,94,126,.4);background:rgba(255,94,126,.12);color:#ff9aad';
+      b.addEventListener('click', doHankLogout);
+      var accBtn = document.getElementById('proAccBtn');
+      if (accBtn && accBtn.parentNode === cta) cta.insertBefore(b, accBtn.nextSibling); else cta.insertBefore(b, cta.firstChild);
+    }
+    var mn = document.getElementById('proMnav');
+    if (mn && !document.getElementById('proMLogoutBtn')) {
+      var a = document.createElement('a');
+      a.id = 'proMLogoutBtn'; a.href = 'javascript:void(0)'; a.textContent = '🚪 退出登录';
+      a.style.color = '#ff9aad';
+      a.addEventListener('click', function (ev) { ev.preventDefault(); doHankLogout(); });
+      mn.appendChild(a);
+    }
+  }
   function updateBadge() {
     var el = document.getElementById('proAccBtn'), m = document.getElementById('proMAccBtn');
     var txt = logged() ? ('👤 ' + acc.name) : '👤 账号';
     if (el && el.textContent !== txt) el.textContent = txt;
     if (m) { var mt = logged() ? ('👤 ' + acc.name + '（已登录）') : '👤 账号同步'; if (m.textContent !== mt) m.textContent = mt; }
+    injectLogoutBtn();
   }
   /* ===== 取消旧的本机密码门（hank0408 / 070408）：登录 HANK 账号后直接放行基金/虚拟币页面 ===== */
   function injectLegacyCss() {
