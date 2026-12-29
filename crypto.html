@@ -425,6 +425,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + '<div><span>S2影子单数</span><b>' + (ss.n != null ? ss.n : 0) + ' 单</b></div>'
       + '<div><span>S2影子胜率</span><b>' + (ss.winRate != null ? ss.winRate + '%' : '--') + '</b></div>'
       + '<div><span>S2影子均收益</span><b>' + (ss.avgRetPct != null ? (ss.avgRetPct >= 0 ? '+' : '') + ss.avgRetPct + '%' : '--') + '</b></div>';
+    var sp = sh.position;
+    box.innerHTML += sp
+      ? '<div style="grid-column:1/-1"><span>当前 S2 影子持仓</span><b>' + sp.sym + ' ' + (sp.dir > 0 ? '多' : '空') + ' @' + fmtPx(sp.entry) + ' · 现价 ' + fmtPx(sp.last || sp.entry) + ' · 浮动 ' + ((sp.floatPct || 0) >= 0 ? '+' : '') + (sp.floatPct || 0) + '% · TP ' + fmtPx(sp.tp) + ' / SL ' + fmtPx(sp.sl) + ' · 开仓 ' + fmtT(sp.openedAt) + '</b></div>'
+      : '<div style="grid-column:1/-1"><span>当前 S2 影子持仓</span><b>空仓，等待 24h 趋势动量信号</b></div>';
+    if ((sh.trades || []).length) {
+      box.innerHTML += '<div style="grid-column:1/-1"><span>最近 S2 影子平仓</span><b>' + (sh.trades || []).slice(0, 3).map(function(t){ return t.sym + ' ' + (t.dir > 0 ? '多' : '空') + ' ' + t.result + ' ' + (t.retPct >= 0 ? '+' : '') + t.retPct + '%'; }).join(' · ') + '</b></div>';
+    }
     if ($('aiMonTime')) $('aiMonTime').textContent = '更新 ' + fmtT(m.ts) + ' · ' + (d.reason || '');
     if ($('aiMonNote')) $('aiMonNote').textContent = '当前动作：' + (d.reason || '正常') + ' · 告警：' + al;
   }
