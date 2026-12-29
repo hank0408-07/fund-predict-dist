@@ -1,4 +1,4 @@
-/* 虚拟币「现在开哪个合约」：1小时顺势回踩模型（只做多，542 币（全部 OKX 可实盘））
+/* 虚拟币「现在开哪个合约」：1小时顺势双向模型（做多 + 做空，542 币（全部 OKX 可实盘））
  * 2026-12-28 重构：
  *  - 旧 15m 快单已移除（2000根回测胜率85.7%但单笔-0.105%、PF 0.55，负期望）
  *  - 新模型（v33 提速版：超卖阈值 RSI<26 + 止盈 1.6ATR/止损 2.8ATR）：1h MA20>MA60 上升趋势 + RSI<26 + z30<-1.2 + z4<0 + ATR 1.2%~2.5%
@@ -412,7 +412,7 @@
       if (!(nowPx > 0)) return;
       var dscore = dailyBySym ? dailyBySym[coin.sym] : null;
       if (h.dir) {
-        // 只做 K 线收盘后 20 分钟内的新信号；过期不追
+        // 只做 K 线收盘后 55 分钟内的新信号；过期不追
         if (ageMin > CFG1H.maxSignalAgeMin || ageMin < -3) return;
         // 多单要日线相对强度≥52（强势币回踩），空单镜像要求≤48（弱势币反弹）
         if (!(dscore != null && (h.dir > 0 ? dscore >= CFG1H.minDailyScore : dscore <= 100 - CFG1H.minDailyScore))) return;
@@ -476,11 +476,11 @@
     var isLong = t.dir > 0;
     var levels =
       '<div class="f-levels"><div><span>开仓参考价</span><b>' + esc(fmtPx(t.price)) + '</b></div>' +
-      '<div><span>到这价就卖</span><b class="cr-up">' + esc(fmtPx(t.tp)) + ' <small>+' + t.tpPct.toFixed(1) + '%</small></b></div>' +
-      '<div><span>到这价就认输</span><b class="cr-down">' + esc(fmtPx(t.sl)) + ' <small>-' + t.stopPct.toFixed(1) + '%</small></b></div>' +
+      '<div><span>止盈价</span><b class="cr-up">' + esc(fmtPx(t.tp)) + ' <small>+' + t.tpPct.toFixed(1) + '%</small></b></div>' +
+      '<div><span>止损价</span><b class="cr-down">' + esc(fmtPx(t.sl)) + ' <small>-' + t.stopPct.toFixed(1) + '%</small></b></div>' +
       '<div><span>建议仓位（1倍）</span><b class="f-lev">≤账户 ' + t.posPct + '%</b></div>' +
       '<div class="f-winrow"><span>样本内历史胜率 <b>' + MODEL_STATS.win.toFixed(0) + '%</b></span><span>' + MODEL_STATS.n + ' 笔 / ' + MODEL_STATS.days + ' 天 · 最长持有 <b>' + t.holdHs + ' 小时</b></span></div></div>';
-    var note = '<div class="f-note">信号 K 线 ' + fullTime(t.barTime) + ' 收盘 · RSI ' + t.rsi + ' 超卖 · 1h MA20 ' + (t.trendUp ? '在 MA60 上方' : '在 MA60 下方') + '（' + (t.gapPct >= 0 ? '+' : '') + t.gapPct + '%）· ATR ' + t.atrPct + '% · 日线相对评分 ' + t.dailyScore + '/100</div>';
+    var note = '<div class="f-note">信号 K 线 ' + fullTime(t.barTime) + ' 收盘 · RSI ' + t.rsi + (isLong ? ' 超卖' : ' 超买') + ' · 1h MA20 ' + (t.trendUp ? '在 MA60 上方' : '在 MA60 下方') + '（' + (t.gapPct >= 0 ? '+' : '') + t.gapPct + '%）· ATR ' + t.atrPct + '% · 日线相对评分 ' + t.dailyScore + '/100</div>';
     return (
       '<div class="f-card ' + (isLong ? "is-long" : "is-short") + '">' +
         '<div class="f-card-top"><div class="f-sym">' +
@@ -497,10 +497,10 @@
     if (!box || !y.data) return;
     var e = y.data, r = e.bt;
     var summary =
-      '<div class="f-summary">策略：<b>1小时顺势回踩（只做多）</b>：1h 上升趋势（MA20&gt;MA60）+ RSI(14)&lt;22 极端超卖 + z30&lt;-1.2 + z4&lt;0 + ATR 1.2%–2.5% + 前一日收盘日线相对强度评分≥52；止盈 2 ATR / 止损 2.5 ATR / 最长 30 小时；已关闭做空（250 天样本做空 PF≈1.0，无稳定优势）。<br>' +
-      '样本内回测：<b>' + r.coins + '</b> 币 × 约 6000 根 1h（<b>' + r.days + '</b> 天），<b>' + r.n + '</b> 笔信号，胜率 <b>' + r.win.toFixed(1) + '%</b>，平均 <b>+' + r.avg.toFixed(2) + '%</b>，平均 <b>+' + r.avgR.toFixed(2) + 'R</b>，盈利因子 <b>' + r.pf.toFixed(1) + '</b>，最大连亏 <b>' + r.maxLoss + '</b> 笔；按同时最多 2 单、单笔 0.5% 风险执行：<b>' + r.portN + '</b> 笔成交，账户约 <b>+' + r.portEq.toFixed(1) + '%</b>，最大回撤约 <b>' + r.portDD.toFixed(1) + '%</b>。<br>' +
-      '<span class="f-susp">参数是在同一段历史样本内筛选的，且不同阶段表现有差异（10 月以前仅 10 笔），属于样本内统计，不代表未来胜率；单笔亏损随时可能发生。</span></div>' +
-      '<div class="f-risk"><b>风控硬规则：</b>单笔止损金额 ≤ 账户 <b>0.5%</b>；同时最多 <b>' + r.maxPos + '</b> 单；到止损价无条件认输，最长持有 <b>' + r.hold + '</b> 小时；只做 K 线收盘后 20 分钟内的新信号，过期或价格已远离信号价就不追；没有信号就空仓，不为了回本硬开单。</div>';
+      '<div class="f-summary">策略：<b>1小时顺势双向（做多 + 做空）</b>：上升趋势（MA20&gt;MA60）+ RSI(14)&lt;26 超卖 + z30&lt;-2.0 + z4&lt;0 做多（日线相对强度≥52）；下降趋势（MA20&lt;MA60）+ RSI(14)&gt;74 超买 + z30&gt;+2.0 + z4&gt;0 做空（日线相对强度≤48）；ATR 1.5%–3.0%；止盈 1.4 ATR / 止损 3.0 ATR / 最长持有 24 小时。<br>' +
+      '样本内回测：<b>' + r.coins + '</b> 币 × 2000 根 1h（<b>' + r.days + '</b> 天），<b>' + r.n + '</b> 笔信号（多空双向），胜率 <b>' + r.win.toFixed(1) + '%</b>，平均 <b>+' + r.avg.toFixed(2) + '%</b>，平均 <b>+' + r.avgR.toFixed(2) + 'R</b>，盈利因子 <b>' + r.pf.toFixed(1) + '</b>，最大连亏 <b>' + r.maxLoss + '</b> 笔。<br>' +
+      '<span class="f-susp">参数是在同一段历史样本内筛选的，且不同阶段表现有差异，属于样本内统计，不代表未来胜率；单笔亏损随时可能发生。</span></div>' +
+      '<div class="f-risk"><b>风控硬规则：</b>单笔止损金额 ≤ 账户 <b>0.5%</b>；同时最多 <b>' + r.maxPos + '</b> 单；到止损价无条件认输，最长持有 <b>' + r.hold + '</b> 小时；只做 K 线收盘后 55 分钟内的新信号（超过 20 分钟才扫到则要求价格偏离信号 K 线不超过 0.8 ATR），过期或价格已远离信号价就不追；没有信号就空仓，不为了回本硬开单。</div>';
     if (e.stale) {
       box.innerHTML = summary + '<div class="f-empty"><b class="f-empty-title">行情快照已过期，暂不出单</b><br>正在刷新实时 1 小时 K 线；刷新完成前不显示任何开单信号，避免拿旧信号下单。<br><span class="f-empty-mini">数据时间：' + fullTime(e.ts) + ' · 非投资建议</span></div>';
       return;
@@ -511,8 +511,8 @@
     }
     var w = e.watch && e.watch[0];
     box.innerHTML = summary +
-      '<div class="f-empty"><b class="f-empty-title">当前无到点信号</b><br>模型只做「上升趋势中的极端超卖回踩」，且要求日线相对评分≥52、ATR 1.2%–2.5%。没有同时满足的币就空仓等待，不硬开单；页面每 60 秒自动重新检查。' +
-      (w ? '<br><span class="f-soon">临近信号（只做多）：<b>' + esc(w.sym) + '</b> RSI ' + w.rsi + '，还差 <b>' + w.need + '</b> 点到超卖线 22 · 日线相对评分 ' + w.dailyScore + '</span>' : '') +
+      '<div class="f-empty"><b class="f-empty-title">当前无到点信号</b><br>模型只做「上升趋势超卖回踩做多 / 下降趋势超买反弹做空」，要求 ATR 1.5%–3.0% 且日线相对评分达标（做多≥52 / 做空≤48）。没有同时满足的币就空仓等待，不硬开单；页面每 60 秒自动重新检查。' +
+      (w ? '<br><span class="f-soon">临近信号（' + (w.dir > 0 ? '做多' : '做空') + '）：<b>' + esc(w.sym) + '</b> RSI ' + w.rsi + '，还差 <b>' + w.need + '</b> 点到' + (w.dir > 0 ? '超卖线 26' : '超买线 74') + ' · 日线相对评分 ' + w.dailyScore + '</span>' : '') +
       '<br><span class="f-empty-mini">模型数据时间：' + fullTime(e.ts) + ' · 非投资建议</span></div>';
   }
   function refreshDailyScores() {
