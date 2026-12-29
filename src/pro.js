@@ -18,6 +18,7 @@
         ['ai.html', '🤖', 'AI额度'],
         ['weather.html', '🌦️', '天气'],
         ['transcribe.html', '🎙️', '转文字'],
+        ['study.html', '📖', '刷题宝'],
         ['dsh-lab.html', '⚡', 'DSH能力']
       ];
       function isOn(href) { return href.toLowerCase() === file; }
@@ -52,7 +53,7 @@
           '<div class="pro-fcol"><b>核心功能</b>' +
             '<a href="index.html">基金实时估值</a><a href="outlook.html">展望推荐</a><a href="rank.html">行情榜单</a><a href="my.html">自选持仓</a></div>' +
           '<div class="pro-fcol"><b>工具与扩展</b>' +
-            '<a href="crypto.html">虚拟货币</a><a href="xhq.html">XHQ 自研 AI</a><a href="ai.html">AI 额度</a><a href="weather.html">今日天气</a><a href="transcribe.html">音视频转文字</a><a href="dsh-lab.html">DSH 能力</a></div>' +
+            '<a href="crypto.html">虚拟货币</a><a href="xhq.html">XHQ 自研 AI</a><a href="ai.html">AI 额度</a><a href="weather.html">今日天气</a><a href="transcribe.html">音视频转文字</a><a href="study.html">新思想刷题宝</a><a href="dsh-lab.html">DSH 能力</a></div>' +
           '<div class="pro-fcol"><b>下载客户端</b>' +
             '<a href="HANK.apk" download="HANK.apk">📲 安卓手机版（APK）</a><a href="app.html">手机版安装说明</a><a href="desktop.html">💻 电脑版 / 桌面应用</a></div>' +
         '</div>' +
