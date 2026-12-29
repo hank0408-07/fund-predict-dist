@@ -605,7 +605,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       best.state = 'stopped';
       best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
     }
-    var label = age <= 4 * 60e3 ? (srcLabel || '实时同步') : ('同步延迟 ' + ageSec + ' 秒');
+    var label = age <= 20e3 ? '实时同步' : (age <= 4 * 60e3 ? (srcLabel || '最近一次同步状态') : ('同步延迟 ' + ageSec + ' 秒'));
     _live.best = best; _live.label = label;
     render(best, label);
     if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
@@ -669,7 +669,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   function remote(){
     var SRCS = [RAW_STATUS, 'https://cdn.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json'];
-    var ps = [fetchNtfy()].concat(SRCS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); }));
+    var ps = SRCS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
     ps.push(fetchStatusApi().catch(function(){ return null; }));
     return Promise.all(ps).then(function(rs){
       _polling = false;
@@ -717,7 +717,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   if (pb) pb.addEventListener('click', function(){ act('/pause', pb); });
   if (rb) rb.addEventListener('click', function(){ act('/resume', rb); });
   function start(){
-    startNtfy();
+    // hank-github-live: 直接每秒拉 GitHub raw/jsDelivr 的快速心跳（远端已每 ~3 秒发布）
     poll();
     fetchAudit();
     setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, 1000);
