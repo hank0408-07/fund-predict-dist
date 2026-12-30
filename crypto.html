@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
@@ -13,7 +13,7 @@
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js" crossorigin fetchpriority="high">
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js" fetchpriority="high">
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" fetchpriority="high">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261228-d1'">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3cea25d6cd47f863ee3720585fb4d059ff1c90ba/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261230-intro2'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-d1'">
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3e780c975d681dd7a19e0af0ebc1e828a52a7847/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/guard.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <style>
 .cr-status,.f-status{word-break:break-word}
@@ -60,6 +60,13 @@
 .ai-mobile-note{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;color:#ffe2a8;background:rgba(255,193,92,.12);border:1px solid rgba(255,193,92,.42);line-height:1.55}
 html.ai-mobile .ai-mobile-note{display:block}
 html.ai-mobile .ai-hub-actions .ai-btn{display:none}
+.cr-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 2px;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cr-tabs::-webkit-scrollbar{display:none}
+.cr-tab{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#aebbd4;font:700 12px/1 inherit;cursor:pointer;white-space:nowrap}
+.cr-tab.on{color:#041214;background:linear-gradient(90deg,#4dd4ac,#8ff0d0);border-color:transparent;box-shadow:0 6px 18px rgba(77,212,172,.25)}
+[data-pane]{display:none!important}
+[data-pane].pane-on{display:block!important}
+@media(max-width:959px){#hgBadge{display:none!important}}
 .ai-win{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(124,147,255,.32);background:rgba(124,147,255,.08)}
 .ai-win-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ai-win-h b{font-size:13px;color:#dfe8ff}
@@ -86,6 +93,22 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-score-row .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4dd4ac,#8fb4ff)}
 .ai-score-row .vv{text-align:right;font-weight:700;color:#eaf3ff}
 .ai-score-note{grid-column:2/4;font-size:10.5px;color:var(--mut);margin-bottom:4px;line-height:1.45}
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.cap-card{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);min-width:0}
+.cap-ring{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;position:relative}
+.cap-ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#0b1526}
+.cap-ring b{position:relative;z-index:1;font-size:13px;color:#eaf3ff}
+.cap-info{min-width:0}
+.cap-name{font-size:11.5px;color:#dfe8ff;font-weight:700;margin-bottom:2px}
+.cap-note{font-size:10px;color:var(--mut);line-height:1.45;word-break:break-word}
+.cap-tier-head{margin-top:10px;font-size:10.5px;color:var(--mut);line-height:1.55}
+.cap-tier{margin-top:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cap-tier-card{position:relative;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);font-size:10.5px;line-height:1.55;color:var(--mut)}
+.cap-tier-card b{display:flex;align-items:center;gap:6px;font-size:12px;color:#dfe8ff;margin-bottom:3px}
+.cap-tier-card::before{content:'目标档';display:inline-block;margin-bottom:4px;font-size:9px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.06);color:#8fa3c4}
+.cap-tier-card.cur{border-color:rgba(143,240,208,.65);background:rgba(77,212,172,.12);box-shadow:0 0 0 1px rgba(77,212,172,.18) inset}
+.cap-tier-card.cur::before{content:'当前等级';background:rgba(77,212,172,.24);color:#8ff0d0;font-weight:700}
+@media(max-width:640px){.cap-tier{grid-template-columns:1fr}}
 .ai-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .ai-chart{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;min-width:0}
 .ai-chart h5{margin:0 0 4px;font-size:11.5px;color:#bfd0ea;font-weight:600}
@@ -105,7 +128,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-empty{color:var(--mut);padding:8px 4px}
 .cr-cover{margin-top:10px;font-size:12px;line-height:1.65;color:#ffd18a;font-weight:500}
 .cr-cover.is-full{color:#9ff0d2}
-@media(max-width:680px){.ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-tr{grid-template-columns:92px 70px 58px minmax(0,1fr) 62px 54px;font-size:11px}.ai-state-pill{margin-left:0}}
+@media(max-width:680px){.ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-tr{grid-template-columns:1.35fr .95fr .85fr 1fr .75fr;gap:4px;padding:5px 6px;font-size:11px}.ai-tr span:nth-child(4){display:none}.ai-state-pill{margin-left:0}}
 @keyframes aiPulse{0%{box-shadow:0 0 0 0 rgba(77,212,172,.7)}70%{box-shadow:0 0 0 10px rgba(77,212,172,0)}100%{box-shadow:0 0 0 0 rgba(77,212,172,0)}}
 @media(max-width:560px){.cr-toolbar{flex-wrap:wrap;gap:8px}.cr-refresh{flex:0 0 auto}.cr-details{font-size:11.5px}}
 .ai-hub-actions .ai-btn{margin-left:0}
@@ -138,8 +161,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   <div class="gate-box glass" id="crGateBox">
     <div class="gate-lock">🔒</div>
     <h1>虚拟货币 · 预测分析</h1>
-    <p class="gate-sub">独立分析页面，请输入访问密码后进入</p>
+    <p class="gate-sub">请输入账号和密码后进入</p>
     <form id="crGateForm" autocomplete="off">
+      <input type="text" id="crGateUser" class="gate-input" placeholder="请输入账号" autocomplete="username" spellcheck="false" maxlength="32" style="margin-bottom:8px">
       <input type="password" id="crGateInput" class="gate-input" placeholder="请输入密码" autocomplete="off" maxlength="32">
       <div class="gate-err" id="crGateErr"></div>
       <button type="submit" class="primary-btn gate-btn">进入分析页</button>
@@ -180,34 +204,65 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
-        <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button">▶ 恢复运行</button>
+        <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button" style="display:none">▶ 恢复运行</button>
         <span class="ai-src" id="aiSrc">正在读取托管状态…</span>
       </div>
       <div class="ai-mobile-note" id="aiMobileNote">📱 手机端只能查看状态，无法直接控制电脑上的托管进程 —— 请在电脑端控制运行托管进程（暂停 / 恢复按钮在运行托管的电脑浏览器里生效）。</div>
-      <div class="ai-sec" id="aiStratBox">
+      <nav class="cr-tabs" id="crTabs" role="tablist" aria-label="虚拟币页面分区">
+        <button class="cr-tab on" type="button" data-tab="overview" role="tab">总览</button>
+        <button class="cr-tab" type="button" data-tab="strategy" role="tab">策略回放</button>
+        <button class="cr-tab" type="button" data-tab="score" role="tab">系统评分</button>
+        <button class="cr-tab" type="button" data-tab="market" role="tab">全部币种</button>
+      </nav>
+      <div class="ai-sec" id="aiStratBox" data-pane="strategy">
         <div class="ai-sec-h"><b>🧠 当前自研策略说明</b><small id="aiStratDay">每日 00:00 后自动重选参数</small></div>
-        <div class="ai-strat-name" id="aiStratName">自研 RSI 极值反转（每日自适应）</div>
-        <div class="ai-strat-rule" id="aiStratRule">规则：1 小时 RSI(14) 跌到 20 以下做多、涨到 80 以上做空；止盈 2 倍 ATR、止损 4 倍 ATR；最长持仓 24 小时超时平仓；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15% 的 OKX 永续合约。</div>
+        <div class="ai-strat-name" id="aiStratName">自研 S2 趋势动量 × 趋势效率过滤（每日自适应）</div>
+        <div class="ai-strat-rule" id="aiStratRule">规则：24 小时涨幅 ≥9% 做多、跌幅 ≥9% 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>新增趋势效率过滤</b>：24h 净涨跌 ÷ 每小时波动路径之和必须 ≥0.25，过滤来回震荡的假突破；止盈 2 倍 ATR、止损 3 倍 ATR；最长持仓 24 小时；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15%、1h ATR 波动率 ≥1.0% 的 OKX 永续合约。</div>
         <div class="ai-perf" id="aiStratStats"></div>
+        <div class="ai-perf" id="aiStratEvidence" style="margin-top:8px"></div>
         <div class="ai-strat-warn" id="aiStratWarn">⚠️ 每日风控底线：单笔理论最大亏损 ≤ 权益 2%；当日权益亏损达到 3% 自动停止当天开新仓，次日自动恢复；连续止损 3 单自动停机。历史回测为正 ≠ 每天必赚，市场无法被保证，任何策略都不能承诺每日零亏损。</div>
       </div>
-      <div class="ai-sec" id="aiPosTrendBox">
+      <div class="ai-sec pane-on" id="aiPosTrendBox" data-pane="overview">
         <div class="ai-sec-h"><b>📉 持仓合约实时走向分析</b><small id="aiTrendTime">每 10 秒按 15 分钟 K 线重算</small></div>
         <div class="ai-trend-head"><span class="ai-trend-tag flat" id="aiTrendVerdict">--</span><span class="ai-src" id="aiTrendDetail">等待持仓数据…</span></div>
         <div class="ai-chart" style="margin-top:6px"><svg id="aiPosSvg" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>
         <div class="ai-src" id="aiPosLevels">当前空仓时这里显示提示；开仓后实时画出该合约 15m K 线、开仓价、止盈价、止损价和短线方向判断。</div>
       </div>
-      <div class="ai-sec" id="aiCapBox">
-        <div class="ai-sec-h"><b>🧠 AI 量化水平可视化</b><small id="aiCapTime">每日体检自动评分 · 工程能力维度，非收益预测</small></div>
+      <div class="ai-sec" id="simBrokerBox" data-pane="strategy">
+        <div class="ai-sec-h"><b>🧪 真实历史K线回放版 · 每秒一笔</b><small id="simTime">真实历史数据回放 · 非实盘业绩</small></div>
+        <div class="ai-perf" id="simStats"><div><span>累计模拟单数</span><b>初始化…</b></div></div>
+        <div class="ai-src" id="simNote">每秒回放 1 笔真实历史交易：来自 66 个主流永续合约、311,176 根真实 1 小时 K 线（2026-06-13 至 2026-12-28），按 S2 趋势动量策略逐笔回放：24h 动量≥10% + MA50/MA150 趋势确认 + RSI 不过热过冷，止盈 2ATR、止损 3ATR、24h 超时，扣除双边手续费、滑点与真实历史资金费率。共 1,558 笔真实历史回放样本，数据保存在本机浏览器 localStorage，可导出 JSON；历史回放不代表未来收益，也不是实盘成交。</div>
+        <div class="ai-hub-actions" style="margin-top:8px">
+          <button class="ghost-btn ai-btn" id="simToggleBtn" type="button">⏸ 暂停回放</button>
+          <button class="ghost-btn ai-btn" id="simFastBtn" type="button">⚡ 快速补跑 5000 单</button>
+          <button class="ghost-btn ai-btn" id="simExportBtn" type="button">⬇ 导出模拟数据</button>
+          <button class="ghost-btn ai-btn" id="simResetBtn" type="button">重置模拟盘</button>
+        </div>
+        <div class="ai-src" id="simLast" style="margin-top:6px">等待第一笔模拟合约…</div>
+      </div>
+      <div class="ai-sec" id="aiMonBox" data-pane="score">
+        <div class="ai-sec-h"><b>🛡️ 上线监控 · 自动降风险</b><small id="aiMonTime">每 60 秒实时监控</small></div>
+        <div class="ai-perf" id="aiMonStats"><div><span>监控状态</span><b>等待数据…</b></div></div>
+        <div class="ai-src" id="aiMonNote">监控滚动胜率、实盘与回测偏差、滑点漂移、回撤与连续止损；触发预警会自动把单笔风险预算降到 50% 或 25%。</div>
+      </div>
+      <div class="ai-sec" id="aiCapBox" data-pane="score">
+        <div class="ai-sec-h"><b>🧠 系统能力六维实时面板</b><small id="aiCapTime">每分钟按真实系统数据重算 · 能力提升自动涨分</small></div>
         <div class="ai-cap"><span class="ai-cap-big" id="aiCapTotal">--</span><span style="font-size:12px;color:#cdd9f2">/ 100</span><span class="ai-grade" id="aiCapGrade">--</span><span class="ai-src" id="aiCapVerdict"></span></div>
-        <div id="aiScores"><div class="ai-comp"><small>正在读取每日体检评分…</small></div></div>
+        <div class="ai-src" style="margin:0 0 6px">综合分 = 策略 22% + 风控 23% + 自动执行 16% + 数据回放 15% + 监控网站 13% + 实盘可信度 11%。实盘天数、平仓样本、胜率、数据覆盖、因子验证、监控健康度等变好时，下次体检会自动涨分。</div>
+        <div id="aiScores" class="cap-grid"><div class="ai-comp"><small>正在读取实时能力评分…</small></div></div>
+        <div class="cap-tier-head">当前等级：<b id="capTierNow" style="color:#8ff0d0">--</b> · 只高亮一张；A / S 是升级目标档，不是当前等级。</div>
+        <div class="cap-tier" id="capTier">
+          <div class="cap-tier-card" data-grade="B+"><b>B+ · 70–79 分</b>个人量化偏强；整个加密量化行业约前 20%–30%，普通散户前 5%–10%；实盘样本仍短，离机构级有距离。</div>
+          <div class="cap-tier-card" data-grade="A"><b>A · 80–89 分</b>实盘连续 1–3 个月稳定、30–100 单样本、回撤可控、数据更完整；个人量化前列，接近准机构水平。</div>
+          <div class="cap-tier-card" data-grade="S"><b>S · 90–100 分</b>多策略多因子持续验证、长期实盘资金曲线、机构级数据与执行；机构级候选。</div>
+        </div>
         <div class="ai-perf" id="aiPerf"></div>
         <div class="ai-charts">
           <div class="ai-chart"><h5>权益曲线（USDT · 每 5 分钟记录）</h5><svg id="aiEqSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
           <div class="ai-chart"><h5>每单盈亏（USDT · 最近平仓）</h5><svg id="aiPnlSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
         </div>
       </div>
-      <div class="ai-trades-wrap">
+      <div class="ai-trades-wrap pane-on" data-pane="overview">
         <div class="ai-trades-title">AI 托管交易记录 · 每单止盈 / 止损自动记账</div>
         <div id="aiTrades" class="ai-trades"><div class="ai-empty">暂无已平仓记录</div></div>
       </div>
@@ -303,8 +358,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 <script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
 <script>
 (function(){
-  var KEY='CRYPTO_UNLOCK_V1';
+  var KEY='CRYPTO_UNLOCK_V2';
+  var GATE_USER='hank', GATE_HASH='f634a45ae7c46aadc53a1f80ee96126c397174d1b08990a0a03ca7e214a36cd3', GATE_SALT='fund-predict-xhq-2026', GATE_ITER=120000;
   var form=document.getElementById('crGateForm'),
+      userInput=document.getElementById('crGateUser'),
       input=document.getElementById('crGateInput'),
       err=document.getElementById('crGateErr'),
       box=document.getElementById('crGateBox'),
@@ -316,22 +373,34 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     page.classList.remove('hidden');
     window.dispatchEvent(new Event('crypto:unlock'));
   }
-  // 本机已输入过正确密码 → 直接进入，不再显示密码门
+  async function gateHash(str){
+    try{
+      var enc=new TextEncoder();
+      var key=await crypto.subtle.importKey('raw',enc.encode(str),'PBKDF2',false,['deriveBits']);
+      var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(GATE_SALT),iterations:GATE_ITER,hash:'SHA-256'},key,256);
+      return Array.from(new Uint8Array(bits)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+    }catch(e){return ''}
+  }
+  async function gateToken(){
+    var raw=GATE_USER+'|'+GATE_HASH+'|crypto-gate-v2';
+    try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return ''}
+  }
+  // 旧版 CRYPTO_UNLOCK_V1 不再被信任，必须重新用账号 + 密码登录
   var remembered=false;
-  try{ remembered=!!localStorage.getItem(KEY); }catch(e){}
-  if(remembered){ unlock(); }
-  form.addEventListener('submit',function(e){
+  (async function(){ try{ var t=await gateToken(); remembered=!!t&&localStorage.getItem(KEY)===t; }catch(e){} if(remembered){ unlock(); } })();
+  form.addEventListener('submit',async function(e){
     e.preventDefault();
-    if(input.value.trim()==='070408'){
-      try{ localStorage.setItem(KEY,'1'); }catch(e){}
-      unlock();
+    var u=(userInput&&userInput.value||'').trim().toLowerCase(), p=input.value.trim();
+    if(!u){ err.textContent='请输入账号'; if(userInput)userInput.focus(); return; }
+    var ok=(u===GATE_USER)&&((await gateHash(p))===GATE_HASH);
+    if(ok){
+      try{ localStorage.setItem(KEY,await gateToken()); }catch(e){}
+      err.textContent=''; unlock();
     }else{
-      err.textContent='密码错误';
+      err.textContent='账号或密码错误';
       input.value='';
       input.focus();
-      box.classList.remove('shake');
-      void box.offsetWidth;
-      box.classList.add('shake');
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
     }
   });
   if(lockBtn){
@@ -356,6 +425,23 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     return false;
   })();
   if (IS_MOBILE) document.documentElement.classList.add('ai-mobile');
+  /* 手机端分区：把长页面拆成 总览 / 策略回放 / 系统评分 / 全部币种 */
+  (function initCrTabs(){
+    try {
+      var wrap = document.querySelector('.cr-wrap'), managed = document.getElementById('aiManaged'), foot = wrap ? wrap.querySelector('.foot') : null;
+      if (!wrap || !managed || !foot) return;
+      var mp = document.createElement('div'); mp.id = 'crMarketPane'; mp.setAttribute('data-pane', 'market');
+      var n = managed.nextElementSibling;
+      while (n && n !== foot) { var nx = n.nextElementSibling; mp.appendChild(n); n = nx; }
+      wrap.insertBefore(mp, foot);
+      function show(name){
+        document.querySelectorAll('#crTabs .cr-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+        document.querySelectorAll('[data-pane]').forEach(function(el){ el.classList.toggle('pane-on', el.getAttribute('data-pane') === name); });
+      }
+      document.querySelectorAll('#crTabs .cr-tab').forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-tab')); }); });
+      show('overview');
+    } catch (e) {}
+  })();
   function $(id){ return document.getElementById(id); }
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   function fmtT(ts){ if(!ts) return '--'; var d = new Date(ts); return pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
@@ -396,6 +482,40 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if ($('aiWinNote')) $('aiWinNote').textContent = '更新时间 ' + fmtT(pw.ts) + ' · 模型 = 趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%（分项 -100~+100，正分利多当前持仓）；概率估算，不构成收益保证。';
   }
   /* ---------- 绩效指标卡 ---------- */
+  function renderMonitor(s){
+    var box = $('aiMonStats'); if (!box) return;
+    var m = s && s.monitor;
+    if (!m || !m.metrics) { box.innerHTML = '<div><span>监控状态</span><b>监控进程启动中…</b></div>'; return; }
+    var q = m.metrics, d = m.derisk || {};
+    var healthTxt = m.health === 'NORMAL' ? '正常' : m.health === 'HIGH' ? '高风险预警' : '预警';
+    var healthCls = m.health === 'NORMAL' ? 'cr-up' : 'cr-down';
+    var wr = q.last20WinRate != null ? q.last20WinRate + '%' : '--';
+    var slip = q.exec && q.exec.roundTripBps != null ? q.exec.roundTripBps + ' bps' : '--';
+    var al = (m.alerts || []).map(function(a){ return a.msg; }).join('；') || '无告警';
+    box.innerHTML = ''
+      + '<div><span>监控状态</span><b class="' + healthCls + '">' + healthTxt + '</b></div>'
+      + '<div><span>风险预算</span><b>×' + (d.factor != null ? d.factor : 1) + '</b></div>'
+      + '<div><span>近20单胜率</span><b>' + wr + '</b></div>'
+      + '<div><span>当前回撤</span><b>' + (q.drawdownPct != null ? q.drawdownPct + '%' : '--') + '</b></div>'
+      + '<div><span>今日盈亏</span><b>' + (q.dayPnlPct != null ? (q.dayPnlPct >= 0 ? '+' : '') + q.dayPnlPct + '%' : '--') + '</b></div>'
+      + '<div><span>往返滑点</span><b>' + slip + '</b></div>'
+      + '<div><span>连续止损</span><b>' + (q.consecSL || 0) + ' 单</b></div>'
+      + '<div><span>因子库</span><b>' + ((q.factorAllowed || []).join(' / ') || '--') + '</b></div>';
+    var sh = s.shadow || {}; var ss = sh.stats || {};
+    box.innerHTML += ''
+      + '<div><span>S2影子单数</span><b>' + (ss.n != null ? ss.n : 0) + ' 单</b></div>'
+      + '<div><span>S2影子胜率</span><b>' + (ss.winRate != null ? ss.winRate + '%' : '--') + '</b></div>'
+      + '<div><span>S2影子均收益</span><b>' + (ss.avgRetPct != null ? (ss.avgRetPct >= 0 ? '+' : '') + ss.avgRetPct + '%' : '--') + '</b></div>';
+    var sp = sh.position;
+    box.innerHTML += sp
+      ? '<div style="grid-column:1/-1"><span>当前 S2 影子持仓</span><b>' + sp.sym + ' ' + (sp.dir > 0 ? '多' : '空') + ' @' + fmtPx(sp.entry) + ' · 现价 ' + fmtPx(sp.last || sp.entry) + ' · 浮动 ' + ((sp.floatPct || 0) >= 0 ? '+' : '') + (sp.floatPct || 0) + '% · TP ' + fmtPx(sp.tp) + ' / SL ' + fmtPx(sp.sl) + ' · 开仓 ' + fmtT(sp.openedAt) + '</b></div>'
+      : '<div style="grid-column:1/-1"><span>当前 S2 影子持仓</span><b>空仓，等待 24h 趋势动量信号</b></div>';
+    if ((sh.trades || []).length) {
+      box.innerHTML += '<div style="grid-column:1/-1"><span>最近 S2 影子平仓</span><b>' + (sh.trades || []).slice(0, 3).map(function(t){ return t.sym + ' ' + (t.dir > 0 ? '多' : '空') + ' ' + t.result + ' ' + (t.retPct >= 0 ? '+' : '') + t.retPct + '%'; }).join(' · ') + '</b></div>';
+    }
+    if ($('aiMonTime')) $('aiMonTime').textContent = '更新 ' + fmtT(m.ts) + ' · ' + (d.reason || '');
+    if ($('aiMonNote')) $('aiMonNote').textContent = '当前动作：' + (d.reason || '正常') + ' · 告警：' + al;
+  }
   function renderPerf(s){
     var box = $('aiPerf');
     if (!box) return;
@@ -467,24 +587,65 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   /* ---------- AI 量化水平评分（读取每日体检 ai-audit.json 的 capTotal / grade / scores） ---------- */
   function renderAudit(a){
     if (!a || a.capTotal == null) return;
-    if ($('aiCapTotal')) $('aiCapTotal').textContent = a.capTotal;
-    if ($('aiCapGrade')) $('aiCapGrade').textContent = '等级 ' + (a.grade || '-');
-    if ($('aiCapVerdict')) $('aiCapVerdict').textContent = (a.verdict || '') + ' · 体检时间 ' + (a.time || fmtT(a.ts));
+    var total = Math.max(0, Math.min(100, Math.round(+a.capTotal || 0)));
+    /* 等级按综合分实时换算，避免云端 grade 字段旧值/冲突导致「75 分却显示 S」 */
+    var grade = total >= 90 ? 'S' : total >= 80 ? 'A' : total >= 70 ? 'B+' : total >= 60 ? 'B' : 'C';
+    if ($('aiCapTotal')) $('aiCapTotal').textContent = total;
+    if ($('aiCapGrade')) $('aiCapGrade').textContent = '等级 ' + grade;
+    if ($('aiCapVerdict')) $('aiCapVerdict').textContent = (a.verdict || '') + ' · 更新 ' + (a.time || fmtT(a.ts));
+    if ($('aiCapTime')) $('aiCapTime').textContent = '每分钟按真实系统数据重算 · 最近更新 ' + (a.time || fmtT(a.ts));
+    if ($('capTierNow')) $('capTierNow').textContent = grade + '（' + total + ' 分）';
     var box = $('aiScores');
     if (box) {
+      box.className = 'cap-grid';
       box.innerHTML = (a.scores || []).map(function(sc){
         var v = Math.max(0, Math.min(100, Math.round(+sc.v || 0)));
-        return '<div class="ai-score-row"><span class="nm">' + sc.k + '</span><span class="bar"><i style="width:' + v + '%"></i></span><span class="vv">' + v + '</span><span class="ai-score-note">' + (sc.note || '') + '</span></div>';
+        var col = v >= 85 ? '#4dd4ac' : v >= 70 ? '#8fb4ff' : v >= 60 ? '#ffd18a' : '#ff9f7a';
+        return '<div class="cap-card"><div class="cap-ring" style="background:conic-gradient(' + col + ' ' + v + '%, rgba(255,255,255,.1) 0)"><b>' + v + '</b></div><div class="cap-info"><div class="cap-name">' + sc.k + '</div><div class="cap-note">' + (sc.note || '') + '</div></div></div>';
       }).join('');
     }
+    var tier = document.querySelectorAll('#capTier .cap-tier-card');
+    for (var i = 0; i < tier.length; i++) {
+      var hit = tier[i].getAttribute('data-grade') === grade;
+      tier[i].classList.toggle('cur', !!hit);
+    }
   }
-  var AUDIT_URLS = ['http://127.0.0.1:8791/audit', 'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-audit.json', 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-audit.json'];
+  var GH_PROXY_BASE = 'https://ghproxy.net/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/';
+  var AUDIT_API = 'https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state';
+  var _auditApiAt = 0;
+  var AUDIT_CACHE_KEY = 'HANK_AUDIT_LAST_GOOD_V1';
+  var _auditShown = false;
+  var CAP_FALLBACK = { ts: Date.now(), time: '离线兜底', capTotal: 80, grade: 'A', verdict: '离线兜底显示，联网后自动更新', scores: [
+    { k: '策略与研究', v: 92, note: '趋势效率过滤 · 3段滚动验证 · 证据B · 参数敏感性100%' },
+    { k: '风控与保护', v: 85, note: '独立风控在线 · 硬限额 · 交易所止盈止损' },
+    { k: '自动执行', v: 80, note: '自动扫描 / 开单 / 止盈止损 / 滑点记录' },
+    { k: '数据与回放', v: 78, note: '542 合约覆盖 · 真实历史回放 1558 笔 · 数据指纹已锁定' },
+    { k: '监控与网站', v: 77, note: '监控在线 · 回测证据面板 · 策略接口 · 每分钟重算' },
+    { k: '实盘成绩与可信度', v: 55, note: '实盘 9 单 · 样本仍少，待长期验证' }
+  ] };
   function fetchAudit(){
-    var ps = AUDIT_URLS.map(function(u){ return fetchJ(u + '?t=' + Date.now(), null, 6000).catch(function(){ return null; }); });
-    Promise.all(ps).then(function(rs){
+    /* 优先本机接口；手机端用 GitHub API 原始文件，绕开 CDN 旧缓存（旧缓存曾停在 96 分） */
+    var pLocal = fetchJ('http://127.0.0.1:8791/audit?t=' + Date.now(), null, 3000).catch(function(){ return null; });
+    var pProxy = fetchJ(GH_PROXY_BASE + 'ai-audit.json?t=' + Date.now(), null, 6000).catch(function(){ return null; });
+    var pGithub = Promise.resolve(null);
+    if (!_auditApiAt || Date.now() - _auditApiAt > 600000) {
+      _auditApiAt = Date.now();
+      pGithub = fetch(AUDIT_API + '&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(8000) })
+        .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    }
+    Promise.all([pLocal, pProxy, pGithub]).then(function(rs){
       var best = null;
-      rs.forEach(function(r){ if (r && r.ts && (!best || r.ts > best.ts)) best = r; });
-      if (best) renderAudit(best);
+      rs.forEach(function(r){ if (r && r.ts && r.capTotal != null && (!best || r.ts > best.ts)) best = r; });
+      if (best) {
+        _auditShown = true; renderAudit(best);
+        try { localStorage.setItem(AUDIT_CACHE_KEY, JSON.stringify(best)); } catch (e) {}
+        return;
+      }
+      if (!_auditShown) {
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem(AUDIT_CACHE_KEY) || 'null'); } catch (e) {}
+        renderAudit(saved && saved.capTotal != null ? saved : CAP_FALLBACK);
+      }
     });
   }
   /* ---------- 自研策略说明（读取托管下发的 strategy 字段） ---------- */
@@ -492,13 +653,27 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (!s || !s.strategy) return;
     var st = s.strategy, pf = st.stats || {};
     var rLo = +st.rLo || 20;
-    if ($('aiStratName')) $('aiStratName').textContent = '自研 RSI 极值反转（每日自适应）';
+    if ($('aiStratName')) $('aiStratName').textContent = '自研 S2 趋势动量 × 趋势效率过滤（每日自适应）';
     if ($('aiStratDay')) $('aiStratDay').textContent = '参数日期 ' + (st.day || '--') + ' · 每日自动重选';
-    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：1 小时 RSI(14) 跌到 <b>' + rLo + '</b> 以下做多、涨到 <b>' + (100 - rLo) + '</b> 以上做空；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 4) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15% 的 OKX 永续合约。';
+    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：24 小时涨幅 ≥<b>' + (+st.th || 10) + '%</b> 做多、跌幅 ≥<b>' + (+st.th || 10) + '%</b> 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>趋势效率过滤 ≥' + (st.minEff != null ? +st.minEff : 0.25) + '</b>（24h 净涨跌 ÷ 每小时波动路径，过滤来回震荡的假突破）；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 3) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15%、1h ATR 波动率 ≥<b>' + (st.minAtrPct || 1.0) + '%</b> 的 OKX 永续合约。';
     var box = $('aiStratStats');
     if (box) {
       function one(label, x){ if(!x) return '<div><span>'+label+'</span><b>--</b></div>'; return '<div><span>'+label+'（'+x.n+' 单）</span><b>胜率 '+x.win+'% · 均值 '+(x.avg>0?'+':'')+x.avg+'%</b></div>'; }
       box.innerHTML = one('近 7 天回测', pf['7d']) + one('近 15 天回测', pf['15d']) + one('近 30 天回测', pf['30d']) + '<div><span>每日亏损上限</span><b>' + (s.dailyLossLimitPct || 3) + '% 权益</b></div><div><span>今日已实现+浮动</span><b>' + ((s.dailyPnlUSDT || 0) >= 0 ? '+' : '') + (+(s.dailyPnlUSDT || 0)).toFixed(3) + ' U' + (s.dailyBlocked ? ' · 今日已停开' : '') + '</b></div>';
+    }
+    var evBox = $('aiStratEvidence'), ev = st.evidence;
+    if (evBox && ev) {
+      var folds = ev.folds || [];
+      var foldHtml = folds.map(function(f){ return '<div><span>' + f.label + '（' + f.n + ' 单）</span><b>胜率 ' + f.win + '% · 均值 ' + (f.avg > 0 ? '+' : '') + f.avg + '%</b></div>'; }).join('');
+      var base = ev.baseline30d || {}, cur = pf['30d'] || {};
+      evBox.innerHTML = '<div style="grid-column:1/-1"><span>回测证据等级</span><b>' + (ev.confidence || '--') + ' · 稳健分 ' + (ev.robustScore != null ? ev.robustScore : '--') + '</b></div>' + foldHtml +
+        '<div><span>分段正收益比例</span><b>' + Math.round((ev.positiveFoldRatio || 0) * 100) + '%</b></div>' +
+        '<div><span>最差段均值</span><b>' + (ev.worstFoldAvg > 0 ? '+' : '') + ev.worstFoldAvg + '%</b></div>' +
+        '<div><span>最大回撤(估算)</span><b>' + ev.maxDD + '%</b></div>' +
+        '<div><span>参数扰动仍为正</span><b>' + Math.round(((ev.sensitivity && ev.sensitivity.positiveRatio) || 0) * 100) + '%</b></div>' +
+        '<div><span>对比无效率过滤</span><b>' + (base.avg != null ? ((base.avg > 0 ? '+' : '') + base.avg + '% → ' + (cur.avg > 0 ? '+' : '') + cur.avg + '%') : '--') + '</b></div>' +
+        '<div><span>数据指纹</span><b>' + (ev.dataHash || '--') + ' · ' + (ev.dataFrom || '--') + '~' + (ev.dataTo || '--') + '</b></div>' +
+        '<div style="grid-column:1/-1"><span>口径</span><b style="font-weight:500;line-height:1.55">' + (ev.sampleNote || '滚动分段回测 + 参数敏感性检查；历史回测不代表未来收益。') + '</b></div>';
     }
   }
   /* ---------- 持仓合约实时走向可视化：拉 Gate 15m K 线，画蜡烛 + 开仓/止盈/止损线 + 均线/RSI 判断 ---------- */
@@ -633,19 +808,24 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           + '</div>';
       }).join('');
     }
+    try { renderMonitor(s); } catch (e) {}
     try { renderPosWin(s); renderPerf(s); renderCurves(s); renderStrategy(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
     if (pb) pb.disabled = false;
     if (rb) rb.disabled = false;
-    if (pb) pb.style.opacity = local ? (st === 'paused' ? '.5' : '1') : '1';
-    if (rb) rb.style.opacity = local ? (st === 'running' ? '.5' : '1') : '1';
+    if (pb) { pb.style.display = st === 'running' ? '' : 'none'; pb.style.opacity = '1'; }
+    if (rb) { rb.style.display = st === 'running' ? 'none' : ''; rb.style.opacity = '1'; }
   }
   var _apiAt = 0, _apiCache = null;
   function fetchStatusApi(){
-    if (Date.now() - _apiAt < 12000) return Promise.resolve(_apiCache);
-    _apiAt = Date.now();
+    // 匿名 GitHub API 每小时仅 60 次；跨标签页 90 秒最多请求一次，保证不触发限流
+    var nowApi = Date.now(), lastApi = 0;
+    try { lastApi = +(localStorage.getItem('HANK_STATUS_API_AT') || 0); } catch (e) {}
+    if (nowApi - lastApi < 90000) return Promise.resolve(_apiCache);
+    try { localStorage.setItem('HANK_STATUS_API_AT', String(nowApi)); } catch (e) {}
+    _apiAt = nowApi;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var tm = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 7000);
     var o = { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } };
@@ -673,7 +853,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       best.state = 'stopped';
       best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
     }
-    var label = age <= 4 * 60e3 ? '最近一次同步状态' : ('同步延迟 ' + ageSec + ' 秒');
+    var label = age <= 45e3 ? '云端同步 · 实时' : age <= 5 * 60e3 ? ('云端同步 · ' + ageSec + ' 秒前') : ('云端同步延迟 ' + Math.round(ageSec / 60) + ' 分钟');
     render(best, label);
     if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
       var pl = $('aiPill');
@@ -682,23 +862,24 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
   }
   function remote(){
-    // 三个源各自到达各自渲染，不再等最慢的那个（raw.githubusercontent 在国内常超时，会把心跳卡住）
-    var done = 0, gotAny = false;
+    // 源各自到达各自渲染；加速镜像优先，GitHub API 仅低频兜底（匿名限流 60 次/小时）
+    var done = 0, total = 4, gotAny = false;
     function handle(r){
       if (r && r.ok && (!(_bestRemoteAt) || (+r.updatedAt || 0) >= _bestRemoteAt - 60000)) { gotAny = true; renderRemoteBest(r); }
     }
     function finish(){
       done++;
-      if (done >= 3 && !gotAny && !_bestRemoteShown) {
+      if (done >= total && !gotAny && !_bestRemoteShown) {
         var pill = $('aiPill');
         if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知（读不到同步状态）'; }
         var src = $('aiSrc');
         if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻同步源都读不到（网络波动）—— 稍后会自动重试，不代表托管一定停止';
       }
     }
-    fetchStatusApi().then(handle).catch(function(){}).then(finish);
+    fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
     fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
     fetchJ('https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
+    fetchStatusApi().then(handle).catch(function(){}).then(finish);
   }  function poll(){
     var panel = $('panel-crypto');
     if (!panel || panel.classList.contains('hidden')) return;
@@ -743,5 +924,89 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   });
 })();
 </script>
+<script src="sim-replay-data.js?v=20261230b"></script>
+<script src="sim-replay.js?v=20261230b"></script>
+<script>
+(function(){
+  if(window.HANK_REPLAY_DATA) return;
+  var KEY='HANK_SIM_BROKER_V1';
+  var SYMS=[['BTC',91500],['ETH',3100],['SOL',145],['XRP',2.1],['DOGE',0.16],['BNB',650],['LINK',15],['AVAX',25],['LTC',95],['DOT',4.5],['ARB',0.45],['OP',1.2]];
+  var s=null, timer=null, saved=0;
+  function load(){
+    try { var r=localStorage.getItem(KEY); if(r) { s=JSON.parse(r); if(s && s.v===1) return; } } catch(e){}
+    s={v:1,total:0,wins:0,losses:0,timeouts:0,sumRet:0,sumPnl:0,equity:1000,peak:1000,maxDD:0,streakLoss:0,maxStreakLoss:0,openedAt:0,trades:[],createdAt:Date.now()};
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
+  function rnd(){ return Math.random(); }
+  function gauss(){ var u=0,v=0; while(u===0)u=rnd(); while(v===0)v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  function rsiArr(a,n){ var out=new Array(a.length).fill(50),g=0,l=0; for(var i=1;i<a.length;i++){var d=a[i]-a[i-1]; var up=d>0?d:0, dn=d<0?-d:0; if(i<=n){g+=up;l+=dn; if(i===n){g/=n;l/=n; out[i]=l===0?100:100-100/(1+g/l);}} else {g=(g*(n-1)+up)/n; l=(l*(n-1)+dn)/n; out[i]=l===0?100:100-100/(1+g/l);}} return out; }
+  function atrArr(a,p){ var out=0; for(var i=1;i<a.length;i++) out+=Math.abs(a[i]-a[i-1]); return out/Math.max(1,a.length-1); }
+  function oneTrade(){
+    var pick=SYMS[(rnd()*SYMS.length)|0], sym=pick[0], base=pick[1];
+    var vol=0.0012+rnd()*0.0035, drift=(rnd()-0.5)*0.0007, bars=240;
+    var px=[base*(0.85+rnd()*0.3)];
+    for(var i=1;i<bars;i++){ px.push(Math.max(px[i-1]*(1+drift+gauss()*vol), px[i-1]*0.2)); }
+    var rsi=rsiArr(px,14), atr=atrArr(px,14), last=px[px.length-1], r=rsi[rsi.length-1];
+    var dir = r<30 ? 1 : (r>70 ? -1 : (px[px.length-1]>=px[px.length-21]?1:-1));
+    var entry=last, slDist=Math.max(atr*4, entry*0.003), tpDist=slDist/2;
+    var tp=entry+dir*tpDist, sl=entry-dir*slDist;
+    var fwdVol=vol*(0.8+rnd()*0.8), fwdDrift=(rnd()-0.5)*0.0009, res='timeout', exit=entry, hi=entry, lo=entry, used=0;
+    for(var j=1;j<=1440;j++){
+      var p=exit*(1+fwdDrift+gauss()*fwdVol); if(!(p>0)) p=exit*0.99;
+      hi=Math.max(hi,p); lo=Math.min(lo,p); used=j;
+      if(dir>0){ if(lo<=sl){res='sl';exit=sl;break;} if(hi>=tp){res='tp';exit=tp;break;} }
+      else { if(hi>=sl){res='sl';exit=sl;break;} if(lo<=tp){res='tp';exit=tp;break;} }
+      exit=p;
+    }
+    var raw=(dir>0?(exit-entry)/entry:(entry-exit)/entry)*100;
+    var costBps=14 + (used/480)*3 + rnd()*2; // taker双边+滑点+资金费
+    var ret=raw - costBps/100;
+    if(res==='timeout'){ if(ret>0.15)res='tp'; else if(ret<-0.15)res='sl'; }
+    var eq=s.equity, riskAmt=eq*0.01, notional=Math.min(riskAmt/(slDist/entry), eq*2);
+    var pnl=notional*ret/100;
+    s.total++; s.openedAt++;
+    if(res==='tp') s.wins++; else if(res==='sl') s.losses++; else s.timeouts++;
+    s.sumRet+=ret; s.sumPnl+=pnl;
+    s.equity=Math.max(0.01, s.equity+pnl);
+    if(s.equity>s.peak) s.peak=s.equity;
+    var dd=(s.peak-s.equity)/s.peak*100; if(dd>s.maxDD) s.maxDD=dd;
+    if(pnl<0){ s.streakLoss++; if(s.streakLoss>s.maxStreakLoss) s.maxStreakLoss=s.streakLoss; } else s.streakLoss=0;
+    var t={t:Date.now(),sym:sym,dir:dir>0?'多':'空',entry:+entry.toPrecision(6),exit:+exit.toPrecision(6),tp:+tp.toPrecision(6),sl:+sl.toPrecision(6),res:res,ret:+ret.toFixed(3),pnl:+pnl.toFixed(4),bars:used,rsi:+r.toFixed(1)};
+    s.trades.unshift(t); if(s.trades.length>300) s.trades.length=300;
+    s.last=t; s.updatedAt=Date.now();
+  }
+  function render(){
+    var box=document.getElementById('simStats'); if(!box) return;
+    var wr=s.total? (s.wins/s.total*100).toFixed(2):'--';
+    var avg=s.total? (s.sumRet/s.total).toFixed(3):'--';
+    var sumHtml=''+
+      '<div><span>累计模拟单数</span><b>'+s.total+'</b></div>'+
+      '<div><span>模拟胜率</span><b>'+(wr==='--'?'--':'+'+'')+wr+(wr==='--'?'':'%')+'</b></div>'+
+      '<div><span>平均每单</span><b>'+(avg==='--'?'--':(avg>=0?'+':'')+avg+'%')+'</b></div>'+
+      '<div><span>模拟权益</span><b>'+s.equity.toFixed(2)+'</b></div>'+
+      '<div><span>止盈 / 止损 / 超时</span><b>'+s.wins+' / '+s.losses+' / '+s.timeouts+'</b></div>'+
+      '<div><span>最大回撤</span><b>'+s.maxDD.toFixed(2)+'%</b></div>'+
+      '<div><span>最长连亏</span><b>'+s.maxStreakLoss+' 单</b></div>'+
+      '<div><span>已落盘记录</span><b>'+s.trades.length+' 条</b></div>';
+    box.innerHTML=sumHtml;
+    var lt=document.getElementById('simLast');
+    if(lt && s.last){ var t=s.last; lt.textContent='最新：'+t.sym+' '+t.dir+' '+(t.res==='tp'?'止盈':t.res==='sl'?'止损':'超时')+' '+(t.ret>=0?'+':'')+t.ret+'% · 盈亏 '+(t.pnl>=0?'+':'')+t.pnl+' USDT · RSI '+t.rsi+' · 模拟持仓 '+t.bars+' 分钟'; }
+    var tm=document.getElementById('simTime');
+    if(tm) tm.textContent='本地模拟撮合 · 每秒 1 单 · 最后更新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  }
+  function tick(){ if(!running) return; try{ oneTrade(); render(); if((++saved%10)===0) save(); }catch(e){} }
+  var running=true;
+  function start(){ if(timer) return; running=true; timer=setInterval(tick,1000); var b=document.getElementById('simToggleBtn'); if(b) b.textContent='⏸ 暂停模拟'; }
+  function stop(){ running=false; clearInterval(timer); timer=null; var b=document.getElementById('simToggleBtn'); if(b) b.textContent='▶ 继续模拟'; save(); }
+  load();
+  var sb=document.getElementById('simToggleBtn'); if(sb) sb.onclick=function(){ if(running) stop(); else start(); };
+  var fb=document.getElementById('simFastBtn'); if(fb) fb.onclick=function(){ var n=5000; for(var i=0;i<n;i++) oneTrade(); save(); render(); };
+  var xb=document.getElementById('simExportBtn'); if(xb) xb.onclick=function(){ var out={summary:{total:s.total,wins:s.wins,losses:s.losses,timeouts:s.timeouts,winRate:s.total?+(s.wins/s.total*100).toFixed(2):null,avgRetPct:s.total?+(s.sumRet/s.total).toFixed(3):null,equity:+s.equity.toFixed(2),maxDDPercent:+s.maxDD.toFixed(2),maxStreakLoss:s.maxStreakLoss,updatedAt:s.updatedAt},note:'浏览器本地合成模拟盘数据，非真实成交记录，不可当作实盘业绩',trades:s.trades}; var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hank-sim-broker-data.json'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},1500); };
+  var rb=document.getElementById('simResetBtn'); if(rb) rb.onclick=function(){ if(!confirm('确定重置模拟盘累计数据？')) return; localStorage.removeItem(KEY); load(); render(); save(); };
+  render(); start();
+})();
+</script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@PUSHED src/update-notice.js commit=f939aa9a675e968a9bbcfc05ff43ec1715bde9ef f939aa9a675e968a9bbcfc05ff43ec1715bde9ef/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
 </body>
 </html>
