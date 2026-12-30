@@ -202,6 +202,15 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-win-comps" id="aiWinComps"><div class="ai-comp"><small>等待托管推送当前持仓胜率…</small></div></div>
         <div class="ai-src" id="aiWinNote">模型 = 趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算。它只反映该单此刻的短线技术面强弱，<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定，持仓满 24 小时未触发止盈止损会自动市价平仓。概率估算，不构成收益保证。</div>
       </div>
+      <div class="ai-win" id="aiAiExitBox">
+        <div class="ai-win-h"><b>🤖 AI 动态止盈止损（不用等固定点位）</b><span class="ai-win-num" id="aiAiExitPeak" style="font-size:22px">--</span></div>
+        <div class="ai-win-comps" id="aiAiExitRules">
+          <div class="ai-comp"><b><span>① 跟踪持仓涨幅峰值</span><span style="color:var(--hot)">实时</span></b><small>每 5 秒更新现价浮盈，记录开仓以来最高涨幅；涨到启动线后，从峰值回撤 35% 立即市价锁盈。</small></div>
+          <div class="ai-comp"><b><span>② 走势反转提前止盈</span><span style="color:var(--hot)">AI 判断</span></b><small>已有浮盈，但 1H/15m 趋势、动量或持仓胜率明显转弱时，提前市价止盈，不等止盈价。</small></div>
+          <div class="ai-comp"><b><span>③ 走势转弱提前止损</span><span style="color:var(--cool)">保护</span></b><small>亏损超过 0.35R 且趋势继续走坏时提前市价止损；交易所固定止盈止损仍保留作最后兜底。</small></div>
+        </div>
+        <div class="ai-src" id="aiAiExitNote">AI 动态止盈止损已开启：按 1H/15m K 线 + 实时标记价自动判断，每 5 秒巡检一次。目标是尽量锁住已有利润、提前避开走坏的行情；不是保证每单都赚，极端跳空和滑点仍可能出现。</div>
+      </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
         <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button" style="display:none">▶ 恢复运行</button>
@@ -464,6 +473,20 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var num = $('aiWinNum'), bar = $('aiWinBar'), box = $('aiWinComps');
     if (!num || !bar || !box) return;
     var p = s.position, pw = s.posWin;
+    var peakEl = $('aiAiExitPeak');
+    if (peakEl) {
+      if (p && p.entry > 0) {
+        var livePct = ((p.dir > 0 ? (p.mark - p.entry) : (p.entry - p.mark)) / p.entry) * 100;
+        var peak = p.peakPct != null ? +p.peakPct : 0;
+        peakEl.className = 'ai-win-num ' + (peak > 0 ? 'up' : 'na');
+        peakEl.style.fontSize = '18px';
+        peakEl.textContent = '峰值 +' + peak.toFixed(2) + '% · 当前 ' + (livePct >= 0 ? '+' : '') + livePct.toFixed(2) + '%';
+      } else {
+        peakEl.className = 'ai-win-num na';
+        peakEl.style.fontSize = '18px';
+        peakEl.textContent = '空仓待开';
+      }
+    }
     if (!p || !pw || pw.prob == null) {
       num.className = 'ai-win-num na';
       num.textContent = p ? '计算中…' : '空仓中 · 暂无持仓胜率';
@@ -1042,7 +1065,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@bf6891390f7f2f10777a70d17dcb52c97f613ede/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@05417013acad5942fa6494932fafed0685fd5107/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
