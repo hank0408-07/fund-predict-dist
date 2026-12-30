@@ -1,0 +1,23 @@
+{
+  "mode": "live",
+  "scanMs": 30000,
+  "pollMs": 5000,
+  "capital": 1000,
+  "leverage": 3,
+  "maxTrades": 0,
+  "paperSpeed": 1,
+  "okx": {
+    "key": "请填写OKX API Key",
+    "secret": "请填写OKX API Secret",
+    "passphrase": "请填写OKX API Passphrase",
+    "demo": false
+  },
+  "minScore": 25,
+  "riskPct": 2,
+  "minQuoteVolUsdt": 5000000,
+  "maxAbsChg24": 15,
+  "maxFundingCostPct": 0.05,
+  "quantGate": false,
+  "maxHoldHours": 8,
+  "dailyLossLimitPct": 3
+}
