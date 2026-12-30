@@ -3028,6 +3028,7 @@ const pageTitles = {
   'answers': ['答题记录', '每一道题都留痕，可回看可重做'],
   'progress': ['学习统计', '看得见的进步'],
   'sync': ['云同步', '手机电脑进度互通'],
+  'wgjy': ['为公教育', '外部学习网站 · 建议在手机微信打开'],
 };
 
 // ============ 路由 ============
@@ -3066,6 +3067,7 @@ function render() {
     'answers': renderAnswers,
     'progress': renderProgress,
     'sync': renderSyncPage,
+    'wgjy': renderWgjy,
   };
   const fn = routes[currentPage] || renderHome;
   c.innerHTML = `<div class="page">${fn()}</div>`;
@@ -3083,6 +3085,31 @@ function renderKnowledge() {
     }
   }, 0);
   return '<div id="kn-host"></div>';
+}
+
+// ============================================================
+// 为公教育（外部学习网站入口）
+// ============================================================
+function renderWgjy() {
+  return `
+    <div class="hero" style="background:linear-gradient(135deg,#2563eb,#7c3aed)">
+      <h2>🏫 为公教育</h2>
+      <p>浙江专升本外部学习网站入口。这个链接是微信小程序链接，建议在手机微信里打开；电脑端可能会提示“请在手机打开网页链接”。</p>
+    </div>
+    <div class="card" style="max-width:640px;margin:0 auto;text-align:center;padding:30px 22px">
+      <div style="font-size:52px;margin-bottom:10px">🏫</div>
+      <h3 style="font-size:20px;margin:0 0 8px">为公教育 · 外部学习入口</h3>
+      <p style="color:var(--text-muted);font-size:13px;line-height:1.8;margin:0 auto 20px;max-width:460px">
+        点击下方按钮跳转到为公教育页面。如果在微信内打开，会直接拉起对应小程序；如果在电脑浏览器打开，请把链接复制到手机微信中打开。
+      </p>
+      <a class="btn btn-primary" href="https://wxmpurl.cn/MgsJhcr0ndo" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:12px 26px;text-decoration:none">
+        🚀 打开为公教育
+      </a>
+      <div style="margin-top:16px;font-size:12px;color:var(--text-muted);word-break:break-all">
+        链接：https://wxmpurl.cn/MgsJhcr0ndo
+      </div>
+    </div>
+  `;
 }
 
 // ============================================================
@@ -3129,6 +3156,15 @@ function renderHome() {
         <div class="hero-stat"><div class="num">${wrongCount}</div><div class="label">待攻克错题</div></div>
         <div class="hero-stat"><div class="num">${state.doneQuestions.length}</div><div class="label">累计答题</div></div>
       </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;border-left:4px solid var(--blue);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span style="font-size:26px">🏫</span>
+      <div style="flex:1;min-width:180px">
+        <h3 style="font-size:15px;margin:0 0 4px">为公教育 · 外部学习网站</h3>
+        <p style="font-size:12px;color:var(--text-muted);margin:0">已接入一键专升本，点右侧按钮直接打开</p>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="navigate('wgjy')">去看看</button>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
