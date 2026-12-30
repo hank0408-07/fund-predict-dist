@@ -849,10 +849,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   var _apiAt = 0, _apiCache = null, _apiBackoff = 0;
   function fetchStatusApi(){
-    // GitHub API 匿名每小时 60 次：25 秒节流、成功才缓存；403 限流后退避 5 分钟；不再读旧 localStorage 时间戳
+    // GitHub API 匿名每小时 60 次：62 秒节流（约 58 次/小时，避免限流后卡 5 分钟）、成功才缓存；403 只退避 90 秒；不再读旧 localStorage 时间戳
     var nowApi = Date.now();
-    if (nowApi < _apiBackoff) return Promise.resolve(_apiCache);
-    if (_apiCache && nowApi - _apiAt < 25000) return Promise.resolve(_apiCache);
+    if (nowApi < _apiBackoff) return Promise.resolve(null);
+    if (_apiCache && nowApi - _apiAt < 62000) return Promise.resolve(_apiCache);
     _apiAt = nowApi;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var tm = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 7000);
@@ -860,7 +860,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (ctrl) o.signal = ctrl.signal;
     return fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state&t=' + Date.now(), o)
       .then(function(r){
-        if (r.status === 403 || r.status === 429) { _apiBackoff = Date.now() + 300000; throw new Error('api limit ' + r.status); }
+        if (r.status === 403 || r.status === 429) { _apiBackoff = Date.now() + 90000; throw new Error('api limit ' + r.status); }
         if (!r.ok) throw new Error('api ' + r.status);
         return r.json();
       })
@@ -1038,7 +1038,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a8c6243e5f921b8c2a92b08bef7177e92e2ee06d/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@044865f96c7db6dc4344b35fce171d3caf2ac3c3/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
