@@ -186,7 +186,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="ai-managed-top">
         <span class="ai-pulse"></span>
         <b>AI 托管自动量化合约中</b>
-        <span class="ai-sub">实盘 · OKX USDT 永续 · 自动扫描 / 自动开仓 / 自动止盈止损 · 金额按 1 USDT≈7.2 元折算人民币</span>
+        <span class="ai-sub">实盘 · OKX USDT 永续 · 自动扫描 / 自动开仓 / 自动止盈止损 · 金额按 1 USDT≈6.66 元折算人民币</span>
         <span class="ai-state-pill" id="aiPill">连接中…</span>
       </div>
       <div class="ai-kpis">
@@ -259,7 +259,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         </div>
         <div class="ai-perf" id="aiPerf"></div>
         <div class="ai-charts">
-          <div class="ai-chart"><h5>权益曲线（人民币 ¥ · 按 1 USDT≈7.2 元折算）</h5><svg id="aiEqSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
+          <div class="ai-chart"><h5>权益曲线（人民币 ¥ · 按 1 USDT≈6.66 元折算）</h5><svg id="aiEqSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
           <div class="ai-chart"><h5>每单盈亏（人民币 ¥ · 最近平仓）</h5><svg id="aiPnlSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
         </div>
       </div>
@@ -416,7 +416,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 /* ===== AI 托管控制面板：读取本机托管服务状态、暂停/恢复、显示交易记录与停止运行状态 ===== */
 (function(){
   var LOCAL = 'http://127.0.0.1:8791';
-  var USDCNY = 7.2; // 展示折算：1 USDT≈7.2 元人民币
+  var USDCNY = 6.66; // 展示折算：1 USDT≈6.66 元人民币
   function fmtCny(v, dec){ if (v == null || !isFinite(+v)) return '--'; var n = +v * USDCNY; return (n < 0 ? '-¥' : '¥') + Math.abs(n).toFixed(dec == null ? 2 : dec); }
   function fmtCnySigned(v, dec){ if (v == null || !isFinite(+v)) return '--'; var n = +v * USDCNY; return (n >= 0 ? '+¥' : '-¥') + Math.abs(n).toFixed(dec == null ? 2 : dec); }
   var RAW_STATUS = 'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/ai-status.json';
@@ -1038,7 +1038,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@55410a0f735a2815c868f7fb918bd8824a529743/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@1a06768e40f09cb4ea8a7b1f632e99233a73b37a/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
 </body>
 </html>
