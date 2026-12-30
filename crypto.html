@@ -161,8 +161,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   <div class="gate-box glass" id="crGateBox">
     <div class="gate-lock">🔒</div>
     <h1>虚拟货币 · 预测分析</h1>
-    <p class="gate-sub">独立分析页面，请输入访问密码后进入</p>
+    <p class="gate-sub">请输入账号和密码后进入</p>
     <form id="crGateForm" autocomplete="off">
+      <input type="text" id="crGateUser" class="gate-input" placeholder="请输入账号" autocomplete="username" spellcheck="false" maxlength="32" style="margin-bottom:8px">
       <input type="password" id="crGateInput" class="gate-input" placeholder="请输入密码" autocomplete="off" maxlength="32">
       <div class="gate-err" id="crGateErr"></div>
       <button type="submit" class="primary-btn gate-btn">进入分析页</button>
@@ -356,8 +357,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 <script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
 <script>
 (function(){
-  var KEY='CRYPTO_UNLOCK_V1';
+  var KEY='CRYPTO_UNLOCK_V2';
+  var GATE_USER='hank', GATE_HASH='f634a45ae7c46aadc53a1f80ee96126c397174d1b08990a0a03ca7e214a36cd3', GATE_SALT='fund-predict-xhq-2026', GATE_ITER=120000;
   var form=document.getElementById('crGateForm'),
+      userInput=document.getElementById('crGateUser'),
       input=document.getElementById('crGateInput'),
       err=document.getElementById('crGateErr'),
       box=document.getElementById('crGateBox'),
@@ -369,22 +372,34 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     page.classList.remove('hidden');
     window.dispatchEvent(new Event('crypto:unlock'));
   }
-  // 本机已输入过正确密码 → 直接进入，不再显示密码门
+  async function gateHash(str){
+    try{
+      var enc=new TextEncoder();
+      var key=await crypto.subtle.importKey('raw',enc.encode(str),'PBKDF2',false,['deriveBits']);
+      var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(GATE_SALT),iterations:GATE_ITER,hash:'SHA-256'},key,256);
+      return Array.from(new Uint8Array(bits)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+    }catch(e){return ''}
+  }
+  async function gateToken(){
+    var raw=GATE_USER+'|'+GATE_HASH+'|crypto-gate-v2';
+    try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return ''}
+  }
+  // 旧版 CRYPTO_UNLOCK_V1 不再被信任，必须重新用账号 + 密码登录
   var remembered=false;
-  try{ remembered=!!localStorage.getItem(KEY); }catch(e){}
-  if(remembered){ unlock(); }
-  form.addEventListener('submit',function(e){
+  (async function(){ try{ var t=await gateToken(); remembered=!!t&&localStorage.getItem(KEY)===t; }catch(e){} if(remembered){ unlock(); } })();
+  form.addEventListener('submit',async function(e){
     e.preventDefault();
-    if(input.value.trim()==='070408'){
-      try{ localStorage.setItem(KEY,'1'); }catch(e){}
-      unlock();
+    var u=(userInput&&userInput.value||'').trim().toLowerCase(), p=input.value.trim();
+    if(!u){ err.textContent='请输入账号'; if(userInput)userInput.focus(); return; }
+    var ok=(u===GATE_USER)&&((await gateHash(p))===GATE_HASH);
+    if(ok){
+      try{ localStorage.setItem(KEY,await gateToken()); }catch(e){}
+      err.textContent=''; unlock();
     }else{
-      err.textContent='密码错误';
+      err.textContent='账号或密码错误';
       input.value='';
       input.focus();
-      box.classList.remove('shake');
-      void box.offsetWidth;
-      box.classList.add('shake');
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
     }
   });
   if(lockBtn){
@@ -964,5 +979,6 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
+<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e3cc0563b99c82b740d9cc0269f3a64ec55ab8ea/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 </body>
 </html>
