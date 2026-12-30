@@ -1,16 +1,16 @@
 {
   "version": "1.0",
-  "generatedAt": "2026/12/30 18:54:15",
-  "generatedTs": 1798628055139,
+  "generatedAt": "2026/12/30 19:11:01",
+  "generatedTs": 1798629061792,
   "kind": "可复现透明审计包（非独立第三方审计）",
   "system": "HANK 量化系统（个人实盘 AI 托管）",
   "score": {
-    "capTotal": 90,
+    "capTotal": 92,
     "grade": "S",
-    "passed": 15,
-    "total": 16
+    "passed": 17,
+    "total": 17
   },
-  "packHash": "84ecfda963cc930e77efdf2699527187e1a174a9820c70b3e0c03d7cfab1eaf7",
+  "packHash": "c09e871a7f41d220aeee5d3f2306cc14787535f3aade83eb1d5ea6109b5153df",
   "fileCount": 29,
   "files": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "path": "code\\auto-trade.mjs",
-      "bytes": 100250,
-      "sha256": "280ee5e1e2c64f99250e9c7e44944301045796fb250d239da07a1ffbcdfa4d50"
+      "bytes": 101413,
+      "sha256": "96b8ec77dd3784b7e77d086b8e77f9793736bd05d7cb35461bb0039bc5e4a30a"
     },
     {
       "path": "code\\contract-vars.mjs",
@@ -85,8 +85,8 @@
     },
     {
       "path": "snapshots\\ai-audit.json",
-      "bytes": 4102,
-      "sha256": "d0b879bae8a3a5a5189897e1c6c120ac3d46f5002a8457949416c24c5b471b71"
+      "bytes": 4289,
+      "sha256": "5896ab66c1b0972941f9ca79f98d87bb7fee133c2d28b4cf6e663d1615b46236"
     },
     {
       "path": "snapshots\\ai-quant-audit.json",
@@ -96,27 +96,27 @@
     {
       "path": "snapshots\\ai-trades.json",
       "bytes": 2369,
-      "sha256": "d50435b5e010d396640418579731960983dc84488c716d9fe315abb3b0cf8b13"
+      "sha256": "5c8e7d21144db221ebd0d062088f0b9766b4516d60bfcfdb285aab166d5bfe2e"
     },
     {
       "path": "snapshots\\contract-vars.json",
-      "bytes": 42931,
-      "sha256": "3854ce34451e342034069f841f50290d2adfdae7eb68d3f6250e1e46baf434f0"
+      "bytes": 43291,
+      "sha256": "a6a21cb3c776227b70c407148ce41839257c66bd85df7139355c706028613deb"
     },
     {
       "path": "snapshots\\data-lineage.json",
-      "bytes": 2127,
-      "sha256": "4f74587c652c2f32cc8ccb5ca163d67e1915e37bcbf92269d260894bf40f2e15"
+      "bytes": 2128,
+      "sha256": "a22911d15d045cad91b17e87dda0ca4c3ab8cf6a1ec7cc3537d6da3cbb6968a2"
     },
     {
       "path": "snapshots\\evidence-chain.json",
-      "bytes": 1193,
-      "sha256": "234327e9526fb49c6ba9e0c1fc2b986d58cb99e0328459711557717d294f7a35"
+      "bytes": 1194,
+      "sha256": "744c90945a7605a96aa3c53cf66da21957d0409b5cd8b658410a06f31355a944"
     },
     {
       "path": "snapshots\\exec-analytics.json",
-      "bytes": 3127,
-      "sha256": "6bfe36bba6c5573096b4b908cc031c518af62029a2558e5a2de5218a2f0937cf"
+      "bytes": 3564,
+      "sha256": "dbfebc7177224270b61824a1c8215628035c19c7169948fc61211adfae392e80"
     },
     {
       "path": "snapshots\\factor-registry.json",
@@ -125,23 +125,23 @@
     },
     {
       "path": "snapshots\\monitor-status.json",
-      "bytes": 4534,
-      "sha256": "8382e587dc0ce496f1bb59067b051595517bcb7d4af5990dacfa410eb06aa602"
+      "bytes": 4713,
+      "sha256": "78ff5d64236aaeea39d26484cf12f8678fdb606d3f2c47289d3c6d8f218f2dbe"
     },
     {
       "path": "snapshots\\portfolio-risk.json",
-      "bytes": 1008,
-      "sha256": "bbb9797037523fb949a61d7e925e874e8c66e8f68e76cac5a3797a89ae889a0b"
+      "bytes": 1011,
+      "sha256": "3e9d8ac746c5c61f9b0089fa6fac3d7f6a6afe8c9c43300b75d0e076972fdcab"
     },
     {
       "path": "snapshots\\realtime-feed.json",
-      "bytes": 533,
-      "sha256": "200b766cc734ed3053e16779f113a1aabcc16d83a60fe7b6e86730c1f5d06dd1"
+      "bytes": 552,
+      "sha256": "15c355bf27e1d5dac25faeccec4973f94048987814bbcddc5ee1446ae066cbf5"
     },
     {
       "path": "snapshots\\risk-sentinel.json",
-      "bytes": 621,
-      "sha256": "0244bd6e9620f3c377c62f52efae02583885b6230c42837f44f139afe45c105b"
+      "bytes": 760,
+      "sha256": "eb54d408fb95bde8dbe8317209e7cbb962539403efeeffe04d01757e6ad7aff7"
     },
     {
       "path": "snapshots\\update-notice.json",
