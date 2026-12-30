@@ -1,0 +1,171 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026/12/30 13:53:07",
+  "generatedTs": 1798609987379,
+  "kind": "可复现透明审计包（非独立第三方审计）",
+  "system": "HANK 量化系统（个人实盘 AI 托管）",
+  "score": {
+    "capTotal": 94,
+    "grade": "S",
+    "passed": 17,
+    "total": 17
+  },
+  "packHash": "6446ad611786aa13e4499b02a7b27dc17c6f22ed4d93f3ea5879c36a031b956f",
+  "fileCount": 29,
+  "files": [
+    {
+      "path": "code\\audit-pack.mjs",
+      "bytes": 6391,
+      "sha256": "abb30ebb8cd3561776a86c2e20e44507d736954854b7ee3e3ccfdb33763e58f1"
+    },
+    {
+      "path": "code\\auto-trade.mjs",
+      "bytes": 90695,
+      "sha256": "bd4aed31f9ea1b3e03393b29457a73598ecc52b66514f4cc21ea163e74a61292"
+    },
+    {
+      "path": "code\\contract-vars.mjs",
+      "bytes": 5451,
+      "sha256": "b29dabfc04f58c01c88e9870c0be3b36438df230bedb50ca0608c5698b89c4d2"
+    },
+    {
+      "path": "code\\daily-evidence.mjs",
+      "bytes": 7619,
+      "sha256": "34bf5b7fc15bf33f192dc51ba75e6720b9549f2f641ff6e7ae8fd29ceecef046"
+    },
+    {
+      "path": "code\\daily-strategy.mjs",
+      "bytes": 16630,
+      "sha256": "70b192cdea63e401c967363c2f6b75d98b0be37fea47bc8f2a411f4f281b7dc4"
+    },
+    {
+      "path": "code\\data-lineage.mjs",
+      "bytes": 3629,
+      "sha256": "970cf93c5f709a5ccef2c16491a49dee878267d50ab00931f6e9d34875cc6997"
+    },
+    {
+      "path": "code\\exec-analytics.mjs",
+      "bytes": 5371,
+      "sha256": "fe53d860e568e887fd6b2c28e4ddd233fa35d34cd1494fb47a3d6a288b0cbd6f"
+    },
+    {
+      "path": "code\\factor-lab.mjs",
+      "bytes": 3557,
+      "sha256": "3d15870ce16c8e896b894bb474e032bf1a245860c61c7ebca7253a60d90ced8b"
+    },
+    {
+      "path": "code\\monitor.mjs",
+      "bytes": 12325,
+      "sha256": "7fc4504baf60a1f74ceef27ca08d1c7b7371fa6b30bcceb71446b525e7fa37e8"
+    },
+    {
+      "path": "code\\portfolio-risk.mjs",
+      "bytes": 5556,
+      "sha256": "4458e592e56779f902899b7e70a4553abceae9793a9c0413b7e0c5c0562b35fd"
+    },
+    {
+      "path": "code\\quant-audit.mjs",
+      "bytes": 31479,
+      "sha256": "31502cbbc18eab6838309f3d311d689da4dcba7ca64090eae624f7740bef3f9f"
+    },
+    {
+      "path": "code\\quant-validate.mjs",
+      "bytes": 29808,
+      "sha256": "cbfcd750a1958baad9b84aae0fb9fb5b5b4af2729708e72b788007f1c8d003b3"
+    },
+    {
+      "path": "code\\risk-sentinel.mjs",
+      "bytes": 7450,
+      "sha256": "8dba2d9cd13c2e90c5bd5554e30ebb6fa90de7948528f609aefa1876844ebe74"
+    },
+    {
+      "path": "code\\risk-warden.mjs",
+      "bytes": 12969,
+      "sha256": "95630eb7e98a73ac750f99c133a0d784b3892c5f9bb6ed4c5407ed555b79b447"
+    },
+    {
+      "path": "snapshots\\ai-audit.json",
+      "bytes": 4298,
+      "sha256": "73406bd3bf6484d47f44122ab8bd3a795b3d13e50498b77af4d6ed053ed906f4"
+    },
+    {
+      "path": "snapshots\\ai-quant-audit.json",
+      "bytes": 34999,
+      "sha256": "b31e9de59f889cb0c67e1753d1a6b4ea6e71ff010fc21d7ad94fe4cd5c79adbb"
+    },
+    {
+      "path": "snapshots\\ai-trades.json",
+      "bytes": 2100,
+      "sha256": "5905722c9363aed915000d9a238ad00a830762173567e9e0542f99c8f201d2be"
+    },
+    {
+      "path": "snapshots\\contract-vars.json",
+      "bytes": 43235,
+      "sha256": "f45fb5f8906139a6a93ef904b41f91e871ebe2e101d07a20a9c96c3c9057490c"
+    },
+    {
+      "path": "snapshots\\data-lineage.json",
+      "bytes": 2127,
+      "sha256": "ea99c12c4644e53a64b8e0304cd192c1c7ba47d438815598c8719b8202c15ca8"
+    },
+    {
+      "path": "snapshots\\evidence-chain.json",
+      "bytes": 1189,
+      "sha256": "9fac0678d704ccec401f724607ecaea725eda95ba009870c8a16d17e338f4213"
+    },
+    {
+      "path": "snapshots\\exec-analytics.json",
+      "bytes": 1880,
+      "sha256": "920b9ef7bba2f4ee4b6966ed3355c505d45c77956cb90ad5b1d71b4bddebf36e"
+    },
+    {
+      "path": "snapshots\\factor-registry.json",
+      "bytes": 15270,
+      "sha256": "4a7aca15758209b7193bf288132adbbc09710490495dbc2c25ccb0345eb91b4e"
+    },
+    {
+      "path": "snapshots\\monitor-status.json",
+      "bytes": 4762,
+      "sha256": "b49dcce2314a61d03544c9558f7138a0038c570f4866c2a8ad06b97a198cb782"
+    },
+    {
+      "path": "snapshots\\portfolio-risk.json",
+      "bytes": 1014,
+      "sha256": "d8d5d5ba0c15b612ec0e7bd403a3745c0f00fe3af82fad524a935e464411e58d"
+    },
+    {
+      "path": "snapshots\\realtime-feed.json",
+      "bytes": 574,
+      "sha256": "a2f0f1c885c00e09d50c8ca6d73e7ecda4c1f6622b1d2091c3edc6ad3be1d921"
+    },
+    {
+      "path": "snapshots\\risk-sentinel.json",
+      "bytes": 746,
+      "sha256": "fba86b3d3812500b32c39e9565bcd83380197f1b4c717a1c02ab1b6f93226970"
+    },
+    {
+      "path": "snapshots\\update-notice.json",
+      "bytes": 1747,
+      "sha256": "fdaf3a989504a12afb26afbe4a359af80a149e0a7e942e35f5a955af93cd311c"
+    },
+    {
+      "path": "vendor\\technicalindicators\\index.cjs",
+      "bytes": 149844,
+      "sha256": "83890f53cc855c07e173e6ff27235e952e66d444dafa48b740fab8970092b059"
+    },
+    {
+      "path": "vendor\\technicalindicators\\LICENSE",
+      "bytes": 1082,
+      "sha256": "1dac153892b6122b5624c3251355755d6b1f13f9e8d41b6a3ae0807000c8d19d"
+    }
+  ],
+  "reproduce": [
+    "node contract-vars.mjs",
+    "node quant-validate.mjs",
+    "node factor-lab.mjs",
+    "node quant-audit.mjs",
+    "node daily-evidence.mjs",
+    "node audit-pack.mjs"
+  ],
+  "disclaimer": "本包用于让外部复核者检查数据来源、代码、因子检验、回测与实盘记录；代码与审计均由系统自动生成，不构成持牌机构独立审计，也不构成投资建议。"
+}
