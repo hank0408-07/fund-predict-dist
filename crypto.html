@@ -838,7 +838,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       best.state = 'stopped';
       best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
     }
-    var label = age <= 90e3 ? '云端同步 · 实时' : age <= 4 * 60e3 ? ('云端同步 · ' + ageSec + ' 秒前') : ('云端同步延迟 ' + ageSec + ' 秒');
+    var label = age <= 45e3 ? '云端同步 · 实时' : age <= 5 * 60e3 ? ('云端同步 · ' + ageSec + ' 秒前') : ('云端同步延迟 ' + Math.round(ageSec / 60) + ' 分钟');
     render(best, label);
     if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
       var pl = $('aiPill');
