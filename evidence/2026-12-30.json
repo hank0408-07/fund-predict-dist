@@ -1,20 +1,20 @@
 {
   "day": "2026-12-30",
   "prevHash": "18b16b2a6f0225387bacb698193a1071a39289615a0cf703ed02dad2e54d58a4",
-  "snapshotAt": 1798639091975,
+  "snapshotAt": 1798639392723,
   "timezone": "Asia/Shanghai",
   "mode": "live",
   "source": "auto-trade-state.json 真实托管记录",
   "summary": {
-    "closedTrades": 3,
-    "tp": 3,
+    "closedTrades": 5,
+    "tp": 5,
     "sl": 0,
     "winRatePct": 100,
-    "pnlUSDT": 0.1185,
-    "pnlPct": 0.51,
-    "equity": 45.46,
-    "peak": 45.48,
-    "drawdownPct": 0.04,
+    "pnlUSDT": 0.2182,
+    "pnlPct": 0.73,
+    "equity": 45.49,
+    "peak": 45.49,
+    "drawdownPct": 0,
     "auditScore": 90,
     "auditGrade": "S"
   },
@@ -60,23 +60,51 @@
       "pnlPct": 0.15,
       "openedAt": 1798628672971,
       "closedAt": 1798631125831
-    }
-  ],
-  "state": {
-    "equity": 45.4337,
-    "peak": 45.4962,
-    "consecSL": 0,
-    "position": {
+    },
+    {
       "sym": "PUMP",
       "inst": "PUMP-USDT-SWAP",
       "dir": 1,
+      "sz": 2,
+      "mode": "live",
+      "result": "TP",
       "entry": 0.003544,
-      "tp": 0.0036481428571428567,
-      "sl": 0.0033357142857142856,
-      "openedAt": 1798634753817
+      "exit": 0.003565,
+      "pnlUSDT": 0.052,
+      "pnlPct": 0.11,
+      "openedAt": 1798634753817,
+      "closedAt": 1798639342217
+    },
+    {
+      "sym": "RIVER",
+      "inst": "RIVER-USDT-SWAP",
+      "dir": 1,
+      "sz": 27,
+      "mode": "live",
+      "result": "TP",
+      "entry": 1.626,
+      "exit": 1.6507,
+      "pnlUSDT": 0.0477,
+      "pnlPct": 0.11,
+      "openedAt": 1798637517148,
+      "closedAt": 1798639362722
+    }
+  ],
+  "state": {
+    "equity": 45.522,
+    "peak": 45.5704,
+    "consecSL": 0,
+    "position": {
+      "sym": "BASED",
+      "inst": "BASED-USDT-SWAP",
+      "dir": 1,
+      "entry": 0.06214,
+      "tp": 0.06459678571428572,
+      "sl": 0.05722642857142857,
+      "openedAt": 1798639360157
     }
   },
-  "hash": "5254e2819d216c9c45a1c423a743cfb1416eba59d6a64e375ec937932a9a17fa",
+  "hash": "a7703a703bd2d49a50848264d5bdc59b46a10b5fae8d6606901605501daf1ce3",
   "final": false,
   "note": "哈希覆盖 day/prevHash/snapshotAt/summary/trades/state；当天滚动，跨天封存"
 }
