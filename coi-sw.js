@@ -4,9 +4,9 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v73-tsp-evidence';
+const HANK_VER = 'hank-v74-score-fix';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
-const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5dd2dd878c4c4bbf594ebbdcc82e000168d4a142/crypto.html';
+const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@d2cb5a3099f1f661410b9ba830d5f1a0915d7a50/crypto.html';
 function pinnedHtmlResponse(text) {
   return new Response(text, {
     status: 200,
