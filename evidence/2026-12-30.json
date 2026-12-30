@@ -1,7 +1,7 @@
 {
   "day": "2026-12-30",
   "prevHash": "18b16b2a6f0225387bacb698193a1071a39289615a0cf703ed02dad2e54d58a4",
-  "snapshotAt": 1798622636503,
+  "snapshotAt": 1798622937375,
   "timezone": "Asia/Shanghai",
   "mode": "live",
   "source": "auto-trade-state.json 真实托管记录",
@@ -40,7 +40,7 @@
     "consecSL": 0,
     "position": null
   },
-  "hash": "198a7ca8ec8cee919229ce92300818e1cfa5b27c38fbe21a6da2fd4ccb5c7935",
+  "hash": "18d0c6b053d7eb9d2d6f0f0cbadb96dc3ca83bb2d1510f1d802746d69f81550f",
   "final": false,
   "note": "哈希覆盖 day/prevHash/snapshotAt/summary/trades/state；当天滚动，跨天封存"
 }
