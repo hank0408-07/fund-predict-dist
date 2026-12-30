@@ -1,21 +1,21 @@
 {
   "day": "2026-12-30",
   "prevHash": "18b16b2a6f0225387bacb698193a1071a39289615a0cf703ed02dad2e54d58a4",
-  "snapshotAt": 1798627151362,
+  "snapshotAt": 1798627452342,
   "timezone": "Asia/Shanghai",
   "mode": "live",
   "source": "auto-trade-state.json 真实托管记录",
   "summary": {
-    "closedTrades": 1,
-    "tp": 1,
+    "closedTrades": 2,
+    "tp": 2,
     "sl": 0,
     "winRatePct": 100,
-    "pnlUSDT": 0.0311,
-    "pnlPct": 0.22,
-    "equity": 13.91,
+    "pnlUSDT": 0.0505,
+    "pnlPct": 0.36,
+    "equity": 13.9,
     "peak": 13.91,
-    "drawdownPct": 0,
-    "auditScore": 94,
+    "drawdownPct": 0.07,
+    "auditScore": 91,
     "auditGrade": "S"
   },
   "trades": [
@@ -32,23 +32,29 @@
       "pnlPct": 0.22,
       "openedAt": 1798563705797,
       "closedAt": 1798621882268
-    }
-  ],
-  "state": {
-    "equity": 13.9022,
-    "peak": 15.09,
-    "consecSL": 0,
-    "position": {
+    },
+    {
       "sym": "PUMP",
       "inst": "PUMP-USDT-SWAP",
       "dir": 1,
+      "sz": 1,
+      "mode": "live",
+      "result": "TP",
       "entry": 0.003458,
-      "tp": 0.0035895714285714285,
-      "sl": 0.0032606428571428574,
-      "openedAt": 1798623769731
+      "exit": 0.0035895714285714285,
+      "pnlUSDT": 0.0194,
+      "pnlPct": 0.14,
+      "openedAt": 1798623769731,
+      "closedAt": 1798627392819
     }
+  ],
+  "state": {
+    "equity": 13.8965,
+    "peak": 15.09,
+    "consecSL": 0,
+    "position": null
   },
-  "hash": "9e77d27234749d53e6ffe3cfbc005bf21c299305a1a07fbc1e6bbd6c3b340f85",
+  "hash": "e28912529307254720a111535f001c7749702acee657febe719d415f08124c32",
   "final": false,
   "note": "哈希覆盖 day/prevHash/snapshotAt/summary/trades/state；当天滚动，跨天封存"
 }
