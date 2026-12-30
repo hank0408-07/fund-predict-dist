@@ -33,6 +33,12 @@
       return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, data: j || {} }; });
     });
   }
+  function fetchStats() {
+    return req(AUTH + '?action=stats', { method: 'GET' }).then(function (r) {
+      if (!r.ok || !r.data || typeof r.data.users !== 'number') throw new Error('统计暂不可用');
+      return r.data.users;
+    });
+  }
   function auth(action, name, pw) {
     if (acc.busy) return Promise.reject(new Error('正在处理，请稍候'));
     acc.busy = true; emit();
@@ -114,6 +120,8 @@
       '#hankGate .hg-brand span{font-size:11px;color:#8fa3c4;letter-spacing:2px}',
       '#hankGate h2{margin:0 0 6px;font-size:20px;color:#f3f8ff}',
       '#hankGate .hg-sub{margin:0 0 16px;color:#9fb2d2;font-size:12.5px;line-height:1.7}',
+      '#hankGate .hg-stat{margin:0 0 14px;padding:9px 12px;border-radius:11px;border:1px solid rgba(94,224,184,.22);background:rgba(94,224,184,.07);color:#bfe9da;font-size:12.5px;text-align:center}',
+      '#hankGate .hg-stat b{color:#5ee0b8;font-size:15px;margin:0 3px}',
       '#hankGate .hg-tabs{display:flex;gap:8px;margin-bottom:14px}',
       '#hankGate .hg-tab{flex:1;padding:9px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#bfd0ea;cursor:pointer;font-size:13px}',
       '#hankGate .hg-tab.on{background:linear-gradient(135deg,#4c7dff,#7a5cff);color:#fff;border-color:transparent;font-weight:700}',
@@ -139,6 +147,7 @@
         '<div class="hg-brand"><div class="hg-logo">H</div><div><b>HANK</b><span>PRO WORKSPACE</span></div></div>' +
         '<h2>登录后访问</h2>' +
         '<p class="hg-sub">HANK 已开启强制登录：请先登录账号；没有账号请先注册。登录后自选、持仓等数据会自动云同步，换设备登录同一账号即可恢复。</p>' +
+        '<div class="hg-stat">👥 网站已注册账号：<b id="hgStatNum">--</b> 人</div>' +
         '<div class="hg-tabs"><button type="button" class="hg-tab on" data-m="login">登录</button><button type="button" class="hg-tab" data-m="register">注册新账号</button></div>' +
         '<label>账号（字母 / 数字 / 邮箱均可）</label><input id="hgName" type="text" autocomplete="username" placeholder="输入账号">' +
         '<label>密码（至少 6 位）</label><input id="hgPass" type="password" autocomplete="current-password" placeholder="输入密码">' +
@@ -147,6 +156,7 @@
         '<div class="hg-foot">账号服务与「一键专升本」共用；主站数据单独存放，不会覆盖学习进度。</div>' +
       '</div>';
     document.documentElement.appendChild(g);
+    fetchStats().then(function (n) { var el = g.querySelector('#hgStatNum'); if (el) el.textContent = n; }).catch(function () { var el = g.querySelector('#hgStatNum'); if (el) el.textContent = '--'; });
     var mode = 'login';
     var nEl = g.querySelector('#hgName'), pEl = g.querySelector('#hgPass'), bEl = g.querySelector('#hgSubmit'), mEl = g.querySelector('#hgMsg');
     function setMsg(t, c) { mEl.className = 'hg-msg' + (c ? ' ' + c : ''); mEl.textContent = t || ''; }
@@ -303,6 +313,7 @@
     logged: logged, name: function () { return acc.name; }, last: function () { return acc.last; }, busy: function () { return acc.busy; },
     login: function (n, p) { return auth('login', n, p); }, register: function (n, p) { return auth('register', n, p); },
     logout: logout, upload: upload, download: download, syncNow: syncNow, collect: collect,
+    stats: fetchStats,
     onChange: function (f) { listeners.push(f); }
   };
 })();
