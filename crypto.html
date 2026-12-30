@@ -309,8 +309,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-comp"><b><span>① 跟踪持仓涨幅峰值</span><span style="color:var(--hot)">实时</span></b><small>每 5 秒更新现价浮盈，记录开仓以来最高涨幅；涨到启动线后，从峰值回撤 35% 立即市价锁盈。</small></div>
           <div class="ai-comp"><b><span>② 走势反转提前止盈</span><span style="color:var(--hot)">AI 判断</span></b><small>已有浮盈，但 1H/15m 趋势、动量或持仓胜率明显转弱时，提前市价止盈，不等止盈价。</small></div>
           <div class="ai-comp"><b><span>③ 走势转弱提前止损</span><span style="color:var(--cool)">保护</span></b><small>亏损超过 0.35R 且趋势继续走坏时提前市价止损；交易所固定止盈止损仍保留作最后兜底。</small></div>
+          <div class="ai-comp"><b><span>④ 极端弱动量确认止损</span><span style="color:var(--cool)">新增</span></b><small>亏损约 0.6R、短周期动量 ≤-85、趋势未修复，并持续约 90 秒后提前退出，避免动量已经极端弱却只等硬止损；阈值会继续用真实样本校准。</small></div>
         </div>
-        <div class="ai-src" id="aiAiExitNote">AI 动态止盈止损已开启：按 1H/15m K 线 + 实时标记价自动判断，每 5 秒巡检一次。目标是尽量锁住已有利润、提前避开走坏的行情；不是保证每单都赚，极端跳空和滑点仍可能出现。</div>
+        <div class="ai-src" id="aiAiExitNote">AI 动态止盈止损已开启：按 1H/15m K 线 + 实时标记价自动判断，每 5 秒巡检一次，模型约每 45 秒刷新。目标是尽量锁住已有利润、提前避开走坏的行情；不是保证每单都赚，极端跳空、插针和滑点仍可能出现。弱动量规则经过历史近似回放检验，但不代表未来收益。</div>
       </div>
       <div class="ai-win" id="aiEvolveBox">
         <div class="ai-win-h"><b>🧭 止损后必复盘 · 持续进化（永久规则）</b><span class="ai-win-num na" id="aiEvolveBadge" style="font-size:16px">每单必做</span></div>
@@ -704,7 +705,12 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           var tpPct = (p.entry > 0 && p.tp) ? Math.abs(p.tp - p.entry) / p.entry * 100 : 0;
           var armPct = Math.max(0.25, Math.min(tpPct * 0.45, riskPct * 0.45));
           var phase = peak >= armPct ? ('已启动锁盈观察：从峰值回撤 35% 触发（启动线 +' + armPct.toFixed(2) + '%）') : ('峰值跟踪中：到 +' + armPct.toFixed(2) + '% 后启动回撤锁盈');
-          return '<div class="ai-exit-pos"><b><span>第 ' + (i + 1) + ' 仓 · ' + p.sym + ' ' + (p.dir > 0 ? '多' : '空') + '</span><span style="color:' + (live >= 0 ? '#ff8fa3' : '#7fe6c8') + '">' + signPct(live) + '</span></b><small>峰值 ' + signPct(peak) + ' · 模型胜率 ' + (prob != null ? prob + '%' : '计算中…') + ' · ' + phase + '</small></div>';
+          var tr = p.exitTrace || null, traceTxt = '';
+          if (tr && tr.trigger) traceTxt = ' · 已触发：' + tr.trigger;
+          else if (tr && tr.weakLossSince) traceTxt = ' · 弱动量确认 ' + Math.min(90, Math.max(0, Math.round((Date.now() - tr.weakLossSince) / 1000))) + '/90s';
+          else if (tr && tr.fresh === false) traceTxt = ' · 模型数据刷新中';
+          else if (tr && peak < armPct) traceTxt = ' · 未到锁盈启动线';
+          return '<div class="ai-exit-pos"><b><span>第 ' + (i + 1) + ' 仓 · ' + p.sym + ' ' + (p.dir > 0 ? '多' : '空') + '</span><span style="color:' + (live >= 0 ? '#ff8fa3' : '#7fe6c8') + '">' + signPct(live) + '</span></b><small>峰值 ' + signPct(peak) + ' · 模型胜率 ' + (prob != null ? prob + '%' : '计算中…') + ' · ' + phase + traceTxt + '</small></div>';
         }).join('') + '</div>';
       }
     }
@@ -1465,7 +1471,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@8403a5bfd22c5287d2e5611534b7b8a1b38dff4d/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261231-news';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5cc8d5ee9c497d16b618ea8ae37f64a4fd8998dd/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261231-weak-exit';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
