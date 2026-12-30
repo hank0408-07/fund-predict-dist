@@ -7,7 +7,7 @@
     if(document.getElementById('hankNoticeCss'))return;
     var st=document.createElement('style');st.id='hankNoticeCss';
     st.textContent=
-      '#hankNoticeMask{position:fixed;inset:0;z-index:1000002;display:flex;align-items:center;justify-content:center;padding:20px 18px;background:rgba(2,5,12,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;transition:opacity .35s ease}'+
+      '#hankNoticeMask{position:fixed;inset:0;z-index:2147483700;display:flex;align-items:center;justify-content:center;padding:20px 18px;background:rgba(2,5,12,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;transition:opacity .35s ease}'+
       '#hankNoticeMask.on{opacity:1}'+
       '.hn-box{position:relative;width:min(470px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:20px;padding:22px 20px 18px;background:linear-gradient(155deg,rgba(14,22,40,.98),rgba(7,11,22,.98));border:1px solid rgba(143,240,208,.28);box-shadow:0 28px 90px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04) inset;color:#eef3ff;font-family:Inter,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;transform:translateY(16px) scale(.97);transition:transform .4s cubic-bezier(.2,.9,.25,1)}'+
       '#hankNoticeMask.on .hn-box{transform:none}'+
