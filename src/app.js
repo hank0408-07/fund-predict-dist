@@ -1128,7 +1128,8 @@ function onAvatarFile(e){
 // ===== 登录：PBKDF2-SHA256 加盐迭代，源码不含明文 =====
 const PWD_SALT='fund-predict-xhq-2026';
 const PWD_ITER=120000;
-const PWD_HASH_HEX='138fb864d34d790bf0c2c85e45dc7dd8fb9bad24b8668b0918d23b318ca641a5'; // hank0408
+const PWD_HASH_HEX='f634a45ae7c46aadc53a1f80ee96126c397174d1b08990a0a03ca7e214a36cd3'; // 强密码已哈希，禁止在源码中留下明文
+const LOGIN_USER='hank';
 const AUTH_SIGN_KEY='FUND_PRO_AUTH_SIG';
 async function hp(str){
   const enc=new TextEncoder();
@@ -1141,17 +1142,19 @@ async function signAuth(u,av){
   return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 async function doLogin(){
-  const u='hank',p=S('passInput').value.trim();
+  const ui=S('userInput');
+  const u=(ui&&ui.value?ui.value:'').trim().toLowerCase(),p=S('passInput').value.trim();
   S('loginErr').style.color='';
   try{
     const locked=window.HANK_GUARD?window.HANK_GUARD.loginBlocked():0;
     if(locked){S('loginErr').style.color='#ff5d78';S('loginErr').textContent='尝试过于频繁，请 '+locked+' 秒后再试';S('passInput').value='';return}
   }catch(e){}
+  if(!u){S('loginErr').style.color='#ff5d78';S('loginErr').textContent='请输入账号';if(ui)ui.focus();return}
   let ok=false;
-  try{ok=(await hp(p))===PWD_HASH_HEX}catch(e){}
+  try{ok=(u===LOGIN_USER)&&((await hp(p))===PWD_HASH_HEX)}catch(e){}
   if(!ok){
     try{window.HANK_GUARD&&window.HANK_GUARD.recordFail()}catch(e){}
-    S('loginErr').style.color='#ff5d78';S('loginErr').textContent='密码错误';S('passInput').value='';S('passInput').focus();return;
+    S('loginErr').style.color='#ff5d78';S('loginErr').textContent='账号或密码错误';S('passInput').value='';S('passInput').focus();return;
   }
   try{window.HANK_GUARD&&window.HANK_GUARD.recordOk()}catch(e){}
   S('loginErr').textContent='';
