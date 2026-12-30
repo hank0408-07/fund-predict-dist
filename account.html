@@ -100,8 +100,9 @@ body.acc-page .bottom-tab{display:none}
 </main>
 <script>
 (function () {
+  function start() {
   var A = window.HANK_ACCOUNT;
-  if (!A) return;
+  if (!A) { setTimeout(start, 60); return; }
   var mode = 'login';
   function $(id) { return document.getElementById(id); }
   function msg(text, type, which) { var el = $(which || 'accMsg'); if (!el) return; el.className = 'acc-msg' + (type ? ' ' + type : ''); el.textContent = text || ''; }
@@ -162,6 +163,8 @@ body.acc-page .bottom-tab{display:none}
   A.onChange(render);
   document.addEventListener('DOMContentLoaded', function () { render(); refreshStats(); });
   if (document.readyState !== 'loading') { render(); refreshStats(); } else setTimeout(function () { render(); refreshStats(); }, 100);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 </body>
