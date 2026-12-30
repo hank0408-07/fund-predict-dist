@@ -216,8 +216,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       </nav>
       <div class="ai-sec" id="aiStratBox" data-pane="strategy">
         <div class="ai-sec-h"><b>🧠 当前自研策略说明</b><small id="aiStratDay">每日 00:00 后自动重选参数</small></div>
-        <div class="ai-strat-name" id="aiStratName">自研 S2 趋势动量（每日自适应）</div>
-        <div class="ai-strat-rule" id="aiStratRule">规则：24 小时涨幅 ≥10% 做多、跌幅 ≥10% 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；止盈 2 倍 ATR、止损 3 倍 ATR；最长持仓 24 小时；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15%、1h ATR 波动率 ≥1.0% 的 OKX 永续合约。</div>
+        <div class="ai-strat-name" id="aiStratName">自研 S2 趋势动量 × 趋势效率过滤（每日自适应）</div>
+        <div class="ai-strat-rule" id="aiStratRule">规则：24 小时涨幅 ≥9% 做多、跌幅 ≥9% 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>新增趋势效率过滤</b>：24h 净涨跌 ÷ 每小时波动路径之和必须 ≥0.25，过滤来回震荡的假突破；止盈 2 倍 ATR、止损 3 倍 ATR；最长持仓 24 小时；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15%、1h ATR 波动率 ≥1.0% 的 OKX 永续合约。</div>
         <div class="ai-perf" id="aiStratStats"></div>
         <div class="ai-strat-warn" id="aiStratWarn">⚠️ 每日风控底线：单笔理论最大亏损 ≤ 权益 2%；当日权益亏损达到 3% 自动停止当天开新仓，次日自动恢复；连续止损 3 单自动停机。历史回测为正 ≠ 每天必赚，市场无法被保证，任何策略都不能承诺每日零亏损。</div>
       </div>
@@ -652,9 +652,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (!s || !s.strategy) return;
     var st = s.strategy, pf = st.stats || {};
     var rLo = +st.rLo || 20;
-    if ($('aiStratName')) $('aiStratName').textContent = '自研 S2 趋势动量（每日自适应）';
+    if ($('aiStratName')) $('aiStratName').textContent = '自研 S2 趋势动量 × 趋势效率过滤（每日自适应）';
     if ($('aiStratDay')) $('aiStratDay').textContent = '参数日期 ' + (st.day || '--') + ' · 每日自动重选';
-    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：24 小时涨幅 ≥<b>' + (+st.th || 10) + '%</b> 做多、跌幅 ≥<b>' + (+st.th || 10) + '%</b> 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 3) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15%、1h ATR 波动率 ≥<b>' + (st.minAtrPct || 1.0) + '%</b> 的 OKX 永续合约。';
+    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：24 小时涨幅 ≥<b>' + (+st.th || 10) + '%</b> 做多、跌幅 ≥<b>' + (+st.th || 10) + '%</b> 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>趋势效率过滤 ≥' + (st.minEff != null ? +st.minEff : 0.25) + '</b>（24h 净涨跌 ÷ 每小时波动路径，过滤来回震荡的假突破）；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 3) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15%、1h ATR 波动率 ≥<b>' + (st.minAtrPct || 1.0) + '%</b> 的 OKX 永续合约。';
     var box = $('aiStratStats');
     if (box) {
       function one(label, x){ if(!x) return '<div><span>'+label+'</span><b>--</b></div>'; return '<div><span>'+label+'（'+x.n+' 单）</span><b>胜率 '+x.win+'% · 均值 '+(x.avg>0?'+':'')+x.avg+'%</b></div>'; }
@@ -991,7 +991,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@c76583ef589fecd257e93cb1bd18b9adb082cc12/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3cea4f0bd3a69ea563b7555fbb02d290282be964/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
 </body>
 </html>
