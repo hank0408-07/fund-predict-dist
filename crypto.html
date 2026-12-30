@@ -925,12 +925,15 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       pill.className = 'ai-state-pill' + (st === 'paused' ? ' paused' : st === 'stopped' ? ' stopped' : '');
       pill.textContent = st === 'running' ? '● 运行中' : st === 'paused' ? '⏸ 已暂停（不开新仓）' : '⛔ 已停止运行';
     }
-    var p = s.position;
-    if ($('aiKPos')) $('aiKPos').textContent = p ? (p.sym + (p.dir > 0 ? ' 多单 ' : ' 空单 ') + (p.sz != null ? p.sz + ' 张' : '')) : '空仓';
+    var posList = (s.positions && s.positions.length) ? s.positions : (s.position ? [s.position] : []);
+    var p = posList[0] || s.position;
+    if ($('aiKPos')) $('aiKPos').textContent = posList.length ? (posList.map(function(x){ return x.sym + (x.dir > 0 ? ' 多' : ' 空') + (x.sz != null ? ' ' + x.sz + '张' : ''); }).join(' ｜ ') + (posList.length > 1 ? '（' + posList.length + ' 仓）' : '')) : '空仓';
     if ($('aiKEq')) { var eqLive = s.equityLive != null ? +s.equityLive : (s.equity != null ? (+s.equity + (+s.lastUpl || 0)) : null); $('aiKEq').textContent = (eqLive != null ? fmtCny(eqLive, 2) : '--'); }
     var pnlEl = $('aiKPnl');
     if (pnlEl) {
-      if (p && p.upl != null) { pnlEl.textContent = fmtCnySigned(p.upl, 2); pnlEl.style.color = p.upl >= 0 ? 'var(--hot)' : 'var(--cool)'; }
+      var totalUpl = posList.length ? posList.reduce(function(a, x){ return a + (+x.upl || 0); }, 0) : null;
+      if (totalUpl != null) { pnlEl.textContent = fmtCnySigned(totalUpl, 2) + (posList.length > 1 ? '（' + posList.length + ' 仓合计）' : ''); pnlEl.style.color = totalUpl >= 0 ? 'var(--hot)' : 'var(--cool)'; }
+      else if (p && p.upl != null) { pnlEl.textContent = fmtCnySigned(p.upl, 2); pnlEl.style.color = p.upl >= 0 ? 'var(--hot)' : 'var(--cool)'; }
       else { pnlEl.textContent = '--'; pnlEl.style.color = ''; }
     }
     if ($('aiKSl')) $('aiKSl').textContent = (s.consecSL || 0) + ' / ' + (s.maxConsecSL || 3);
@@ -939,7 +942,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var src = $('aiSrc');
     if (src) {
       src.textContent = (srcLabel === '本机实时' ? '● 本机托管服务已连接（实时 · 延迟 ' + Math.max(0, Date.now() - (+s.updatedAt || 0)) + ' ms）' : '○ ' + (srcLabel || '最近一次同步状态')) + ' · 心跳 ' + fmtT(s.updatedAt)
-        + (p ? ' · 持仓 ' + p.inst + ' @' + fmtPx(p.entry) + ' · 止盈 ' + fmtPx(p.tp) + ' · 止损 ' + fmtPx(p.sl) : '')
+        + (posList.length ? ' · 持仓 ' + posList.map(function(x){ return x.inst + ' @' + fmtPx(x.entry) + ' · 止盈 ' + fmtPx(x.tp) + ' · 止损 ' + fmtPx(x.sl); }).join(' ｜ ') : '')
         + (st === 'stopped' && s.stoppedReason ? ' · ' + s.stoppedReason : '');
       if (IS_MOBILE) src.textContent = '📱 手机端只读 · 请在电脑端控制运行托管进程 —— ' + src.textContent;
       var sc = s.scan;
