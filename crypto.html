@@ -60,6 +60,13 @@
 .ai-mobile-note{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;color:#ffe2a8;background:rgba(255,193,92,.12);border:1px solid rgba(255,193,92,.42);line-height:1.55}
 html.ai-mobile .ai-mobile-note{display:block}
 html.ai-mobile .ai-hub-actions .ai-btn{display:none}
+.cr-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 2px;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cr-tabs::-webkit-scrollbar{display:none}
+.cr-tab{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#aebbd4;font:700 12px/1 inherit;cursor:pointer;white-space:nowrap}
+.cr-tab.on{color:#041214;background:linear-gradient(90deg,#4dd4ac,#8ff0d0);border-color:transparent;box-shadow:0 6px 18px rgba(77,212,172,.25)}
+[data-pane]{display:none!important}
+[data-pane].pane-on{display:block!important}
+@media(max-width:959px){#hgBadge{display:none!important}}
 .ai-win{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(124,147,255,.32);background:rgba(124,147,255,.08)}
 .ai-win-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ai-win-h b{font-size:13px;color:#dfe8ff}
@@ -196,24 +203,30 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
-        <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button">▶ 恢复运行</button>
+        <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button" style="display:none">▶ 恢复运行</button>
         <span class="ai-src" id="aiSrc">正在读取托管状态…</span>
       </div>
       <div class="ai-mobile-note" id="aiMobileNote">📱 手机端只能查看状态，无法直接控制电脑上的托管进程 —— 请在电脑端控制运行托管进程（暂停 / 恢复按钮在运行托管的电脑浏览器里生效）。</div>
-      <div class="ai-sec" id="aiStratBox">
+      <nav class="cr-tabs" id="crTabs" role="tablist" aria-label="虚拟币页面分区">
+        <button class="cr-tab on" type="button" data-tab="overview" role="tab">总览</button>
+        <button class="cr-tab" type="button" data-tab="strategy" role="tab">策略回放</button>
+        <button class="cr-tab" type="button" data-tab="score" role="tab">系统评分</button>
+        <button class="cr-tab" type="button" data-tab="market" role="tab">全部币种</button>
+      </nav>
+      <div class="ai-sec" id="aiStratBox" data-pane="strategy">
         <div class="ai-sec-h"><b>🧠 当前自研策略说明</b><small id="aiStratDay">每日 00:00 后自动重选参数</small></div>
         <div class="ai-strat-name" id="aiStratName">自研 S2 趋势动量（每日自适应）</div>
         <div class="ai-strat-rule" id="aiStratRule">规则：24 小时涨幅 ≥10% 做多、跌幅 ≥10% 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；止盈 2 倍 ATR、止损 3 倍 ATR；最长持仓 24 小时；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15%、1h ATR 波动率 ≥1.0% 的 OKX 永续合约。</div>
         <div class="ai-perf" id="aiStratStats"></div>
         <div class="ai-strat-warn" id="aiStratWarn">⚠️ 每日风控底线：单笔理论最大亏损 ≤ 权益 2%；当日权益亏损达到 3% 自动停止当天开新仓，次日自动恢复；连续止损 3 单自动停机。历史回测为正 ≠ 每天必赚，市场无法被保证，任何策略都不能承诺每日零亏损。</div>
       </div>
-      <div class="ai-sec" id="aiPosTrendBox">
+      <div class="ai-sec pane-on" id="aiPosTrendBox" data-pane="overview">
         <div class="ai-sec-h"><b>📉 持仓合约实时走向分析</b><small id="aiTrendTime">每 10 秒按 15 分钟 K 线重算</small></div>
         <div class="ai-trend-head"><span class="ai-trend-tag flat" id="aiTrendVerdict">--</span><span class="ai-src" id="aiTrendDetail">等待持仓数据…</span></div>
         <div class="ai-chart" style="margin-top:6px"><svg id="aiPosSvg" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>
         <div class="ai-src" id="aiPosLevels">当前空仓时这里显示提示；开仓后实时画出该合约 15m K 线、开仓价、止盈价、止损价和短线方向判断。</div>
       </div>
-      <div class="ai-sec" id="simBrokerBox">
+      <div class="ai-sec" id="simBrokerBox" data-pane="strategy">
         <div class="ai-sec-h"><b>🧪 真实历史K线回放版 · 每秒一笔</b><small id="simTime">真实历史数据回放 · 非实盘业绩</small></div>
         <div class="ai-perf" id="simStats"><div><span>累计模拟单数</span><b>初始化…</b></div></div>
         <div class="ai-src" id="simNote">每秒回放 1 笔真实历史交易：来自 66 个主流永续合约、311,176 根真实 1 小时 K 线（2026-06-13 至 2026-12-28），按 S2 趋势动量策略逐笔回放：24h 动量≥10% + MA50/MA150 趋势确认 + RSI 不过热过冷，止盈 2ATR、止损 3ATR、24h 超时，扣除双边手续费、滑点与真实历史资金费率。共 1,558 笔真实历史回放样本，数据保存在本机浏览器 localStorage，可导出 JSON；历史回放不代表未来收益，也不是实盘成交。</div>
@@ -225,12 +238,12 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         </div>
         <div class="ai-src" id="simLast" style="margin-top:6px">等待第一笔模拟合约…</div>
       </div>
-      <div class="ai-sec" id="aiMonBox">
+      <div class="ai-sec" id="aiMonBox" data-pane="score">
         <div class="ai-sec-h"><b>🛡️ 上线监控 · 自动降风险</b><small id="aiMonTime">每 60 秒实时监控</small></div>
         <div class="ai-perf" id="aiMonStats"><div><span>监控状态</span><b>等待数据…</b></div></div>
         <div class="ai-src" id="aiMonNote">监控滚动胜率、实盘与回测偏差、滑点漂移、回撤与连续止损；触发预警会自动把单笔风险预算降到 50% 或 25%。</div>
       </div>
-      <div class="ai-sec" id="aiCapBox">
+      <div class="ai-sec" id="aiCapBox" data-pane="score">
         <div class="ai-sec-h"><b>🧠 系统能力六维实时面板</b><small id="aiCapTime">每分钟按真实系统数据重算 · 能力提升自动涨分</small></div>
         <div class="ai-cap"><span class="ai-cap-big" id="aiCapTotal">--</span><span style="font-size:12px;color:#cdd9f2">/ 100</span><span class="ai-grade" id="aiCapGrade">--</span><span class="ai-src" id="aiCapVerdict"></span></div>
         <div class="ai-src" style="margin:0 0 6px">综合分 = 策略 22% + 风控 23% + 自动执行 16% + 数据回放 15% + 监控网站 13% + 实盘可信度 11%。实盘天数、平仓样本、胜率、数据覆盖、因子验证、监控健康度等变好时，下次体检会自动涨分。</div>
@@ -247,7 +260,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-chart"><h5>每单盈亏（USDT · 最近平仓）</h5><svg id="aiPnlSvg" viewBox="0 0 300 92" preserveAspectRatio="none"></svg></div>
         </div>
       </div>
-      <div class="ai-trades-wrap">
+      <div class="ai-trades-wrap pane-on" data-pane="overview">
         <div class="ai-trades-title">AI 托管交易记录 · 每单止盈 / 止损自动记账</div>
         <div id="aiTrades" class="ai-trades"><div class="ai-empty">暂无已平仓记录</div></div>
       </div>
@@ -396,6 +409,23 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     return false;
   })();
   if (IS_MOBILE) document.documentElement.classList.add('ai-mobile');
+  /* 手机端分区：把长页面拆成 总览 / 策略回放 / 系统评分 / 全部币种 */
+  (function initCrTabs(){
+    try {
+      var wrap = document.querySelector('.cr-wrap'), managed = document.getElementById('aiManaged'), foot = wrap ? wrap.querySelector('.foot') : null;
+      if (!wrap || !managed || !foot) return;
+      var mp = document.createElement('div'); mp.id = 'crMarketPane'; mp.setAttribute('data-pane', 'market');
+      var n = managed.nextElementSibling;
+      while (n && n !== foot) { var nx = n.nextElementSibling; mp.appendChild(n); n = nx; }
+      wrap.insertBefore(mp, foot);
+      function show(name){
+        document.querySelectorAll('#crTabs .cr-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+        document.querySelectorAll('[data-pane]').forEach(function(el){ el.classList.toggle('pane-on', el.getAttribute('data-pane') === name); });
+      }
+      document.querySelectorAll('#crTabs .cr-tab').forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-tab')); }); });
+      show('overview');
+    } catch (e) {}
+  })();
   function $(id){ return document.getElementById(id); }
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   function fmtT(ts){ if(!ts) return '--'; var d = new Date(ts); return pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
@@ -748,8 +778,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
     if (pb) pb.disabled = false;
     if (rb) rb.disabled = false;
-    if (pb) pb.style.opacity = local ? (st === 'paused' ? '.5' : '1') : '1';
-    if (rb) rb.style.opacity = local ? (st === 'running' ? '.5' : '1') : '1';
+    if (pb) { pb.style.display = st === 'running' ? '' : 'none'; pb.style.opacity = '1'; }
+    if (rb) { rb.style.display = st === 'running' ? 'none' : ''; rb.style.opacity = '1'; }
   }
   var _apiAt = 0, _apiCache = null;
   function fetchStatusApi(){
