@@ -1,4 +1,4 @@
-/* HANK 账号与云同步 v2 (2026-12-30): 复用专升本云函数 auth/sync；全站强制登录门禁 + 偏好数据云同步 */
+/* HANK 账号与云同步 v3 (2026-12-30): 恢复云账号登录门禁 + 偏好数据云同步，兼容新版基金/虚拟币本地授权签名 */
 (function () {
   if (window.__HANK_ACCOUNT__) return;
   window.__HANK_ACCOUNT__ = true;
@@ -48,7 +48,7 @@
   function logout() {
     var t = acc.token;
     setSession('', '');
-    try { localStorage.removeItem('zjzsb_token'); localStorage.removeItem('zjzsb_account'); localStorage.removeItem('FUND_PRO_AUTH'); localStorage.removeItem('FUND_PRO_AUTH_SIG'); localStorage.removeItem('CRYPTO_UNLOCK_V1'); } catch (e) {}
+    try { localStorage.removeItem('zjzsb_token'); localStorage.removeItem('zjzsb_account'); localStorage.removeItem('FUND_PRO_AUTH'); localStorage.removeItem('FUND_PRO_AUTH_SIG'); localStorage.removeItem('CRYPTO_UNLOCK_V1'); localStorage.removeItem('CRYPTO_UNLOCK_V2'); } catch (e) {}
     if (t) { try { fetch(AUTH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout', token: t }), keepalive: true }).catch(function () {}); } catch (e) {} }
     emit();
   }
@@ -260,7 +260,7 @@
       lv.classList.add('hidden'); mv.classList.remove('hidden');
       (function tryEnter() {
         if (typeof window.enterMain !== 'function') { setTimeout(tryEnter, 100); return; }
-        var PWD_HASH_HEX = '138fb864d34d790bf0c2c85e45dc7dd8fb9bad24b8668b0918d23b318ca641a5';
+        var PWD_HASH_HEX = 'f634a45ae7c46aadc53a1f80ee96126c397174d1b08990a0a03ca7e214a36cd3';
         var a = { user: acc.name, avatar: '' };
         var raw = (a.user || '') + '|' + (a.avatar || '') + '|' + PWD_HASH_HEX + '|xhq-auth-v2';
         function goMain() {
