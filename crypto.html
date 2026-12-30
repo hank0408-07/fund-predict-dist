@@ -844,20 +844,23 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (pb) { pb.style.display = st === 'running' ? '' : 'none'; pb.style.opacity = '1'; }
     if (rb) { rb.style.display = st === 'running' ? 'none' : ''; rb.style.opacity = '1'; }
   }
-  var _apiAt = 0, _apiCache = null;
+  var _apiAt = 0, _apiCache = null, _apiBackoff = 0;
   function fetchStatusApi(){
-    // 匿名 GitHub API 每小时仅 60 次；跨标签页 90 秒最多请求一次，保证不触发限流
-    var nowApi = Date.now(), lastApi = 0;
-    try { lastApi = +(localStorage.getItem('HANK_STATUS_API_AT') || 0); } catch (e) {}
-    if (nowApi - lastApi < 90000) return Promise.resolve(_apiCache);
-    try { localStorage.setItem('HANK_STATUS_API_AT', String(nowApi)); } catch (e) {}
+    // GitHub API 匿名每小时 60 次：25 秒节流、成功才缓存；403 限流后退避 5 分钟；不再读旧 localStorage 时间戳
+    var nowApi = Date.now();
+    if (nowApi < _apiBackoff) return Promise.resolve(_apiCache);
+    if (_apiCache && nowApi - _apiAt < 25000) return Promise.resolve(_apiCache);
     _apiAt = nowApi;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var tm = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 7000);
-    var o = { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } };
+    var o = { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache' } };
     if (ctrl) o.signal = ctrl.signal;
     return fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state&t=' + Date.now(), o)
-      .then(function(r){ if (!r.ok) throw new Error('api ' + r.status); return r.json(); })
+      .then(function(r){
+        if (r.status === 403 || r.status === 429) { _apiBackoff = Date.now() + 300000; throw new Error('api limit ' + r.status); }
+        if (!r.ok) throw new Error('api ' + r.status);
+        return r.json();
+      })
       .then(function(j){
         var raw = atob(String(j.content || '').replace(/\s/g, ''));
         var bytes = new Uint8Array(raw.length);
@@ -889,7 +892,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   function remote(){
     // 源各自到达各自渲染；加速镜像优先，GitHub API 仅低频兜底（匿名限流 60 次/小时）
-    var done = 0, total = 4, gotAny = false;
+    var done = 0, total = 3, gotAny = false;
     function handle(r){
       if (r && r.ok && (!(_bestRemoteAt) || (+r.updatedAt || 0) >= _bestRemoteAt - 60000)) { gotAny = true; renderRemoteBest(r); }
     }
@@ -902,10 +905,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻同步源都读不到（网络波动）—— 稍后会自动重试，不代表托管一定停止';
       }
     }
+    fetchStatusApi().then(handle).catch(function(){}).then(finish);
     fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
     fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
-    fetchJ('https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
-    fetchStatusApi().then(handle).catch(function(){}).then(finish);
+    // 不再依赖 jsDelivr：ai-state 分支是滚动提交，CDN 曾落后数小时，导致页面显示“同步延迟 300 多秒”
   }  function poll(){
     var panel = $('panel-crypto');
     if (!panel || panel.classList.contains('hidden')) return;
@@ -1032,7 +1035,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@f17da2f84fe6fbb2b6251e03be332d327899abe5/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3534e8d8cd8eaaa6bafa37e4caab22b3a202a861/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
 </body>
 </html>
