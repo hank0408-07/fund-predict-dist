@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>实盘审计与系统转让 · HANK</title>
+<meta name="theme-color" content="#060a12">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#060a12;color:#e5e7eb;font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.6}
+a{color:#34d399;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:22px 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}.brand b{font-size:18px;letter-spacing:2px}.brand small{display:block;color:#64748b;font-size:10px;letter-spacing:1.5px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#34d399,#38bdf8);display:grid;place-items:center;color:#04121f;font-weight:900}
+.pill{padding:6px 11px;border-radius:999px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#34d399;font-size:12px;white-space:nowrap}
+.hero{padding:22px;border-radius:22px;background:linear-gradient(135deg,rgba(17,24,39,.98),rgba(8,47,73,.92));border:1px solid rgba(52,211,153,.25);margin-bottom:14px}
+.hero h1{margin:8px 0 4px;font-size:26px;line-height:1.25}.hero p{margin:0;color:#94a3b8;font-size:13px}
+.price{font-size:42px;font-weight:900;color:#f8fafc;letter-spacing:.5px;margin:12px 0 2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.price small{font-size:14px;color:#94a3b8;font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;color:#7f8ea3;font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.kpi{padding:14px;border-radius:16px;background:#0c1320;border:1px solid #1e293b}
+.kpi span{display:block;color:#7f8ea3;font-size:11px}.kpi b{display:block;font-size:20px;margin-top:4px;color:#f1f5f9}
+.kpi b.up{color:#34d399}.kpi b.down{color:#fb7185}
+.card{padding:16px;border-radius:18px;background:#0c1320;border:1px solid #1e293b;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:16px}.card h3{margin:14px 0 8px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px 6px;border-bottom:1px solid #1e293b;text-align:left;white-space:nowrap}th{color:#7f8ea3;font-weight:600}
+.tbl{overflow-x:auto}
+.up{color:#34d399}.down{color:#fb7185}.muted{color:#7f8ea3;font-size:12px}
+ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:#cbd5e1}li{margin:4px 0}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{padding:10px 16px;border-radius:999px;background:#34d399;color:#052e16;font-weight:800;font-size:13px}.btn.ghost{background:#0f172a;color:#cbd5e1;border:1px solid #334155}
+.note{font-size:11px;color:#64748b;line-height:1.7;margin-top:8px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.price{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">H</div><div><b>HANK</b><small>LIVE AUDIT · TRANSFER</small></div></div>
+    <span class="pill" id="liveState">● 数据加载中</span>
+  </div>
+
+  <div class="hero">
+    <div class="muted">实盘审计与整套系统转让参考页</div>
+    <h1>透明实盘记录 · 可验证存证 · 人民币估值</h1>
+    <div class="price" id="valPrice">¥--</div>
+    <div class="meta"><span id="valFormula">参考估值 = 基准 ¥10,000 + 系统评分 × ¥30 + 实盘盈亏调整</span><span id="updatedAt">更新时间 --</span></div>
+    <div class="cta"><a class="btn" href="index.html">返回网站首页</a><a class="btn ghost" href="crypto.html">查看实盘托管</a></div>
+  </div>
+
+  <div class="grid">
+    <div class="kpi"><span>账户权益（人民币）</span><b id="kEquityCny">¥--</b></div>
+    <div class="kpi"><span>累计已实现盈亏</span><b id="kPnlCny">--</b></div>
+    <div class="kpi"><span>已平仓 / 胜率</span><b id="kTrades">--</b></div>
+    <div class="kpi"><span>最大回撤</span><b id="kDd">--</b></div>
+    <div class="kpi"><span>内部系统评分</span><b id="kScore">--</b></div>
+    <div class="kpi"><span>体检通过项</span><b id="kPass">--</b></div>
+    <div class="kpi"><span>真实注册用户</span><b id="kUsers">--</b></div>
+    <div class="kpi"><span>每日存证天数</span><b id="kEvidence">--</b></div>
+  </div>
+
+  <div class="card">
+    <h2>最近真实平仓</h2>
+    <div class="tbl"><table><thead><tr><th>时间</th><th>币种</th><th>方向</th><th>结果</th><th>盈亏（¥）</th><th>收益率</th></tr></thead><tbody id="tradesBody"><tr><td colspan="6" class="muted">加载中…</td></tr></tbody></table></div>
+    <div class="note">只展示已平仓真实订单；历史样本较短时不能代表未来收益。页面金额按 1 USDT≈6.66 元折算。</div>
+  </div>
+
+  <div class="card">
+    <h2>每日实盘存证哈希链</h2>
+    <div class="tbl"><table><thead><tr><th>日期</th><th>封存状态</th><th>平仓数</th><th>权益（USDT）</th><th>当日盈亏（USDT）</th><th>哈希</th></tr></thead><tbody id="evidenceBody"><tr><td colspan="6" class="muted">加载中…</td></tr></tbody></table></div>
+    <div class="note" id="evidenceNote">每日存证哈希链记录会推送到公开仓库形成时间戳；链尾哈希发生任何改动都会导致整条链失效。</div>
+  </div>
+
+  <div class="card">
+    <h2>整套网站与量化系统转让</h2>
+    <p style="margin:0;color:#cbd5e1;font-size:13px">目标转让价：<b style="color:#34d399;font-size:18px">¥20,000</b>（含远程部署协助、交接文档与 3 个月基础维护；最终价格以双方验收为准）</p>
+    <h3>包含内容</h3>
+    <ul>
+      <li>基金预测主站、5000 只基金快照、实时估值与三大榜单模块</li>
+      <li>虚拟货币行情页、OKX 自动托管、风控、WebSocket、实盘存证与审计包</li>
+      <li>专升本学习模块、账号登录与云同步、设备管理、手机端页面与 APK 源码</li>
+      <li>部署脚本、启动脚本、交接文档、数据更新说明与 3 个月远程维护</li>
+    </ul>
+    <h3>不包含 / 不转让</h3>
+    <ul>
+      <li>OKX API Key、Secret、Passphrase 和账户内资金</li>
+      <li>GitHub Token、个人账号密码、第三方平台账号与隐私数据</li>
+      <li>任何收益保证或投资建议；策略历史表现不代表未来收益</li>
+    </ul>
+    <div class="note">内部评分 94 分/17 项体检为系统自检结果，不等同于第三方独立审计或行业认证。真实实盘样本仍短，估值仅作参考。</div>
+  </div>
+</div>
+<script>
+(function(){
+  var SNAPSHOT = {"status":{"updatedAt":1798612404683,"trades":[{"sym":"OP","inst":"OP-USDT-SWAP","dir":-1,"sz":89,"mode":"live","entry":0.06201,"exit":0.0609782884384591,"result":"TP","pnlUSDT":0.0503,"pnlPct":0.36,"consecSL":0,"openedAt":1798551477658,"closedAt":1798559230477,"timeClose":false},{"sym":"EDEN","inst":"EDEN-USDT-SWAP","dir":-1,"sz":270,"mode":"live","entry":0.05018,"exit":0.054705021086158157,"result":"SL","pnlUSDT":-1.2944,"pnlPct":-8.58,"consecSL":1,"openedAt":1798535261140,"closedAt":1798550909889,"timeClose":false},{"sym":"MMT","inst":"MMT-USDT-SWAP","dir":-1,"sz":9,"mode":"live","entry":0.1463,"exit":0.14303636689173785,"result":"TP","pnlUSDT":0.2114,"pnlPct":1.42,"consecSL":0,"openedAt":1798533133219,"closedAt":1798534898641,"timeClose":false},{"sym":"MMT","inst":"MMT-USDT-SWAP","dir":-1,"sz":8,"mode":"live","entry":0.1469,"exit":0.14363636689173784,"result":"TP","pnlUSDT":0.2526,"pnlPct":1.73,"consecSL":0,"openedAt":1798531195017,"closedAt":1798532948583,"timeClose":false},{"sym":"ROBO","inst":"ROBO-USDT-SWAP","dir":-1,"sz":47,"mode":"live","entry":0.00275,"exit":0.002670532374164702,"result":"TP","pnlUSDT":0,"pnlPct":0,"consecSL":0,"openedAt":1798524521551,"closedAt":1798530632173,"timeClose":false},{"sym":"JTO","inst":"JTO-USDT-SWAP","dir":-1,"sz":73,"mode":"live","entry":0.1749,"exit":0.17098912953467485,"result":"TP","pnlUSDT":0.148,"pnlPct":1.04,"consecSL":0,"openedAt":1798513124975,"closedAt":1798524465247,"timeClose":false},{"sym":"PENDLE","inst":"PENDLE-USDT-SWAP","dir":-1,"sz":12,"mode":"live","entry":1.02,"exit":0.9956571754723158,"result":"TP","pnlUSDT":0.0864,"pnlPct":0.61,"consecSL":0,"openedAt":1798509584493,"closedAt":1798510741116},{"sym":"ARB","inst":"ARB-USDT-SWAP","dir":1,"sz":13.2,"mode":"live","entry":0.09564,"exit":0.09658461532439618,"result":"TP","pnlUSDT":0.0426,"pnlPct":0.3,"consecSL":0,"openedAt":1798468624766,"closedAt":1798468898215},{"sym":"ARB","inst":"ARB-USDT-SWAP","dir":1,"sz":10.8,"mode":"live","entry":0.09624,"exit":0.09747,"result":"TP","pnlUSDT":0.0445,"pnlPct":0.32,"consecSL":0,"openedAt":1798444736290,"closedAt":1798468447169}],"equity":13.85,"lastUpl":-0.0599999999999997,"perf":{"n":9,"wins":8,"losses":1,"winRate":88.9,"avgWin":0.1045,"avgLoss":1.2944,"profitFactor":0.65,"totalPnl":-0.4586,"maxConsecLoss":1,"maxDD":8.55,"avgPnl":-0.311,"stdPnl":3.153,"sharpePerTrade":-0.1,"avgHoldMin":129}},"users":1,"audit":{"grade":"S","passed":17,"capTotal":94,"total":17},"evidence":{"head":"6bae75037b17973c0978b34b225ccc2587ac2a78721423393f0dd1f172cc3877","days":[{"day":"2026-12-28","hash":"3dc699522a345b2b4ea4f3681d5e5a6b80995296fe6880385fddec7791461b3a","prevHash":"GENESIS","final":true,"closedTrades":2,"equity":14.13,"pnlUSDT":0.0871},{"day":"2026-12-29","hash":"18b16b2a6f0225387bacb698193a1071a39289615a0cf703ed02dad2e54d58a4","prevHash":"3dc699522a345b2b4ea4f3681d5e5a6b80995296fe6880385fddec7791461b3a","final":true,"closedTrades":7,"equity":13.85,"pnlUSDT":-0.5457},{"day":"2026-12-30","hash":"6bae75037b17973c0978b34b225ccc2587ac2a78721423393f0dd1f172cc3877","prevHash":"18b16b2a6f0225387bacb698193a1071a39289615a0cf703ed02dad2e54d58a4","final":false,"closedTrades":0,"equity":13.85,"pnlUSDT":0}],"count":3}};
+  var USDCNY = 6.66;
+  var REPO = 'hank0408-07/fund-predict-dist', BRANCH = 'ai-state';
+  var data = SNAPSHOT || {};
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function cny(v){ return (v >= 0 ? '+¥' : '-¥') + Math.abs(v * USDCNY).toFixed(2); }
+  function cnyAbs(v){ return '¥' + Math.abs(v * USDCNY).toFixed(2); }
+  function shortHash(h){ return h ? String(h).slice(0, 10) + '…' : '--'; }
+  function fmtTime(ts){ var d = new Date(+ts || Date.now()); return d.toLocaleString('zh-CN', { hour12: false }); }
+  function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
+  function render(){
+    var s = data.status || {}, perf = s.perf || {}, au = data.audit || {}, ev = data.evidence || {};
+    var score = au.capTotal != null ? +au.capTotal : 94;
+    var totalPnl = perf.totalPnl != null ? +perf.totalPnl : -0.4586;
+    var lastUpl = s.lastUpl != null ? +s.lastUpl : 0;
+    var val = Math.round(10000 + score * 30 + clamp(((totalPnl + lastUpl) * USDCNY) * 15, -1000, 1000));
+    $('valPrice').textContent = '¥' + val.toLocaleString('zh-CN');
+    $('valFormula').textContent = '参考估值 = 基准 ¥10,000 + 系统评分 ' + score + ' × ¥30 + 实盘盈亏调整';
+    $('updatedAt').textContent = '更新时间 ' + fmtTime(s.updatedAt || Date.now());
+    $('kEquityCny').textContent = s.equity != null ? cnyAbs(s.equity) : '--';
+    var pnlEl = $('kPnlCny'); pnlEl.textContent = perf.totalPnl != null ? cny(perf.totalPnl) : '--'; pnlEl.className = perf.totalPnl >= 0 ? 'up' : 'down';
+    $('kTrades').textContent = (perf.n != null ? perf.n : 0) + ' 单 / ' + (perf.winRate != null ? perf.winRate : 0) + '%';
+    $('kDd').textContent = perf.maxDD != null ? (-Math.abs(perf.maxDD)).toFixed(2) + '%' : '--';
+    $('kScore').textContent = score + ' 分 ' + (au.grade || '');
+    $('kPass').textContent = (au.passed != null ? au.passed : '--') + '/' + (au.total != null ? au.total : '--');
+    $('kUsers').textContent = data.users != null ? data.users : '--';
+    $('kEvidence').textContent = (ev.count || (ev.days && ev.days.length) || 0) + ' 天';
+    var st = $('liveState'); st.textContent = '● 数据已同步'; st.style.color = '#34d399';
+    var tr = (s.trades && s.trades.length ? s.trades : data.trades || []).slice().sort(function(a,b){ return (b.closedAt||0)-(a.closedAt||0); });
+    if(!tr.length){ $('tradesBody').innerHTML = '<tr><td colspan="6" class="muted">暂无平仓记录</td></tr>'; }
+    else $('tradesBody').innerHTML = tr.slice(0,20).map(function(t){
+      var p = +(t.pnlUSDT || 0); var cls = p >= 0 ? 'up' : 'down';
+      var res = t.result === 'TP' ? '止盈' : t.result === 'SL' ? '止损' : (t.result || '平仓');
+      return '<tr><td>'+esc(fmtTime(t.closedAt))+'</td><td>'+esc(t.sym)+'</td><td>'+(+t.dir > 0 ? '做多' : '做空')+'</td><td>'+esc(res)+'</td><td class="'+cls+'">'+cny(p)+'</td><td class="'+cls+'">'+(t.pnlPct != null ? (+t.pnlPct >= 0 ? '+' : '') + (+t.pnlPct).toFixed(2) + '%' : '--')+'</td></tr>';
+    }).join('');
+    var days = ev.days || [];
+    if(!days.length){ $('evidenceBody').innerHTML = '<tr><td colspan="6" class="muted">暂无存证</td></tr>'; }
+    else $('evidenceBody').innerHTML = days.slice().reverse().map(function(d){
+      var p = +(d.pnlUSDT || 0); var cls = p >= 0 ? 'up' : 'down';
+      return '<tr><td>'+esc(d.day)+'</td><td>'+(d.final ? '已封存' : '当日进行中')+'</td><td>'+esc(d.closedTrades != null ? d.closedTrades : '--')+'</td><td>'+esc(d.equity != null ? d.equity : '--')+'</td><td class="'+cls+'">'+(p >= 0 ? '+' : '') + p.toFixed(4)+'</td><td title="'+esc(d.hash||'')+'">'+esc(shortHash(d.hash))+'</td></tr>';
+    }).join('');
+    if(ev.head) $('evidenceNote').textContent = '链尾哈希：' + ev.head + ' · 每日存证哈希链记录会推送到公开仓库形成时间戳。';
+  }
+  function ghFile(name){
+    return fetch('https://api.github.com/repos/'+REPO+'/contents/'+name+'?ref='+BRANCH+'&t='+Date.now(), { cache:'no-store', headers:{ Accept:'application/vnd.github+json' } })
+      .then(function(r){ if(!r.ok) throw new Error('GitHub '+r.status); return r.json(); })
+      .then(function(j){ return j && j.content ? JSON.parse(decodeURIComponent(escape(atob(String(j.content).replace(/\n/g,''))))) : null; });
+  }
+  function refreshCloud(){
+    Promise.all([
+      ghFile('ai-status.json').catch(function(){ return null; }),
+      ghFile('ai-audit.json').catch(function(){ return null; }),
+      ghFile('evidence-chain.json').catch(function(){ return null; })
+    ]).then(function(a){
+      if(a[0]) { data.status = a[0]; data.trades = a[0].trades || data.trades; }
+      if(a[1]) data.audit = a[1];
+      if(a[2]) data.evidence = a[2];
+      render();
+    });
+    fetch('https://cozy-eclair-9f21df.netlify.app/.netlify/functions/auth?action=stats', { cache:'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(j && typeof j.users === 'number') { data.users = j.users; render(); } })
+      .catch(function(){});
+  }
+  render();
+  refreshCloud();
+  setInterval(refreshCloud, 300000);
+  setInterval(render, 1000);
+})();
+</script>
+<script src="src/protect.js?v=20261230" defer></script>
+</body>
+</html>
