@@ -31,6 +31,18 @@
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/realtime.js">
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cd740406c8ff8f67b8c984b40c394244db112691/src/search.js">
 <style>.upload-btn input[type="file"]{display:none}.upload-btn{cursor:pointer}</style>
+<style>
+.siteval-card{position:relative;overflow:hidden;margin:12px 0 14px;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(17,24,39,.96),rgba(8,47,73,.92));border:1px solid rgba(52,211,153,.28);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.siteval-card:before{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.22),transparent 68%);pointer-events:none}
+.sv-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#94a3b8;letter-spacing:.5px}
+.sv-live{display:inline-flex;align-items:center;gap:5px;color:#34d399;font-weight:700;white-space:nowrap}
+.sv-live i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;animation:svPulse 1.4s infinite}
+@keyframes svPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.65)}}
+.sv-price{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:.5px;color:#f8fafc;margin:8px 0 4px;text-shadow:0 0 22px rgba(52,211,153,.25)}
+.sv-sub{font-size:12.5px;color:#cbd5e1;line-height:1.5}
+.sv-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.22);font-size:11px;color:#7f8ea3}
+@media(max-width:420px){.sv-price{font-size:30px}.sv-meta{font-size:10px}}
+</style>
 </head>
 <body>
 <div id="bootIntro"></div>
@@ -183,6 +195,14 @@
       <div class="stat glass"><div class="num grad" id="statFunds">--</div><div class="lab">扫描基金</div></div>
       <div class="stat glass"><div class="num" style="color:var(--hot)" id="statUp">--</div><div class="lab">看涨信号</div></div>
       <div class="stat glass"><div class="num" style="color:var(--warn)" id="statDown">--</div><div class="lab">大回调预警</div></div>
+    </div>
+
+    <!-- 网站实时估值（人民币） -->
+    <div class="card glass siteval-card" id="siteValCard">
+      <div class="sv-top"><span>💎 网站实时估值（人民币）</span><span class="sv-live"><i></i>实时更新</span></div>
+      <div class="sv-price" id="siteVal">¥12,770</div>
+      <div class="sv-sub">整套网站源码 + 量化系统 · 参考区间 ¥10,000–18,000</div>
+      <div class="sv-meta"><span id="siteValFormula">基准 ¥10,000 + 系统评分 × ¥30 + 实盘盈亏调整</span><span id="siteValTime">--:--:--</span></div>
     </div>
 
     <!-- 养基宝同款：当天实时涨幅看板 -->
@@ -413,7 +433,53 @@
   },{passive:false});
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@1a06768e40f09cb4ea8a7b1f632e99233a73b37a/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@465ff52a790afa820a3a96d5d0e6ac1f20987b10/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
+<script>
+/* 网站实时估值（人民币）：仅做参考展示，不构成成交报价 */
+(function(){
+  var BASE=10000, PER=30, USDCNY=6.66;
+  var auditScore=94, totalPnl=-0.4586, lastUpl=0, source='默认缓存';
+  var elV=document.getElementById('siteVal'), elT=document.getElementById('siteValTime'), elF=document.getElementById('siteValFormula');
+  if(!elV) return;
+  function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+  function render(){
+    var pnlAdj=clamp(((totalPnl + lastUpl) * USDCNY) * 15, -1000, 1000);
+    var val=Math.round(BASE + auditScore * PER + pnlAdj);
+    elV.textContent='¥'+val.toLocaleString('zh-CN');
+    if(elT) elT.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    if(elF) elF.textContent='基准 ¥10,000 + 系统评分 '+auditScore+' × ¥30 + 实盘盈亏调整 · 来源：'+source;
+  }
+  function applyLocal(){
+    Promise.all([
+      fetch('http://127.0.0.1:8791/status',{cache:'no-store'}).then(function(r){return r.json();}),
+      fetch('http://127.0.0.1:8791/audit',{cache:'no-store'}).then(function(r){return r.json();})
+    ]).then(function(a){
+      var s=a[0]||{}, au=a[1]||{};
+      if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0;
+      if(s.lastUpl!=null) lastUpl=+s.lastUpl||0;
+      if(au.capTotal!=null) auditScore=+au.capTotal||auditScore;
+      source='本机托管接口'; render();
+    }).catch(function(){});
+  }
+  function applyCloud(){
+    Promise.all([
+      fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();}),
+      fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();})
+    ]).then(function(a){
+      function dec(x){ try { return x && x.content ? JSON.parse(decodeURIComponent(escape(atob(String(x.content).replace(/\n/g,''))))) : null; } catch(e){ return null; } }
+      var s=dec(a[0]), au=dec(a[1]);
+      if(s){ if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0; if(s.lastUpl!=null) lastUpl=+s.lastUpl||0; }
+      if(au && au.capTotal!=null) auditScore=+au.capTotal||auditScore;
+      source='云端托管状态'; render();
+    }).catch(function(){});
+  }
+  render();
+  if(location.protocol==='http:' || location.hostname==='127.0.0.1' || location.hostname==='localhost'){
+    applyLocal(); setInterval(applyLocal,15000);
+  }
+  applyCloud(); setInterval(applyCloud,300000); setInterval(render,1000);
+})();
+</script>
 </body>
 </html>
