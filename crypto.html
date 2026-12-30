@@ -160,6 +160,32 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-relax-tier span{display:block;font-size:10.5px;line-height:1.6;color:#9fb3d0}
 .ai-relax-tier.cur span{color:#cfe4ff}
 .ai-relax-note{margin-top:8px;font-size:11px;line-height:1.65;color:#b9c7df;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:7px 9px}
+.ai-ms-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.ai-ms-card{background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;position:relative;overflow:hidden}
+.ai-ms-card.ok{border-color:rgba(77,212,172,.65);box-shadow:0 0 0 1px rgba(77,212,172,.12) inset}
+.ai-ms-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ai-ms-sym{font-size:16px;font-weight:800;color:#eaf3ff;letter-spacing:.3px}
+.ai-ms-badge{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,193,92,.5);color:#ffe2a8;background:rgba(255,193,92,.12);white-space:nowrap}
+.ai-ms-badge.ok{color:#8ff0d0;border-color:rgba(77,212,172,.6);background:rgba(77,212,172,.14)}
+.ai-ms-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:5px}
+.ai-ms-price b{font-size:18px;color:#f2f7ff;font-weight:800}
+.ai-ms-price span{font-size:11.5px;font-weight:700}
+.ai-ms-price .up{color:#ff8fa3}.ai-ms-price .down{color:#7fe6c8}.ai-ms-price .flat{color:#b9c7df}
+.ai-ms-checks{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.ai-ms-check{border-radius:8px;padding:5px 7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.ai-ms-check.ok{border-color:rgba(77,212,172,.35);background:rgba(77,212,172,.08)}
+.ai-ms-check.no{border-color:rgba(255,107,134,.3);background:rgba(255,107,134,.07)}
+.ai-ms-check span{display:block;font-size:10px;color:#8ea4c4}
+.ai-ms-check b{display:block;font-size:11.5px;color:#eaf3ff;margin-top:1px;font-weight:700}
+.ai-ms-check em{font-style:normal;font-size:9.5px;color:#7f93b0;font-weight:400;margin-left:3px}
+.ai-ms-check i{font-style:normal;font-size:10px;float:right}
+.ai-ms-reason{margin-top:7px;font-size:11px;line-height:1.55;color:#ffd9a0;background:rgba(255,193,92,.08);border-radius:7px;padding:5px 7px}
+.ai-ms-card.ok .ai-ms-reason{color:#9ff0d2;background:rgba(77,212,172,.09)}
+.ai-ms-signal{margin-top:7px;font-size:11px;font-weight:700;color:#9ff0d2}
+.ai-ms-note{margin-top:8px;font-size:11px;line-height:1.65;color:#b9c7df;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:7px 9px}
+.ai-ms-rule-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.ai-ms-chip{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(114,160,255,.12);border:1px solid rgba(114,160,255,.28);color:#c9dcff}
+@media(max-width:680px){.ai-ms-wrap{grid-template-columns:1fr}}
 @media(max-width:680px){
   .ai-relax-tiers{grid-template-columns:1fr}
   .ai-relax-zone{font-size:9.5px}
@@ -262,6 +288,12 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-perf" id="aiStratEvidence" style="margin-top:8px"></div>
         <div class="ai-perf" id="aiSystemEnhance" style="margin-top:8px"></div>
         <div class="ai-strat-warn" id="aiStratWarn">⚠️ 每日风控底线：单笔理论最大亏损 ≤ 权益 2%；当日权益亏损达到 3% 自动停止当天开新仓，次日自动恢复；连续止损 3 单自动停机。历史回测为正 ≠ 每天必赚，市场无法被保证，任何策略都不能承诺每日零亏损。</div>
+      </div>
+      <div class="ai-sec pane-on" id="aiMainstreamBox" data-pane="overview">
+        <div class="ai-sec-h"><b>🪙 BTC / ETH 主流币趋势可视化</b><small id="aiMainstreamTime">每 30 秒刷新 · 独立低速趋势模块</small></div>
+        <div class="ai-ms-rule-chips" id="aiMainstreamChips"></div>
+        <div class="ai-ms-wrap" id="aiMainstreamCards"><div class="ai-empty">正在同步 BTC / ETH 实时走势…</div></div>
+        <div class="ai-ms-note" id="aiMainstreamNote">优先看 BTC/ETH 是否有明确趋势：24h 动量门槛 1.0%、均线同向且间距 ≥0.20%、趋势效率 ≥0.15、RSI 不追极端、1h 波动 ≥0.25%。有信号时优先开主流币，否则才轮到山寨币；当前仓位满 2 仓时会先显示条件，等空出仓位再开。</div>
       </div>
       <div class="ai-sec pane-on" id="aiRelaxBox" data-pane="overview">
         <div class="ai-sec-h"><b>⏳ 空仓 / 第二仓位放宽阀门</b><small id="aiRelaxTime">每 10 秒同步空槽计时</small></div>
@@ -760,6 +792,42 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       }
     });
   }
+  /* ---------- BTC/ETH 主流币趋势可视化 ---------- */
+  function renderMainstream(s){
+    var box = $('aiMainstreamCards'); if (!box) return;
+    var w = s && s.mainstreamWatch, rules = (s && s.strategy && s.strategy.mainstream) || (w && w.rules) || {};
+    var chips = $('aiMainstreamChips');
+    if (chips) chips.innerHTML = '<span class="ai-ms-chip">24h 动量 ≥' + (+rules.th || 1.0) + '%</span><span class="ai-ms-chip">MA50/MA150 同向 · 间距 ≥' + (+rules.minMaGapPct || 0.2) + '%</span><span class="ai-ms-chip">趋势效率 ≥' + (+rules.minEff || 0.15) + '</span><span class="ai-ms-chip">RSI 多 ' + (+rules.rsiLongMin || 50) + '-' + (+rules.rsiLongMax || 72) + ' / 空 ' + (+rules.rsiShortMin || 28) + '-' + (+rules.rsiShortMax || 50) + '</span><span class="ai-ms-chip">止盈 ' + (+rules.tpATR || 2.2) + 'ATR · 止损 ' + (+rules.slATR || 1.8) + 'ATR</span><span class="ai-ms-chip">风险预算 ' + (+rules.riskBudgetPct || 1.2) + '%</span>';
+    if ($('aiMainstreamTime')) $('aiMainstreamTime').textContent = w && w.at ? ('更新 ' + new Date(w.at).toLocaleTimeString('zh-CN', { hour12: false }) + ' · 每 30 秒刷新') : '每 30 秒刷新 · 独立低速趋势模块';
+    if (!w || !w.coins || !w.coins.length) { box.innerHTML = '<div class="ai-empty">正在同步 BTC / ETH 实时走势…</div>'; return; }
+    var slots = s && s.positions ? s.positions.length : 0, maxP = (s && s.maxPositions) || 2;
+    function pr(v){ var n = +v; if (!isFinite(n)) return '--'; return n >= 1000 ? n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : n.toFixed(4); }
+    function sign(v, d){ var n = +v; return (n >= 0 ? '+' : '') + n.toFixed(d == null ? 2 : d); }
+    var passCount = 0;
+    box.innerHTML = w.coins.map(function(c){
+      if (c.error) return '<div class="ai-ms-card"><div class="ai-ms-top"><span class="ai-ms-sym">' + c.sym + '</span><span class="ai-ms-badge">读取失败</span></div><div class="ai-ms-reason">' + c.error + '</div></div>';
+      if (c.pass) passCount++;
+      var cc = c.checks || {}, dirTxt = c.dir > 0 ? '偏多' : c.dir < 0 ? '偏空' : '无方向';
+      var items = [
+        ['24h 动量', sign(c.mom24, 2) + '%', '需 ≥±' + (+rules.th || 1.0) + '%', cc.mom && cc.mom.ok],
+        ['均线趋势', (c.dir > 0 ? 'MA50在MA150上' : c.dir < 0 ? 'MA50在MA150下' : '方向未定') + ' ' + sign(c.maGapPct, 2) + '%', '同向且间距≥' + (+rules.minMaGapPct || 0.2) + '%', cc.ma && cc.ma.ok],
+        ['RSI 不追极端', (+c.rsi).toFixed(1), cc.rsi && cc.rsi.need ? ('区间 ' + cc.rsi.need) : '非极端', cc.rsi && cc.rsi.ok],
+        ['1h 波动率', (+c.atrPct).toFixed(2) + '%', '需 ≥' + (+rules.minAtrPct || 0.25) + '%', cc.atr && cc.atr.ok],
+        ['趋势效率', (+c.eff).toFixed(2), '需 ≥' + (+rules.minEff || 0.15), cc.eff && cc.eff.ok]
+      ];
+      var checksHtml = items.map(function(it){ return '<div class="ai-ms-check ' + (it[3] ? 'ok' : 'no') + '"><span>' + it[0] + '<i>' + (it[3] ? '✅' : '❌') + '</i></span><b>' + it[1] + '<em>' + it[2] + '</em></b></div>'; }).join('');
+      var momCls = c.mom24 > 0 ? 'up' : c.mom24 < 0 ? 'down' : 'flat';
+      var reason = c.pass ? ('✅ 满足全部条件 · 方向：' + dirTxt + (slots >= maxP ? ' · 当前 ' + slots + '/' + maxP + ' 仓已满，空出仓位后优先开仓' : ' · 托管下一轮扫描优先开仓')) : ('⏳ 等待：' + (c.reason || '条件未齐'));
+      return '<div class="ai-ms-card ' + (c.pass ? 'ok' : '') + '"><div class="ai-ms-top"><span class="ai-ms-sym">' + c.sym + ' <small style="font-size:10px;font-weight:500;color:#8ea4c4">' + dirTxt + '</small></span><span class="ai-ms-badge ' + (c.pass ? 'ok' : '') + '">' + (c.pass ? '条件满足' : '等待趋势') + '</span></div>' +
+        '<div class="ai-ms-price"><b>$' + pr(c.price) + '</b><span class="' + momCls + '">24h ' + sign(c.mom24, 2) + '%</span><span style="color:#8ea4c4">RSI ' + (+c.rsi).toFixed(1) + '</span></div>' +
+        '<div class="ai-ms-checks">' + checksHtml + '</div><div class="ai-ms-reason">' + reason + '</div></div>';
+    }).join('');
+    var note = $('aiMainstreamNote');
+    if (note) {
+      var extra = slots >= maxP ? ('当前仓位 ' + slots + '/' + maxP + ' 已满，BTC/ETH 条件会持续刷新；等有仓位平掉后，有明确趋势就优先开主流币。') : (passCount > 0 ? ('当前有 ' + passCount + ' 个主流币满足条件，托管下一轮扫描会优先开仓。') : '当前没有明确趋势信号，继续等待；条件全部变绿后才会开仓。');
+      note.innerHTML = '<b>规则：</b>24h 动量门槛 1.0%，MA50 与 MA150 同向且间距 ≥0.20%，趋势效率 ≥0.15，RSI 不追极端，1h 波动 ≥0.25%；止盈 2.2 倍 ATR、止损 1.8 倍 ATR、最长 24 小时、单笔风险预算 1.2% 权益。<br>' + extra;
+    }
+  }
   /* ---------- 自研策略说明（读取托管下发的 strategy 字段） ---------- */
   function renderStrategy(s){
     if (!s || !s.strategy) return;
@@ -1003,7 +1071,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       }).join('');
     }
     try { renderMonitor(s); } catch (e) {}
-    try { renderPosList(s); renderPosWin(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderRelax(s); } catch (e) {}
+    try { renderPosList(s); renderPosWin(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
