@@ -257,6 +257,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-sec-h"><b>🧠 当前自研策略说明</b><small id="aiStratDay">每日 00:00 后自动重选参数</small></div>
         <div class="ai-strat-name" id="aiStratName">自研 S2 趋势动量 × 趋势效率过滤（每日自适应）</div>
         <div class="ai-strat-rule" id="aiStratRule">规则：24 小时涨幅 ≥9% 做多、跌幅 ≥9% 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>新增趋势效率过滤</b>：24h 净涨跌 ÷ 每小时波动路径之和必须 ≥0.25，过滤来回震荡的假突破；止盈 2 倍 ATR、止损 3 倍 ATR；最长持仓 24 小时；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15%、1h ATR 波动率 ≥1.0% 的 OKX 永续合约。</div>
+        <div class="ai-strat-rule" id="aiMainstreamRule" style="margin-top:6px">BTC/ETH 主流币独立模块：24h 动量门槛降到 1.0%，要求 MA50 与 MA150 同向且间距 ≥0.20%、趋势效率 ≥0.15、RSI 不追极端；止盈 2.2 倍 ATR、止损 1.8 倍 ATR，最长持仓 24 小时，单笔风险预算 1.2% 权益（比普通策略更小）；普通高动量策略无信号时启用，不抢山寨币信号。</div>
         <div class="ai-perf" id="aiStratStats"></div>
         <div class="ai-perf" id="aiStratEvidence" style="margin-top:8px"></div>
         <div class="ai-perf" id="aiSystemEnhance" style="margin-top:8px"></div>
@@ -767,6 +768,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if ($('aiStratName')) $('aiStratName').textContent = '自研 S2 趋势动量 × 趋势效率过滤（每日自适应）';
     if ($('aiStratDay')) $('aiStratDay').textContent = '参数日期 ' + (st.day || '--') + ' · 每日自动重选';
     if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：24 小时涨幅 ≥<b>' + (+st.th || 10) + '%</b> 做多、跌幅 ≥<b>' + (+st.th || 10) + '%</b> 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>趋势效率过滤 ≥' + (st.minEff != null ? +st.minEff : 0.25) + '</b>（24h 净涨跌 ÷ 每小时波动路径，过滤来回震荡的假突破）；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 3) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15%、1h ATR 波动率 ≥<b>' + (st.minAtrPct || 1.0) + '%</b> 的 OKX 永续合约。';
+    var ms = st.mainstream;
+    if ($('aiMainstreamRule') && ms) $('aiMainstreamRule').innerHTML = '<b>BTC/ETH 主流币独立模块：</b>24h 动量门槛降到 <b>' + (+ms.th || 1.0) + '%</b>，要求 MA50 与 MA150 同向且间距 ≥<b>' + (+ms.minMaGapPct || 0.2) + '%</b>、趋势效率 ≥<b>' + (+ms.minEff || 0.15) + '</b>、RSI 不追极端（多 ' + (+ms.rsiLongMin || 50) + '-' + (+ms.rsiLongMax || 72) + ' / 空 ' + (+ms.rsiShortMin || 28) + '-' + (+ms.rsiShortMax || 50) + '）；止盈 <b>' + (+ms.tpATR || 2.2) + ' 倍 ATR</b>、止损 <b>' + (+ms.slATR || 1.8) + ' 倍 ATR</b>，最长持仓 <b>' + (+ms.maxHoldHours || 24) + ' 小时</b>，单笔风险预算 <b>' + (+ms.riskBudgetPct || 1.2) + '% 权益</b>；普通高动量策略无信号时启用，不抢山寨币信号。';
     var box = $('aiStratStats');
     if (box) {
       function one(label, x){ if(!x) return '<div><span>'+label+'</span><b>--</b></div>'; return '<div><span>'+label+'（'+x.n+' 单）</span><b>胜率 '+x.win+'% · 均值 '+(x.avg>0?'+':'')+x.avg+'%</b></div>'; }
