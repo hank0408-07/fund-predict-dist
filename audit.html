@@ -142,7 +142,7 @@ body.locked{overflow:hidden}
     $('valPrice').textContent = '¥' + val.toLocaleString('zh-CN');
     $('valFormula').textContent = '建设估值 = 基础 ¥8,000 + 评分 ' + score + '×¥35 + 样本 ' + nTrades + '单×¥20 + 存证 ' + nDays + '天×¥50 + 体检 ' + passPart + ' + 安全 ' + secPart + ' + 实盘调整 ' + Math.round(pnlAdj);
     $('updatedAt').textContent = '更新时间 ' + fmtTime(s.updatedAt || Date.now());
-    $('kEquityCny').textContent = s.equity != null ? cnyAbs(s.equity) : '--';
+    $('kEquityCny').textContent = s.equity != null ? cnyAbs((+s.equity) + (+s.lastUpl || 0)) : '--';
     var pnlEl = $('kPnlCny'); pnlEl.textContent = perf.totalPnl != null ? cny(perf.totalPnl) : '--'; pnlEl.className = perf.totalPnl >= 0 ? 'up' : 'down';
     $('kTrades').textContent = (perf.n != null ? perf.n : 0) + ' 单 / ' + (perf.winRate != null ? perf.winRate : 0) + '%';
     $('kDd').textContent = perf.maxDD != null ? (-Math.abs(perf.maxDD)).toFixed(2) + '%' : '--';
