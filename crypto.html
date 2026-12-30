@@ -70,7 +70,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-win{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(124,147,255,.32);background:rgba(124,147,255,.08)}
 .ai-win-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ai-win-h b{font-size:13px;color:#dfe8ff}
+.ai-win-h .ai-win-num{line-height:1.35;max-width:100%;word-break:break-word}
 .ai-win-num{font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1}
+.ai-exit-peak{font-size:13px!important;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center;line-height:1.5!important;letter-spacing:0}
+.ai-exit-chip{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);white-space:nowrap}
 .ai-win-num.up{color:#ff6b86}
 .ai-win-num.down{color:#4dd4ac}
 .ai-win-num.na{font-size:14px;color:var(--mut);font-weight:600}
@@ -137,9 +140,22 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-tr.loss{box-shadow:inset 2px 0 0 #4dd4ac}
 .ai-tr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ai-empty{color:var(--mut);padding:8px 4px}
+.ai-pos-list{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.ai-pos-card{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 10px;background:rgba(255,255,255,.035)}
+.ai-pos-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.ai-pos-head b{font-size:13px;color:#eaf3ff}
+.ai-pos-head small{font-size:11px;color:var(--mut)}
+.ai-pos-win{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(124,147,255,.14);border:1px solid rgba(124,147,255,.32);color:#dfe8ff;white-space:nowrap}
+.ai-pos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.ai-pos-cell{background:rgba(255,255,255,.035);border-radius:7px;padding:6px 8px;min-width:0}
+.ai-pos-cell span{display:block;font-size:10px;color:var(--mut)}
+.ai-pos-cell b{display:block;font-size:12px;color:#eaf3ff;margin-top:2px;word-break:break-word;line-height:1.45}
+.ai-pos-empty{grid-column:1/-1;padding:10px 12px;border:1px dashed rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.025)}
+.ai-pos-empty span{display:block;font-size:10.5px;color:var(--mut)}
+.ai-pos-empty b{display:block;font-size:13px;color:#eaf3ff;margin-top:2px}
 .cr-cover{margin-top:10px;font-size:12px;line-height:1.65;color:#ffd18a;font-weight:500}
 .cr-cover.is-full{color:#9ff0d2}
-@media(max-width:680px){.ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-tr{grid-template-columns:1.35fr .95fr .85fr 1fr .75fr;gap:4px;padding:5px 6px;font-size:11px}.ai-tr span:nth-child(4){display:none}.ai-state-pill{margin-left:0}}
+@media(max-width:680px){.ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-kpi:last-child:nth-child(odd){grid-column:1/-1}.ai-tr{grid-template-columns:1.35fr .95fr .85fr 1fr .75fr;gap:4px;padding:5px 6px;font-size:11px}.ai-tr span:nth-child(4){display:none}.ai-state-pill{margin-left:0}.ai-pos-head{align-items:flex-start}}
 @keyframes aiPulse{0%{box-shadow:0 0 0 0 rgba(77,212,172,.7)}70%{box-shadow:0 0 0 10px rgba(77,212,172,0)}100%{box-shadow:0 0 0 0 rgba(77,212,172,0)}}
 @media(max-width:560px){.cr-toolbar{flex-wrap:wrap;gap:8px}.cr-refresh{flex:0 0 auto}.cr-details{font-size:11.5px}}
 .ai-hub-actions .ai-btn{margin-left:0}
@@ -258,7 +274,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-win-h"><b>📈 当前持仓实时胜率（分仓独立计算）</b><span class="ai-win-num na" id="aiWinNum">--</span></div>
         <div class="ai-bar"><i id="aiWinBar" style="width:0%"></i></div>
         <div class="ai-win-comps" id="aiWinComps"><div class="ai-comp"><small>等待托管推送当前持仓胜率…</small></div></div>
-        <div class="ai-src" id="aiWinNote">模型 = 趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算。它只反映该单此刻的短线技术面强弱，<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定，持仓满 24 小时未触发止盈止损会自动市价平仓。概率估算，不构成收益保证。</div>
+        <div class="ai-src" id="aiWinNote">每个持仓分别计算胜率：趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算；分项 -100~+100，正分利多当前持仓。<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定，持仓满 24 小时未触发止盈止损会自动市价平仓。概率估算，不构成收益保证。</div>
       </div>
       <div class="ai-win" id="aiAiExitBox">
         <div class="ai-win-h"><b>🤖 AI 动态止盈止损（分仓独立跟踪，不用等固定点位）</b><span class="ai-win-num" id="aiAiExitPeak" style="font-size:15px;text-align:right">--</span></div>
@@ -583,19 +599,30 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var arr = (s && s.positions && s.positions.length) ? s.positions : (s && s.position ? [s.position] : []);
     var maxN = s && s.maxPositions != null ? +s.maxPositions : 2;
     if (!arr.length) {
-      box.innerHTML = '<div style="grid-column:1/-1"><span>当前持仓</span><b>空仓 0/' + maxN + ' · 等待信号</b></div>';
+      box.innerHTML = '<div class="ai-pos-empty"><span>当前持仓 0/' + maxN + '</span><b>空仓 · 等待合格信号，空槽计时与放宽阀门正在运行</b></div>';
       if ($('aiPosListTime')) $('aiPosListTime').textContent = '当前 0/' + maxN + ' 仓 · 实时同步';
-      if ($('aiPosListNote')) $('aiPosListNote').textContent = '当前空仓；开满 2 个仓位时，第 1 仓和第 2 仓都会在这里单独列出。';
+      if ($('aiPosListNote')) $('aiPosListNote').textContent = '当前空仓；开满 2 个仓位时，第 1 仓和第 2 仓会各自显示为独立卡片，不再挤在一行。';
       return;
     }
-    box.innerHTML = arr.map(function(p, i){
+    box.innerHTML = '<div class="ai-pos-list">' + arr.map(function(p, i){
       var up = p.upl != null ? +p.upl : 0;
       var col = up >= 0 ? 'cr-up' : 'cr-down';
-      var win = p.win && p.win.prob != null ? ' · 模型胜率 ' + Math.round(+p.win.prob) + '%' : '';
-      return '<div style="grid-column:1/-1"><span>第 ' + (i + 1) + ' 仓 · ' + (p.sym || '') + ' ' + (p.dir > 0 ? '多单' : '空单') + ' ' + (p.sz != null ? p.sz + ' 张' : '') + '</span><b>开仓 ' + fmtPx(p.entry) + ' · 现价 ' + fmtPx(p.mark) + ' · <span class="' + col + '">浮盈亏 ' + fmtCnySigned(up, 2) + '</span> · 止盈 ' + fmtPx(p.tp) + ' · 止损 ' + fmtPx(p.sl) + ' · 开仓时间 ' + fmtT(p.openedAt) + win + '</b></div>';
-    }).join('');
+      var winNow = p.win && p.win.prob != null ? Math.round(+p.win.prob) + '%' : '计算中…';
+      var szTxt = p.sz != null ? (' · ' + p.sz + ' 张') : '';
+      return '<div class="ai-pos-card">' +
+        '<div class="ai-pos-head"><b>第 ' + (i + 1) + ' 仓 · ' + (p.sym || '') + ' ' + (p.dir > 0 ? '多单' : '空单') + '<small>' + szTxt + '</small></b><span class="ai-pos-win">模型胜率 ' + winNow + '</span></div>' +
+        '<div class="ai-pos-grid">' +
+          '<div class="ai-pos-cell"><span>开仓价</span><b>' + fmtPx(p.entry) + '</b></div>' +
+          '<div class="ai-pos-cell"><span>现价</span><b>' + fmtPx(p.mark) + '</b></div>' +
+          '<div class="ai-pos-cell"><span>浮盈亏</span><b class="' + col + '">' + fmtCnySigned(up, 2) + '</b></div>' +
+          '<div class="ai-pos-cell"><span>止盈价</span><b>' + fmtPx(p.tp) + '</b></div>' +
+          '<div class="ai-pos-cell"><span>止损价</span><b>' + fmtPx(p.sl) + '</b></div>' +
+          '<div class="ai-pos-cell"><span>开仓时间</span><b>' + fmtT(p.openedAt) + '</b></div>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
     if ($('aiPosListTime')) $('aiPosListTime').textContent = '当前 ' + arr.length + '/' + maxN + ' 仓 · 每 1 秒同步';
-    if ($('aiPosListNote')) $('aiPosListNote').textContent = '最多同时 2 仓；每仓独立显示开仓价、现价、浮盈亏、止盈止损、开仓时间和模型胜率，第 2 仓也会单独列出。';
+    if ($('aiPosListNote')) $('aiPosListNote').textContent = '最多同时 2 仓；每仓独立卡片显示开仓价、现价、浮盈亏、止盈止损、开仓时间和模型胜率，第 2 仓也会单独列出。';
   }
   /* ---------- 当前持仓实时胜率（由托管进程每 45 秒用 OKX 1H/15m K 线计算后随心跳下发） ---------- */
   function renderPosWin(s){
@@ -608,11 +635,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var peakEl = $('aiAiExitPeak'), exLive = $('aiAiExitLive');
     if (peakEl) {
       if (arr.length) {
-        peakEl.className = 'ai-win-num';
-        peakEl.style.fontSize = '15px';
+        peakEl.className = 'ai-win-num ai-exit-peak';
+        peakEl.style.fontSize = '';
         peakEl.innerHTML = arr.map(function(p, i){
           var live = livePctOf(p), peak = p.peakPct != null ? +p.peakPct : 0;
-          return '<span style="display:inline-block;margin-left:10px;white-space:nowrap">' + (i + 1) + '号 ' + p.sym + ' ' + (p.dir > 0 ? '多' : '空') + ' 峰值 <b style="color:' + (peak >= 0 ? '#ff8fa3' : '#7fe6c8') + '">' + signPct(peak) + '</b> · 当前 <b style="color:' + (live >= 0 ? '#ff8fa3' : '#7fe6c8') + '">' + signPct(live) + '</b></span>';
+          return '<span class="ai-exit-chip">' + (i + 1) + '号 ' + p.sym + ' ' + (p.dir > 0 ? '多' : '空') + ' 峰值 <b style="color:' + (peak >= 0 ? '#ff8fa3' : '#7fe6c8') + '">' + signPct(peak) + '</b> · 当前 <b style="color:' + (live >= 0 ? '#ff8fa3' : '#7fe6c8') + '">' + signPct(live) + '</b></span>';
         }).join('');
       } else {
         peakEl.className = 'ai-win-num na';
