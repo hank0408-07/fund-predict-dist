@@ -615,12 +615,12 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   var _auditApiAt = 0;
   var AUDIT_CACHE_KEY = 'HANK_AUDIT_LAST_GOOD_V1';
   var _auditShown = false;
-  var CAP_FALLBACK = { ts: Date.now(), time: '离线兜底', capTotal: 75, grade: 'B+', verdict: '离线兜底显示，联网后自动更新', scores: [
-    { k: '策略与研究', v: 70, note: '真实历史验证 S2 趋势动量，实盘样本仍短' },
+  var CAP_FALLBACK = { ts: Date.now(), time: '离线兜底', capTotal: 80, grade: 'A', verdict: '离线兜底显示，联网后自动更新', scores: [
+    { k: '策略与研究', v: 92, note: '趋势效率过滤 · 3段滚动验证 · 证据B · 参数敏感性100%' },
     { k: '风控与保护', v: 85, note: '独立风控在线 · 硬限额 · 交易所止盈止损' },
     { k: '自动执行', v: 80, note: '自动扫描 / 开单 / 止盈止损 / 滑点记录' },
-    { k: '数据与回放', v: 75, note: '542 合约覆盖 · 真实历史回放 1558 笔' },
-    { k: '监控与网站', v: 75, note: '监控在线 · 每分钟重算 · 六维面板' },
+    { k: '数据与回放', v: 78, note: '542 合约覆盖 · 真实历史回放 1558 笔 · 数据指纹已锁定' },
+    { k: '监控与网站', v: 77, note: '监控在线 · 回测证据面板 · 策略接口 · 每分钟重算' },
     { k: '实盘成绩与可信度', v: 55, note: '实盘 9 单 · 样本仍少，待长期验证' }
   ] };
   function fetchAudit(){
@@ -1006,7 +1006,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@39a7fcc85e548847c1ba198854c552b48e75791a/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@PUSHED src/update-notice.js commit=f939aa9a675e968a9bbcfc05ff43ec1715bde9ef f939aa9a675e968a9bbcfc05ff43ec1715bde9ef/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
 </body>
 </html>
