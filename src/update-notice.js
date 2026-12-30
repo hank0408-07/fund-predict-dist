@@ -1,7 +1,7 @@
 /* HANK 更新公告：每次更新修改 update-notice.json 的 version，进场动画结束后弹出，可关闭 */
 (function(){
   var SEEN_KEY='HANK_NOTICE_SEEN';
-  var URL='https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@77a48d56a5cd7c65dca2c3c81003c5fcb1b8db5b/update-notice.json';
+  var URL='https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ddfaa3076e791d4fd2d8cd61c413411cf0f7ba61/update-notice.json';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function injectCss(){
     if(document.getElementById('hankNoticeCss'))return;
