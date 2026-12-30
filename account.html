@@ -47,15 +47,18 @@
 .acc-msg{min-height:20px;font-size:12.5px;margin-top:10px;color:#9fb2d2}
 .acc-msg.ok{color:#5ee0b8}.acc-msg.err{color:#ff8299}.acc-msg.warn{color:#ffcc73}
 .acc-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(94,224,184,.13);color:#5ee0b8;border:1px solid rgba(94,224,184,.3);margin-left:6px;vertical-align:middle}
+.acc-stat{display:inline-flex;align-items:center;gap:4px;margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(94,224,184,.26);background:rgba(94,224,184,.08);color:#c8ebdf;font-size:13px}
+.acc-stat b{color:#5ee0b8;font-size:17px;margin:0 2px}
 body.acc-page .bottom-tab{display:none}
 </style>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@836b80806be0265ac954410b775519ab6addbd24/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
 </head>
 <body class="acc-page">
 <main class="acc-main">
   <section class="acc-hero">
     <h1>☁️ HANK 账号与云同步</h1>
     <p>注册或登录后，自选基金、持仓、主题、资金流配置和回测记录会自动同步到云端；换手机、换电脑登录同一个账号即可恢复。账号服务与「一键专升本」使用同一套登录后端，主站数据单独存放在 <code>hank</code> 命名空间，不会覆盖学习进度。</p>
+    <div class="acc-stat">👥 网站已注册账号：<b id="accStatsNum">--</b> 人</div>
   </section>
   <div class="acc-grid">
     <section class="acc-card" id="accAuthCard">
@@ -104,6 +107,10 @@ body.acc-page .bottom-tab{display:none}
   function msg(text, type, which) { var el = $(which || 'accMsg'); if (!el) return; el.className = 'acc-msg' + (type ? ' ' + type : ''); el.textContent = text || ''; }
   function fmt(ts) { if (!ts) return '尚未同步'; var d = new Date(ts), diff = Math.floor((Date.now() - d) / 1000); if (diff < 60) return '刚刚同步'; if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前同步'; if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前同步'; return d.getMonth() + 1 + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 同步'; }
   function countJson(v, key) { try { var o = JSON.parse(v || 'null'); if (Array.isArray(o)) return o.length + ' 条'; if (o && typeof o === 'object') return key === 'FUND_HOLD' ? Object.keys(o).length + ' 只' : Object.keys(o).length + ' 项'; } catch (e) {} return v ? '已保存' : '未设置'; }
+  function refreshStats() {
+    var el = $('accStatsNum'); if (!el) return;
+    if (A.stats) A.stats().then(function (n) { el.textContent = n; }).catch(function () { el.textContent = '--'; });
+  }
   function renderStats() {
     var d = A.collect();
     if ($('cFav')) $('cFav').textContent = countJson(d.FUND_FAV, 'FUND_FAV');
@@ -131,6 +138,7 @@ body.acc-page .bottom-tab{display:none}
     msg('');
   }
   function afterLogin(reg) {
+    refreshStats();
     A.download(false).then(function (r) {
       if (r && r.empty) return A.upload(true).then(function () { msg((reg ? '注册' : '登录') + '成功，已把本机数据备份到云端 ✅', 'ok', 'accMsg2'); });
       msg((reg ? '注册' : '登录') + '成功，已拉取云端数据 ✅', 'ok', 'accMsg2');
@@ -152,8 +160,8 @@ body.acc-page .bottom-tab{display:none}
   $('accDownBtn').addEventListener('click', function () { msg('正在拉取云端…', '', 'accMsg2'); A.download(false).then(function (r) { msg(r && r.empty ? '云端还没有数据，先点上传本机数据' : '已拉取云端数据 ✅（刷新其他页面生效）', r && r.empty ? 'warn' : 'ok', 'accMsg2'); render(); }).catch(function (e) { msg('拉取失败：' + (e.message || e), 'err', 'accMsg2'); }); });
   $('accOutBtn').addEventListener('click', function () { if (!confirm('退出登录后本机数据保留，但不再自动同步。确定退出？')) return; A.logout(); msg('已退出登录', '', 'accMsg2'); });
   A.onChange(render);
-  document.addEventListener('DOMContentLoaded', render);
-  if (document.readyState !== 'loading') render(); else setTimeout(render, 100);
+  document.addEventListener('DOMContentLoaded', function () { render(); refreshStats(); });
+  if (document.readyState !== 'loading') { render(); refreshStats(); } else setTimeout(function () { render(); refreshStats(); }, 100);
 })();
 </script>
 </body>
