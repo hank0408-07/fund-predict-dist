@@ -1,7 +1,7 @@
 {
   "version": "1.0",
-  "generatedAt": "2026/12/30 13:53:07",
-  "generatedTs": 1798609987379,
+  "generatedAt": "2026/12/30 13:53:32",
+  "generatedTs": 1798610012272,
   "kind": "可复现透明审计包（非独立第三方审计）",
   "system": "HANK 量化系统（个人实盘 AI 托管）",
   "score": {
@@ -10,7 +10,7 @@
     "passed": 17,
     "total": 17
   },
-  "packHash": "6446ad611786aa13e4499b02a7b27dc17c6f22ed4d93f3ea5879c36a031b956f",
+  "packHash": "a8e1d99db63618685cccef82647f4495db96576cdad91b879fcd859b7c98ee52",
   "fileCount": 29,
   "files": [
     {
@@ -85,8 +85,8 @@
     },
     {
       "path": "snapshots\\ai-audit.json",
-      "bytes": 4298,
-      "sha256": "73406bd3bf6484d47f44122ab8bd3a795b3d13e50498b77af4d6ed053ed906f4"
+      "bytes": 4296,
+      "sha256": "16535d18f01dd3afbe898c6e47ad2bcc617a7847ec28a9145877b32d14193227"
     },
     {
       "path": "snapshots\\ai-quant-audit.json",
@@ -96,7 +96,7 @@
     {
       "path": "snapshots\\ai-trades.json",
       "bytes": 2100,
-      "sha256": "5905722c9363aed915000d9a238ad00a830762173567e9e0542f99c8f201d2be"
+      "sha256": "7812db5dc4e59d2d71a09f574dbfe9f12912e3482ff312352e16fdfb7d71092b"
     },
     {
       "path": "snapshots\\contract-vars.json",
@@ -135,8 +135,8 @@
     },
     {
       "path": "snapshots\\realtime-feed.json",
-      "bytes": 574,
-      "sha256": "a2f0f1c885c00e09d50c8ca6d73e7ecda4c1f6622b1d2091c3edc6ad3be1d921"
+      "bytes": 572,
+      "sha256": "cdbb175d04a2e36582631f3387265a3952899293c6eae84b8a449f8fa3a59fda"
     },
     {
       "path": "snapshots\\risk-sentinel.json",
