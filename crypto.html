@@ -211,6 +211,15 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         </div>
         <div class="ai-src" id="aiAiExitNote">AI 动态止盈止损已开启：按 1H/15m K 线 + 实时标记价自动判断，每 5 秒巡检一次。目标是尽量锁住已有利润、提前避开走坏的行情；不是保证每单都赚，极端跳空和滑点仍可能出现。</div>
       </div>
+      <div class="ai-win" id="aiEvolveBox">
+        <div class="ai-win-h"><b>🧭 止损后必复盘 · 持续进化（永久规则）</b><span class="ai-win-num na" id="aiEvolveBadge" style="font-size:16px">每单必做</span></div>
+        <div class="ai-win-comps" id="aiEvolveRules">
+          <div class="ai-comp"><b><span>① 每一笔止损都复盘</span><span style="color:var(--hot)">不可跳过</span></b><small>检查信号、趋势、波动、止损距离和滑点，找出真正亏因，不只看亏了多少钱。</small></div>
+          <div class="ai-comp"><b><span>② 不按原水平重复</span><span style="color:var(--hot)">持续进化</span></b><small>同类问题重复出现就调整规则；改完先回测验证再上线，不盲目改、不报复性开单。</small></div>
+          <div class="ai-comp"><b><span>③ 风控底线不变</span><span style="color:var(--cool)">保护</span></b><small>单笔风险≤2%，不降标准硬开、不追单；止损后必须复盘并记录，直到同类问题解决。</small></div>
+        </div>
+        <div class="ai-src" id="aiEvolveLast">最新止损复盘：暂无止损记录，规则持续生效中。</div>
+      </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
         <button class="ghost-btn ai-btn" id="aiResumeBtn" type="button" style="display:none">▶ 恢复运行</button>
@@ -468,6 +477,21 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     return fetch(url, o).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).finally(function(){ clearTimeout(tm); });
   }
   var lastSrc = '';
+  /* ---------- 止损后必复盘：最新复盘记录 + 永久规则展示 ---------- */
+  function renderLossReview(s){
+    var el = $('aiEvolveLast'), badge = $('aiEvolveBadge');
+    if (!el) return;
+    var r = s && s.lossReview;
+    if (r) {
+      var t = new Date(r.ts).toLocaleString('zh-CN', {hour12:false});
+      var pnl = (+(r.pnlUSDT || 0)).toFixed(4);
+      el.textContent = '最新止损复盘：' + r.sym + ' · ' + t + ' · 亏损 ' + pnl + ' USDT（' + (+(r.pnlPct || 0)).toFixed(2) + '%） · ' + (r.lesson || '') + ' · 后续：' + (r.action || '');
+      if (badge) { badge.textContent = '已复盘 ' + ((s.lossReviews || []).length) + ' 笔'; badge.className = 'ai-win-num up'; }
+    } else {
+      el.textContent = '最新止损复盘：暂无止损记录，规则持续生效中。';
+      if (badge) { badge.textContent = '每单必做'; badge.className = 'ai-win-num na'; }
+    }
+  }
   /* ---------- 当前持仓实时胜率（由托管进程每 45 秒用 OKX 1H/15m K 线计算后随心跳下发） ---------- */
   function renderPosWin(s){
     var num = $('aiWinNum'), bar = $('aiWinBar'), box = $('aiWinComps');
@@ -861,7 +885,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       }).join('');
     }
     try { renderMonitor(s); } catch (e) {}
-    try { renderPosWin(s); renderPerf(s); renderCurves(s); renderStrategy(s); } catch (e) {}
+    try { renderPosWin(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -1065,7 +1089,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@05417013acad5942fa6494932fafed0685fd5107/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ca7fe002a64d1c4009453712020784cb6fe35474/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
