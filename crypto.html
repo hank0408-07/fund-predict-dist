@@ -805,9 +805,12 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   var _apiAt = 0, _apiCache = null;
   function fetchStatusApi(){
-    // 匿名 GitHub API 每小时仅 60 次，状态轮询会很快耗尽额度；这里只做 10 分钟一次兜底
-    if (_apiAt && Date.now() - _apiAt < 600000) return Promise.resolve(_apiCache);
-    _apiAt = Date.now();
+    // 匿名 GitHub API 每小时仅 60 次；跨标签页 90 秒最多请求一次，保证不触发限流
+    var nowApi = Date.now(), lastApi = 0;
+    try { lastApi = +(localStorage.getItem('HANK_STATUS_API_AT') || 0); } catch (e) {}
+    if (nowApi - lastApi < 90000) return Promise.resolve(_apiCache);
+    try { localStorage.setItem('HANK_STATUS_API_AT', String(nowApi)); } catch (e) {}
+    _apiAt = nowApi;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var tm = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 7000);
     var o = { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } };
