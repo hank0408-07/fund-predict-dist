@@ -282,6 +282,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-chart" style="margin-top:6px"><svg id="aiPosSvg" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>
         <div class="ai-src" id="aiPosLevels">当前空仓时这里显示提示；开仓后实时画出该合约 15m K 线、开仓价、止盈价、止损价和短线方向判断。</div>
       </div>
+      <div class="ai-sec pane-on" id="aiPosListBox" data-pane="overview">
+        <div class="ai-sec-h"><b>📋 当前全部持仓（最多 2 仓）</b><small id="aiPosListTime">实时同步</small></div>
+        <div class="ai-perf" id="aiPosListRows"><div style="grid-column:1/-1"><span>当前持仓</span><b>等待托管数据…</b></div></div>
+        <div class="ai-src" id="aiPosListNote">最多同时 2 仓；每仓独立显示开仓价、现价、浮盈亏、止盈止损、开仓时间和模型胜率，第 2 仓也会单独列出。</div>
+      </div>
       <div class="ai-sec" id="simBrokerBox" data-pane="strategy">
         <div class="ai-sec-h"><b>🧪 真实历史K线回放版 · 每秒一笔</b><small id="simTime">真实历史数据回放 · 非实盘业绩</small></div>
         <div class="ai-perf" id="simStats"><div><span>累计模拟单数</span><b>初始化…</b></div></div>
@@ -526,6 +531,26 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       el.textContent = '最新止损复盘：暂无止损记录，规则持续生效中。';
       if (badge) { badge.textContent = '每单必做'; badge.className = 'ai-win-num na'; }
     }
+  }
+  /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
+  function renderPosList(s){
+    var box = $('aiPosListRows'); if (!box) return;
+    var arr = (s && s.positions && s.positions.length) ? s.positions : (s && s.position ? [s.position] : []);
+    var maxN = s && s.maxPositions != null ? +s.maxPositions : 2;
+    if (!arr.length) {
+      box.innerHTML = '<div style="grid-column:1/-1"><span>当前持仓</span><b>空仓 0/' + maxN + ' · 等待信号</b></div>';
+      if ($('aiPosListTime')) $('aiPosListTime').textContent = '当前 0/' + maxN + ' 仓 · 实时同步';
+      if ($('aiPosListNote')) $('aiPosListNote').textContent = '当前空仓；开满 2 个仓位时，第 1 仓和第 2 仓都会在这里单独列出。';
+      return;
+    }
+    box.innerHTML = arr.map(function(p, i){
+      var up = p.upl != null ? +p.upl : 0;
+      var col = up >= 0 ? 'cr-up' : 'cr-down';
+      var win = p.win && p.win.prob != null ? ' · 模型胜率 ' + Math.round(+p.win.prob) + '%' : '';
+      return '<div style="grid-column:1/-1"><span>第 ' + (i + 1) + ' 仓 · ' + (p.sym || '') + ' ' + (p.dir > 0 ? '多单' : '空单') + ' ' + (p.sz != null ? p.sz + ' 张' : '') + '</span><b>开仓 ' + fmtPx(p.entry) + ' · 现价 ' + fmtPx(p.mark) + ' · <span class="' + col + '">浮盈亏 ' + fmtCnySigned(up, 2) + '</span> · 止盈 ' + fmtPx(p.tp) + ' · 止损 ' + fmtPx(p.sl) + ' · 开仓时间 ' + fmtT(p.openedAt) + win + '</b></div>';
+    }).join('');
+    if ($('aiPosListTime')) $('aiPosListTime').textContent = '当前 ' + arr.length + '/' + maxN + ' 仓 · 每 1 秒同步';
+    if ($('aiPosListNote')) $('aiPosListNote').textContent = '最多同时 2 仓；每仓独立显示开仓价、现价、浮盈亏、止盈止损、开仓时间和模型胜率，第 2 仓也会单独列出。';
   }
   /* ---------- 当前持仓实时胜率（由托管进程每 45 秒用 OKX 1H/15m K 线计算后随心跳下发） ---------- */
   function renderPosWin(s){
@@ -975,7 +1000,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       }).join('');
     }
     try { renderMonitor(s); } catch (e) {}
-    try { renderPosWin(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderRelax(s); } catch (e) {}
+    try { renderPosList(s); renderPosWin(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
