@@ -311,17 +311,17 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-sec-h"><b>🧠 当前自研策略说明</b><small id="aiStratDay">每日 00:00 后自动重选参数</small></div>
         <div class="ai-strat-name" id="aiStratName">自研 S2 趋势动量 × 趋势效率过滤（每日自适应）</div>
         <div class="ai-strat-rule" id="aiStratRule">规则：24 小时涨幅 ≥9% 做多、跌幅 ≥9% 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>新增趋势效率过滤</b>：24h 净涨跌 ÷ 每小时波动路径之和必须 ≥0.25，过滤来回震荡的假突破；止盈 2 倍 ATR、止损 3 倍 ATR；最长持仓 24 小时；只做 24h 成交额 ≥500 万 USDT、24h 涨跌幅 ≤15%、1h ATR 波动率 ≥1.0% 的 OKX 永续合约。</div>
-        <div class="ai-strat-rule" id="aiMainstreamRule" style="margin-top:6px">BTC/ETH 主流币独立模块：24h 动量门槛降到 1.0%，要求 MA50 与 MA150 同向且间距 ≥0.20%、趋势效率 ≥0.15、RSI 不追极端；止盈 2.2 倍 ATR、止损 1.8 倍 ATR，最长持仓 24 小时，单笔风险预算 1.2% 权益（比普通策略更小）；普通高动量策略无信号时启用，不抢山寨币信号。</div>
+        <div class="ai-strat-rule" id="aiMainstreamRule" style="margin-top:6px">主流币独立模块（BTC、ETH、SOL、BNB、XRP、DOGE、ADA、AVAX、LINK、LTC、BCH、DOT）：24h 动量门槛降到 1.0%，要求 MA50 与 MA150 同向且间距 ≥0.20%、趋势效率 ≥0.15、RSI 不追极端；止盈 2.2 倍 ATR、止损 1.8 倍 ATR，最长持仓 24 小时，单笔风险预算 1.2% 权益（比普通策略更小）；普通高动量策略无信号时启用，不抢山寨币信号。</div>
         <div class="ai-perf" id="aiStratStats"></div>
         <div class="ai-perf" id="aiStratEvidence" style="margin-top:8px"></div>
         <div class="ai-perf" id="aiSystemEnhance" style="margin-top:8px"></div>
         <div class="ai-strat-warn" id="aiStratWarn">⚠️ 每日风控底线：单笔理论最大亏损 ≤ 权益 2%；当日权益亏损达到 3% 自动停止当天开新仓，次日自动恢复；连续止损 3 单自动停机。历史回测为正 ≠ 每天必赚，市场无法被保证，任何策略都不能承诺每日零亏损。</div>
       </div>
       <div class="ai-sec pane-on" id="aiMainstreamBox" data-pane="overview">
-        <div class="ai-sec-h"><b>🪙 BTC / ETH 主流币趋势可视化</b><small id="aiMainstreamTime">每 30 秒刷新 · 独立低速趋势模块</small></div>
+        <div class="ai-sec-h"><b id="aiMainstreamTitle">🪙 主流币趋势可视化</b><small id="aiMainstreamTime">每 30 秒刷新 · 独立低速趋势模块</small></div>
         <div class="ai-ms-rule-chips" id="aiMainstreamChips"></div>
-        <div class="ai-ms-wrap" id="aiMainstreamCards"><div class="ai-empty">正在同步 BTC / ETH 实时走势…</div></div>
-        <div class="ai-ms-note" id="aiMainstreamNote">优先看 BTC/ETH 是否有明确趋势：24h 动量门槛 1.0%、均线同向且间距 ≥0.20%、趋势效率 ≥0.15、RSI 不追极端、1h 波动 ≥0.25%。有信号时优先开主流币，否则才轮到山寨币；当前仓位满 2 仓时会先显示条件，等空出仓位再开。</div>
+        <div class="ai-ms-wrap" id="aiMainstreamCards"><div class="ai-empty">正在同步主流币实时走势…</div></div>
+        <div class="ai-ms-note" id="aiMainstreamNote">优先看主流币是否有明确趋势：24h 动量门槛 1.0%、均线同向且间距 ≥0.20%、趋势效率 ≥0.15、RSI 不追极端、1h 波动 ≥0.25%。有信号时优先开主流币，否则才轮到山寨币；当前仓位满 2 仓时会先显示条件，等空出仓位再开。</div>
       </div>
       <div class="ai-sec pane-on" id="aiRelaxBox" data-pane="overview">
         <div class="ai-sec-h"><b>⏳ 空仓 / 第二仓位放宽阀门</b><small id="aiRelaxTime">每 10 秒同步空槽计时</small></div>
@@ -870,14 +870,20 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       }
     });
   }
-  /* ---------- BTC/ETH 主流币趋势可视化 ---------- */
+  /* ---------- 主流币趋势可视化 ---------- */
+  function mainstreamSymsLabel(rules){
+    var arr = rules && rules.syms && rules.syms.length ? rules.syms : ['BTC','ETH'];
+    return arr.join(' / ');
+  }
   function renderMainstream(s){
     var box = $('aiMainstreamCards'); if (!box) return;
     var w = s && s.mainstreamWatch, rules = (s && s.strategy && s.strategy.mainstream) || (w && w.rules) || {};
+    var symsTxt = mainstreamSymsLabel(rules);
+    if ($('aiMainstreamTitle')) $('aiMainstreamTitle').textContent = '🪙 主流币趋势可视化（' + ((w && w.coins && w.coins.length) || (rules.syms && rules.syms.length) || 2) + ' 个币）';
     var chips = $('aiMainstreamChips');
     if (chips) chips.innerHTML = '<span class="ai-ms-chip">24h 动量 ≥' + (+rules.th || 1.0) + '%</span><span class="ai-ms-chip">MA50/MA150 同向 · 间距 ≥' + (+rules.minMaGapPct || 0.2) + '%</span><span class="ai-ms-chip">趋势效率 ≥' + (+rules.minEff || 0.15) + '</span><span class="ai-ms-chip">RSI 多 ' + (+rules.rsiLongMin || 50) + '-' + (+rules.rsiLongMax || 72) + ' / 空 ' + (+rules.rsiShortMin || 28) + '-' + (+rules.rsiShortMax || 50) + '</span><span class="ai-ms-chip">止盈 ' + (+rules.tpATR || 2.2) + 'ATR · 止损 ' + (+rules.slATR || 1.8) + 'ATR</span><span class="ai-ms-chip">风险预算 ' + (+rules.riskBudgetPct || 1.2) + '%</span>';
     if ($('aiMainstreamTime')) $('aiMainstreamTime').textContent = w && w.at ? ('更新 ' + new Date(w.at).toLocaleTimeString('zh-CN', { hour12: false }) + ' · 每 30 秒刷新') : '每 30 秒刷新 · 独立低速趋势模块';
-    if (!w || !w.coins || !w.coins.length) { box.innerHTML = '<div class="ai-empty">正在同步 BTC / ETH 实时走势…</div>'; return; }
+    if (!w || !w.coins || !w.coins.length) { box.innerHTML = '<div class="ai-empty">正在同步 ' + symsTxt + ' 实时走势…</div>'; return; }
     var slots = s && s.positions ? s.positions.length : 0, maxP = (s && s.maxPositions) || 2;
     function pr(v){ var n = +v; if (!isFinite(n)) return '--'; return n >= 1000 ? n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : n.toFixed(4); }
     function sign(v, d){ var n = +v; return (n >= 0 ? '+' : '') + n.toFixed(d == null ? 2 : d); }
@@ -902,8 +908,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }).join('');
     var note = $('aiMainstreamNote');
     if (note) {
-      var extra = slots >= maxP ? ('当前仓位 ' + slots + '/' + maxP + ' 已满，BTC/ETH 条件会持续刷新；等有仓位平掉后，有明确趋势就优先开主流币。') : (passCount > 0 ? ('当前有 ' + passCount + ' 个主流币满足条件，托管下一轮扫描会优先开仓。') : '当前没有明确趋势信号，继续等待；条件全部变绿后才会开仓。');
-      note.innerHTML = '<b>规则：</b>24h 动量门槛 1.0%，MA50 与 MA150 同向且间距 ≥0.20%，趋势效率 ≥0.15，RSI 不追极端，1h 波动 ≥0.25%；止盈 2.2 倍 ATR、止损 1.8 倍 ATR、最长 24 小时、单笔风险预算 1.2% 权益。<br>' + extra;
+      var extra = slots >= maxP ? ('当前仓位 ' + slots + '/' + maxP + ' 已满，' + symsTxt + ' 条件会持续刷新；等有仓位平掉后，有明确趋势就优先开主流币。') : (passCount > 0 ? ('当前有 ' + passCount + ' 个主流币满足条件，托管下一轮扫描会优先开仓。') : '当前没有明确趋势信号，继续等待；条件全部变绿后才会开仓。');
+      note.innerHTML = '<b>覆盖币种：</b>' + symsTxt + '<br><b>规则：</b>24h 动量门槛 1.0%，MA50 与 MA150 同向且间距 ≥0.20%，趋势效率 ≥0.15，RSI 不追极端，1h 波动 ≥0.25%；止盈 2.2 倍 ATR、止损 1.8 倍 ATR、最长 24 小时、单笔风险预算 1.2% 权益。<br>' + extra;
     }
   }
   /* ---------- 自研策略说明（读取托管下发的 strategy 字段） ---------- */
@@ -915,7 +921,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if ($('aiStratDay')) $('aiStratDay').textContent = '参数日期 ' + (st.day || '--') + ' · 每日自动重选';
     if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：24 小时涨幅 ≥<b>' + (+st.th || 10) + '%</b> 做多、跌幅 ≥<b>' + (+st.th || 10) + '%</b> 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>趋势效率过滤 ≥' + (st.minEff != null ? +st.minEff : 0.25) + '</b>（24h 净涨跌 ÷ 每小时波动路径，过滤来回震荡的假突破）；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 3) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15%、1h ATR 波动率 ≥<b>' + (st.minAtrPct || 1.0) + '%</b> 的 OKX 永续合约。';
     var ms = st.mainstream;
-    if ($('aiMainstreamRule') && ms) $('aiMainstreamRule').innerHTML = '<b>BTC/ETH 主流币独立模块：</b>24h 动量门槛降到 <b>' + (+ms.th || 1.0) + '%</b>，要求 MA50 与 MA150 同向且间距 ≥<b>' + (+ms.minMaGapPct || 0.2) + '%</b>、趋势效率 ≥<b>' + (+ms.minEff || 0.15) + '</b>、RSI 不追极端（多 ' + (+ms.rsiLongMin || 50) + '-' + (+ms.rsiLongMax || 72) + ' / 空 ' + (+ms.rsiShortMin || 28) + '-' + (+ms.rsiShortMax || 50) + '）；止盈 <b>' + (+ms.tpATR || 2.2) + ' 倍 ATR</b>、止损 <b>' + (+ms.slATR || 1.8) + ' 倍 ATR</b>，最长持仓 <b>' + (+ms.maxHoldHours || 24) + ' 小时</b>，单笔风险预算 <b>' + (+ms.riskBudgetPct || 1.2) + '% 权益</b>；普通高动量策略无信号时启用，不抢山寨币信号。';
+    if ($('aiMainstreamRule') && ms) $('aiMainstreamRule').innerHTML = '<b>主流币独立模块（' + mainstreamSymsLabel(ms) + '）：</b>24h 动量门槛降到 <b>' + (+ms.th || 1.0) + '%</b>，要求 MA50 与 MA150 同向且间距 ≥<b>' + (+ms.minMaGapPct || 0.2) + '%</b>、趋势效率 ≥<b>' + (+ms.minEff || 0.15) + '</b>、RSI 不追极端（多 ' + (+ms.rsiLongMin || 50) + '-' + (+ms.rsiLongMax || 72) + ' / 空 ' + (+ms.rsiShortMin || 28) + '-' + (+ms.rsiShortMax || 50) + '）；止盈 <b>' + (+ms.tpATR || 2.2) + ' 倍 ATR</b>、止损 <b>' + (+ms.slATR || 1.8) + ' 倍 ATR</b>，最长持仓 <b>' + (+ms.maxHoldHours || 24) + ' 小时</b>，单笔风险预算 <b>' + (+ms.riskBudgetPct || 1.2) + '% 权益</b>；覆盖币种增加后仍只在明确趋势里开单，普通高动量策略无信号时启用，不抢山寨币信号。';
     var box = $('aiStratStats');
     if (box) {
       function one(label, x){ if(!x) return '<div><span>'+label+'</span><b>--</b></div>'; return '<div><span>'+label+'（'+x.n+' 单）</span><b>胜率 '+x.win+'% · 均值 '+(x.avg>0?'+':'')+x.avg+'%</b></div>'; }
