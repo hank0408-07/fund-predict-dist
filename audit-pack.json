@@ -1,16 +1,16 @@
 {
   "version": "1.0",
-  "generatedAt": "2026/12/30 19:28:49",
-  "generatedTs": 1798630129637,
+  "generatedAt": "2026/12/30 20:02:20",
+  "generatedTs": 1798632140316,
   "kind": "可复现透明审计包（非独立第三方审计）",
   "system": "HANK 量化系统（个人实盘 AI 托管）",
   "score": {
-    "capTotal": 92,
+    "capTotal": 90,
     "grade": "S",
-    "passed": 17,
-    "total": 17
+    "passed": 15,
+    "total": 16
   },
-  "packHash": "e58639b011e801db677824a7da20bc41f064bbf96a04cf236470db4e0a6f44c6",
+  "packHash": "d00eb44d7d56c076758304219333f34bebc1807c11190e7f0d324bca3d0c852d",
   "fileCount": 29,
   "files": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "path": "code\\auto-trade.mjs",
-      "bytes": 109170,
-      "sha256": "75f3beb05a81f4b2be00ed4369fca32238164e6cfc8a985d4bf26cd9cd4ee865"
+      "bytes": 110846,
+      "sha256": "34312f71dafa92efccbff8aa2139c5033c66a3a79fa61b72bc8a1bcbdc6664fc"
     },
     {
       "path": "code\\contract-vars.mjs",
@@ -85,38 +85,38 @@
     },
     {
       "path": "snapshots\\ai-audit.json",
-      "bytes": 4292,
-      "sha256": "c8ccb86489fefee657998f6c6f0f6746ae5748720c90fc42d772e5e19df051b6"
+      "bytes": 4113,
+      "sha256": "f431b830fbae7c888162b2640bfc37232399ffae088ea5dc1d1683d7179c2090"
     },
     {
       "path": "snapshots\\ai-quant-audit.json",
-      "bytes": 34999,
-      "sha256": "b31e9de59f889cb0c67e1753d1a6b4ea6e71ff010fc21d7ad94fe4cd5c79adbb"
+      "bytes": 34714,
+      "sha256": "1c66140b22f2ebaee7b3009cbb3d3174aae29944db3f689eb00ab8a246a96e2b"
     },
     {
       "path": "snapshots\\ai-trades.json",
-      "bytes": 2369,
-      "sha256": "3ee4896d86a5aec557b84778ce842e64d3e1f0ccd13cee752298a442ada02e3f"
+      "bytes": 2662,
+      "sha256": "50457b156b7230d0dbb6a34bb97e0d39f18b62c73eb80ababc503a24397cca99"
     },
     {
       "path": "snapshots\\contract-vars.json",
-      "bytes": 43288,
-      "sha256": "ca2627e29cf265b420e2a1c282f3bbdfe69a5528bf6251b855206cdcff683383"
+      "bytes": 43318,
+      "sha256": "bde8334b5af4aaf370ec0100a724bd7ed86818e285e884010fc719c454ba1254"
     },
     {
       "path": "snapshots\\data-lineage.json",
       "bytes": 2128,
-      "sha256": "a2b8897f2e92fd2bab6ab90c05761fd199d8ad167611bdff250ac2653f5766ad"
+      "sha256": "066a88fefc02bbbaa587e87db30542fed0334ef99dbdd6c424792e06454db90c"
     },
     {
       "path": "snapshots\\evidence-chain.json",
       "bytes": 1194,
-      "sha256": "5887501b79b84104020f3bbb4d919f56e1c108a656f838eee2f1eeb1f351cf7e"
+      "sha256": "cd5bb681755d6244d3d75d6b95a09bb2af065c1b39c6da8737a324e3b805597c"
     },
     {
       "path": "snapshots\\exec-analytics.json",
-      "bytes": 3564,
-      "sha256": "88b29e856c92523a9d2784ff4a63833edbe824fd377b256fd2a469efee2f73f7"
+      "bytes": 3943,
+      "sha256": "7839eecfa7b49e92594bc2e3ac83d0a0198ac22f3f58f40b43cb899373862763"
     },
     {
       "path": "snapshots\\factor-registry.json",
@@ -125,23 +125,23 @@
     },
     {
       "path": "snapshots\\monitor-status.json",
-      "bytes": 4715,
-      "sha256": "e54b246f5a5dd1d349b84923726a22af81e753c3d011ef21b22562e6e92d8afa"
+      "bytes": 4551,
+      "sha256": "919d400b0ae5e2cc038b563652f00bb932f582ebf79b3fd3e8984fd6f90649c9"
     },
     {
       "path": "snapshots\\portfolio-risk.json",
-      "bytes": 1011,
-      "sha256": "8695b30bee580d215b454e04fef49a3451a6131ef729f5c85140b48c6537259f"
+      "bytes": 1010,
+      "sha256": "c7942afb2018ff2560e3f910c8b193e8738f80cdd112149ad9bbdecba0b7a950"
     },
     {
       "path": "snapshots\\realtime-feed.json",
-      "bytes": 552,
-      "sha256": "b9a7f041d973d2ef6e54678dbb1ce9309287be255f9ae9efec4521a0864abc0c"
+      "bytes": 573,
+      "sha256": "89f565ce20ea258a97a8781d2f4dae0afc7527a0fc2713c03439a6577ee82569"
     },
     {
       "path": "snapshots\\risk-sentinel.json",
-      "bytes": 758,
-      "sha256": "f1c558814e707d0ede5801fc297cfdcfa818b606bb2221195459248fa866ed4a"
+      "bytes": 628,
+      "sha256": "b1b7351867e95aa3d17803c86999c3ef44346d191529c5650390059bbe937068"
     },
     {
       "path": "snapshots\\update-notice.json",
