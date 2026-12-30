@@ -1070,8 +1070,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           h += '<div><span>周亏损上限使用</span><b>' + (pr.weeklyLoss ? (pr.weeklyLoss.pnlPct >= 0 ? '+' : '') + pr.weeklyLoss.pnlPct + '% / -' + pr.weeklyLoss.limitPct + '%（已用 ' + pr.weeklyLoss.usedPct + '%）' : '--') + '</b></div>';
         }
         if (ea) {
+          var ce = ea.costEstimate;
           h += '<div><span>📈 执行质量（滑点/延迟/手续费）</span><b>' + (ea.total || 0) + ' 笔 · 滑点均值 ' + (ea.all && ea.all.avg != null ? ea.all.avg + 'bps' : '--') + ' · P95 ' + (ea.all && ea.all.p95 != null ? ea.all.p95 + 'bps' : '--') + ' · 手续费 ' + (ea.feeBps != null ? ea.feeBps + 'bps' : '样本不足') + '</b></div>';
-          h += '<div><span>滑点成本模型 / 延迟</span><b>' + (ea.model ? (ea.model.calibrated ? '已校准 ' : '先验值 ') + ea.model.baseBps + 'bps + ' + ea.model.impactBpsPerX + 'bps×仓位倍数' : '--') + ' · 延迟 ' + (ea.latencyMs && ea.latencyMs.avg != null ? ea.latencyMs.avg + 'ms' : '待成交样本') + '</b></div>';
+          h += '<div><span>开仓成本闸门 / 延迟</span><b>' + (ce ? '稳健往返约 ' + ce.roundTripBps + 'bps（费 ' + ce.feeRoundTripBps + ' / 开仓滑点 ' + ce.entrySlipBps + ' / 平仓先验 ' + ce.exitSlipBps + '）' : (ea.model ? '旧回归 ' + ea.model.baseBps + 'bps + ' + ea.model.impactBpsPerX + 'bps×仓位倍数' : '--')) + ' · 延迟 ' + (ea.latencyMs && ea.latencyMs.avg != null ? ea.latencyMs.avg + 'ms' : '待成交样本') + '</b></div>';
+          if (ea.model && ea.model.reliable === false) h += '<div style="grid-column:1/-1"><span>成本模型说明</span><b style="font-weight:500;line-height:1.55">小样本回归出现负斜率/异常截距，仅保留作诊断；当前拦截使用手续费中位数、开仓滑点中位数和平仓保守先验，后续成交样本增加后继续校准。</b></div>';
         }
         if (dl) {
           h += '<div><span>🔐 数据血缘 / 可复现指纹</span><b>' + (dl.ok ? '已校验 ' : '待校验 ') + (dl.datasetCount || 0) + ' 份数据' + (dl.datasets && dl.datasets[0] ? ' · 回测指纹 ' + dl.datasets[0].id : '') + '</b></div>';
@@ -1474,7 +1476,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5cc8d5ee9c497d16b618ea8ae37f64a4fd8998dd/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261231-weak-exit';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@6f722076bb6c7a660fc890f3cf8dd31f8238e551/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261231-exec-cost';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
