@@ -609,7 +609,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       tier[i].classList.toggle('cur', !!hit);
     }
   }
+  var GH_PROXY_BASE = 'https://ghproxy.net/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/';
   var AUDIT_API = 'https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state';
+  var _auditApiAt = 0;
   var AUDIT_CACHE_KEY = 'HANK_AUDIT_LAST_GOOD_V1';
   var _auditShown = false;
   var CAP_FALLBACK = { ts: Date.now(), time: '离线兜底', capTotal: 75, grade: 'B+', verdict: '离线兜底显示，联网后自动更新', scores: [
@@ -623,9 +625,14 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   function fetchAudit(){
     /* 优先本机接口；手机端用 GitHub API 原始文件，绕开 CDN 旧缓存（旧缓存曾停在 96 分） */
     var pLocal = fetchJ('http://127.0.0.1:8791/audit?t=' + Date.now(), null, 3000).catch(function(){ return null; });
-    var pGithub = fetch(AUDIT_API + '&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(8000) })
-      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
-    Promise.all([pLocal, pGithub]).then(function(rs){
+    var pProxy = fetchJ(GH_PROXY_BASE + 'ai-audit.json?t=' + Date.now(), null, 6000).catch(function(){ return null; });
+    var pGithub = Promise.resolve(null);
+    if (!_auditApiAt || Date.now() - _auditApiAt > 600000) {
+      _auditApiAt = Date.now();
+      pGithub = fetch(AUDIT_API + '&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(8000) })
+        .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    }
+    Promise.all([pLocal, pProxy, pGithub]).then(function(rs){
       var best = null;
       rs.forEach(function(r){ if (r && r.ts && r.capTotal != null && (!best || r.ts > best.ts)) best = r; });
       if (best) {
@@ -798,7 +805,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   var _apiAt = 0, _apiCache = null;
   function fetchStatusApi(){
-    if (Date.now() - _apiAt < 12000) return Promise.resolve(_apiCache);
+    // 匿名 GitHub API 每小时仅 60 次，状态轮询会很快耗尽额度；这里只做 10 分钟一次兜底
+    if (_apiAt && Date.now() - _apiAt < 600000) return Promise.resolve(_apiCache);
     _apiAt = Date.now();
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var tm = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 7000);
@@ -827,7 +835,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       best.state = 'stopped';
       best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
     }
-    var label = age <= 4 * 60e3 ? '最近一次同步状态' : ('同步延迟 ' + ageSec + ' 秒');
+    var label = age <= 90e3 ? '云端同步 · 实时' : age <= 4 * 60e3 ? ('云端同步 · ' + ageSec + ' 秒前') : ('云端同步延迟 ' + ageSec + ' 秒');
     render(best, label);
     if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
       var pl = $('aiPill');
@@ -836,23 +844,24 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
   }
   function remote(){
-    // 三个源各自到达各自渲染，不再等最慢的那个（raw.githubusercontent 在国内常超时，会把心跳卡住）
-    var done = 0, gotAny = false;
+    // 源各自到达各自渲染；加速镜像优先，GitHub API 仅低频兜底（匿名限流 60 次/小时）
+    var done = 0, total = 4, gotAny = false;
     function handle(r){
       if (r && r.ok && (!(_bestRemoteAt) || (+r.updatedAt || 0) >= _bestRemoteAt - 60000)) { gotAny = true; renderRemoteBest(r); }
     }
     function finish(){
       done++;
-      if (done >= 3 && !gotAny && !_bestRemoteShown) {
+      if (done >= total && !gotAny && !_bestRemoteShown) {
         var pill = $('aiPill');
         if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知（读不到同步状态）'; }
         var src = $('aiSrc');
         if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻同步源都读不到（网络波动）—— 稍后会自动重试，不代表托管一定停止';
       }
     }
-    fetchStatusApi().then(handle).catch(function(){}).then(finish);
+    fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
     fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
     fetchJ('https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
+    fetchStatusApi().then(handle).catch(function(){}).then(finish);
   }  function poll(){
     var panel = $('panel-crypto');
     if (!panel || panel.classList.contains('hidden')) return;
