@@ -1,0 +1,37 @@
+{
+  "ts": 1798609986678,
+  "time": "2026/12/30 13:53:06",
+  "timezone": "Asia/Shanghai",
+  "head": "944160a3cf150ca68904775793935e66b3aad6c34eb1a7f44c413c08acc9e09c",
+  "days": [
+    {
+      "day": "2026-12-28",
+      "hash": "3dc699522a345b2b4ea4f3681d5e5a6b80995296fe6880385fddec7791461b3a",
+      "prevHash": "GENESIS",
+      "final": true,
+      "closedTrades": 2,
+      "equity": 14.13,
+      "pnlUSDT": 0.0871
+    },
+    {
+      "day": "2026-12-29",
+      "hash": "18b16b2a6f0225387bacb698193a1071a39289615a0cf703ed02dad2e54d58a4",
+      "prevHash": "3dc699522a345b2b4ea4f3681d5e5a6b80995296fe6880385fddec7791461b3a",
+      "final": true,
+      "closedTrades": 7,
+      "equity": 13.85,
+      "pnlUSDT": -0.5457
+    },
+    {
+      "day": "2026-12-30",
+      "hash": "944160a3cf150ca68904775793935e66b3aad6c34eb1a7f44c413c08acc9e09c",
+      "prevHash": "18b16b2a6f0225387bacb698193a1071a39289615a0cf703ed02dad2e54d58a4",
+      "final": false,
+      "closedTrades": 0,
+      "equity": 13.85,
+      "pnlUSDT": 0
+    }
+  ],
+  "count": 3,
+  "note": "每日实盘存证哈希链；链尾 head 为最新封存/当日记录哈希，已推送到 GitHub ai-state 分支形成公开时间戳"
+}
