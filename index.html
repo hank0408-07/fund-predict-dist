@@ -199,11 +199,11 @@
 
     <!-- 网站实时估值（人民币） -->
     <div class="card glass siteval-card" id="siteValCard">
-      <div class="sv-top"><span>💎 网站实时估值（人民币）</span><span class="sv-live"><i></i>实时更新</span></div>
-      <div class="sv-price" id="siteVal">¥12,770</div>
-      <div class="sv-sub">整套网站源码 + 量化系统 · 目标转让价 ¥20,000</div>
-      <div class="sv-meta"><span id="siteValFormula">基准 ¥10,000 + 系统评分 × ¥30 + 实盘盈亏调整</span><span id="siteValTime">--:--:--</span></div>
-      <div style="margin-top:8px;font-size:12px"><a href="audit.html" style="color:#34d399;font-weight:700;text-decoration:none">查看实盘审计与转让清单 →</a></div>
+      <div class="sv-top"><span>💎 网站建设估值（自用参考）</span><span class="sv-live"><i></i>实时更新</span></div>
+      <div class="sv-price" id="siteVal">¥12,868</div>
+      <div class="sv-sub">整套网站源码 + 量化系统 · 按评分/样本/存证/安全逐项估算</div>
+      <div class="sv-meta"><span id="siteValFormula">基础 ¥8,000 + 评分 + 样本 + 存证 + 安全 + 实盘调整</span><span id="siteValTime">--:--:--</span></div>
+      <div style="margin-top:8px;font-size:12px"><a href="audit.html" style="color:#34d399;font-weight:700;text-decoration:none">查看审计与估值明细 →</a></div>
     </div>
 
     <!-- 养基宝同款：当天实时涨幅看板 -->
@@ -434,22 +434,29 @@
   },{passive:false});
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@f97b8917c3523223d8c8e902c76fb491957af45b/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a8c6243e5f921b8c2a92b08bef7177e92e2ee06d/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261230';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
 <script>
-/* 网站实时估值（人民币）：仅做参考展示，不构成成交报价 */
+/* 系统建设估值（自用参考）：按系统评分/实盘样本/存证/体检/安全项动态估算，不构成转让或收益承诺 */
 (function(){
-  var BASE=10000, PER=30, USDCNY=6.66;
-  var auditScore=94, totalPnl=-0.4586, lastUpl=0, source='默认缓存';
+  var BASE=8000, SCORE_PER=35, TRADE_PER=20, TRADE_CAP=100, DAY_PER=50, DAY_CAP=60, PASS_BONUS=600, SECURITY_PER=100, SECURITY_ITEMS=7, USDCNY=6.66;
+  var auditScore=94, totalPnl=-0.4586, lastUpl=0, perfN=9, evidenceDays=3, passed=17, totalChecks=17, source='默认缓存';
   var elV=document.getElementById('siteVal'), elT=document.getElementById('siteValTime'), elF=document.getElementById('siteValFormula');
   if(!elV) return;
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
-  function render(){
+  function calc(){
     var pnlAdj=clamp(((totalPnl + lastUpl) * USDCNY) * 15, -1000, 1000);
-    var val=Math.round(BASE + auditScore * PER + pnlAdj);
+    var tradePart=Math.min(perfN, TRADE_CAP) * TRADE_PER;
+    var dayPart=Math.min(evidenceDays, DAY_CAP) * DAY_PER;
+    var passPart=totalChecks>0 ? Math.round(PASS_BONUS * passed / totalChecks) : 0;
+    var secPart=SECURITY_ITEMS * SECURITY_PER;
+    return Math.round(BASE + auditScore*SCORE_PER + tradePart + dayPart + passPart + secPart + pnlAdj);
+  }
+  function render(){
+    var val=calc();
     elV.textContent='¥'+val.toLocaleString('zh-CN');
     if(elT) elT.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
-    if(elF) elF.textContent='基准 ¥10,000 + 系统评分 '+auditScore+' × ¥30 + 实盘盈亏调整 · 来源：'+source;
+    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整 · 来源：'+source;
   }
   function applyLocal(){
     Promise.all([
@@ -458,20 +465,27 @@
     ]).then(function(a){
       var s=a[0]||{}, au=a[1]||{};
       if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0;
+      if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0;
       if(s.lastUpl!=null) lastUpl=+s.lastUpl||0;
       if(au.capTotal!=null) auditScore=+au.capTotal||auditScore;
+      if(au.passed!=null) passed=+au.passed||0;
+      if(au.total!=null) totalChecks=+au.total||totalChecks;
       source='本机托管接口'; render();
     }).catch(function(){});
   }
   function applyCloud(){
     Promise.all([
       fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();}),
-      fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();})
+      fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();}),
+      fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/evidence-chain.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();})
     ]).then(function(a){
       function dec(x){ try { return x && x.content ? JSON.parse(decodeURIComponent(escape(atob(String(x.content).replace(/\n/g,''))))) : null; } catch(e){ return null; } }
-      var s=dec(a[0]), au=dec(a[1]);
-      if(s){ if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0; if(s.lastUpl!=null) lastUpl=+s.lastUpl||0; }
+      var s=dec(a[0]), au=dec(a[1]), ev=dec(a[2]);
+      if(s){ if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0; if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0; if(s.lastUpl!=null) lastUpl=+s.lastUpl||0; }
       if(au && au.capTotal!=null) auditScore=+au.capTotal||auditScore;
+      if(au && au.passed!=null) passed=+au.passed||0;
+      if(au && au.total!=null) totalChecks=+au.total||totalChecks;
+      if(ev) evidenceDays=+(ev.count || (ev.days && ev.days.length) || 0);
       source='云端托管状态'; render();
     }).catch(function(){});
   }
