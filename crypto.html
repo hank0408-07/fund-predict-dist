@@ -300,7 +300,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-win-h"><b>📈 当前持仓实时胜率（分仓独立计算）</b><span class="ai-win-num na" id="aiWinNum">--</span></div>
         <div class="ai-bar"><i id="aiWinBar" style="width:0%"></i></div>
         <div class="ai-win-comps" id="aiWinComps"><div class="ai-comp"><small>等待托管推送当前持仓胜率…</small></div></div>
-        <div class="ai-src" id="aiWinNote">每个持仓分别计算胜率：趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算；分项 -100~+100，正分利多当前持仓。<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定，持仓满 24 小时未触发止盈止损会自动市价平仓。概率估算，不构成收益保证。</div>
+        <div class="ai-src" id="aiWinNote">每个持仓分别计算胜率：趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算；分项 -100~+100，正分利多当前持仓。<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定；45 分钟仍无有效浮盈且方向因子不占优会进入快退确认，最长持仓 2 小时。概率估算，不构成收益保证。</div>
       </div>
       <div class="ai-win" id="aiAiExitBox">
         <div class="ai-win-h"><b>🤖 AI 动态止盈止损（分仓独立跟踪，不用等固定点位）</b><span class="ai-win-num" id="aiAiExitPeak" style="font-size:15px;text-align:right">--</span></div>
@@ -309,9 +309,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-comp"><b><span>① 跟踪持仓涨幅峰值</span><span style="color:var(--hot)">实时</span></b><small>每 5 秒更新现价浮盈，记录开仓以来最高涨幅；涨到启动线后，从峰值回撤 35% 立即市价锁盈。</small></div>
           <div class="ai-comp"><b><span>② 走势反转提前止盈</span><span style="color:var(--hot)">AI 判断</span></b><small>已有浮盈，但 1H/15m 趋势、动量或持仓胜率明显转弱时，提前市价止盈，不等止盈价。</small></div>
           <div class="ai-comp"><b><span>③ 走势转弱提前止损</span><span style="color:var(--cool)">保护</span></b><small>亏损超过 0.35R 且趋势继续走坏时提前市价止损；交易所固定止盈止损仍保留作最后兜底。</small></div>
-          <div class="ai-comp"><b><span>④ 极端弱动量确认止损</span><span style="color:var(--cool)">新增</span></b><small>亏损约 0.6R、短周期动量 ≤-85、趋势未修复，并持续约 90 秒后提前退出，避免动量已经极端弱却只等硬止损；阈值会继续用真实样本校准。</small></div>
+          <div class="ai-comp"><b><span>④ 极端弱动量确认止损</span><span style="color:var(--cool)">保护</span></b><small>亏损约 0.6R、短周期动量 ≤-85、趋势未修复，并持续约 90 秒后提前退出，避免动量已经极端弱却只等硬止损；阈值会继续用真实样本校准。</small></div>
+          <div class="ai-comp"><b><span>⑤ 无进展快退与 2 小时时限</span><span style="color:var(--hot)">快节奏</span></b><small>持仓 45 分钟后峰值仍低于 0.35R、当前没有利润垫，且胜率/趋势/动量不占优，持续 90 秒确认后提前退出；最长持仓压缩到 2 小时。<b>不是机械 1 分钟必平</b>：往返成本约 47bps，1 分钟噪音通常覆盖不了成本，强行秒平会把手续费和点差变成稳定亏损。</small></div>
         </div>
-        <div class="ai-src" id="aiAiExitNote">AI 动态止盈止损已开启：按 1H/15m K 线 + 实时标记价自动判断，每 5 秒巡检一次，模型约每 45 秒刷新。目标是尽量锁住已有利润、提前避开走坏的行情；不是保证每单都赚，极端跳空、插针和滑点仍可能出现。弱动量规则经过历史近似回放检验，但不代表未来收益。</div>
+        <div class="ai-src" id="aiAiExitNote">AI 动态止盈止损已开启：按 1H/15m K 线 + 实时标记价自动判断，每 5 秒巡检一次，模型约每 45 秒刷新。目标是尽量锁住已有利润、提前避开走坏的行情；不是保证每单都赚，极端跳空、插针和滑点仍可能出现。弱动量规则经过历史近似回放检验，但不代表未来收益；45 分钟无进展快退和 2 小时时限是按近期实盘持仓时长做的保守节奏调整，样本仍少，会继续用真实成交校准。</div>
       </div>
       <div class="ai-win" id="aiEvolveBox">
         <div class="ai-win-h"><b>🧭 止损后必复盘 · 持续进化（永久规则）</b><span class="ai-win-num na" id="aiEvolveBadge" style="font-size:16px">每单必做</span></div>
@@ -706,14 +707,19 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           var armPct = Math.max(0.25, Math.min(tpPct * 0.45, riskPct * 0.45));
           var phase = peak >= armPct ? ('已启动锁盈观察：从峰值回撤 35% 触发（启动线 +' + armPct.toFixed(2) + '%）') : ('峰值跟踪中：到 +' + armPct.toFixed(2) + '% 后启动回撤锁盈');
           var tr = p.exitTrace || null, traceTxt = '';
+          var holdTxt = (tr && tr.holdMin != null) ? (' · 持仓' + Math.round(+tr.holdMin) + 'm') : '';
           if (tr && tr.trigger) traceTxt = ' · 已触发：' + tr.trigger;
           else if (tr && tr.weakLossSince) {
             var weakMs = Number.isFinite(+tr.weakLossMs) ? +tr.weakLossMs : (Date.now() - tr.weakLossSince);
             traceTxt = ' · 弱动量确认 ' + Math.min(90, Math.max(0, Math.round(weakMs / 1000))) + '/90s';
           }
+          else if (tr && tr.staleSince) {
+            var staleMs = Number.isFinite(+tr.staleMs) ? +tr.staleMs : (Date.now() - tr.staleSince);
+            traceTxt = ' · 无进展快退确认 ' + Math.min(90, Math.max(0, Math.round(staleMs / 1000))) + '/90s';
+          }
           else if (tr && tr.fresh === false) traceTxt = ' · 模型数据刷新中';
           else if (tr && peak < armPct) traceTxt = ' · 未到锁盈启动线';
-          return '<div class="ai-exit-pos"><b><span>第 ' + (i + 1) + ' 仓 · ' + p.sym + ' ' + (p.dir > 0 ? '多' : '空') + '</span><span style="color:' + (live >= 0 ? '#ff8fa3' : '#7fe6c8') + '">' + signPct(live) + '</span></b><small>峰值 ' + signPct(peak) + ' · 模型胜率 ' + (prob != null ? prob + '%' : '计算中…') + ' · ' + phase + traceTxt + '</small></div>';
+          return '<div class="ai-exit-pos"><b><span>第 ' + (i + 1) + ' 仓 · ' + p.sym + ' ' + (p.dir > 0 ? '多' : '空') + '</span><span style="color:' + (live >= 0 ? '#ff8fa3' : '#7fe6c8') + '">' + signPct(live) + '</span></b><small>峰值 ' + signPct(peak) + ' · 模型胜率 ' + (prob != null ? prob + '%' : '计算中…') + ' · ' + phase + holdTxt + traceTxt + '</small></div>';
         }).join('') + '</div>';
       }
     }
@@ -756,7 +762,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         '<div class="ai-poswin-sub">该仓独立模型胜率，不是爆仓概率' + up + '</div>' +
         '<div class="ai-win-comps">' + compsHtml + '</div></div>';
     }).join('');
-    if ($('aiWinNote')) $('aiWinNote').innerHTML = '每个持仓分别计算胜率：趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算；分项 -100~+100，正分利多当前持仓。<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定，持仓满 24 小时未触发止盈止损会自动市价平仓。概率估算，不构成收益保证。';
+    if ($('aiWinNote')) $('aiWinNote').innerHTML = '每个持仓分别计算胜率：趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算；分项 -100~+100，正分利多当前持仓。<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定；45 分钟仍无有效浮盈且方向因子不占优会进入快退确认，最长持仓 2 小时。概率估算，不构成收益保证。';
   }
   /* ---------- 绩效指标卡 ---------- */
   function renderMonitor(s){
@@ -1476,7 +1482,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@6f722076bb6c7a660fc890f3cf8dd31f8238e551/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261231-exec-cost';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@052c8ac3b386d148a3e1f6edc11c09f837b958a7/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261231-fast-exit';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
