@@ -31,11 +31,33 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px 6px;b
 ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:#cbd5e1}li{margin:4px 0}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{padding:10px 16px;border-radius:999px;background:#34d399;color:#052e16;font-weight:800;font-size:13px}.btn.ghost{background:#0f172a;color:#cbd5e1;border:1px solid #334155}
 .note{font-size:11px;color:#64748b;line-height:1.7;margin-top:8px}
+.gate{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 50% 35%,rgba(16,185,129,.18),transparent 55%),#040812;color:#e5e7eb;font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.6}
+body.locked{overflow:hidden}
+.gate-box{width:100%;max-width:360px;padding:26px 22px 22px;border-radius:22px;background:#0b1322;border:1px solid rgba(52,211,153,.28);box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:center}
+.gate-box .logo{margin:0 auto 12px}.gate-box h2{margin:0 0 4px;font-size:20px}.gate-box p{margin:0 0 16px;color:#94a3b8;font-size:12.5px}
+.gate-box input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;background:#060a12;color:#f8fafc;font-size:18px;letter-spacing:8px;text-align:center;outline:none}
+.gate-box input:focus{border-color:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.gate-box button{width:100%;margin-top:12px;padding:12px 16px;border:0;border-radius:12px;background:#34d399;color:#052e16;font-weight:800;font-size:14px;cursor:pointer}
+.gate-err{min-height:18px;margin-top:9px;color:#fb7185;font-size:12px}
+.gate-tip{margin-top:12px;color:#64748b;font-size:11px}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.price{font-size:34px}}
+</style>
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="gate" id="auditGate">
+  <div class="gate-box">
+    <div class="logo">H</div>
+    <h2>内部审计查看</h2>
+    <p>请输入查看密码后查看实盘审计与转让信息</p>
+    <input id="auditPw" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="请输入密码">
+    <button id="auditUnlock" type="button">进入查看</button>
+    <div class="gate-err" id="auditErr"></div>
+    <div class="gate-tip">仅内部查看 · 请勿外传密码</div>
+  </div>
+</div>
+
+<div class="wrap" id="auditWrap">
   <div class="top">
     <div class="brand"><div class="logo">H</div><div><b>HANK</b><small>LIVE AUDIT · TRANSFER</small></div></div>
     <span class="pill" id="liveState">● 数据加载中</span>
@@ -162,6 +184,28 @@ ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:#cbd5e1}li{margin:4px 0
   refreshCloud();
   setInterval(refreshCloud, 300000);
   setInterval(render, 1000);
+})();
+</script>
+<script>
+(function(){
+  var HASH='0129ec1ae09dffe21981e87fbcf19634f6c9daf2d3246214b2d1ea2947d5ccc8';
+  var KEY='HANK_AUDIT_UNLOCK';
+  var body=document.body, gate=document.getElementById('auditGate'), input=document.getElementById('auditPw'), btn=document.getElementById('auditUnlock'), err=document.getElementById('auditErr');
+  function lock(){ body.classList.add('locked'); if(gate) gate.style.display='flex'; }
+  function unlock(){ body.classList.remove('locked'); if(gate) gate.style.display='none'; try{ sessionStorage.setItem(KEY,'1'); }catch(e){} }
+  try { if(sessionStorage.getItem(KEY)==='1') unlock(); else lock(); } catch(e){ lock(); }
+  function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+  function tryPw(){
+    var v=(input&&input.value)||'';
+    if(!v){ if(err) err.textContent='请输入密码'; return; }
+    if(!window.crypto || !window.crypto.subtle){ if(err) err.textContent='当前环境不支持校验，请通过 https 打开'; return; }
+    window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function(buf){
+      if(hex(buf)===HASH){ if(err) err.textContent=''; unlock(); }
+      else { if(err) err.textContent='密码错误，请重试'; if(input){ input.value=''; input.focus(); } }
+    }).catch(function(){ if(err) err.textContent='校验失败，请重试'; });
+  }
+  if(btn) btn.onclick=tryPw;
+  if(input) input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); tryPw(); } });
 })();
 </script>
 <script src="src/protect.js?v=20261230" defer></script>
