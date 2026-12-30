@@ -1,16 +1,16 @@
 {
   "version": "1.0",
-  "generatedAt": "2026/12/30 14:53:19",
-  "generatedTs": 1798613599158,
+  "generatedAt": "2026/12/30 17:23:57",
+  "generatedTs": 1798622637220,
   "kind": "可复现透明审计包（非独立第三方审计）",
   "system": "HANK 量化系统（个人实盘 AI 托管）",
   "score": {
-    "capTotal": 94,
+    "capTotal": 93,
     "grade": "S",
-    "passed": 17,
-    "total": 17
+    "passed": 15,
+    "total": 16
   },
-  "packHash": "d88a51140971ebc07d58f59f7bc02e1aa5ce2745079d49fce400abb1a36171ae",
+  "packHash": "174f13db8eadd98c4229eddfe69327976df3b3757e738e8c777a4e7212c72d12",
   "fileCount": 29,
   "files": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "path": "code\\auto-trade.mjs",
-      "bytes": 90695,
-      "sha256": "bd4aed31f9ea1b3e03393b29457a73598ecc52b66514f4cc21ea163e74a61292"
+      "bytes": 92193,
+      "sha256": "f14f9b66bbd98f0f7331d1ee75283cb330f7b152f668591148353aa6dca21736"
     },
     {
       "path": "code\\contract-vars.mjs",
@@ -85,8 +85,8 @@
     },
     {
       "path": "snapshots\\ai-audit.json",
-      "bytes": 4297,
-      "sha256": "423853eed5b54d1b484e4ac5b98c26d54e1a025e5c112d4a950a8a21e78914de"
+      "bytes": 4135,
+      "sha256": "450bdd08a3d2f32339af6fbdf07563997223db281ec92d4a198f39fcb009c369"
     },
     {
       "path": "snapshots\\ai-quant-audit.json",
@@ -95,28 +95,28 @@
     },
     {
       "path": "snapshots\\ai-trades.json",
-      "bytes": 2100,
-      "sha256": "dc601e41f2bf7535aef33830f4488f54365cbdacef28784756941cf30ed93add"
+      "bytes": 2340,
+      "sha256": "691ea07bdb21194bddab819138479bc3f11fb4545cd0853ce41d697a0a3bea20"
     },
     {
       "path": "snapshots\\contract-vars.json",
-      "bytes": 43290,
-      "sha256": "79b1d041dcbe7956b646177ce7f15e45b9983cd12968033655624484f89b853b"
+      "bytes": 43340,
+      "sha256": "56c35ddca296d7e2b9c851e9d740494fd9f799c8cd4ccd7390bfa7532206c288"
     },
     {
       "path": "snapshots\\data-lineage.json",
       "bytes": 2127,
-      "sha256": "d11d93ca76233d2bfd0ee5f9fe2d7867f903bb7f5f5a840fda55632d3b41b2ae"
+      "sha256": "7b7a5b90c3915a8f1ee4e5e56bac242800dbad79c39eb08b891b6aad3fe70464"
     },
     {
       "path": "snapshots\\evidence-chain.json",
-      "bytes": 1189,
-      "sha256": "9a3f47c7cfffc11ddb8d9478ea77c07a236c8ea895d03c13349d2fa43595258c"
+      "bytes": 1194,
+      "sha256": "2de52edbf5ce4485781e1275a292e31cf1e9731c3698909c44c01dcf49ea7529"
     },
     {
       "path": "snapshots\\exec-analytics.json",
-      "bytes": 1880,
-      "sha256": "6365adfd9a853aac3e6d781847bac9b9cd7e485f448b2ca1f657c144c2da1c24"
+      "bytes": 2312,
+      "sha256": "36fc738932976b77010eef390842a54f4b8213c97d9b072465d557e6328fb043"
     },
     {
       "path": "snapshots\\factor-registry.json",
@@ -125,28 +125,28 @@
     },
     {
       "path": "snapshots\\monitor-status.json",
-      "bytes": 5076,
-      "sha256": "d10114be641593dcfb54f76dfa95bbe5a8f54a014153b47539019ee7c025602a"
+      "bytes": 4961,
+      "sha256": "186952b0a9491e52979e155a01954d609c19c0401055898627215ac6dd80b7fd"
     },
     {
       "path": "snapshots\\portfolio-risk.json",
       "bytes": 1014,
-      "sha256": "b421e7de58a3ff6c2a28f626b4d43c7b1972c2e7c2256aba253e324b2c7f61b9"
+      "sha256": "820ab8db36c35a9c7e7ee487cf3fd9b941b8676844902e8b88418405d897b960"
     },
     {
       "path": "snapshots\\realtime-feed.json",
-      "bytes": 576,
-      "sha256": "7a43958b154aaf75fb506dd5e8a9e470d7674c0a7d37e64d73bdd145797e8466"
+      "bytes": 536,
+      "sha256": "e41bd65d5beb746d20061b9988377206a459f49888a90488405e2a86cfb3f26b"
     },
     {
       "path": "snapshots\\risk-sentinel.json",
-      "bytes": 918,
-      "sha256": "27239a894f1dacdbc70922ce52a43ef947fb21478f4a70b08c0db65b9ec49570"
+      "bytes": 791,
+      "sha256": "f6e81da5baf33308a3d27cc70d9fb390e448c0d426531181c7786ee507565cfa"
     },
     {
       "path": "snapshots\\update-notice.json",
-      "bytes": 745,
-      "sha256": "203e266231496b5e6fce6efa419ff941ffdde6e7f0a1dfb1c68daf698e4ef9f2"
+      "bytes": 686,
+      "sha256": "6c4a197e98e55cf13860bad93ff3fae94025be2573ab19b504356b133f591ee2"
     },
     {
       "path": "vendor\\technicalindicators\\index.cjs",
