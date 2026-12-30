@@ -64,10 +64,10 @@ body.locked{overflow:hidden}
   </div>
 
   <div class="hero">
-    <div class="muted">实盘审计与整套系统转让参考页</div>
-    <h1>透明实盘记录 · 可验证存证 · 人民币估值</h1>
+    <div class="muted">实盘审计与系统建设估值参考页</div>
+    <h1>透明实盘记录 · 可验证存证 · 自用建设估值</h1>
     <div class="price" id="valPrice">¥--</div>
-    <div class="meta"><span id="valFormula">参考估值 = 基准 ¥10,000 + 系统评分 × ¥30 + 实盘盈亏调整</span><span id="updatedAt">更新时间 --</span></div>
+    <div class="meta"><span id="valFormula">建设估值 = 基础 + 评分 + 样本 + 存证 + 体检 + 安全 + 实盘调整</span><span id="updatedAt">更新时间 --</span></div>
     <div class="cta"><a class="btn" href="index.html">返回网站首页</a><a class="btn ghost" href="crypto.html">查看实盘托管</a></div>
   </div>
 
@@ -78,7 +78,7 @@ body.locked{overflow:hidden}
     <div class="kpi"><span>最大回撤</span><b id="kDd">--</b></div>
     <div class="kpi"><span>内部系统评分</span><b id="kScore">--</b></div>
     <div class="kpi"><span>体检通过项</span><b id="kPass">--</b></div>
-    <div class="kpi"><span>真实注册用户</span><b id="kUsers">--</b></div>
+    <div class="kpi"><span>安全加固项</span><b id="kSec">7 项</b></div>
     <div class="kpi"><span>每日存证天数</span><b id="kEvidence">--</b></div>
   </div>
 
@@ -95,22 +95,22 @@ body.locked{overflow:hidden}
   </div>
 
   <div class="card">
-    <h2>整套网站与量化系统转让</h2>
-    <p style="margin:0;color:#cbd5e1;font-size:13px">目标转让价：<b style="color:#34d399;font-size:18px">¥20,000</b>（含远程部署协助、交接文档与 3 个月基础维护；最终价格以双方验收为准）</p>
-    <h3>包含内容</h3>
+    <h2>整套网站与量化系统组成</h2>
+    <p style="margin:0;color:#cbd5e1;font-size:13px">本网站仅供本人自用，不做用户注册和付费功能；下面的估值只是用来观察最近建设投入有没有效果。</p>
+    <h3>系统包含</h3>
     <ul>
       <li>基金预测主站、5000 只基金快照、实时估值与三大榜单模块</li>
       <li>虚拟货币行情页、OKX 自动托管、风控、WebSocket、实盘存证与审计包</li>
       <li>专升本学习模块、账号登录与云同步、设备管理、手机端页面与 APK 源码</li>
       <li>部署脚本、启动脚本、交接文档、数据更新说明与 3 个月远程维护</li>
     </ul>
-    <h3>不包含 / 不转让</h3>
+    <h3>仅自用 / 不对外提供</h3>
     <ul>
-      <li>OKX API Key、Secret、Passphrase 和账户内资金</li>
+      <li>OKX API Key、Secret、Passphrase 和账户内资金只保留在本机，不随网站公开</li>
       <li>GitHub Token、个人账号密码、第三方平台账号与隐私数据</li>
       <li>任何收益保证或投资建议；策略历史表现不代表未来收益</li>
     </ul>
-    <div class="note">内部评分 94 分/17 项体检为系统自检结果，不等同于第三方独立审计或行业认证。真实实盘样本仍短，估值仅作参考。</div>
+    <div class="note">估值按“基础 ¥8,000 + 系统评分×¥35 + 样本×¥20 + 存证×¥50 + 体检 + 安全加固 7 项×¥100 + 实盘盈亏调整”估算；内部评分和体检为系统自检，不等同于第三方审计。每次强化网站后按新指标重新评估，估值仅作自用参考。</div>
   </div>
 </div>
 <script>
@@ -131,9 +131,16 @@ body.locked{overflow:hidden}
     var score = au.capTotal != null ? +au.capTotal : 94;
     var totalPnl = perf.totalPnl != null ? +perf.totalPnl : -0.4586;
     var lastUpl = s.lastUpl != null ? +s.lastUpl : 0;
-    var val = Math.round(10000 + score * 30 + clamp(((totalPnl + lastUpl) * USDCNY) * 15, -1000, 1000));
+    var nTrades = Math.min(+(perf.n || 0), 100);
+    var nDays = Math.min(+(ev.count || (ev.days && ev.days.length) || 0), 60);
+    var passed = au.passed != null ? +au.passed : 17;
+    var totalChecks = au.total != null ? +au.total : 17;
+    var passPart = totalChecks > 0 ? Math.round(600 * passed / totalChecks) : 0;
+    var pnlAdj = clamp(((totalPnl + lastUpl) * USDCNY) * 15, -1000, 1000);
+    var tradePart = nTrades * 20, dayPart = nDays * 50, secPart = 7 * 100;
+    var val = Math.round(8000 + score * 35 + tradePart + dayPart + passPart + secPart + pnlAdj);
     $('valPrice').textContent = '¥' + val.toLocaleString('zh-CN');
-    $('valFormula').textContent = '参考估值 = 基准 ¥10,000 + 系统评分 ' + score + ' × ¥30 + 实盘盈亏调整';
+    $('valFormula').textContent = '建设估值 = 基础 ¥8,000 + 评分 ' + score + '×¥35 + 样本 ' + nTrades + '单×¥20 + 存证 ' + nDays + '天×¥50 + 体检 ' + passPart + ' + 安全 ' + secPart + ' + 实盘调整 ' + Math.round(pnlAdj);
     $('updatedAt').textContent = '更新时间 ' + fmtTime(s.updatedAt || Date.now());
     $('kEquityCny').textContent = s.equity != null ? cnyAbs(s.equity) : '--';
     var pnlEl = $('kPnlCny'); pnlEl.textContent = perf.totalPnl != null ? cny(perf.totalPnl) : '--'; pnlEl.className = perf.totalPnl >= 0 ? 'up' : 'down';
@@ -141,7 +148,7 @@ body.locked{overflow:hidden}
     $('kDd').textContent = perf.maxDD != null ? (-Math.abs(perf.maxDD)).toFixed(2) + '%' : '--';
     $('kScore').textContent = score + ' 分 ' + (au.grade || '');
     $('kPass').textContent = (au.passed != null ? au.passed : '--') + '/' + (au.total != null ? au.total : '--');
-    $('kUsers').textContent = data.users != null ? data.users : '--';
+    $('kSec').textContent = '7 项（防逆向/密码门/公告版本/CSP/脱敏模板/存证链/审计包）';
     $('kEvidence').textContent = (ev.count || (ev.days && ev.days.length) || 0) + ' 天';
     var st = $('liveState'); st.textContent = '● 数据已同步'; st.style.color = '#34d399';
     var tr = (s.trades && s.trades.length ? s.trades : data.trades || []).slice().sort(function(a,b){ return (b.closedAt||0)-(a.closedAt||0); });
@@ -175,10 +182,7 @@ body.locked{overflow:hidden}
       if(a[2]) data.evidence = a[2];
       render();
     });
-    fetch('https://cozy-eclair-9f21df.netlify.app/.netlify/functions/auth?action=stats', { cache:'no-store' })
-      .then(function(r){ return r.json(); })
-      .then(function(j){ if(j && typeof j.users === 'number') { data.users = j.users; render(); } })
-      .catch(function(){});
+
   }
   render();
   refreshCloud();
