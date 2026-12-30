@@ -263,7 +263,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-strat-warn" id="aiStratWarn">⚠️ 每日风控底线：单笔理论最大亏损 ≤ 权益 2%；当日权益亏损达到 3% 自动停止当天开新仓，次日自动恢复；连续止损 3 单自动停机。历史回测为正 ≠ 每天必赚，市场无法被保证，任何策略都不能承诺每日零亏损。</div>
       </div>
       <div class="ai-sec pane-on" id="aiRelaxBox" data-pane="overview">
-        <div class="ai-sec-h"><b>⏳ 空仓放宽阀门</b><small id="aiRelaxTime">每 10 秒同步空仓计时</small></div>
+        <div class="ai-sec-h"><b>⏳ 空仓 / 第二仓位放宽阀门</b><small id="aiRelaxTime">每 10 秒同步空槽计时</small></div>
         <div class="ai-relax-head"><span class="ai-relax-pill" id="aiRelaxPill">严格筛选</span><span class="ai-src" id="aiRelaxNext">等待托管状态…</span></div>
         <div class="ai-relax-track">
           <div class="ai-relax-fill" id="aiRelaxFill"></div>
@@ -274,7 +274,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         </div>
         <div class="ai-relax-ticks"><span>0 分钟</span><span>1 小时</span><span>2 小时</span></div>
         <div class="ai-relax-tiers" id="aiRelaxTiers"></div>
-        <div class="ai-relax-note">🛡️ 放宽只调整信号门槛，硬风控不变：止损距离 &gt;15% 的币直接跳过；单笔风险 ≤2% 权益；独立风控照常审批；连续止损 3 单自动停机。</div>
+        <div class="ai-relax-note">🛡️ 空仓与第二仓位各自计时：空槽 0–60 分钟严格筛选，60–120 分钟一级放宽，120 分钟以上二级放宽；已持 1 仓时第二仓位单独累计等待时间，满 2 仓则阀门暂停。放宽只调整信号门槛，硬风控不变：止损距离 &gt;15% 的币直接跳过；单笔风险 ≤2% 权益；独立风控照常审批；连续止损 3 单自动停机。</div>
       </div>
       <div class="ai-sec pane-on" id="aiPosTrendBox" data-pane="overview">
         <div class="ai-sec-h"><b>📉 持仓合约实时走向分析</b><small id="aiTrendTime">每 10 秒按 15 分钟 K 线重算</small></div>
@@ -791,10 +791,14 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   function renderRelax(s){
     var box = $('aiRelaxBox');
     if (!box) return;
-    var sc = (s && s.scan) || {}, st = (s && s.strategy) || {}, p = s && s.position;
+    var sc = (s && s.scan) || {}, st = (s && s.strategy) || {};
+    var posList = (s && s.positions && s.positions.length) ? s.positions : (s && s.position ? [s.position] : []);
+    var posN = posList.length;
+    var full = posN >= (s && s.maxPositions != null ? +s.maxPositions : 2);
     var flat = Math.max(0, +sc.flatMin || 0);
-    if (p) flat = 0;
-    var lv = p ? 0 : (sc.relaxLevel != null ? Math.max(0, Math.min(2, +sc.relaxLevel || 0)) : (flat >= 120 ? 2 : flat >= 60 ? 1 : 0));
+    if (full) flat = 0;
+    var lv = full ? 0 : (sc.relaxLevel != null ? Math.max(0, Math.min(2, +sc.relaxLevel || 0)) : (flat >= 120 ? 2 : flat >= 60 ? 1 : 0));
+    var slotName = posN === 1 ? '第二仓位' : '空仓';
     var base = {
       th: +st.th || 9,
       rsiL: +st.rsiLongMax || 75,
@@ -810,27 +814,31 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     function fmtN(n){ return (Math.round(n * 100) / 100).toString(); }
     var names = ['严格筛选', '一级放宽', '二级放宽'], c0 = cfg(0), c1 = cfg(1), c2 = cfg(2);
     var pill = $('aiRelaxPill');
-    if (pill) { pill.className = 'ai-relax-pill' + (p ? '' : ' lv' + lv); pill.textContent = p ? '持仓中 · 放宽暂停' : names[lv] + ' · 空仓 ' + flat + ' 分钟'; }
-    if ($('aiRelaxTime')) $('aiRelaxTime').textContent = p ? '持仓期间不累计空仓时间' : '每 10 秒同步空仓计时 · 当前 ' + flat + ' 分钟';
+    if (pill) {
+      pill.className = 'ai-relax-pill' + (full ? '' : ' lv' + lv);
+      pill.textContent = full ? '2/2 满仓 · 放宽阀门暂停' : (posN === 1 ? '第二仓位 · ' : '') + names[lv] + ' · 已等 ' + flat + ' 分钟';
+    }
+    if ($('aiRelaxTime')) $('aiRelaxTime').textContent = full ? '两个仓位都已占用，平掉一个后重新计时' : (posN === 1 ? '第二仓位空槽计时' : '空仓计时') + ' · 每 10 秒同步 · 当前 ' + flat + ' 分钟';
     var next = $('aiRelaxNext');
     if (next) {
-      if (p) next.textContent = '平仓后重新开始 60 / 120 分钟计时';
-      else if (lv === 0) next.textContent = '距离一级放宽还有 ' + Math.max(0, 60 - flat) + ' 分钟';
-      else if (lv === 1) next.textContent = '距离二级放宽还有 ' + Math.max(0, 120 - flat) + ' 分钟';
-      else next.textContent = '已进入二级放宽，继续每 10 秒扫描合格信号';
+      if (full) next.textContent = '已有 2 个持仓；平掉一个后，空出的第二仓位重新开始 60 / 120 分钟计时';
+      else if (lv === 0) next.textContent = '距离' + slotName + '一级放宽还有 ' + Math.max(0, 60 - flat) + ' 分钟';
+      else if (lv === 1) next.textContent = '距离' + slotName + '二级放宽还有 ' + Math.max(0, 120 - flat) + ' 分钟';
+      else next.textContent = '已进入' + slotName + '二级放宽，继续每 10 秒扫描合格信号';
     }
-    var pct = p ? 0 : Math.min(100, flat / 120 * 100);
+    var pct = full ? 0 : Math.min(100, flat / 120 * 100);
     if ($('aiRelaxFill')) $('aiRelaxFill').style.width = pct + '%';
     if ($('aiRelaxDot')) $('aiRelaxDot').style.left = pct + '%';
     var zones = box.querySelectorAll('.ai-relax-zone');
-    for (var i = 0; i < zones.length; i++) zones[i].classList.toggle('on', !p && i === lv);
+    for (var i = 0; i < zones.length; i++) zones[i].classList.toggle('on', !full && i === lv);
     function tier(idx, c, label){
-      var cur = (!p && idx === lv) ? ' cur' : '';
+      var cur = (!full && idx === lv) ? ' cur' : '';
       return '<div class="ai-relax-tier' + cur + '"><b>' + label + '</b><span>动量 ≥' + fmtN(c.th) + '%<br>RSI ' + fmtN(c.rsiL) + ' / ' + fmtN(c.rsiS) + '<br>ATR 下限 ' + fmtN(c.atr) + '%<br>效率 ≥' + fmtN(c.eff) + '</span></div>';
     }
     var tiers = $('aiRelaxTiers');
     if (tiers) tiers.innerHTML = tier(0, c0, '严格 · 0–60 分钟') + tier(1, c1, '一级 · 60–120 分钟') + tier(2, c2, '二级 · 120 分钟+');
   }
+
   /* ---------- 持仓合约实时走向可视化：拉 Gate 15m K 线，画蜡烛 + 开仓/止盈/止损线 + 均线/RSI 判断 ---------- */
   var _posChartData = null, _posChartAt = 0, _posChartKey = '', _posChartBusy = false;
   function rsi14(cl){
