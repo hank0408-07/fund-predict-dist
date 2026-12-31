@@ -332,6 +332,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="ai-kpis">
         <div class="ai-kpi"><span>当前持仓</span><b id="aiKPos">--</b></div>
         <div class="ai-kpi"><span>账户权益（含浮盈亏）</span><b id="aiKEq">--</b></div>
+        <div class="ai-kpi"><span>电脑电量 / 充电状态</span><b id="aiKBattery">读取中…</b></div>
         <div class="ai-kpi"><span>持仓浮盈亏</span><b id="aiKPnl">--</b></div>
         <div class="ai-kpi"><span>连续止损</span><b id="aiKSl">0 / 已关闭</b></div>
         <div class="ai-kpi"><span>已平仓记录</span><b id="aiKN">0 单</b></div>
@@ -1211,6 +1212,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>托管恢复（v138.1）</b>：按用户明确要求“不要停止”，滚动胜率/连亏监控改为<b>只告警不自动停机</b>并已恢复 running；单笔≤2%风险、最多两仓、日/周亏损、回撤、交易所 OCO 与 operations-guard 异常暂停新开仓等硬保护全部保留。'
         + '<br><b>追高过滤（v138.3）</b>：针对近期五笔亏损中“24h 已涨 16%–23% 且 RSI 68–75 后追多”的末段入场，新增 <b>24h 动量 &gt;15% 且 RSI&gt;68 不开多 / 动量 &lt;-15% 且 RSI&lt;32 不开空</b>；只减少末段追单，不取消趋势策略与任何硬风控。'
         + '<br><b>日亏损硬拒关闭（v138.4）</b>：按用户明确要求，已取消 <b>-3% 日亏损开仓硬拒</b>（auto-trade 与 risk-warden 的 dailyLossLimitPct 均设为 0），不再因当日亏损拒绝第二仓/主流币新信号；单笔≤2%、最多两仓、周亏损 6%、回撤 15%、交易所 OCO、guard 异常暂停与成本闸门全部保留，亏损日仍只降风险预算不扩大仓位。'
+        + '<br><b>电脑电量监测（v138.5）</b>：新增 <b>battery-monitor.mjs</b>，每 5 秒读取 Windows 电源状态，顶部“电脑电量 / 充电状态”实时显示电量百分比、充电中/未充电/已接电源和低电量标色；该信息只读展示，不参与开仓、风控或自动关机。'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
@@ -2091,6 +2093,17 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var p = posList[0] || s.position;
     if ($('aiKPos')) $('aiKPos').textContent = posList.length ? (posList.map(function(x){ return x.sym + (x.dir > 0 ? ' 多' : ' 空') + (x.sz != null ? ' ' + x.sz + '张' : ''); }).join(' ｜ ') + (posList.length > 1 ? '（' + posList.length + ' 仓）' : '')) : '空仓';
     if ($('aiKEq')) { var eqLive = s.equityLive != null ? +s.equityLive : (s.equity != null ? (+s.equity + (+s.lastUpl || 0)) : null); $('aiKEq').textContent = (eqLive != null ? fmtCny(eqLive, 2) : '--'); }
+    var bEl = $('aiKBattery');
+    if (bEl) {
+      var bt = s.battery;
+      if (bt && bt.percent != null) {
+        var bPct = Math.round(+bt.percent);
+        var bState = bt.acOnline ? (bt.charging ? '充电中' : (bPct >= 99 ? '已充满' : '已接电源未充电')) : (bPct <= 7 ? '电量危急 · 未充电' : (bPct <= 20 ? '电量偏低 · 未充电' : '未充电 · 电池供电'));
+        bEl.textContent = bPct + '% · ' + bState + (bt.stale ? ' · 数据滞后' : '');
+        bEl.style.color = bt.acOnline ? 'var(--cool)' : (bPct <= 20 ? 'var(--hot)' : '#ffd18a');
+        bEl.title = 'Windows 电源状态，每 5 秒采集；更新于 ' + fmtT(bt.ts) + (bt.ageSec != null ? '（' + bt.ageSec + ' 秒前）' : '') + '。未充电时电脑可能因电池耗尽自动关机。';
+      } else { bEl.textContent = '读取中…'; bEl.style.color = ''; bEl.title = '等待 battery-monitor.mjs 写入状态'; }
+    }
     var pnlEl = $('aiKPnl');
     if (pnlEl) {
       var totalUpl = posList.length ? posList.reduce(function(a, x){ return a + (+x.upl || 0); }, 0) : null;
@@ -2340,7 +2353,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@1708cb471c17b402bec7cd6f7b04c16d6fd45dad/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@04c34ac00af7e1cd5e952508d74ca33bb17f629f/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
