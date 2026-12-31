@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v137</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -1197,6 +1197,19 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>⑬ 样本显著性与长期路线图</b>：实盘 ' + esc((hstat.groups || {}).live ? hstat.groups.live.n : 0) + '/50 · 影子 ' + esc((hstat.groups || {}).shadow ? hstat.groups.shadow.n : 0) + '/30 · 决策 ' + esc((hstat.groups || {}).decisions ? hstat.groups.decisions.n : 0) + '/10 · EV 95%CI ' + esc(JSON.stringify(hst.evPerTradeCI95Usdt || null)) + '（跨0/样本不足不称稳定）· 路线图 ' + esc((hroad.phases || []).length) + ' 阶段 · 自动扩权=' + (hroad.autoExpandAllowed ? 'true' : 'false') + ' · 阻断 ' + esc((hroad.blockers || []).length) + ' 项'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(h.boundary || '除 operations-guard 暂停新开仓外全部只读；不自动改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
+    var r = L.reliabilitySuite || null;
+    var relLine = '';
+    if (r && r.summary) {
+      var rs = r.summary || {}, rei = r.items || [], reh = r.exchangeHealth || {}, ret = r.timeSync || {}, reo = r.orderStateMachine || {}, res = r.signalTrace || {}, rguard = rs.guard || {};
+      var warnItems = rei.filter(function(x){ return x.status !== 'ok'; }).map(function(x){ return '#' + x.index + ' ' + esc(x.id) + '（' + esc(x.detail) + '）'; });
+      var itemLine = rei.map(function(x){ return '<span title="' + esc(x.detail) + '">' + esc(x.index) + '.' + esc(x.id) + '</span>'; }).join(' · ');
+      relLine = '执行可靠性与对账治理 v138 · <b>40 项</b>：完成 ' + esc(rs.completed || 0) + '/' + esc(rs.items || 40) + ' · 正常 ' + esc(rs.ok || 0) + ' / 提示 ' + esc(rs.warn || 0) + ' / 异常 ' + esc(rs.fail || 0) + ' · 自动扩权=false · 实盘动作仅：重复下单防护 + 异常/仓位不一致时暂停新开仓 <b>' + (rguard.pauseNewSignals ? '（当前已暂停，需人工 ack）' : '（当前未暂停）') + '</b>'
+        + '<br><b>基础设施与时钟</b>：交易所健康=' + esc((reh.health || {}).ok) + ' · 公共时间延迟 ' + esc(((reh.health || {}).exchange || {}).publicTimeLatencyMs != null ? (reh.health || {}).exchange.publicTimeLatencyMs + 'ms' : '—') + ' · 时钟偏差 ' + esc((ret.clockSkewMs != null ? ret.clockSkewMs + 'ms' : '—')) + '（阈值 warn 5s / pause 30s）'
+        + '<br><b>信号/订单</b>：' + esc(Object.keys(reo.states || {}).length) + ' 个订单状态 · 未知=' + esc(reo.pendingResolution || 0) + ' · signalId 开仓覆盖 ' + esc((res.withSignalId || 0)) + '/' + esc(res.totalOpens || 0) + '（历史 legacy 标缺不回填）· 重复下单 8 层幂等（signalId+5分钟幂等键+提交前 intent 落盘）'
+        + '<br><b>提示项（' + warnItems.length + '）</b>：' + (warnItems.join('；') || '无')
+        + '<br><b>40 项清单</b>：' + itemLine
+        + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
+    }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
       + '<br><b>① 策略假设库</b>：' + esc(L.registry && L.registry.count || 0) + ' 个 · 状态 ' + esc(JSON.stringify(sc))
       + '<br><b>② 自动实验</b>：' + esc(L.experiments && L.experiments.supported || 0) + ' 个可评估，通过 ' + esc(L.experiments && L.experiments.passed || 0) + ' 个（历史回测 + 4 段 Walk-Forward + 参数邻域网格 + 成本敏感性）' + rows
@@ -1216,6 +1229,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + (dlp ? '<br><b>⑮ 人工决策执行闭环与回滚验证（只读记录，采纳/拒绝由人工触发；不自动改仓位/权限）</b>：' + dlpLine : '')
       + (govLine ? '<br><b>⑯ 组合治理与验证套件 v136（10 项只读：归因校准/压力测试/统对账/状态识别/参数稳健/灰度开关/规则冲突/自动巡检/建议校准/版本治理；不自动扩权）</b>：' + govLine : '')
       + (hardLine ? '<br><b>⑰ 执行可靠性与治理硬化 v137（20 项：延迟硬阈值/部分未成交对账/全成本台账/状态验证/新闻事件库/失效监控/相关性矩阵/极端回放/敞口治理/策略晋升门禁/降级退出/置信度校准/反事实/审计哈希链/回滚冻结/安全加固/灾备与恢复演练/可视化公告/样本显著性/研究路线图；仅异常暂停新开仓，其余只读）</b>：' + hardLine : '')
+      + (relLine ? '<br><b>⑱ 执行可靠性与对账治理 v138（40 项：信号全链路/订单状态机/交易所健康/时钟/真实滑点/资金费/手续费返佣/成交对账/未成交处理/重复下单/仓位一致性/OCO检查/熔断/信号合并/相关性与风险贡献/状态分类与冷却/事件影响库/失效归因/参数稳健/WF/全成本EV/影子偏差/晋升降级恢复/AI校准与反事实/人工决策/审计链/配置冻结/发布回滚/灾备/密钥权限/告警分级/进程守护/开机预检/样本看板/路线图；只读为主，仅新开仓幂等与异常暂停）</b>：' + relLine : '')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(L.boundary || '只读研究并写研究产物，不自动改实盘、不下真实订单。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
@@ -2322,7 +2336,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@cbe3fbee25044b3f93dbd56772c643ae60ab81bd/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v137';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3f76d83ad0cf90d9832692110175b222086f32f6/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
