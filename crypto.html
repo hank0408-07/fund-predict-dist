@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v128</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v129</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -1062,7 +1062,14 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><span style="color:var(--muted,#8a94a6)">状态规则分布：' + (rg.distribution ? Object.keys(rg.distribution).map(function(k){ return k + ' ' + Object.keys(rg.distribution[k]).map(function(v){ return v + ':' + rg.distribution[k][v]; }).join('/'); }).join(' · ') : '') + '</span>'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(rg.boundary || '') + '</span>';
     }
-    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+    var at = L.attribution || null; var atLine = '';
+    if (at) {
+      var atRows = (at.perStrategy || []).map(function(x){ var h = x.historical || {}; var rs = (h.reasons || []).slice(0, 3).map(function(r){ return esc(r.label) + ' ' + esc(r.sharePct) + '%（' + esc(r.count) + '笔）'; }).join('；'); return '<div style="margin-top:3px"><b>' + esc(String(x.ruleKey || '').replace(/^combo:/, '')) + '</b>：' + esc(h.n) + ' 笔回放 / 亏损 ' + esc(h.losers) + ' 笔 · 均成本 ' + esc(h.avgCostPct) + '% · 均最大浮盈 ' + esc(h.avgMfeR) + 'R · 主因：' + (rs || '无亏损样本') + '</div>'; }).join('');
+      var shAt = (at.shadow || []).map(function(x){ return esc(x.cand) + ' ' + esc(x.closed) + ' 笔 · ' + esc(x.statusText); }).join('；');
+      var liveAt = ((at.liveAggregate && at.liveAggregate.tags) || []).map(function(x){ return esc(x.label) + ' ' + esc(x.count) + '（' + esc(x.sharePct) + '%）'; }).join('；');
+      atLine = atRows + '<br>前向影子归因：' + (shAt || '无候选') + ' · 实盘复盘标签（交易层，非策略级）：' + (liveAt || '暂无') + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(at.boundary || '') + '</span>';
+    }
+    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
       + '<br><b>① 策略假设库</b>：' + esc(L.registry && L.registry.count || 0) + ' 个 · 状态 ' + esc(JSON.stringify(sc))
       + '<br><b>② 自动实验</b>：' + esc(L.experiments && L.experiments.supported || 0) + ' 个可评估，通过 ' + esc(L.experiments && L.experiments.passed || 0) + ' 个（历史回测 + 4 段 Walk-Forward + 参数邻域网格 + 成本敏感性）' + rows
       + '<br><b>③ 影子盘统一管理</b>：验证中 ' + esc(sh.active || 0) + ' · 降级观察 ' + esc(sh.watch || 0) + ' · 已废弃 ' + esc(sh.discarded || 0) + ' · 持仓 ' + esc(sh.open || 0) + ' / 待入场 ' + esc(sh.pending || 0) + ' / 已平 ' + esc(sh.trades || 0)
@@ -1072,6 +1079,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + (cal ? '<br><span style="color:var(--muted,#8a94a6)">回测胜率校准：' + cal + '</span>' : '')
       + (pf ? '<br><b>⑦ 策略组合层（历史回放，最多 2 仓 / 同币同向 1 仓）</b>：' + pfLine + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(pf.boundary || '') + '</span>' : '')
       + (rg ? '<br><b>⑧ 市场状态识别（样本外验证后才生效）</b>：' + rgLine : '')
+      + (at ? '<br><b>⑨ 策略失效归因（历史回放，只解释不改参数）</b>：' + atLine : '')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(L.boundary || '只读研究并写研究产物，不自动改实盘、不下真实订单。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
@@ -2178,7 +2186,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@2318dfbe5a3a6e7a8b5b5ecbd3b38d115e5673e0/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-consec-sl-off-v128';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@acb9f9c3d8b3f6ad29d0d898f367d1b97a3ca2c1/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-failure-attribution-v129';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
