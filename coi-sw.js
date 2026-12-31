@@ -6,7 +6,7 @@
             used as an offline fallback. */
 const HANK_VER = 'hank-v108-win-patterns';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
-const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@6df59f29e9383d2c01f6823cd5d86a8f99e41c1b/crypto.html';
+const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@f87600e33a7e27570d56308bba9312654558daa8/crypto.html';
 function pinnedHtmlResponse(text) {
   return new Response(text, {
     status: 200,
