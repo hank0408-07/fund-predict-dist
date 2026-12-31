@@ -311,7 +311,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v119</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v120</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -453,7 +453,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-relax-note">🛡️ 空仓与第二仓位各自计时：空槽 0–60 分钟严格筛选，60–120 分钟一级放宽，120 分钟以上二级放宽；已持 1 仓时第二仓位单独累计等待时间，满 2 仓则阀门暂停。<b>v117 起放宽只按计时生效，不再被当日亏损降档关闭</b>；当日防守只降低仓位风险预算（如 ×0.60），放宽只调信号门槛、不放大仓位。硬风控不变：止损距离 &gt;15% 的币直接跳过；单笔风险 ≤2% 权益；<b>v118 起 5U 最小名义门槛改为：降档后预算只够最小张数时，补到能达到 5U 的最小合法张数，最坏亏损仍 ≤2% 权益硬顶才放行，否则照旧跳过</b>；独立风控照常审批；连续止损 3 单自动停机。</div>
       </div>
       <div class="ai-sec pane-on" id="aiNewsBox" data-pane="overview">
-        <div class="ai-sec-h"><b>📰 全市场新闻雷达 × AI 交易闸门</b><small id="aiNewsTime">每 4 小时学习 · 宏观降预算 + 单币禁开/降分，不追消息开单</small></div>
+        <div class="ai-sec-h"><b>📰 全市场新闻雷达 × AI 交易闸门</b><small id="aiNewsTime">每 10 分钟学习 · 宏观降预算 + 单币禁开/降分，不追消息开单</small></div>
         <div class="ai-news-gauge">
           <div class="ai-news-score"><b id="aiNewsScore">--</b><span id="aiNewsLabel">等待新闻样本</span></div>
           <div>
@@ -1234,7 +1234,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     if (labelEl) labelEl.textContent = n.label || (score <= -18 ? '偏谨慎' : '中性');
     if (dot) dot.style.left = (50 + score / 2) + '%';
-    if (timeEl) timeEl.textContent = '更新 ' + fmtT(n.ts) + ' · 每 4 小时自动学习';
+    if (timeEl) timeEl.textContent = '更新 ' + fmtT(n.ts) + ' · 每 10 分钟自动学习' + (n.nextRunAt ? (' · 下次约 ' + fmtT(n.nextRunAt)) : '');
     if (stats) {
       stats.innerHTML = ''
         + '<div><span>新闻风险系数</span><b>×' + factor + '</b></div>'
@@ -2029,7 +2029,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@533433acdbbad2a54bc153793fa697934375c240/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-exit-review-v119';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@037f0508b636d73d739bf30a191a7c1d7bee1a33/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-news-10min-v120';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
