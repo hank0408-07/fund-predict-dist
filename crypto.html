@@ -316,6 +316,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-comp"><b><span>⑥ 无跟随亏损压缩与盈亏比保护</span><span style="color:var(--cool)">尾部保护</span></b><small>持仓 25 分钟仍未走出利润、亏损约 0.58R 并持续 75 秒，或亏损接近 0.82R 后 30 秒未收回，会提前市价退出；最近 20 单若平均亏损明显大于平均盈利，新仓风险预算温和降至 80%。阈值来自小样本先验，仍需校准，不代表稳赚。</small></div>
         </div>
         <div class="ai-src" id="aiPayoffGuard" style="margin:6px 0"></div>
+        <div class="ai-src" id="aiSizeGuard" style="margin:6px 0"></div>
         <div class="ai-win" id="aiDailyGoalBox" style="margin:8px 0 4px">
           <div class="ai-win-h">
             <b>⑦ 每日目标与午夜复盘</b>
@@ -784,6 +785,18 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         ? '盈亏比保护：' + pg.reason + (pg.n ? '（近 ' + pg.n + ' 单：' + pg.wins + ' 胜/' + pg.losses + ' 亏，盈亏比 ' + (pg.payoff == null ? '--' : pg.payoff) + '）' : '')
         : '';
       pgEl.style.color = pg && pg.active ? '#ffd28a' : '';
+    }
+    var sizeEl = $('aiSizeGuard');
+    if (sizeEl) {
+      var sg = s && s.sizeGuard;
+      if (sg && sg.minNotionalUsdt > 0) {
+        var lb = sg.lastBlock;
+        sizeEl.textContent = '最小下单名义过滤：合约张数取整后低于 ' + sg.minNotionalUsdt + 'U 的信号直接跳过，避免小仓被手续费和合约精度吞掉。' +
+          (lb && lb.at && Date.now() - lb.at < 6 * 3600e3 ? (' 最近拦截：' + lb.sym + ' 约 ' + (+lb.orderNotional).toFixed(2) + 'U（' + new Date(lb.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) + '）。') : '');
+        sizeEl.style.color = lb && Date.now() - lb.at < 6 * 3600e3 ? '#ffd28a' : '';
+      } else {
+        sizeEl.textContent = '';
+      }
     }
     if (!num || !bar || !box) return;
     var arr = (Array.isArray(s.positions) && s.positions.length) ? s.positions : (s.position ? [s.position] : []);
@@ -1756,7 +1769,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3f547e267757c12e314bbeb0bf7184f71f9a311a/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-daily-goal-review-v112';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e7a3d8727fa274c0d5622aa846054dd154faa3f9/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-min-order-notional-v113';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
