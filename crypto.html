@@ -672,9 +672,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         var wpnl = (+(wr.pnlUSDT || 0)).toFixed(4);
         var wlabels = (wr.codeLabels || []).join(' / ');
         var pat = wr.pattern || {};
+        var sampleLine = wr.coarse
+          ? '<br><span style="color:var(--muted,#8a94a6)">历史样本：</span>' + esc(wr.action || '缺少完整入场特征，不进入形态加分。')
+          : '<br><span style="color:var(--cool)">形态样本：</span>' + esc(pat.wins || 1) + ' 胜 / ' + esc(pat.losses || 0) + ' 负；' + esc(pat.reason || wr.action || '');
         winEl.innerHTML = '最新止盈复盘：<b>' + esc(wr.sym) + '</b> · ' + esc(wt) + ' · 盈利 ' + esc(wpnl) + ' USDT（' + (+(wr.pnlPct || 0)).toFixed(2) + '%）'
-          + (wlabels ? ' · 标签：<b>' + esc(wlabels) + '</b>' : '') + '<br>' + esc(wr.lesson || '')
-          + '<br><span style="color:var(--cool)">形态样本：</span>' + esc(pat.wins || 1) + ' 胜 / ' + esc(pat.losses || 0) + ' 负；' + esc(pat.reason || wr.action || '');
+          + (wlabels ? ' · 标签：<b>' + esc(wlabels) + '</b>' : '') + '<br>' + esc(wr.lesson || '') + sampleLine;
       } else {
         winEl.textContent = '最新止盈复盘：等待新版本后的真实止盈样本；历史盈利单缺少完整 RSI、效率、动量等入场特征，不伪造形态回补。';
       }
