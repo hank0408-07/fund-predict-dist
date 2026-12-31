@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v132</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v133</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -1112,7 +1112,21 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>当前持仓暴露</b>：' + ppos
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(pra.boundary || '') + '</span>';
     }
-    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+    var prs = L.portfolioRiskState || null; var lc = L.lifecycle || null; var prsLine = '';
+    var stName = { normal: '正常', watch: '观察', warning: '预警', critical: '严重' }; var stgName = { research: '研究', shadow: '影子', small_position: '小仓', stable: '稳定', reduced: '降权', paused: '暂停', eliminated: '淘汰' };
+    if (prs) {
+      var fName = { gross_exposure: '总敞口', net_exposure: '净敞口', same_coin_same_dir: '同币同向', real_correlation: '真实相关性', portfolio_drawdown: '组合回撤', execution_deviation: '执行偏差' };
+      var fTxt = (prs.factors || []).map(function(x){ return esc(fName[x.factor] || x.factor) + ' <b>' + esc(stName[x.level] || x.level) + '</b>（' + esc(x.value == null ? '不足' : (x.value + (x.unit || ''))) + '）'; }).join('；');
+      var whyTxt = (prs.reasons || []).map(function(x){ return esc(fName[x.factor] || x.factor) + (x.level && x.level !== 'normal' ? '[' + esc(stName[x.level] || x.level) + ']' : ''); }).join('、');
+      prsLine = '<br><b>⑬ 组合风险预警状态机（只读观察，不自动执行）</b>：当前 <b>' + esc(stName[prs.state] || prs.state) + '</b>（' + esc(prs.state) + '）· 自 ' + esc(new Date(prs.stateSince).toLocaleString('zh-CN', {hour12:false})) + ' · 上一状态 ' + esc(prs.previousState ? (stName[prs.previousState] || prs.previousState) : '首次') + ' · 建议：' + esc(prs.action || '') + ' · 状态切换记录 ' + ((prs.history || []).length) + ' 条'
+        + '<br>触发/观察项：' + whyTxt + '<br>因子：' + fTxt
+        + (lc ? '<br><b>策略全生命周期（研究→影子→小仓→稳定；未达标不自动扩大实盘权限）</b>：' + Object.keys(stgName).map(function(k){ return esc(stgName[k]) + ' ' + esc((lc.counts || {})[k] || 0); }).join(' · ') + ' · 合计 ' + esc(lc.totalCandidates) + ' 个候选 · 阶段变更 ' + ((lc.transitions || []).length) + ' 条'
+          + '<br>' + (lc.strategies || []).map(function(x){ var vv = x.validation || {}; var ss = x.shadow || {}; return '<span style="display:inline-block;margin-top:3px"><b>' + esc(x.id) + ' [' + esc(stgName[x.stage] || x.stage) + ']</b>：全成本 EV ' + esc(vv.fullCostEvPct) + '%（' + esc(vv.fullN) + '笔）· WF ' + esc(vv.wfPositiveFolds) + '/4' + (vv.wfDegradationPass ? '✔' : '✘') + ' · 网格 ' + esc(vv.gridNeighborPositiveRatio) + (vv.gridPass ? '✔' : '✘') + ' · +15bp ' + (vv.costPass15bps ? '✔' : '✘') + ' · +35bp ' + (vv.costPass35bps ? '✔' : '✘') + ' · 影子 ' + esc(ss.closed) + '/30（gate ' + (ss.gatePassed ? '通过' : '未过') + '）· ' + esc(x.reason) + '</span>'; }).join('<br>')
+          + (lc.legacyLive ? '<br><b>现有实盘托管（存量）</b>：生命周期映射为 <b>' + esc(stgName[lc.legacyLive.stage] || lc.legacyLive.stage) + '</b> · 已平 ' + esc(lc.legacyLive.liveClosed) + ' 笔 / 稳定层需≥50 笔（还差 ' + esc(lc.legacyLive.samplesNeededForStable) + ' 笔）· 风险状态 ' + esc(stName[lc.legacyLive.riskState] || lc.legacyLive.riskState) + ' · ' + esc(lc.legacyLive.reason) + ' · 不自动改权限' : '')
+          + '<br><span style="color:var(--muted,#8a94a6)">生命周期边界：' + esc(lc.boundary || '') + '</span>' : '')
+        + '<br><span style="color:var(--muted,#8a94a6)">状态机边界：' + esc(prs.boundary || '') + '</span>';
+    }
+    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
       + '<br><b>① 策略假设库</b>：' + esc(L.registry && L.registry.count || 0) + ' 个 · 状态 ' + esc(JSON.stringify(sc))
       + '<br><b>② 自动实验</b>：' + esc(L.experiments && L.experiments.supported || 0) + ' 个可评估，通过 ' + esc(L.experiments && L.experiments.passed || 0) + ' 个（历史回测 + 4 段 Walk-Forward + 参数邻域网格 + 成本敏感性）' + rows
       + '<br><b>③ 影子盘统一管理</b>：验证中 ' + esc(sh.active || 0) + ' · 降级观察 ' + esc(sh.watch || 0) + ' · 已废弃 ' + esc(sh.discarded || 0) + ' · 持仓 ' + esc(sh.open || 0) + ' / 待入场 ' + esc(sh.pending || 0) + ' / 已平 ' + esc(sh.trades || 0)
@@ -1126,6 +1140,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + (ed ? '<br><b>⑩ 实盘 vs 影子盘执行偏差（真实执行字段）</b>：' + edLine : '')
       + (aq ? '<br><b>⑪ 模型建议质量校准（已平实盘，样本少仅观察）</b>：' + aqLine : '')
       + (pra ? '<br><b>⑫ 只读组合风险聚合（总敞口 / 相关性 / 同币同向 / 组合回撤；不改实盘风控）</b>：' + praLine : '')
+      + (prs ? prsLine : '')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(L.boundary || '只读研究并写研究产物，不自动改实盘、不下真实订单。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
@@ -2232,7 +2247,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@9286f43a52d423f48d6998068ef0e1f99157ed93/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-portfolio-risk-aggregate-v132';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@9dddcc07c468de64959e3121c305e07717f5ab4c/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-portfolio-lifecycle-v133';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
