@@ -1208,6 +1208,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>信号/订单</b>：' + esc(Object.keys(reo.states || {}).length) + ' 个订单状态 · 未知=' + esc(reo.pendingResolution || 0) + ' · signalId 开仓覆盖 ' + esc((res.withSignalId || 0)) + '/' + esc(res.totalOpens || 0) + '（历史 legacy 标缺不回填）· 重复下单 8 层幂等（signalId+5分钟幂等键+提交前 intent 落盘）'
         + '<br><b>提示项（' + warnItems.length + '）</b>：' + (warnItems.join('；') || '无')
         + '<br><b>40 项清单</b>：' + itemLine
+        + '<br><b>托管恢复（v138.1）</b>：按用户明确要求“不要停止”，滚动胜率/连亏监控改为<b>只告警不自动停机</b>并已恢复 running；单笔≤2%风险、最多两仓、日/周亏损、回撤、交易所 OCO 与 operations-guard 异常暂停新开仓等硬保护全部保留。'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
@@ -2336,7 +2337,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3f76d83ad0cf90d9832692110175b222086f32f6/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@14c022bf45d786b6d5e5cbc7b548257a7e363780/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
