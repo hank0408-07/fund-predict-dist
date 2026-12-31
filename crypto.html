@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
-<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; ">
+<!-- CSP_META_V52 已移除 frame-ancestors/X-Frame-Options 的 meta 无效写法 -->
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 
 <meta charset="UTF-8">
@@ -282,6 +282,14 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   @media(max-width:420px){.hank-pane .ai-win-comps{grid-template-columns:1fr}}
 </style>
+<meta name="description" content="虚拟货币预测：542 个合约 1h 趋势动量信号、止盈止损、实时托管状态与公开审计证据链。">
+<!-- SITE_OPT_V52 -->
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HANK">
+<meta property="og:title" content="XHQ 虚拟货币预测">
+<meta property="og:description" content="虚拟货币预测：542 个合约 1h 趋势动量信号、止盈止损、实时托管状态与公开审计证据链。">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
@@ -311,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v122</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v123</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -409,6 +417,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiExitReview" style="margin-top:8px">平仓规则反事实回测：尚未读取结果（电脑端运行 exit-rule-review.mjs 后显示；只读研究，不自动改实盘规则）。</div>
         <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
         <div class="ai-src" id="aiEntryShadow" style="margin-top:8px">🧪 入场候选影子盘：等待本机 entry-shadow.mjs 状态（只记录虚拟交易，不下真实订单、不改实盘开仓）。</div>
+        <div class="ai-src" id="aiImproveLoop" style="margin-top:8px">🔁 复盘改进闭环：等待本机 improve-loop.mjs 状态（复盘→提案→验证→否决/生效记录；不自动改实盘）。</div>
       </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
@@ -637,9 +646,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 </div>
 
 <script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','CRYPTO_PRED_CACHE_V4','CRYPTO_PRED_CACHE_V5','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8','FUTURES_REC_CACHE_V9','FUTURES_REC_CACHE_V10','FUTURES_REC_CACHE_V11'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;document.write('<script src=&quot;src/crypto-snapshot.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js" onerror="this.onerror=null;document.write('<script src=&quot;src/futures.js?v=20261228-d1&quot;><\/script>')"></script>
-<script src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" onerror="this.onerror=null;document.write('<script src=&quot;src/crypto.js?v=20261228-d1&quot;><\/script>')"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;var s=document.createElement('script');s.src='src/crypto-snapshot.js?v=20261228-d1';s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/futures.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/futures.js?v=20261228-d1';s.async=false;document.head.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a079eba087f0a9c9e56f196d5cb2566c8145e8a6/src/crypto.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/crypto.js?v=20261228-d1';s.async=false;document.head.appendChild(s)"></script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V2';
@@ -656,6 +665,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     gate.classList.add('hidden');
     page.classList.remove('hidden');
     window.dispatchEvent(new Event('crypto:unlock'));
+    window.__CRYPTO_UNLOCKED = true;
+    /* 延迟脚本（defer）可能晚于解锁事件加载：到达时补派发一次 */
+    if (!window.__CRYPTO_UNLOCK_REPLAY) {
+      window.__CRYPTO_UNLOCK_REPLAY = true;
+      var __replay = function(){ setTimeout(function(){ window.dispatchEvent(new Event('crypto:unlock')); }, 900); };
+      if (document.readyState === 'complete') __replay(); else window.addEventListener('load', __replay, { once: true });
+    }
   }
   async function gateHash(str){
     try{
@@ -975,6 +991,32 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + lines
       + (recent ? '<br><span style="color:var(--muted,#8a94a6)">最近影子平仓：</span>' + recent : '')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(e.boundary || '影子盘只记录虚拟交易，不下真实订单、不改实盘；达标后仍需人工确认才可上线。') + '</span>';
+  }
+  /* ---------- 复盘改进闭环（复盘→提案→验证→否决/生效记录；不自动改实盘） ---------- */
+  function renderImproveLoop(s){
+    var el = $('aiImproveLoop'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var m = s && s.improveLoop;
+    if (!m || !m.updatedAt) { el.textContent = '🔁 复盘改进闭环：尚未读取 improve-loop.json（本机运行 improve-loop.mjs 后显示；不自动改实盘参数）。'; return; }
+    var stageLabel = { backtested: '已回测待验证', shadowing: '影子盘验证中', awaiting_confirmation: '达标待人工确认', active: '实盘已生效', rejected: '已否决' };
+    var st = m.stages || {};
+    var items = (m.proposals || []).map(function(p){
+      var v = p.validation || {};
+      var extra = '';
+      if (p.id === 'entry:C1' || p.id === 'entry:C2') extra = ' · 已平 ' + esc(v.n || 0) + '/' + esc(v.needN || 30) + ' 笔 · EV ' + esc(v.evPct || 0) + '%';
+      else if (p.id === 'exit:parameter-grid' && p.evidence) extra = ' · ' + esc(p.evidence.positiveVariants || 0) + '/' + esc(p.evidence.totalVariants || 0) + ' 个方案正期望';
+      else if (p.id === 'risk:loss-same-pattern-guard' && p.evidence) extra = ' · 复盘 ' + esc(p.evidence.lossReviews || 0) + ' 笔亏损';
+      var color = p.stage === 'active' ? '#8ff0d0' : (p.stage === 'rejected' ? '#ffb4a8' : (p.stage === 'awaiting_confirmation' ? '#ffd479' : 'var(--muted,#8a94a6)'));
+      return '<div style="margin-top:3px"><b>' + esc(p.title || p.id) + '</b> <span style="color:' + color + '">【' + esc(stageLabel[p.stage] || p.stage) + '】</span>' + extra
+        + '<br><span style="color:var(--muted,#8a94a6)">' + esc(p.action || '') + '</span></div>';
+    }).join('');
+    var gaps = (m.gaps || []).map(function(g){ return '· ' + esc(g); }).join('<br>');
+    el.innerHTML = '🔁 <b>复盘改进闭环（复盘→提案→验证→否决/生效；不自动改实盘）</b> · 第 ' + esc(m.cycleCount) + ' 轮 · 每 ' + esc(m.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(m.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+      + '<br>复盘样本：亏损复盘 ' + esc(m.sources && m.sources.lossReviews || 0) + ' 条 · 止盈复盘 ' + esc(m.sources && m.sources.successReviews || 0) + ' 条 · 提案 ' + esc((m.proposals || []).length) + ' 项：已验证生效 ' + esc(st.active || 0) + ' · 影子验证 ' + esc(st.shadowing || 0) + ' · 待确认 ' + esc(st.awaiting_confirmation || 0) + ' · 已否决 ' + esc(st.rejected || 0)
+      + items
+      + (gaps ? '<br><span style="color:#ffd479">当前缺口：</span><br>' + gaps : '')
+      + '<br><span style="color:var(--cool)">下一步：</span>' + esc(m.nextAction || '')
+      + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(m.boundary || '只生成追踪提案，不自动改实盘参数、不下单；影子达标后也需人工确认。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
   function renderPosList(s){
@@ -1503,7 +1545,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   /* ---------- AI 量化水平评分（读取每日体检 ai-audit.json 的 capTotal / grade / scores） ---------- */
   function renderAudit(a){
-    if (!a || a.capTotal == null) return;
+    if (!a) return;
+    if (a.capTotal == null) { if ($('aiCapTotal')) $('aiCapTotal').textContent = '--'; if ($('aiCapGrade')) $('aiCapGrade').textContent = '等级 --'; if ($('aiCapVerdict')) $('aiCapVerdict').textContent = a.verdict || '等待审计快照'; return; }
     var total = Math.max(0, Math.min(100, Math.round(+a.capTotal || 0)));
     /* 等级按综合分实时换算，避免云端 grade 字段旧值/冲突导致「75 分却显示 S」 */
     var grade = total >= 90 ? 'S' : total >= 80 ? 'A' : total >= 70 ? 'B+' : total >= 60 ? 'B' : 'C';
@@ -1532,13 +1575,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   var _auditApiAt = 0;
   var AUDIT_CACHE_KEY = 'HANK_AUDIT_LAST_GOOD_V1';
   var _auditShown = false;
-  var CAP_FALLBACK = { ts: Date.now(), time: '离线兜底', capTotal: 94, grade: 'S', verdict: '离线兜底显示，联网后自动更新', scores: [
-    { k: '策略与研究', v: 100, note: 'GitHub 开源指标库接入 · 因子 5 个达标 · 证据B · HAC t=1.36 · DSR=0.502 · 自助法CI[-0.066,1.11]' },
-    { k: '风控与保护', v: 100, note: '独立风控 + 周亏损上限 6% · 异常哨兵 · 波动率目标 ×0.532 · 熔断三态 · 开仓前成本闸门' },
-    { k: '自动执行', v: 97, note: 'WebSocket 实时行情触价 500ms 提前巡检 · 执行滑点归因 · 成本模型 · 成本闸门已接入' },
-    { k: '数据与回放', v: 100, note: '542 合约快照 · 合约变量 100 合约/盘口与爆仓 65 合约 · 7 份数据血缘已校验 · 数据指纹已锁定' },
-    { k: '监控与网站', v: 92, note: '监控在线（WARN）· 体检 17/17 通过 · 每日实盘存证哈希链 · 可复现审计包 · 综合增强面板已上线' },
-    { k: '实盘成绩与可信度', v: 55, note: '实盘 9 单 · 2 天 · 累计 -0.459U · 样本仍少，待长期验证' }
+  var CAP_FALLBACK = { ts: 0, time: '离线兜底', capTotal: null, grade: '--', verdict: '离线兜底：尚未拿到本机或云端审计快照，联网后自动更新', scores: [
+    { k: '策略与研究', v: 0, note: '暂无数据，等待审计快照' },
+    { k: '风控与保护', v: 0, note: '暂无数据，等待审计快照' },
+    { k: '自动执行', v: 0, note: '暂无数据，等待审计快照' },
+    { k: '数据与回放', v: 0, note: '暂无数据，等待审计快照' },
+    { k: '监控与网站', v: 0, note: '暂无数据，等待审计快照' },
+    { k: '实盘成绩与可信度', v: 0, note: '暂无数据，等待审计快照' }
   ] };
   function fetchAudit(){
     /* 优先本机接口；手机端用 GitHub API 原始文件，绕开 CDN 旧缓存（旧缓存曾停在 96 分） */
@@ -1874,7 +1917,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderEntryShadow(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -2078,7 +2121,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@360349ccd8a9d167833c93b9d50aaa973831e2b4/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-entry-shadow-v122';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b74726b763d749d719d4d9aa7af2dee68d7c1607/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-improve-loop-v123';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
