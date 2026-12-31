@@ -300,10 +300,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   <div class="gate-box glass" id="crGateBox">
     <div class="gate-lock">🔒</div>
     <h1>虚拟货币 · 预测分析</h1>
-    <p class="gate-sub">请输入账号和密码后进入</p>
+    <p class="gate-sub">请输入虚拟货币访问密码后进入</p>
     <form id="crGateForm" autocomplete="off">
-      <input type="text" id="crGateUser" class="gate-input" placeholder="请输入账号" autocomplete="username" spellcheck="false" maxlength="32" style="margin-bottom:8px">
-      <input type="password" id="crGateInput" class="gate-input" placeholder="请输入密码" autocomplete="off" maxlength="32">
+      <input type="password" id="crGateInput" class="gate-input" placeholder="请输入访问密码" autocomplete="off" maxlength="32">
       <div class="gate-err" id="crGateErr"></div>
       <button type="submit" class="primary-btn gate-btn">进入分析页</button>
     </form>
@@ -319,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138.7</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138.8</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -367,6 +366,16 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiResilienceDetail" style="margin-top:7px">等待 OKX 仓位历史与演练报告…</div>
         <div class="ai-win-comps" id="aiResilienceScenarios" style="margin-top:7px"></div>
         <div class="ai-src" style="margin-top:7px">净收益优先采用 OKX realizedPnl，已包含手续费、资金费和强平罚金；毛盈亏仍单独保留。历史记录只在合约和时间匹配时回补，匹配不到就显示待回补。演练仅验证生产共用的计算与保护判断，不发送真实订单，也不代表未来稳赚。</div>
+      </div>
+      <div class="ai-win" id="aiExecGuardBox" style="border-color:rgba(255,210,138,.28)">
+        <div class="ai-win-h"><b>🛡️ 交易所账实核对 · 盘口冲击/拆单影子</b><span class="ai-win-num na" id="aiExecGuardBadge">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>交易所账实核对</span><b id="aiExchangeRecon" style="font-size:12px">--</b></div>
+          <div class="ai-pos-cell"><span>盘口影子估算</span><b id="aiExecDepthStatus" style="font-size:12px">--</b></div>
+        </div>
+        <div class="ai-src" id="aiExchangeReconDetail" style="margin-top:6px">等待首次 OKX 持仓核对…</div>
+        <div class="ai-win-comps" id="aiExecDepthList" style="margin-top:8px"><div class="ai-comp"><small>等待盘口深度影子估算…</small></div></div>
+        <div class="ai-src" id="aiExecDepthNote" style="margin-top:6px">盘口冲击与拆单规划为只读影子估算，不改变实际下单；对账同一问题连续2次确认才暂停新开仓，连续2次通过自动解除，已有仓位交易所 OCO 继续有效。</div>
       </div>
       <div class="ai-win" id="aiRemoteBox" style="border-color:rgba(56,214,255,.28)">
         <div class="ai-win-h"><b>📱 HANK 手机远控</b><span class="ai-win-num na" id="aiRemoteBadge">读取中</span></div>
@@ -703,19 +712,19 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var raw=GATE_USER+'|'+GATE_HASH+'|crypto-gate-v2';
     try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return ''}
   }
-  // 旧版 CRYPTO_UNLOCK_V1 不再被信任，必须重新用账号 + 密码登录
+  // v138.8：虚拟货币页恢复为单独访问密码（不再要求输入账号；内部仍用固定 GATE_USER 计算口令校验，不改变原密码）
   var remembered=false;
   (async function(){ try{ var t=await gateToken(); remembered=!!t&&localStorage.getItem(KEY)===t; }catch(e){} if(remembered){ unlock(); } })();
   form.addEventListener('submit',async function(e){
     e.preventDefault();
-    var u=(userInput&&userInput.value||'').trim().toLowerCase(), p=input.value.trim();
-    if(!u){ err.textContent='请输入账号'; if(userInput)userInput.focus(); return; }
-    var ok=(u===GATE_USER)&&((await gateHash(p))===GATE_HASH);
+    var p=input.value.trim();
+    if(!p){ err.textContent='请输入访问密码'; input.focus(); return; }
+    var ok=(await gateHash(p))===GATE_HASH;
     if(ok){
       try{ localStorage.setItem(KEY,await gateToken()); }catch(e){}
       err.textContent=''; unlock();
     }else{
-      err.textContent='账号或密码错误';
+      err.textContent='访问密码错误';
       input.value='';
       input.focus();
       box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
@@ -1231,6 +1240,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>日亏损硬拒关闭（v138.4）</b>：按用户明确要求，已取消 <b>-3% 日亏损开仓硬拒</b>（auto-trade 与 risk-warden 的 dailyLossLimitPct 均设为 0），不再因当日亏损拒绝第二仓/主流币新信号；单笔≤2%、最多两仓、周亏损 6%、回撤 15%、交易所 OCO、guard 异常暂停与成本闸门全部保留，亏损日仍只降风险预算不扩大仓位。'
         + '<br><b>电脑电量监测（v138.5）</b>：新增 <b>battery-monitor.mjs</b>，每 5 秒读取 Windows 电源状态，顶部“电脑电量 / 充电状态”实时显示电量百分比、充电中/未充电/已接电源和低电量标色；该信息只读展示，不参与开仓、风控或自动关机。'
         + '<br><b>HANK 手机远控（v138.7 / v1.1）</b>：remote-agent.mjs 升级为约 60fps 采集 + 二进制 MJPEG 流，增加触屏模式（轻点点击、单指滑动滚轮、长按后拖动，可切鼠标模式）；同一 Wi-Fi 优先局域网直连（端口 8795），公网临时隧道带宽有限会自动降帧。手机需输入本机 remote-access.json 内的 8 位访问码（公开面板不展示访问码），登录失败限流。仅本人自用，不含声音；电脑关机/睡眠/断网不可用，临时隧道重启后地址会变；公网稳定远控仍需 UU 远程/RustDesk 等中继可用或同账号方案。局域网访问需 Windows 防火墙放行 8795 入站（仅 LocalSubnet）。'
+        + '<br><b>交易所账实核对 + 盘口冲击影子（v138.8）</b>：每 60 秒用 OKX 真实持仓核对本地张数/孤儿仓，同一问题连续 2 次确认才暂停新开仓、连续 2 次通过自动解除（只暂停开仓，已有仓位交易所 OCO 继续生效，不自动平仓）；新增执行前盘口前 20 档深度走簿估算与拆单规划（只读影子，当前实盘仍为单笔市价单，不改变下单/不加权限）；虚拟货币页改为单独访问密码登录，不再要求输入账号。'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
@@ -1463,6 +1473,33 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (box) box.innerHTML = (r.scenarios || []).map(function(x){
       return '<div class="ai-comp"><b><span>' + esc(x.name) + '</span><span style="color:' + (x.passed ? '#7fe6c8' : '#ff8fa3') + '">' + (x.passed ? '通过' : '未通过') + '</span></b><small>' + esc(typeof x.details === 'string' ? x.details : JSON.stringify(x.details || {})) + '</small></div>';
     }).join('') || '<div class="ai-comp"><small>等待首次离线演练报告…</small></div>';
+  }
+  function renderExecGuard(s){
+    var rec = s && s.exchangeRecon, d = s && s.executionDepth;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function txt(id, value, color){ var el = $(id); if(el){ el.textContent = value; if(color) el.style.color = color; } }
+    var blocked = !!(rec && rec.blocked);
+    var badge = $('aiExecGuardBadge');
+    if(badge){ badge.textContent = blocked ? '已暂停新开仓' : (rec && rec.ok ? '账实一致' : '等待/告警'); badge.className = 'ai-win-num ' + (blocked ? 'down' : (rec && rec.ok ? 'up' : 'na')); }
+    if(rec && rec.lastRunAt){
+      txt('aiExchangeRecon', blocked ? '未通过 · 已暂停新开仓' : (rec.ok ? '通过 · 每60秒核对' : ('告警 ' + ((rec.issues || []).length) + ' 项')), blocked ? '#ff8fa3' : (rec.ok ? '#7fe6c8' : '#ffd28a'));
+      var issues = (rec.issues || []).map(function(x){ return x.detail || x.type; });
+      txt('aiExchangeReconDetail', '最近核对 ' + fmtT(rec.lastRunAt) + (rec.lastOkAt ? ' · 最近通过 ' + fmtT(rec.lastOkAt) : '') + ' · 连续不一致 ' + (rec.streak || 0) + '/2 · 自动解除需连续通过 ' + (rec.cleanStreak || 0) + '/2' + (issues.length ? ' · 问题：' + issues.join('；') : '') + (rec.reason && blocked ? ' · 暂停原因：' + rec.reason : ''));
+    } else {
+      txt('aiExchangeReconDetail', '等待首次 OKX 持仓与本地仓位核对（每60秒一次；连续2次不一致暂停新开仓，只暂停开仓、不平仓）。');
+    }
+    if(d){
+      txt('aiExecDepthStatus', d.error ? '读取失败' : ((d.items && d.items.length) ? (d.items.length + ' 个合约 · 更新 ' + fmtT(d.updatedAt)) : '无数据'), d.error ? '#ff8fa3' : '');
+      var list = $('aiExecDepthList');
+      if(list){
+        list.innerHTML = (d.items || []).map(function(it){
+          var isOk = it.action === 'single_order_ok'; var col = isOk ? '#7fe6c8' : (it.action === 'split_plan' ? '#ffd28a' : '#ff8fa3');
+          return '<div class="ai-comp"><b><span>' + esc((it.sym || it.inst || '') + (it.sideLabel ? ' · ' + it.sideLabel : '')) + '</span><span style="color:' + col + '">' + esc(it.actionLabel || it.action || '') + '</span></b><small>参考 ' + esc(it.refNotionalUsdt != null ? it.refNotionalUsdt + 'U' : '--') + ' · 冲击 ' + esc(it.impactBps != null ? it.impactBps + 'bps' : '--') + ' · 价差 ' + esc(it.spreadBps != null ? it.spreadBps + 'bps' : '--') + ' · 前5档深度 ' + esc(it.top5DepthUsdt != null ? it.top5DepthUsdt + 'U' : '--') + ' · 占前5档 ' + esc(it.depthSharePct != null ? it.depthSharePct + '%' : '--') + ' · 子单 ' + esc(it.slices != null ? it.slices : '--') + (it.dirtyReasons && it.dirtyReasons.length ? ' · 脏数据：' + esc(it.dirtyReasons.join(',')) : '') + (it.error ? ' · ' + esc(it.error) : '') + '</small></div>';
+        }).join('') || '<div class="ai-comp"><small>暂无盘口估算项</small></div>';
+      }
+      var note = $('aiExecDepthNote');
+      if(note) note.textContent = (d.note || '') + (d.warnings && d.warnings.length ? ' · 告警：' + d.warnings.join('；') : '');
+    }
   }
   function renderDailyGoal(s){
     var g = s && s.dailyGoal;
@@ -2194,7 +2231,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
