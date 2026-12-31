@@ -1523,7 +1523,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       if (scoreEl) scoreEl.textContent = '--';
       if (labelEl) labelEl.textContent = '等待新闻样本';
       if (dot) dot.style.left = '50%';
-      if (stats) stats.innerHTML = '<div><span>新闻风险系数</span><b>--</b></div><div><span>AI 新闻</span><b>--</b></div><div><span>加密新闻</span><b>--</b></div><div><span>风险事件</span><b>--</b></div><div><span>利好事件</span><b>--</b></div><div><span>覆盖币种</span><b>--</b></div>';
+      if (stats) stats.innerHTML = '<div><span>新闻风险系数</span><b>--</b></div><div><span>新闻范围</span><b>仅加密市场</b></div><div><span>已排除非加密</span><b>--</b></div><div><span>加密新闻</span><b>--</b></div><div><span>风险事件</span><b>--</b></div><div><span>利好事件</span><b>--</b></div><div><span>覆盖币种</span><b>--</b></div>';
       if (coins) coins.innerHTML = '';
       if (gateEl) gateEl.innerHTML = '<div class="ai-comp"><small>新闻交易闸门等待本机托管状态；单币严重负面事件会在这里显示是否禁开/降风险。</small></div>';
       if (list) list.innerHTML = '<div class="ai-comp"><small>新闻学习器启动后，会在这里显示新闻分、风险系数、币种提及和重点标题。</small></div>';
@@ -1540,11 +1540,12 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     if (labelEl) labelEl.textContent = n.label || (score <= -18 ? '偏谨慎' : '中性');
     if (dot) dot.style.left = (50 + score / 2) + '%';
-    if (timeEl) timeEl.textContent = '更新 ' + fmtT(n.ts) + ' · 每 10 分钟自动学习' + (n.nextRunAt ? (' · 下次约 ' + fmtT(n.nextRunAt)) : '');
+    if (timeEl) timeEl.textContent = '更新 ' + fmtT(n.ts) + ' · 仅虚拟货币市场新闻 · 每 10 分钟自动学习' + (n.nextRunAt ? (' · 下次约 ' + fmtT(n.nextRunAt)) : '') + (counts.sourcesConfigured ? (' · 加密源 ' + (counts.sourcesOk || 0) + '/' + counts.sourcesConfigured) : '');
     if (stats) {
       stats.innerHTML = ''
         + '<div><span>新闻风险系数</span><b>×' + factor + '</b></div>'
-        + '<div><span>AI 新闻</span><b>' + (counts.ai || 0) + ' 条</b></div>'
+        + '<div><span>新闻范围</span><b>仅加密市场</b></div>'
+        + '<div><span>已排除非加密</span><b>' + (counts.ai || 0) + ' 条</b></div>'
         + '<div><span>加密新闻</span><b>' + (counts.crypto || 0) + ' 条</b></div>'
         + '<div><span>风险/去重</span><b class="cr-down">' + (counts.risk || 0) + ' / ' + (counts.events || counts.total || 0) + '</b></div>'
         + '<div><span>利好事件</span><b class="cr-up">' + (counts.positive || 0) + '</b></div>'
@@ -2337,7 +2338,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@14c022bf45d786b6d5e5cbc7b548257a7e363780/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e160a52b600dc830f8fbaae17f7775aa6db4b43f/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
