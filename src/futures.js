@@ -1,4 +1,4 @@
-/* 虚拟币「现在开哪个合约」：1小时顺势双向模型（做多 + 做空，542 币（全部 OKX 可实盘））
+﻿/* 虚拟币「现在开哪个合约」：1小时顺势双向模型（做多 + 做空，542 币（全部 OKX 可实盘））
  * 2026-12-28 重构：
  *  - 旧 15m 快单已移除（2000根回测胜率85.7%但单笔-0.105%、PF 0.55，负期望）
  *  - 新模型（v33 提速版：超卖阈值 RSI<26 + 止盈 1.6ATR/止损 2.8ATR）：1h MA20>MA60 上升趋势 + RSI<26 + z30<-1.2 + z4<0 + ATR 1.2%~2.5%
@@ -20,11 +20,13 @@
       sl: 3.0,
       hold: 24,
       fee: 0.05,
+      slipPct: 0.02,
+      funding8hPct: 0.01,
       bb: 30,
       fast: 4,
       minAtrPct: 1.5,
       maxAtrPct: 3.0,
-      maxSignalAgeMin: 55,
+      maxSignalAgeMin: 75,
       trendFilter: true,
       longOnly: false,
       minDailyScore: 52,
@@ -192,15 +194,16 @@
   function backtestRows(rows, cfg) {
     cfg = cfg || CFG1H;
     var empty = { n: 0, W: 0, L: 0, win: 0, avg: 0, trades: [], maxDD: 0, equity: 1 };
-    if (!rows || rows.length < Math.max(cfg.bb, 60) + cfg.hold + 2) return empty;
+    if (!rows || rows.length < Math.max(cfg.bb, 60) + cfg.hold + 3) return empty;
     var d = prep(rows, cfg), n = rows.length, trades = [], W = 0, L = 0, sum = 0, eq = 1, peak = 1, maxDD = 0;
-    for (var v = Math.max(cfg.bb, 60); v < n - cfg.hold - 1; v++) {
+    // 时点契约：特征只看 <=v；t+1 收盘开仓（绝不用 t 收盘成交），之后 TP/SL 或 t+1+hold 收盘离场
+    for (var v = Math.max(cfg.bb, 60); v < n - cfg.hold - 2; v++) {
       var h = evalAt(d, v, cfg);
       if (!h || !h.dir) continue;
-      var entry = rows[v + 1].o, A = h.atr, dir = h.dir;
+      var entryI = v + 1, entry = rows[entryI].c, A = h.atr, dir = h.dir;
       if (!(entry > 0) || !(A > 0)) continue;
-      var tpP = cfg.tp * A, slP = cfg.sl * A, ret = null, exitAt = v + cfg.hold, hit = "TIME";
-      for (var k = v + 1; k <= v + cfg.hold; k++) {
+      var tpP = cfg.tp * A, slP = cfg.sl * A, ret = null, exitAt = entryI + cfg.hold, hit = "TIME";
+      for (var k = entryI + 1; k <= entryI + cfg.hold; k++) {
         var x = rows[k];
         if (dir > 0) {
           if (x.l <= entry - slP) { ret = (-slP / entry) * 100; exitAt = k; hit = "SL"; break; }
@@ -211,10 +214,12 @@
         }
       }
       if (ret === null) ret = (rows[exitAt].c / entry - 1) * 100 * dir;
-      ret -= 2 * cfg.fee;
+      // 成本建模：双边手续费 + 双边滑点 + 每 8h 资金费率（保守按双边付费计提）
+      var holdH = exitAt - entryI;
+      ret -= 2 * cfg.fee + 2 * (+cfg.slipPct || 0) + (+cfg.funding8hPct || 0) * Math.max(1, holdH / 8);
       sum += ret;
       if (ret > 0) W++; else L++;
-      trades.push({ win: ret > 0 ? 1 : 0, ret: ret, ts: rows[v + 1].t, openT: rows[v + 1].t, closeT: rows[exitAt].t, dir: dir, hit: hit });
+      trades.push({ win: ret > 0 ? 1 : 0, ret: ret, ts: rows[entryI].t, openT: rows[entryI].t, closeT: rows[exitAt].t, dir: dir, hit: hit });
       eq *= 1 + ret / 100;
       if (eq > peak) peak = eq;
       var dd = ((peak - eq) / peak) * 100;

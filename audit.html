@@ -1,9 +1,11 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>实盘审计与系统转让 · HANK</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#060a12">
 <style>
 *{box-sizing:border-box}
@@ -198,7 +200,22 @@ body.locked{overflow:hidden}
   render();
   refreshCloud();
   setInterval(refreshCloud, 300000);
-  setInterval(render, 1000);
+  // 只在数据指纹变化 + 帧间隔 >= 30s 才重绘，页面不可见时不干活
+  var lastSig = '', lastAt = 0;
+  function sig(){
+    var s = data.status || {}, au = data.audit || {}, ev = data.evidence || {};
+    return [s.updatedAt||0, s.equity||0, (s.trades||[]).length, au.capTotal||0, au.passed||0, ev.head||'', (ev.days||[]).length].join('|');
+  }
+  lastSig = sig(); lastAt = Date.now();
+  setInterval(function(){
+    if (document.hidden) return;
+    var t = Date.now();
+    if (t - lastAt < 30000) return;
+    var sg = sig();
+    if (sg === lastSig) return;
+    lastSig = sg; lastAt = t;
+    render();
+  }, 5000);
 })();
 </script>
 <script>

@@ -4,9 +4,10 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v127-market-regime';
+const HANK_VER = 'hank-v128-siteopt';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
-const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3abd084f38f7c1d4197f9e53d259758e995e4148/crypto.html';
+const PIN_COMMIT = '79eb0b540b2fd4a6d6afc1f4557ba6320de52e19';
+const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@' + PIN_COMMIT + '/crypto.html';
 function pinnedHtmlResponse(text) {
   return new Response(text, {
     status: 200,
@@ -23,9 +24,9 @@ async function fetchTimed(url, opts, ms) {
   }
 }
 const PINNED_ASSETS = {
-  './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@9238b6b965ff565d13b08f7a8ab378d3bb90cd8e/src/crypto-snapshot.js',
-  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@fc60a0db84054fd926366024c51e5b1bff276434/src/futures.js',
-  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@493a54a84bfabc05efd7863d1c67454dd69e3afc/src/crypto.js',
+  './src/crypto-snapshot.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@' + PIN_COMMIT + '/src/crypto-snapshot.js',
+  './src/futures.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@' + PIN_COMMIT + '/src/futures.js',
+  './src/crypto.js': 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@' + PIN_COMMIT + '/src/crypto.js',
 };
 let coepCredentialless = false;
 
@@ -112,10 +113,20 @@ if (typeof window === 'undefined') {
     try { u = new URL(req.url); } catch (e) { return; }
     if (u.origin !== self.location.origin) return; // cross-origin: let the browser handle it directly
 
-    // ---- pinned crypto assets: serve verified copies, never main-branch rollbacks ----
+    // ---- pinned crypto assets: network-first (always latest), verified cache as offline fallback ----
     if (/\/src\/(?:futures|crypto|crypto-snapshot)\.js$/.test(u.pathname)) {
       event.respondWith((async () => {
         const cacheKey = u.origin + u.pathname;
+        try {
+          const fresh = await fetchTimed(req, { cache: 'no-store' }, 8000);
+          if (fresh && fresh.ok) {
+            try {
+              const c = await caches.open(HANK_CACHE);
+              c.put(cacheKey, fresh.clone()).catch(() => {});
+            } catch (e) {}
+            return fresh;
+          }
+        } catch (e) {}
         try {
           const cached = await caches.match(cacheKey);
           if (cached) return cached;
@@ -125,9 +136,19 @@ if (typeof window === 'undefined') {
       return;
     }
 
-    // ---- crypto.html: always serve the verified pinned page (immune to main-branch rollback) ----
+    // ---- crypto.html: network-first (always latest), verified pinned copy as offline fallback ----
     if (req.mode === 'navigate' && /\/crypto\.html$/.test(u.pathname)) {
       event.respondWith((async () => {
+        try {
+          const fresh = await fetchTimed(req, { cache: 'no-store' }, 9000);
+          if (fresh && fresh.ok) {
+            try {
+              const c = await caches.open(HANK_CACHE);
+              c.put(u.origin + u.pathname, fresh.clone()).catch(() => {});
+            } catch (e) {}
+            return fresh;
+          }
+        } catch (e) {}
         try {
           const cached = await caches.match(u.origin + u.pathname);
           if (cached) {
