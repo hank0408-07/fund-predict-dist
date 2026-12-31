@@ -316,6 +316,21 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-comp"><b><span>⑥ 无跟随亏损压缩与盈亏比保护</span><span style="color:var(--cool)">尾部保护</span></b><small>持仓 25 分钟仍未走出利润、亏损约 0.58R 并持续 75 秒，或亏损接近 0.82R 后 30 秒未收回，会提前市价退出；最近 20 单若平均亏损明显大于平均盈利，新仓风险预算温和降至 80%。阈值来自小样本先验，仍需校准，不代表稳赚。</small></div>
         </div>
         <div class="ai-src" id="aiPayoffGuard" style="margin:6px 0"></div>
+        <div class="ai-win" id="aiDailyGoalBox" style="margin:8px 0 4px">
+          <div class="ai-win-h">
+            <b>⑦ 每日目标与午夜复盘</b>
+            <span class="ai-win-num na" id="aiDailyGoalBadge">--</span>
+          </div>
+          <div class="ai-pos-grid" style="margin-top:7px">
+            <div class="ai-pos-cell"><span>今日计划目标</span><b id="aiDailyGoalTarget">--</b></div>
+            <div class="ai-pos-cell"><span>当前净盈亏（含浮动）</span><b id="aiDailyGoalPnl">--</b></div>
+            <div class="ai-pos-cell"><span>目标完成度</span><b id="aiDailyGoalProgress">--</b></div>
+            <div class="ai-pos-cell"><span>今日风险因子 / 放宽</span><b id="aiDailyGoalFactor">--</b></div>
+          </div>
+          <div class="ai-bar"><i id="aiDailyGoalBar" style="width:0%"></i></div>
+          <div class="ai-src" id="aiDailyGoalAction" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiDailyGoalLast"></div>
+        </div>
         <div class="ai-src" id="aiAiExitNote">AI 动态止盈止损已开启：按 1H/15m K 线 + 实时标记价自动判断，每 5 秒巡检一次，模型约每 45 秒刷新。目标是尽量锁住已有利润、提前避开走坏的行情；不是保证每单都赚，极端跳空、插针和滑点仍可能出现。弱动量规则经过历史近似回放检验，但不代表未来收益；45 分钟无进展快退、2 小时时限和无跟随亏损压缩都是按近期实盘持仓时长/盈亏分布做的保守节奏调整，样本仍少，会继续用真实成交校准；交易所 OCO 不会被移除。</div>
       </div>
       <div class="ai-win" id="aiEvolveBox">
@@ -866,6 +881,35 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         '<div class="ai-win-comps">' + compsHtml + '</div></div>';
     }).join('');
     if ($('aiWinNote')) $('aiWinNote').innerHTML = '每个持仓分别计算胜率：趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算；分项 -100~+100，正分利多当前持仓。<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定；45 分钟仍无有效浮盈且方向因子不占优会进入快退确认，最长持仓 2 小时。概率估算，不构成收益保证。';
+  }
+  function renderDailyGoal(s){
+    var g = s && s.dailyGoal;
+    if (!g) return;
+    function u(v, signed){ var n = +v; if(!isFinite(n)) return '--'; return (signed && n >= 0 ? '+' : '') + n.toFixed(3) + 'U'; }
+    function setText(id, txt, color){ var el=$(id); if(!el) return; el.textContent=txt; el.style.color=color||''; };
+    var pnlColor = g.netPnl > 0 ? '#ff8fa3' : (g.netPnl < 0 ? '#7fe6c8' : '');
+    var badge = $('aiDailyGoalBadge');
+    if (badge) {
+      badge.textContent = g.achieved ? '已达标' : (g.netPnl < 0 ? '亏损防守' : '推进中');
+      badge.className = 'ai-win-num ' + (g.achieved ? 'up' : (g.netPnl < 0 ? 'down' : 'na'));
+    }
+    setText('aiDailyGoalTarget', u(g.targetUsdt) + '（' + (+g.targetPct || 0.5) + '%）');
+    setText('aiDailyGoalPnl', u(g.netPnl, true) + ' / ' + (g.netPct >= 0 ? '+' : '') + (+g.netPct || 0).toFixed(2) + '%', pnlColor);
+    var progressTxt = g.achieved ? '已达成' : (g.netPnl < 0 ? '0%（亏损中）' : Math.max(0, +g.progressPct || 0).toFixed(0) + '%');
+    setText('aiDailyGoalProgress', progressTxt);
+    setText('aiDailyGoalFactor', '×' + (+g.factor || 1).toFixed(2) + (g.allowRelax === false ? ' · 放宽关闭' : ' · 正常'), g.factor < 1 ? '#ffd28a' : '');
+    var bar = $('aiDailyGoalBar');
+    if (bar) bar.style.width = Math.max(0, Math.min(100, +g.progressPct || 0)) + '%';
+    setText('aiDailyGoalAction', g.action || '');
+    var last = g.lastReport, lastEl = $('aiDailyGoalLast');
+    if (lastEl) {
+      if (last) {
+        lastEl.textContent = '最近结算 ' + last.date + '：' + u(last.netPnl, true) + ' / 目标 ' + u(last.targetUsdt) +
+          '，' + (last.achieved ? '已达标' : '未达标') + '；' + (last.trades || 0) + ' 笔（' + last.wins + ' 胜/' + last.losses + ' 亏）。调整：' + last.adjustment;
+      } else {
+        lastEl.textContent = '北京时间每天 00:00 自动结算并生成次日风险调整；跨日持仓继续由交易所 OCO 保护，不为了“零点结束”强制市价平仓。';
+      }
+    }
   }
   /* ---------- 绩效指标卡 ---------- */
   function renderMonitor(s){
@@ -1508,7 +1552,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderPosList(s); renderPosWin(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -1712,7 +1756,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@81054ee2bede02a88902856473eec9bceeed51c6/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-loss-tail-payoff-v111';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@2c2e66d08ec29b579e9467f25032b2afad44c4f9/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-daily-goal-review-v112';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
