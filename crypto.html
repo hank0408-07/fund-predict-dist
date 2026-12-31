@@ -259,6 +259,28 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   .ai-weak-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
   .ai-weak-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff6b86,#ffd18a,#4dd4ac)}
   .ai-weak-detail{font-size:11.5px;line-height:1.6;color:rgba(235,242,255,.76);margin-top:6px}
+  /* v115 排版整理：顶部只保留账户概览，其余按交易/复盘/策略/风控/行情分页 */
+  #aiManaged{margin-bottom:10px;padding:12px 14px}
+  .hank-tabs{position:sticky;top:8px;z-index:40;display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding:6px;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(7,13,26,.88);box-shadow:0 10px 28px rgba(0,0,0,.22);backdrop-filter:blur(14px);scrollbar-width:none}
+  .hank-tabs::-webkit-scrollbar{display:none}
+  .hank-tab{flex:0 0 auto;border:1px solid rgba(255,255,255,.11);border-radius:999px;background:rgba(255,255,255,.045);color:#aebbd4;padding:8px 13px;font:750 12px/1 inherit;white-space:nowrap;cursor:pointer}
+  .hank-tab.active{color:#041214;border-color:transparent;background:linear-gradient(90deg,#4dd4ac,#8ff0d0);box-shadow:0 6px 18px rgba(77,212,172,.24)}
+  .hank-pane{display:none}
+  .hank-pane.active{display:block;animation:hankFade .18s ease}
+  .hank-pane > .ai-win,.hank-pane > .ai-sec,.hank-pane > .ai-trades-wrap{margin-top:10px}
+  .hank-pane > :first-child{margin-top:0!important}
+  .hank-action-bar{position:sticky;bottom:8px;z-index:30;margin-top:12px;padding:9px;border:1px solid rgba(124,147,255,.24);border-radius:13px;background:rgba(8,14,29,.92);backdrop-filter:blur(12px)}
+  .hank-action-bar .ai-src{flex:1 1 180px}
+  @keyframes hankFade{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+  @media(max-width:680px){
+    #aiManaged{padding:10px;border-radius:12px}
+    .hank-tabs{top:4px;margin-bottom:9px;padding:5px}
+    .hank-tab{padding:8px 11px;font-size:11.5px}
+    .hank-pane .ai-win,.hank-pane .ai-sec{padding:10px;border-radius:11px}
+    .hank-pane .ai-win-comps{grid-template-columns:1fr 1fr}
+    .hank-action-bar{bottom:6px}
+  }
+  @media(max-width:420px){.hank-pane .ai-win-comps{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -672,22 +694,128 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     return false;
   })();
   if (IS_MOBILE) document.documentElement.classList.add('ai-mobile');
-  /* 手机端分区：把长页面拆成 总览 / 策略回放 / 系统评分 / 全部币种 */
-  (function initCrTabs(){
+  /* v115 排版整理：顶部账户 KPI 固定，AI 长卡片按功能归入五个标签页；只移动 DOM，不改任何元素 ID 和渲染逻辑。 */
+  (function initHankLayout(){
     try {
-      var wrap = document.querySelector('.cr-wrap'), managed = document.getElementById('aiManaged'), foot = wrap ? wrap.querySelector('.foot') : null;
+      var wrap = document.querySelector('.cr-wrap');
+      var managed = document.getElementById('aiManaged');
+      var foot = wrap ? wrap.querySelector('.foot') : null;
       if (!wrap || !managed || !foot) return;
-      var mp = document.createElement('div'); mp.id = 'crMarketPane'; mp.setAttribute('data-pane', 'market');
-      var n = managed.nextElementSibling;
-      while (n && n !== foot) { var nx = n.nextElementSibling; mp.appendChild(n); n = nx; }
-      wrap.insertBefore(mp, foot);
-      function show(name){
-        document.querySelectorAll('#crTabs .cr-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === name); });
-        document.querySelectorAll('[data-pane]').forEach(function(el){ el.classList.toggle('pane-on', el.getAttribute('data-pane') === name); });
+
+      var oldTabs = document.getElementById('crTabs');
+      if (oldTabs) oldTabs.remove();
+
+      var workspace = document.createElement('div');
+      workspace.className = 'hank-workspace';
+      managed.after(workspace);
+
+      // aiManaged 原本包住了所有 AI 卡片；只保留顶部状态和 KPI，其余移入工作区。
+      Array.prototype.slice.call(managed.children).forEach(function(ch){
+        if (ch.classList && (ch.classList.contains('ai-managed-top') || ch.classList.contains('ai-kpis'))) return;
+        workspace.appendChild(ch);
+      });
+
+      var tabDefs = [
+        { id: 'trade', label: '📊 交易' },
+        { id: 'review', label: '🧾 复盘' },
+        { id: 'strategy', label: '🧠 策略' },
+        { id: 'risk', label: '🛡️ 风控研究' },
+        { id: 'market', label: '🪙 行情' }
+      ];
+      var groups = {
+        trade: ['aiAutoModeBox', 'aiWeakBox', 'aiWinBox', 'aiAiExitBox', 'aiPosListBox', 'aiPosTrendBox', 'aiRelaxBox'],
+        review: ['aiEvolveBox'],
+        strategy: ['aiStratBox', 'aiMainstreamBox', 'simBrokerBox'],
+        risk: ['aiMonBox', 'aiCapBox', 'aiNewsBox', 'aiMarketGuardBox', 'aiGithubBox'],
+        market: []
+      };
+      var panes = {};
+      var bar = document.createElement('nav');
+      bar.className = 'hank-tabs';
+      bar.setAttribute('aria-label', 'HANK 量化面板分区');
+
+      tabDefs.forEach(function(def){
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hank-tab';
+        btn.setAttribute('data-hank-tab', def.id);
+        btn.textContent = def.label;
+        bar.appendChild(btn);
+
+        var pane = document.createElement('section');
+        pane.className = 'hank-pane';
+        pane.id = 'hankPane-' + def.id;
+        pane.setAttribute('data-hank-pane', def.id);
+        panes[def.id] = pane;
+        workspace.appendChild(pane);
+      });
+      workspace.insertBefore(bar, workspace.firstChild);
+
+      function moveById(id, tab){
+        var el = document.getElementById(id);
+        if (el && panes[tab]) panes[tab].appendChild(el);
       }
-      document.querySelectorAll('#crTabs .cr-tab').forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-tab')); }); });
-      show('overview');
-    } catch (e) {}
+      Object.keys(groups).forEach(function(tab){
+        groups[tab].forEach(function(id){ moveById(id, tab); });
+      });
+
+      // 操作按钮和手机提示放在交易页底部，避免占用所有标签页。
+      var actionBar = workspace.querySelector('.ai-hub-actions');
+      if (actionBar) {
+        actionBar.classList.add('hank-action-bar');
+        panes.trade.appendChild(actionBar);
+      }
+      var mobileNote = workspace.querySelector('.ai-mobile-note');
+      if (mobileNote) panes.trade.appendChild(mobileNote);
+
+      // 交易记录没有独立 ID，按 class 移入复盘页。
+      var tradesWrap = workspace.querySelector('.ai-trades-wrap');
+      if (tradesWrap) panes.review.appendChild(tradesWrap);
+
+      // 旧版行情/排行/结论卡片位于 AI 容器外、页脚前，整体移入行情页。
+      var node = workspace.nextElementSibling;
+      while (node && node !== foot) {
+        var next = node.nextElementSibling;
+        if (node !== bar && !node.classList.contains('hank-workspace')) panes.market.appendChild(node);
+        node = next;
+      }
+
+      // 兜底：未被明确分组的 AI 元素放进交易页，避免任何模块在改版后消失。
+      Array.prototype.slice.call(workspace.children).forEach(function(ch){
+        if (ch === bar || ch.classList.contains('hank-pane')) return;
+        panes.trade.appendChild(ch);
+      });
+
+      // 父级标签页接管显隐；清除旧 data-pane 规则，避免父子两层 display 冲突。
+      workspace.querySelectorAll('[data-pane]').forEach(function(el){
+        el.removeAttribute('data-pane');
+        el.classList.remove('pane-on');
+      });
+
+      var saved = '';
+      try { saved = localStorage.getItem('hankLayoutTabV1') || ''; } catch (e) {}
+      if (!panes[saved]) saved = 'trade';
+      function show(name){
+        if (!panes[name]) name = 'trade';
+        tabDefs.forEach(function(def){
+          panes[def.id].classList.toggle('active', def.id === name);
+          var b = bar.querySelector('[data-hank-tab="' + def.id + '"]');
+          if (b) b.classList.toggle('active', def.id === name);
+        });
+        try { localStorage.setItem('hankLayoutTabV1', name); } catch (e) {}
+        // 隐藏容器中的 SVG/canvas 切回时触发一次重排和图表自适应。
+        setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 60);
+        setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 260);
+      }
+      bar.addEventListener('click', function(e){
+        var btn = e.target.closest ? e.target.closest('[data-hank-tab]') : null;
+        if (btn) show(btn.getAttribute('data-hank-tab'));
+      });
+      show(saved);
+    } catch (e) {
+      // 排版脚本异常时不影响数据轮询；保留默认长页面可访问。
+      console.warn('hank layout init failed', e);
+    }
   })();
   function $(id){ return document.getElementById(id); }
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
@@ -1832,7 +1960,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e4926a46330da1873042e7aa9d4fe07a1c2ca908/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-weakness-board-v114';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@88f45c3cd40ba85817c49d48860364dc78db2ef1/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-layout-v115';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
