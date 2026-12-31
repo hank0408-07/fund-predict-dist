@@ -315,13 +315,16 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiAiExitNote">AI 动态止盈止损已开启：按 1H/15m K 线 + 实时标记价自动判断，每 5 秒巡检一次，模型约每 45 秒刷新。目标是尽量锁住已有利润、提前避开走坏的行情；不是保证每单都赚，极端跳空、插针和滑点仍可能出现。弱动量规则经过历史近似回放检验，但不代表未来收益；45 分钟无进展快退和 2 小时时限是按近期实盘持仓时长做的保守节奏调整，样本仍少，会继续用真实成交校准。</div>
       </div>
       <div class="ai-win" id="aiEvolveBox">
-        <div class="ai-win-h"><b>🧭 止损后必复盘 · 持续进化（永久规则）</b><span class="ai-win-num na" id="aiEvolveBadge" style="font-size:16px">每单必做</span></div>
+        <div class="ai-win-h"><b>🧭 盈亏都复盘 · 成功形态库持续进化（永久规则）</b><span class="ai-win-num na" id="aiEvolveBadge" style="font-size:16px">每单必做</span></div>
         <div class="ai-win-comps" id="aiEvolveRules">
-          <div class="ai-comp"><b><span>① 每一笔止损都复盘</span><span style="color:var(--hot)">不可跳过</span></b><small>检查信号、趋势、波动、止损距离和滑点，找出真正亏因，不只看亏了多少钱。</small></div>
+          <div class="ai-comp"><b><span>① 亏损找原因，盈利也沉淀形态</span><span style="color:var(--hot)">不可跳过</span></b><small>止损单检查假突破、无跟随、无进展、弱动量和宽止损；止盈单记录锁盈、主动止盈、快速盈利、强趋势跟随等退出方式与入场特征。</small></div>
           <div class="ai-comp"><b><span>② 同类亏因自动保护</span><span style="color:var(--hot)">持续进化</span></b><small>重复出现“无跟随、无进展、弱动量、假突破”等形态时，自动提高效率门槛、降低风险预算或短暂冷静；改阈值仍需样本验证，不报复性开单。</small></div>
-          <div class="ai-comp"><b><span>③ 风控底线不变</span><span style="color:var(--cool)">保护</span></b><small>单笔风险≤2%，不降标准硬开、不追单；交易所 OCO、最多两仓、日周亏损和三连止损保护继续保留。</small></div>
+          <div class="ai-comp"><b><span>③ 成功样本只做小幅加分</span><span style="color:var(--hot)">多次验证</span></b><small>同方向、同策略、动量/RSI/效率/止损距离/资金费形态需达到至少 3 胜 5 单且胜率、平均盈利达标，才在原有评分内小幅提高排序优先级；一次成功不直接放行。</small></div>
+          <div class="ai-comp"><b><span>④ 风控底线不变</span><span style="color:var(--cool)">保护</span></b><small>不提高风险预算，不绕过效率、流动性、成本、交易所 OCO、最多两仓、日周亏损和三连止损保护；亏损保护与成功加分冲突时，保护优先。</small></div>
         </div>
         <div class="ai-src" id="aiEvolveLast">最新止损复盘：暂无止损记录，规则持续生效中。</div>
+        <div class="ai-src" id="aiWinReview" style="margin-top:8px">最新止盈复盘：等待新版本后的真实止盈样本；历史盈利单缺少完整入场指标，不伪造形态回补。</div>
+        <div class="ai-src" id="aiPatternMemory" style="margin-top:8px">成功形态库：样本积累中，达到多次验证前不会自动加分。</div>
         <div class="ai-src" id="aiLossGuard" style="margin-top:8px">同类亏因保护：等待真实止损样本。</div>
       </div>
       <div class="ai-hub-actions">
@@ -639,28 +642,60 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     return fetch(url, o).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).finally(function(){ clearTimeout(tm); });
   }
   var lastSrc = '';
-  /* ---------- 止损后必复盘：最新复盘记录 + 永久规则展示 ---------- */
+  /* ---------- 盈亏复盘：亏损保护 + 止盈成功形态库 ---------- */
   function renderLossReview(s){
     var el = $('aiEvolveLast'), badge = $('aiEvolveBadge'), guardEl = $('aiLossGuard');
+    var winEl = $('aiWinReview'), patternEl = $('aiPatternMemory');
     if (!el) return;
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function mins(ms){ return Math.max(1, Math.round((+ms || 0) / 60000)); }
     var r = s && s.lossReview;
+    var wr = s && s.successReview;
+    var lossN = (s && s.lossReviews || []).length;
+    var winN = (s && s.successReviews || []).length;
     if (r) {
       var t = new Date(r.ts).toLocaleString('zh-CN', {hour12:false});
       var pnl = (+(r.pnlUSDT || 0)).toFixed(4);
       var labels = (r.codeLabels || []).join(' / ');
       el.innerHTML = '最新止损复盘：<b>' + esc(r.sym) + '</b> · ' + esc(t) + ' · 亏损 ' + esc(pnl) + ' USDT（' + (+(r.pnlPct || 0)).toFixed(2) + '%）'
         + (labels ? ' · 标签：<b>' + esc(labels) + '</b>' : '') + '<br>' + esc(r.lesson || '') + '<br><span style="color:var(--cool)">后续：</span>' + esc(r.guardAction || r.action || '');
-      if (badge) { badge.textContent = '已复盘 ' + ((s.lossReviews || []).length) + ' 笔'; badge.className = 'ai-win-num up'; }
     } else {
       el.textContent = '最新止损复盘：暂无止损记录，规则持续生效中。';
-      if (badge) { badge.textContent = '每单必做'; badge.className = 'ai-win-num na'; }
+    }
+    if (badge) {
+      badge.textContent = (lossN || winN) ? ('亏 ' + lossN + ' / 盈 ' + winN) : '每单必做';
+      badge.className = (lossN || winN) ? 'ai-win-num up' : 'ai-win-num na';
+    }
+    if (winEl) {
+      if (wr) {
+        var wt = new Date(wr.ts).toLocaleString('zh-CN', {hour12:false});
+        var wpnl = (+(wr.pnlUSDT || 0)).toFixed(4);
+        var wlabels = (wr.codeLabels || []).join(' / ');
+        var pat = wr.pattern || {};
+        winEl.innerHTML = '最新止盈复盘：<b>' + esc(wr.sym) + '</b> · ' + esc(wt) + ' · 盈利 ' + esc(wpnl) + ' USDT（' + (+(wr.pnlPct || 0)).toFixed(2) + '%）'
+          + (wlabels ? ' · 标签：<b>' + esc(wlabels) + '</b>' : '') + '<br>' + esc(wr.lesson || '')
+          + '<br><span style="color:var(--cool)">形态样本：</span>' + esc(pat.wins || 1) + ' 胜 / ' + esc(pat.losses || 0) + ' 负；' + esc(pat.reason || wr.action || '');
+      } else {
+        winEl.textContent = '最新止盈复盘：等待新版本后的真实止盈样本；历史盈利单缺少完整 RSI、效率、动量等入场特征，不伪造形态回补。';
+      }
+    }
+    if (patternEl) {
+      var pm = s && s.winPatterns;
+      var top = pm && pm.top || [];
+      if (top.length) {
+        patternEl.innerHTML = '🧬 <b>成功形态库（近 ' + (pm.windowDays || 30) + ' 天，仅展示样本较多的形态）</b><br>' + top.slice(0, 5).map(function(p){
+          var cls = p.eligible ? 'color:var(--up,#16c784)' : 'color:var(--muted,#8a94a6)';
+          var boost = p.eligible ? (' · 排序×' + (+p.scoreBoost || 1).toFixed(2)) : '';
+          return '<span style="' + cls + '">• ' + esc(p.label) + '：' + p.wins + '胜' + p.losses + '负 / 胜率' + (+p.winRate || 0).toFixed(0) + '% / 均盈亏' + (+p.avgPnl || 0).toFixed(3) + 'U' + boost + '</span>';
+        }).join('<br>') + '<br><span style="color:var(--muted,#8a94a6)">门槛：至少 ' + (pm.minWins || 3) + ' 胜 ' + (pm.minTotal || 5) + ' 单、胜率≥' + Math.round((pm.minWinRate || .65) * 100) + '% 且平均盈利为正；最多小幅加分，不提高风险预算。</span>';
+      } else {
+        patternEl.textContent = '🧬 成功形态库：新版本上线后，每笔止盈会按方向、策略、动量、RSI、效率、止损距离和资金费沉淀样本；达到多次验证前不会自动加分。';
+      }
     }
     if (guardEl) {
       var active = (s && s.lossGuard || []).filter(function(g){ return g && ((g.reasons || []).length || g.blocked); });
       if (active.length) {
-        guardEl.innerHTML = '🛡️ <b>同类亏因保护生效中</b><br>' + active.map(function(g){
+        guardEl.innerHTML = '🛡️ <b>同类亏因保护生效中（优先于成功加分）</b><br>' + active.map(function(g){
           var head = (g.dir === 1 ? '多单' : g.dir === -1 ? '空单' : '方向');
           var mode = g.blocked ? '冷静剩余约 ' + mins(g.remainMs) + ' 分钟' : '风险预算 ×' + (+g.riskFactor || 1).toFixed(2) + ' / 效率门槛提高';
           return '• ' + head + '：' + mode + '；' + (g.reasons || []).map(esc).join('；');
@@ -1558,7 +1593,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3c675f57a6988bfe3b7d4a8eb843e70e047c25f7/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-github-radar-v107';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06de8d37de54a807899b08deab3f41e7179c8bee/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-win-review-v108';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
