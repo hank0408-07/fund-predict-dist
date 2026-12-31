@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v129</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v130</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -1069,7 +1069,33 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       var liveAt = ((at.liveAggregate && at.liveAggregate.tags) || []).map(function(x){ return esc(x.label) + ' ' + esc(x.count) + '（' + esc(x.sharePct) + '%）'; }).join('；');
       atLine = atRows + '<br>前向影子归因：' + (shAt || '无候选') + ' · 实盘复盘标签（交易层，非策略级）：' + (liveAt || '暂无') + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(at.boundary || '') + '</span>';
     }
-    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+    var ed = L.execDeviation || null; var edLine = '';
+    if (ed) {
+      var es = ed.summary || {}; var vv = ed.virtualVsReal || {}; var dl = ed.shadowToOrderDelay || {}; var cs = ed.costs || {}; var ne = ed.notExecuted || {}; var pg = ed.profitGap || {};
+      var skips = (ne.latestScanSkips || []).map(function(x){ return esc(x.label) + ' ' + esc(x.count); }).join('、') || '无';
+      var rej = (ne.riskWardenRejected && ne.riskWardenRejected.byReason || []).slice(0, 3).map(function(x){ return esc(x.reason) + '×' + esc(x.count); }).join('；');
+      var vvTxt = vv.matched ? ('已配对 ' + esc(vv.matched) + ' 对 · 平均实盘比虚拟差 ' + esc(vv.avgVirtualVsRealBps) + 'bps · 影子信号→入场约 ' + esc(dl.shadowSignalToEntryMinAvg) + ' 分钟') : (vv.note || '暂无配对');
+      edLine = '实盘成交记录 ' + esc(es.execSamples) + ' 条（开 ' + esc(es.liveOpens) + ' / 平 ' + esc(es.liveCloses) + '）· 开仓滑点均值 ' + esc(es.avgOpenSlipBps) + 'bps / p95 ' + esc(es.p95OpenSlipBps) + 'bps · 平仓滑点均值 ' + esc(es.avgCloseSlipBps) + 'bps / p95 ' + esc(es.p95CloseSlipBps) + 'bps · 下单延迟均 ' + esc(es.orderLatencyAvgMs) + 'ms（p95 ' + esc(es.orderLatencyP95Ms) + 'ms）· 成交延迟均 ' + esc(es.fillLatencyAvgMs) + 'ms'
+        + '<br>虚拟成交价 vs 真实成交价：' + vvTxt + '；实盘下单延迟 ' + esc(dl.liveOrderLatencyAvgMs) + 'ms / 成交 ' + esc(dl.liveFillLatencyAvgMs) + 'ms'
+        + '<br>成本：回放模型往返 ' + esc(es.modelRoundTripBps) + 'bps · 实盘稳健成本模型 ' + esc(es.actualRoundTripBps) + 'bps（差 ' + esc(es.costGapBps) + 'bps；口径不同，仅提示）· 实盘手续费累计 ' + esc(es.actualFeeUsdt) + 'U / ' + esc(es.actualFeeBps) + 'bps'
+        + '<br>未执行/拦截：最近扫描 ' + skips + '；影子风控拦截 相关性 ' + esc(ne.shadowBlocked && ne.shadowBlocked.correlationBlockedTotal) + ' / 状态 ' + esc(ne.shadowBlocked && ne.shadowBlocked.regimeBlockedTotal) + '；风控拒绝 ' + esc(ne.riskWardenRejected && ne.riskWardenRejected.total) + ' 次' + (rej ? '（' + rej + '）' : '')
+        + '<br>影子盈利但实盘未盈利：' + (pg.status === 'insufficient_samples' ? '影子盘 0 笔已平样本，暂无法判断（不编造）' : esc(pg.status === 'matched' ? ('已配对 ' + pg.matchedPairs + ' 对，影子盈实盘亏 ' + pg.shadowWinLiveLossCount + ' 对') : pg.note))
+        + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(ed.boundary || '') + '</span>';
+    }
+    var aq = L.adviceQuality || null; var aqLine = '';
+    if (aq) {
+      var ao = aq.overall || {}; var ac = aq.confidence || {}; var cov = ac.coverage || {}; var cb = aq.correctButNoProfit || {}; var rj = aq.rejected || {};
+      var coinTxt = (aq.byCoin || []).slice(0, 6).map(function(x){ return esc(x.key) + ' ' + esc(x.wins) + '/' + esc(x.n) + '（胜率' + esc(x.accuracyPct) + '%·均' + esc(x.avgPnlUsdt) + 'U）'; }).join('；');
+      var dirTxt = (aq.byDirection || []).map(function(x){ return esc(x.key) + ' ' + esc(x.wins) + '/' + esc(x.n) + '·胜率' + esc(x.accuracyPct) + '%·均' + esc(x.avgPnlUsdt) + 'U'; }).join('；');
+      var momTxt = (aq.byMomentum || []).filter(function(x){ return x.n > 0; }).map(function(x){ return esc(x.key) + ' ' + esc(x.wins) + '/' + esc(x.n) + '·胜率' + esc(x.accuracyPct) + '%·均' + esc(x.avgPnlUsdt) + 'U'; }).join('；');
+      var confTxt = (ac.btWinBuckets || []).map(function(x){ return esc(x.range) + ' ' + esc(x.wins || '') + '/' + esc(x.n) + '·预测' + esc(x.predictedAvgWinRate) + '%/实际' + esc(x.actualWinRate) + '%'; }).join('；');
+      aqLine = '实盘建议结果 ' + esc(ao.n) + ' 笔 · 正确 ' + esc(ao.wins) + ' · 胜率 ' + esc(ao.accuracyPct) + '% · 平均盈亏 ' + esc(ao.avgPnlUsdt) + 'U · 累计 ' + esc(ao.totalPnlUsdt) + 'U · 均盈 ' + esc(ao.avgWinUsdt) + 'U / 均亏 ' + esc(ao.avgLossUsdt) + 'U · 最大亏损 ' + esc(ao.maxLossUsdt) + 'U · 盈亏比 ' + esc(ao.profitFactor)
+        + '<br>按币种：' + (coinTxt || '无') + '<br>按方向：' + dirTxt + '<br>按|24h动量|：' + momTxt
+        + '<br>置信度校准：' + (ac.calibrationUsable ? ('可用（覆盖 ' + esc(cov.coveragePct) + '%）· ' + confTxt) : ('样本覆盖不足 ' + esc(cov.withConfidenceFields) + '/' + esc(cov.total) + '（' + esc(cov.coveragePct) + '%），暂不能判定过度自信；' + confTxt))
+        + '<br>看对但扣费不赚钱：' + esc(cb.grossPositiveNetNonPositiveCount) + ' 笔（毛收益>0但净≤0）；正确但微利≤0.02U：' + esc(cb.lowProfitCount) + ' 笔'
+        + '<br>被风控拦截建议：共 ' + esc(rj.total) + ' 次，暂未评估“拦截后本应赚/亏”（缺少被拒后的前向价格路径，不编造减少损失结论）· <span style="color:var(--muted,#8a94a6)">' + esc(rj.note || '') + '</span>';
+    }
+    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
       + '<br><b>① 策略假设库</b>：' + esc(L.registry && L.registry.count || 0) + ' 个 · 状态 ' + esc(JSON.stringify(sc))
       + '<br><b>② 自动实验</b>：' + esc(L.experiments && L.experiments.supported || 0) + ' 个可评估，通过 ' + esc(L.experiments && L.experiments.passed || 0) + ' 个（历史回测 + 4 段 Walk-Forward + 参数邻域网格 + 成本敏感性）' + rows
       + '<br><b>③ 影子盘统一管理</b>：验证中 ' + esc(sh.active || 0) + ' · 降级观察 ' + esc(sh.watch || 0) + ' · 已废弃 ' + esc(sh.discarded || 0) + ' · 持仓 ' + esc(sh.open || 0) + ' / 待入场 ' + esc(sh.pending || 0) + ' / 已平 ' + esc(sh.trades || 0)
@@ -1080,6 +1106,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + (pf ? '<br><b>⑦ 策略组合层（历史回放，最多 2 仓 / 同币同向 1 仓）</b>：' + pfLine + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(pf.boundary || '') + '</span>' : '')
       + (rg ? '<br><b>⑧ 市场状态识别（样本外验证后才生效）</b>：' + rgLine : '')
       + (at ? '<br><b>⑨ 策略失效归因（历史回放，只解释不改参数）</b>：' + atLine : '')
+      + (ed ? '<br><b>⑩ 实盘 vs 影子盘执行偏差（真实执行字段）</b>：' + edLine : '')
+      + (aq ? '<br><b>⑪ 模型建议质量校准（已平实盘，样本少仅观察）</b>：' + aqLine : '')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(L.boundary || '只读研究并写研究产物，不自动改实盘、不下真实订单。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
@@ -2186,7 +2214,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@acb9f9c3d8b3f6ad29d0d898f367d1b97a3ca2c1/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-failure-attribution-v129';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@193516ca6538586931cbf0c1a9e3480b50ed926d/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-exec-advice-v130';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
