@@ -1014,6 +1014,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           return newsEsc(x.sym) + ' ' + (x.sameDirection ? '同向' : '反向') + ' ' + (+x.corr).toFixed(2);
         }).join(' · ') + '</small></div>');
       }
+      var a = g.analytics;
+      if (a) {
+        var o = a.overall || {};
+        rows.push('<div class="ai-comp"><small>样本匹配：开仓 ' + (+a.opens || 0) + ' · 已结算 ' + (+a.matched || 0)
+          + (o.n ? ' · 胜率 ' + (o.winRate == null ? '--' : o.winRate + '%') + ' · 均收益 ' + o.avgPnlPct + '%' : '')
+          + (a.ready ? ' · 已达初步观察量' : ' · 30 笔前仅观察') + '</small></div>');
+      }
       list.innerHTML = rows.join('');
     }
   }
@@ -1687,7 +1694,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@64aeece203a64e9635617c6a1e9c1c4bf7f5beb7/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-market-factor-shadow-v110';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@a7cb627b850ab15cf3275e9b561399680be94281/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-market-factor-shadow-v110-1';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
