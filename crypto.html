@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v123</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v124</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -982,14 +982,20 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (!e || !e.updatedAt) { el.textContent = '🧪 入场候选影子盘：尚未读取 entry-shadow.json（本机运行 entry-shadow.mjs 后显示；只记录虚拟交易，不下真实订单、不改实盘）。'; return; }
     var lines = (e.candidates || []).map(function(c){
       var st = c.stats || {};
-      return '<div style="margin-top:3px"><b>' + esc(c.id) + ' ' + esc(c.name) + '</b>：已平 ' + esc(st.n || 0) + ' 笔 · EV ' + esc(st.evPct != null ? st.evPct : 0) + '%/笔 · 胜率 ' + esc(st.winRate || 0) + '% · 总净 ' + esc(st.totalPct || 0) + '% · 最近15笔EV ' + esc(st.evLast15Pct || 0) + '% · 持仓 ' + esc(st.open || 0) + ' / 待入场 ' + esc(st.pending || 0)
-        + '<br><span style="color:' + (c.gate && c.gate.passed ? '#8ff0d0' : 'var(--muted,#8a94a6)') + '">' + esc((c.gate && c.gate.label) || '') + '</span></div>';
+      var dis = c.status === 'discarded';
+      var srcTag = c.source === 'auto:entry-research' ? ' · 自动纳入' : '';
+      var stTag = dis ? ' · <span style="color:#ffb4a8">已自动废弃</span>' : (c.status === 'active' ? ' · 验证中' : '');
+      return '<div style="margin-top:3px"><b>' + esc(c.id) + ' ' + esc(c.name) + '</b>' + srcTag + stTag + '：已平 ' + esc(st.n || 0) + ' 笔 · EV ' + esc(st.evPct != null ? st.evPct : 0) + '%/笔 · 胜率 ' + esc(st.winRate || 0) + '% · 总净 ' + esc(st.totalPct || 0) + '% · 最近15笔EV ' + esc(st.evLast15Pct || 0) + '% · 持仓 ' + esc(st.open || 0) + ' / 待入场 ' + esc(st.pending || 0)
+        + '<br><span style="color:' + (dis ? '#ffb4a8' : (c.gate && c.gate.passed ? '#8ff0d0' : 'var(--muted,#8a94a6)')) + '">' + esc((c.gate && c.gate.label) || '') + '</span></div>';
     }).join('');
     var recent = (e.trades || []).slice(-4).map(function(t){ return esc(t.cand) + ' ' + esc(t.sym) + ' ' + (t.dir > 0 ? '多' : '空') + ' ' + esc(t.hit) + ' ' + esc(t.netPct) + '%'; }).join('；');
+    var activeN = (e.candidates || []).filter(function(c){ return c.status === 'active'; }).length;
+    var discN = (e.candidates || []).filter(function(c){ return c.status === 'discarded'; }).length;
     el.innerHTML = '🧪 <b>入场候选影子盘（只记录虚拟交易，不下真实订单、不改实盘开仓）</b> · 第 ' + esc(e.cycleCount) + ' 轮 · 更新 ' + esc(new Date(e.updatedAt).toLocaleString('zh-CN', {hour12:false}))
-      + ' · 行情 ' + esc(e.scanOk) + '/' + esc((e.scanOk || 0) + (e.scanFail || 0)) + ' 币种'
+      + ' · 行情 ' + esc(e.scanOk) + '/' + esc((e.scanOk || 0) + (e.scanFail || 0)) + ' 币种 · 验证中 ' + esc(activeN) + ' · 已自动废弃 ' + esc(discN) + ' · 自动纳入 ' + esc((e.enrollLog || []).length)
       + lines
       + (recent ? '<br><span style="color:var(--muted,#8a94a6)">最近影子平仓：</span>' + recent : '')
+      + '<br><span style="color:var(--muted,#8a94a6)">纳排规则：' + esc(e.autoEnrollPolicy || '研究稳健候选自动纳入影子盘') + '；' + esc(e.discardPolicy || '验证失败自动废弃') + '</span>'
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(e.boundary || '影子盘只记录虚拟交易，不下真实订单、不改实盘；达标后仍需人工确认才可上线。') + '</span>';
   }
   /* ---------- 复盘改进闭环（复盘→提案→验证→否决/生效记录；不自动改实盘） ---------- */
@@ -2121,7 +2127,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b74726b763d749d719d4d9aa7af2dee68d7c1607/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-improve-loop-v123';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@7ae03309d8db4037180ca70372a4efd72f2196a4/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-shadow-auto-v124';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
