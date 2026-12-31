@@ -445,8 +445,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <i class="ai-relax-dot" id="aiRelaxDot"></i>
         </div>
         <div class="ai-relax-ticks"><span>0 分钟</span><span>1 小时</span><span>2 小时</span></div>
+        <div class="ai-src" id="aiRelaxGuardNote" style="margin-top:6px;line-height:1.55">等待托管状态…</div>
+        <div class="ai-src" id="aiRelaxLastBlock" style="margin-top:4px;line-height:1.55"></div>
         <div class="ai-relax-tiers" id="aiRelaxTiers"></div>
-        <div class="ai-relax-note">🛡️ 空仓与第二仓位各自计时：空槽 0–60 分钟严格筛选，60–120 分钟一级放宽，120 分钟以上二级放宽；已持 1 仓时第二仓位单独累计等待时间，满 2 仓则阀门暂停。放宽只调整信号门槛，硬风控不变：止损距离 &gt;15% 的币直接跳过；单笔风险 ≤2% 权益；独立风控照常审批；连续止损 3 单自动停机。</div>
+        <div class="ai-relax-note">🛡️ 空仓与第二仓位各自计时：空槽 0–60 分钟严格筛选，60–120 分钟一级放宽，120 分钟以上二级放宽；已持 1 仓时第二仓位单独累计等待时间，满 2 仓则阀门暂停。<b>v117 起放宽只按计时生效，不再被当日亏损降档关闭</b>；当日防守只降低仓位风险预算（如 ×0.60），放宽只调信号门槛、不放大仓位。硬风控不变：止损距离 &gt;15% 的币直接跳过；单笔风险 ≤2% 权益；5U 最小名义门槛保留（低于 5U 的信号会被拦截并在此处显示）；独立风控照常审批；连续止损 3 单自动停机。</div>
       </div>
       <div class="ai-sec pane-on" id="aiNewsBox" data-pane="overview">
         <div class="ai-sec-h"><b>📰 全市场新闻雷达 × AI 交易闸门</b><small id="aiNewsTime">每 4 小时学习 · 宏观降预算 + 单币禁开/降分，不追消息开单</small></div>
@@ -1133,7 +1135,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     setText('aiDailyGoalPnl', u(g.netPnl, true) + ' / ' + (g.netPct >= 0 ? '+' : '') + (+g.netPct || 0).toFixed(2) + '%', pnlColor);
     var progressTxt = g.achieved ? '已达成' : (g.netPnl < 0 ? '0%（亏损中）' : Math.max(0, +g.progressPct || 0).toFixed(0) + '%');
     setText('aiDailyGoalProgress', progressTxt);
-    setText('aiDailyGoalFactor', '×' + (+g.factor || 1).toFixed(2) + (g.allowRelax === false ? ' · 放宽关闭' : ' · 正常'), g.factor < 1 ? '#ffd28a' : '');
+    setText('aiDailyGoalFactor', '×' + (+g.factor || 1).toFixed(2) + (g.factor < 1 ? ' · 风险降档，放宽按计时' : (g.allowRelax === false ? ' · 放宽关闭' : ' · 正常')), g.factor < 1 ? '#ffd28a' : '');
     var bar = $('aiDailyGoalBar');
     if (bar) bar.style.width = Math.max(0, Math.min(100, +g.progressPct || 0)) + '%';
     setText('aiDailyGoalAction', g.action || '');
@@ -1647,6 +1649,22 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     var tiers = $('aiRelaxTiers');
     if (tiers) tiers.innerHTML = tier(0, c0, '严格 · 0–60 分钟') + tier(1, c1, '一级 · 60–120 分钟') + tier(2, c2, '二级 · 120 分钟+');
+    var guardF = +(sc.dailyGuardFactor != null ? sc.dailyGuardFactor : 1) || 1;
+    var gn = $('aiRelaxGuardNote');
+    if (gn) {
+      if (full) gn.textContent = '💡 两个仓位已占满：放宽阀门暂停；平掉一个仓位后重新开始空槽计时。';
+      else if (guardF < 1) gn.textContent = '⚠️ 今日防守降档中：风险因子 ×' + guardF.toFixed(2) + '（只降低新仓风险预算，不关闭放宽）。放宽按计时生效，只降信号门槛，不会放大仓位；算出来的张数仍按降档后的风险预算取整。';
+      else gn.textContent = '✅ 今日无风险降档：放宽按计时生效，仓位按正常风险预算计算（硬风控不变）。';
+    }
+    var lbEl = $('aiRelaxLastBlock');
+    if (lbEl) {
+      var lb = (s && s.sizeGuard && s.sizeGuard.lastBlock) || sc.lastSizeBlock || null;
+      if (lb && (lb.at || 0) > Date.now() - 30 * 60e3) {
+        var lt = new Date(lb.at || Date.now());
+        var hh = ('0' + lt.getHours()).slice(-2) + ':' + ('0' + lt.getMinutes()).slice(-2);
+        lbEl.textContent = '🚫 最近被拦截的信号：' + (lb.sym || '--') + (lb.dir > 0 ? ' 做多' : lb.dir < 0 ? ' 做空' : '') + ' · ' + (+lb.sz || '--') + ' 张 ≈ ' + (+lb.orderNotional || 0).toFixed(2) + 'U < ' + (lb.minNotionalUsdt || 5) + 'U 最小名义门槛 · ' + hh + '。信号本身有效，但按当时降档后的风险预算只够最小张数，被 5U 门槛跳过（5U 规则未放宽）。';
+      } else lbEl.textContent = '';
+    }
   }
 
   /* ---------- 持仓合约实时走向可视化：拉 Gate 15m K 线，画蜡烛 + 开仓/止盈/止损线 + 均线/RSI 判断 ---------- */
@@ -1995,7 +2013,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@bb9858d680bf4f326a76ac1f2b5e69556f913f99/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-net-ledger-v116';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@6895779518e11a4699c026dfbbf01929b28f04c6/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-relax-decouple-v117';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
