@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138.6</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -366,6 +366,21 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiResilienceDetail" style="margin-top:7px">等待 OKX 仓位历史与演练报告…</div>
         <div class="ai-win-comps" id="aiResilienceScenarios" style="margin-top:7px"></div>
         <div class="ai-src" style="margin-top:7px">净收益优先采用 OKX realizedPnl，已包含手续费、资金费和强平罚金；毛盈亏仍单独保留。历史记录只在合约和时间匹配时回补，匹配不到就显示待回补。演练仅验证生产共用的计算与保护判断，不发送真实订单，也不代表未来稳赚。</div>
+      </div>
+      <div class="ai-win" id="aiRemoteBox" style="border-color:rgba(56,214,255,.28)">
+        <div class="ai-win-h"><b>📱 HANK 手机远控</b><span class="ai-win-num na" id="aiRemoteBadge">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>手机远控入口</span><b id="aiRemoteLink" style="font-size:12px;word-break:break-all">--</b></div>
+          <div class="ai-pos-cell"><span>屏幕采集 / 输入注入</span><b id="aiRemoteCap">--</b></div>
+          <div class="ai-pos-cell"><span>本机服务地址</span><b id="aiRemoteLocal">--</b></div>
+          <div class="ai-pos-cell"><span>访问保护</span><b>8 位访问码 · 失败限流</b></div>
+        </div>
+        <div class="ai-src" id="aiRemoteDetail" style="margin-top:7px">等待 remote-agent.mjs 状态…</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <a id="aiRemoteBtn" href="#" target="_blank" rel="noopener" class="ai-auto-pill" style="text-decoration:none">打开手机远控页 ↗</a>
+          <button type="button" id="aiRemoteCopy" class="ai-auto-pill" style="cursor:pointer;font-family:inherit">复制远控地址</button>
+        </div>
+        <div class="ai-src" style="margin-top:7px">手机远控为自用小工具：本机 ffmpeg 每约 0.2 秒生成屏幕快照，经临时 HTTPS 隧道给手机浏览器；支持点击、双击、右键、拖拽、滚轮、文字输入和常用快捷键，不含声音；访问码只保存在本机 remote-access.json，不显示在本页。电脑关机、睡眠或断网时无法连接；临时隧道重启后地址会变化，RustDesk 提供更稳定的备用远控。</div>
       </div>
       <div class="ai-win" id="aiWinBox">
         <div class="ai-win-h"><b>📈 当前持仓实时胜率（分仓独立计算）</b><span class="ai-win-num na" id="aiWinNum">--</span></div>
@@ -1213,6 +1228,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>追高过滤（v138.3）</b>：针对近期五笔亏损中“24h 已涨 16%–23% 且 RSI 68–75 后追多”的末段入场，新增 <b>24h 动量 &gt;15% 且 RSI&gt;68 不开多 / 动量 &lt;-15% 且 RSI&lt;32 不开空</b>；只减少末段追单，不取消趋势策略与任何硬风控。'
         + '<br><b>日亏损硬拒关闭（v138.4）</b>：按用户明确要求，已取消 <b>-3% 日亏损开仓硬拒</b>（auto-trade 与 risk-warden 的 dailyLossLimitPct 均设为 0），不再因当日亏损拒绝第二仓/主流币新信号；单笔≤2%、最多两仓、周亏损 6%、回撤 15%、交易所 OCO、guard 异常暂停与成本闸门全部保留，亏损日仍只降风险预算不扩大仓位。'
         + '<br><b>电脑电量监测（v138.5）</b>：新增 <b>battery-monitor.mjs</b>，每 5 秒读取 Windows 电源状态，顶部“电脑电量 / 充电状态”实时显示电量百分比、充电中/未充电/已接电源和低电量标色；该信息只读展示，不参与开仓、风控或自动关机。'
+        + '<br><b>HANK 手机远控（v138.6）</b>：新增 <b>remote-agent.mjs</b>（已加入 start-hank.ps1 自启），本机 ffmpeg 每约 0.2 秒采集屏幕并通过临时 HTTPS 隧道提供手机网页远控：可查看屏幕、点击、双击、右键、拖拽、滚轮、输入文字和常用快捷键；手机需输入本机 remote-access.json 内的 8 位访问码（公开面板不展示访问码），登录失败限流。仅本人自用，不含声音；电脑关机/睡眠/断网不可用，临时隧道重启后地址会变；同时安装 RustDesk 提供更稳定的备用远控。'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
@@ -2103,6 +2119,30 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         bEl.style.color = bt.acOnline ? 'var(--cool)' : (bPct <= 20 ? 'var(--hot)' : '#ffd18a');
         bEl.title = 'Windows 电源状态，每 5 秒采集；更新于 ' + fmtT(bt.ts) + (bt.ageSec != null ? '（' + bt.ageSec + ' 秒前）' : '') + '。未充电时电脑可能因电池耗尽自动关机。';
       } else { bEl.textContent = '读取中…'; bEl.style.color = ''; bEl.title = '等待 battery-monitor.mjs 写入状态'; }
+    }
+    var rb = $('aiRemoteBadge');
+    if (rb) {
+      var rm = s.remote, rLink = $('aiRemoteLink'), rCap = $('aiRemoteCap'), rLocal = $('aiRemoteLocal'), rDetail = $('aiRemoteDetail'), rBtn = $('aiRemoteBtn'), rCopy = $('aiRemoteCopy');
+      var rReady = !!(rm && rm.ok && rm.tunnelReady && rm.tunnelUrl);
+      if (rm && rm.ok) {
+        rb.textContent = rm.stale ? '状态滞后' : (rReady ? '公网入口就绪' : '仅本机');
+        rb.style.color = rReady ? 'var(--cool)' : '#ffd18a';
+        if (rLink) rLink.textContent = rReady ? '已生成 · 使用下方按钮打开' : (rm.stale ? '状态未更新' : '尚未生成公网入口');
+        if (rCap) rCap.textContent = (rm.ffmpegReady ? '屏幕✓' : '屏幕✗') + ' / ' + (rm.inputReady ? '输入✓' : '输入✗') + (rm.frameAgeSec >= 0 ? ' · 画面 ' + rm.frameAgeSec + ' 秒前' : '');
+        if (rLocal) rLocal.textContent = rm.localUrl || 'http://127.0.0.1:8795';
+        if (rDetail) rDetail.textContent = rReady ? ('远控地址：' + rm.tunnelUrl + ' · 状态更新于 ' + fmtT(rm.ts) + (rm.stale ? ' · 数据滞后' : '') + (rm.screen ? ' · 屏幕 ' + rm.screen.w + '×' + rm.screen.h : '')) : ('公网入口未就绪' + (rm.tunnelError ? '：' + rm.tunnelError : '') + ' · 更新于 ' + fmtT(rm.ts));
+        if (rBtn) {
+          rBtn.href = rReady ? rm.tunnelUrl : '#';
+          rBtn.style.opacity = rReady ? '1' : '0.45';
+          rBtn.onclick = rReady ? null : function(e){ e.preventDefault(); };
+        }
+        if (rCopy) rCopy.onclick = function(){ if (!rReady) return; try { navigator.clipboard.writeText(rm.tunnelUrl).then(function(){ rCopy.textContent = '已复制 ✓'; setTimeout(function(){ rCopy.textContent = '复制远控地址'; }, 1600); }); } catch (e) {} };
+      } else {
+        rb.textContent = '未运行'; rb.style.color = '#ffd18a';
+        if (rLink) rLink.textContent = '--'; if (rCap) rCap.textContent = '--'; if (rLocal) rLocal.textContent = '--';
+        if (rDetail) rDetail.textContent = '未读取到 remote-status.json；请确认 remote-agent.mjs 已启动（已加入 start-hank.ps1）。';
+        if (rBtn) { rBtn.href = '#'; rBtn.style.opacity = '0.45'; rBtn.onclick = function(e){ e.preventDefault(); }; }
+      }
     }
     var pnlEl = $('aiKPnl');
     if (pnlEl) {
