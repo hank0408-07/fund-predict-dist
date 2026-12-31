@@ -1,13 +1,13 @@
 {
- "ts": 1798723787861,
- "time": "2026/12/31 21:29:47",
+ "ts": 1798723804605,
+ "time": "2026/12/31 21:30:04",
  "passed": 41,
  "total": 46,
  "checks": [
   {
    "name": "AI 托管在线",
    "ok": true,
-   "detail": "state=running 心跳=2026/12/31 21:29:46"
+   "detail": "state=running 心跳=2026/12/31 21:30:03"
   },
   {
    "name": "托管状态正常",
@@ -217,7 +217,7 @@
   {
    "name": "实时行情通道（WebSocket）",
    "ok": true,
-   "detail": "状态 connected · 合约 ETH_USDT · 标记价 1635.17 · 延迟 0ms · 触价 500ms 提前巡检"
+   "detail": "状态 connected · 合约 ETH_USDT · 标记价 1635.33 · 延迟 0ms · 触价 500ms 提前巡检"
   },
   {
    "name": "每日实盘存证哈希链",
