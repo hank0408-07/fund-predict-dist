@@ -2236,6 +2236,27 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         _apiCache = j; saveLastStatus(j); return j;
       }).catch(function(){ return _apiCache; }).finally(function(){ clearTimeout(tm); });
   }
+  /* 按最新提交 SHA 拉状态：绕开镜像对裸分支名 2~4 分钟的缓存。 */
+  var GH_API_ORG = 'https://gh-proxy.org/https://api.github.com/repos/hank0408-07/fund-predict-dist/commits?sha=ai-state&per_page=1';
+  var GH_RAW_ORG_BASE = 'https://gh-proxy.org/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/';
+  var _shaAt = 0, _shaCache = null, _shaPromise = null;
+  function fetchStatusBySha(force){
+    var now = Date.now();
+    if (!force && _shaCache && now - _shaAt < 35000) return Promise.resolve(_shaCache);
+    if (_shaPromise) return _shaPromise;
+    _shaPromise = fetchJ(GH_API_ORG + '&t=' + now, { cache: 'no-store' }, 10000).then(function(list){
+      var sha = list && list[0] && list[0].sha;
+      if (!sha) throw new Error('no sha');
+      return fetchJ(GH_RAW_ORG_BASE + sha + '/ai-status.json?t=' + now, { cache: 'no-store' }, 12000);
+    }).then(function(j){
+      _shaAt = Date.now();
+      if (j && j.ok) { _shaCache = j; saveLastStatus(j); }
+      return j;
+    }).catch(function(){
+      return _shaCache || null;
+    }).finally(function(){ _shaPromise = null; });
+    return _shaPromise;
+  }
   var _bestRemoteAt = 0, _bestRemoteShown = 0, _lastForceAt = 0, _forcing = false;
   function renderRemoteBest(best){
     if (!best || !best.ok) return;
@@ -2246,7 +2267,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var ageSec = Math.max(0, Math.round(age / 1000));
     if (age > 70e3 && !_forcing && Date.now() - _lastForceAt > 20000) {
       _lastForceAt = Date.now(); _forcing = true;
-      fetchStatusApi(true).then(function(r){ if (r && r.ok) renderRemoteBest(r); }).catch(function(){}).then(function(){ _forcing = false; });
+      Promise.all([fetchStatusBySha(true), fetchStatusApi(true)]).then(function(arr){ arr.forEach(function(r){ if (r && r.ok) renderRemoteBest(r); }); }).catch(function(){}).then(function(){ _forcing = false; });
     }
     if (age > 15 * 60e3 && (best.state || 'running') === 'running') {
       best.state = 'stopped';
@@ -2265,24 +2286,42 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   function remote(){
     // 按源防重入（单个源上一次请求未结束就不再重发，避免慢源堆积拖垮整页）
     // 状态 JSON 约 350KB，国内裸连 GitHub 慢，镜像超时统一放宽；jsDelivr 仅作兜底且严格过滤旧缓存
-    var done = 0, total = 6, gotAny = false;
-    function track(name, p){
+    var done = 0, total = 8, gotAny = false;
+    function track(name, p, isFresh){
       if (_srcBusy[name]) { done++; return; }
       _srcBusy[name] = true;
       Promise.resolve(p).then(function(r){
         _srcBusy[name] = false;
-        handle(r, name === 'jsd');
+        handle(r, name === 'jsd', isFresh);
         finish();
       }, function(){ _srcBusy[name] = false; finish(); });
     }
-    function handle(r, isCdn){
+    function handle(r, isCdn, isFreshChannel){
       if (!r || !r.ok || !r.updatedAt) return;
       var bestRef = Math.max(_bestRemoteAt, +((loadLastStatus() || {}).updatedAt || 0));
-      if (isCdn && bestRef && (+r.updatedAt || 0) < bestRef - 90000) return; // CDN 快照太旧，忽略
-      if (bestRef && (+r.updatedAt || 0) < bestRef - 120000) return;
+      if (!isFreshChannel && isCdn && bestRef && (+r.updatedAt || 0) < bestRef - 90000) return; // CDN 快照太旧，忽略
+      if (!isFreshChannel && bestRef && (+r.updatedAt || 0) < bestRef - 60000) return;
       gotAny = true;
       renderRemoteBest(r);
     }
+    function applyFallback(){
+      if (gotAny || _bestRemoteShown) return;
+      var cached = loadLastStatus();
+      if (cached && (+cached.updatedAt || 0) > _bestRemoteShown) {
+        _bestRemoteShown = +cached.updatedAt;
+        var cp = Object.assign({}, cached);
+        if (Date.now() - (+cp.updatedAt || 0) > 15 * 60e3 && (cp.state || 'running') === 'running') {
+          cp.state = 'stopped';
+          cp.stoppedReason = '超过 15 分钟没有收到托管心跳（当前为缓存快照）';
+        }
+        render(cp, '上次同步缓存 · 正在刷新');
+      } else if (!_bestRemoteShown) {
+        var src0 = $('aiSrc');
+        if (src0) src0.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '正在通过加速通道读取最新托管状态（首次 3~10 秒）…';
+      }
+    }
+    if (remote._wd) clearTimeout(remote._wd);
+    remote._wd = setTimeout(applyFallback, 6000);
     function finish(){
       done++;
       if (done >= total && !gotAny) {
@@ -2311,6 +2350,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         _remoteFails = 0;
       }
     }
+    track('sha', fetchStatusBySha(false), true);
+    track('local', fetchJ(LOCAL + '/status', { cache: 'no-store' }, 2500), true);
     track('api', fetchStatusApi());
     track('org', fetchJ(GH_PROXY0_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
     track('com', fetchJ(GH_PROXY2_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
