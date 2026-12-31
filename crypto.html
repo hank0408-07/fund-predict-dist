@@ -1809,6 +1809,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
   }
   var GH_PROXY_BASE = 'https://ghproxy.net/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/';
+  var GH_PROXY2_BASE = 'https://gh-proxy.com/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/';
   var AUDIT_API = 'https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state';
   var _auditApiAt = 0;
   var AUDIT_CACHE_KEY = 'HANK_AUDIT_LAST_GOOD_V1';
@@ -2252,7 +2253,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   function remote(){
     // 源各自到达各自渲染；加速镜像优先，GitHub API 仅低频兜底（匿名限流 60 次/小时）
-    var done = 0, total = 3, gotAny = false;
+    var done = 0, total = 5, gotAny = false;
     function handle(r){
       if (r && r.ok && (!(_bestRemoteAt) || (+r.updatedAt || 0) >= _bestRemoteAt - 60000)) { gotAny = true; renderRemoteBest(r); }
     }
@@ -2266,8 +2267,10 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       }
     }
     fetchStatusApi().then(handle).catch(function(){}).then(finish);
-    fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
-    fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 5000).then(handle).catch(function(){}).then(finish);
+    // 国内手机网络优先走可用加速镜像（超时放宽到 12 秒，单文件约 400KB）；其余源并行兜底
+    fetchJ(GH_PROXY2_BASE + 'ai-status.json?t=' + Date.now(), null, 12000).then(handle).catch(function(){}).then(finish);
+    fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 6000).then(handle).catch(function(){}).then(finish);
+    fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 3000).then(handle).catch(function(){}).then(finish);
     // 不再依赖 jsDelivr：ai-state 分支是滚动提交，CDN 曾落后数小时，导致页面显示“同步延迟 300 多秒”
   }  function poll(){
     var panel = $('panel-crypto');
