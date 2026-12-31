@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hank0408-07.github.io/fund-predict-dist/sitemap.xml
