@@ -311,7 +311,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v121</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v122</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -408,6 +408,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiLossGuard" style="margin-top:8px">同类亏因保护：等待真实止损样本。</div>
         <div class="ai-src" id="aiExitReview" style="margin-top:8px">平仓规则反事实回测：尚未读取结果（电脑端运行 exit-rule-review.mjs 后显示；只读研究，不自动改实盘规则）。</div>
         <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
+        <div class="ai-src" id="aiEntryShadow" style="margin-top:8px">🧪 入场候选影子盘：等待本机 entry-shadow.mjs 状态（只记录虚拟交易，不下真实订单、不改实盘开仓）。</div>
       </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
@@ -956,6 +957,24 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + '<br><span style="color:var(--muted,#8a94a6)">下一步：</span>' + esc(a.nextAction || '')
       + '<br>' + rTxt
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(a.boundary || '候选只登记，不自动改实盘参数；上线前需更多真实样本/影子盘复核和人工确认。') + '</span>';
+  }
+  /* ---------- 入场候选影子盘（只记录虚拟交易，不下真实订单、不改实盘开仓） ---------- */
+  function renderEntryShadow(s){
+    var el = $('aiEntryShadow'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var e = s && s.entryShadow;
+    if (!e || !e.updatedAt) { el.textContent = '🧪 入场候选影子盘：尚未读取 entry-shadow.json（本机运行 entry-shadow.mjs 后显示；只记录虚拟交易，不下真实订单、不改实盘）。'; return; }
+    var lines = (e.candidates || []).map(function(c){
+      var st = c.stats || {};
+      return '<div style="margin-top:3px"><b>' + esc(c.id) + ' ' + esc(c.name) + '</b>：已平 ' + esc(st.n || 0) + ' 笔 · EV ' + esc(st.evPct != null ? st.evPct : 0) + '%/笔 · 胜率 ' + esc(st.winRate || 0) + '% · 总净 ' + esc(st.totalPct || 0) + '% · 最近15笔EV ' + esc(st.evLast15Pct || 0) + '% · 持仓 ' + esc(st.open || 0) + ' / 待入场 ' + esc(st.pending || 0)
+        + '<br><span style="color:' + (c.gate && c.gate.passed ? '#8ff0d0' : 'var(--muted,#8a94a6)') + '">' + esc((c.gate && c.gate.label) || '') + '</span></div>';
+    }).join('');
+    var recent = (e.trades || []).slice(-4).map(function(t){ return esc(t.cand) + ' ' + esc(t.sym) + ' ' + (t.dir > 0 ? '多' : '空') + ' ' + esc(t.hit) + ' ' + esc(t.netPct) + '%'; }).join('；');
+    el.innerHTML = '🧪 <b>入场候选影子盘（只记录虚拟交易，不下真实订单、不改实盘开仓）</b> · 第 ' + esc(e.cycleCount) + ' 轮 · 更新 ' + esc(new Date(e.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+      + ' · 行情 ' + esc(e.scanOk) + '/' + esc((e.scanOk || 0) + (e.scanFail || 0)) + ' 币种'
+      + lines
+      + (recent ? '<br><span style="color:var(--muted,#8a94a6)">最近影子平仓：</span>' + recent : '')
+      + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(e.boundary || '影子盘只记录虚拟交易，不下真实订单、不改实盘；达标后仍需人工确认才可上线。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
   function renderPosList(s){
@@ -1855,7 +1874,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderEntryShadow(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -2059,7 +2078,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@283fe4d1833d45bb6de5748a3dd756078d0bc2e8/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-agent-loop-v121';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@360349ccd8a9d167833c93b9d50aaa973831e2b4/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-entry-shadow-v122';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
