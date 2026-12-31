@@ -198,6 +198,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-news-scale{display:flex;justify-content:space-between;font-size:10px;color:#71829e;margin-top:3px}
 .ai-news-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .ai-news-chip{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#dce8ff}
+.ai-news-chip-warn{border-color:rgba(255,196,87,.35);background:rgba(255,176,32,.12);color:#ffd37a}
+.ai-news-chip-risk{border-color:rgba(255,107,122,.42);background:rgba(255,82,101,.14);color:#ff9aaa}
 .ai-news-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .ai-news-item{padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
 .ai-news-item b{display:block;font-size:11.5px;line-height:1.5;color:#e7efff}
@@ -370,7 +372,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-relax-note">🛡️ 空仓与第二仓位各自计时：空槽 0–60 分钟严格筛选，60–120 分钟一级放宽，120 分钟以上二级放宽；已持 1 仓时第二仓位单独累计等待时间，满 2 仓则阀门暂停。放宽只调整信号门槛，硬风控不变：止损距离 &gt;15% 的币直接跳过；单笔风险 ≤2% 权益；独立风控照常审批；连续止损 3 单自动停机。</div>
       </div>
       <div class="ai-sec pane-on" id="aiNewsBox" data-pane="overview">
-        <div class="ai-sec-h"><b>📰 AI / 币圈新闻风险雷达</b><small id="aiNewsTime">每 4 小时自动学习 · 只做风险降档，不追消息开单</small></div>
+        <div class="ai-sec-h"><b>📰 全市场新闻雷达 × AI 交易闸门</b><small id="aiNewsTime">每 4 小时学习 · 宏观降预算 + 单币禁开/降分，不追消息开单</small></div>
         <div class="ai-news-gauge">
           <div class="ai-news-score"><b id="aiNewsScore">--</b><span id="aiNewsLabel">等待新闻样本</span></div>
           <div>
@@ -384,10 +386,12 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div><span>加密新闻</span><b>--</b></div>
           <div><span>风险事件</span><b>--</b></div>
           <div><span>利好事件</span><b>--</b></div>
+          <div><span>覆盖币种</span><b>--</b></div>
         </div>
         <div class="ai-news-chips" id="aiNewsCoins"></div>
+        <div class="ai-news-list" id="aiNewsGate" style="margin:8px 0"></div>
         <div class="ai-news-list" id="aiNewsList"><div class="ai-comp"><small>正在等待本机新闻学习器推送摘要；线上状态会随托管心跳同步。</small></div></div>
-        <div class="ai-src" id="aiNewsNote">新闻模块会统计黑客攻击、监管、暴跌爆仓、ETF/降息和资金流入等事件；极端风险时降低新开仓预算，但不会因为利好关键词直接加仓，也不会直接平掉现有仓位。关键词因子仍需历史回测验证。</div>
+        <div class="ai-src" id="aiNewsNote">新闻模块按全市场币种名称、交易对和 $代码识别黑客攻击、监管/下架、暴跌爆仓、ETF/降息等事件；宏观风险进入 monitor/执行降档，单币严重负面会暂停对应新多单或降低评分、效率门槛与风险预算。利好不自动加分，不直接平现有仓，不替代交易所 OCO、2% 风险、最多两仓和日周亏损保护；关键词因子仍需真实样本校准。</div>
       </div>
       <div class="ai-sec pane-on" id="aiGithubBox" data-pane="overview">
         <div class="ai-sec-h"><b>🐙 GitHub 量化源码雷达</b><small id="aiGithubTime">每天自动扫描 · 许可清晰才落源码</small></div>
@@ -878,13 +882,15 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var n = (s && s.monitor && s.monitor.news) || (s && s.news) || null;
     var scoreEl = $('aiNewsScore'), labelEl = $('aiNewsLabel'), dot = $('aiNewsDot'),
         stats = $('aiNewsStats'), coins = $('aiNewsCoins'), list = $('aiNewsList'), note = $('aiNewsNote'),
-        timeEl = $('aiNewsTime');
+        gateEl = $('aiNewsGate'), timeEl = $('aiNewsTime');
+    var trade = (s && s.newsTrading) || (n && n.trading) || null;
     if (!n) {
       if (scoreEl) scoreEl.textContent = '--';
       if (labelEl) labelEl.textContent = '等待新闻样本';
       if (dot) dot.style.left = '50%';
-      if (stats) stats.innerHTML = '<div><span>新闻风险系数</span><b>--</b></div><div><span>AI 新闻</span><b>--</b></div><div><span>加密新闻</span><b>--</b></div><div><span>风险事件</span><b>--</b></div><div><span>利好事件</span><b>--</b></div>';
+      if (stats) stats.innerHTML = '<div><span>新闻风险系数</span><b>--</b></div><div><span>AI 新闻</span><b>--</b></div><div><span>加密新闻</span><b>--</b></div><div><span>风险事件</span><b>--</b></div><div><span>利好事件</span><b>--</b></div><div><span>覆盖币种</span><b>--</b></div>';
       if (coins) coins.innerHTML = '';
+      if (gateEl) gateEl.innerHTML = '<div class="ai-comp"><small>新闻交易闸门等待本机托管状态；单币严重负面事件会在这里显示是否禁开/降风险。</small></div>';
       if (list) list.innerHTML = '<div class="ai-comp"><small>新闻学习器启动后，会在这里显示新闻分、风险系数、币种提及和重点标题。</small></div>';
       if (note) note.textContent = '新闻模块只做风险降档，不追消息开单，也不直接平仓；关键词因子需经历史回测验证。';
       return;
@@ -905,14 +911,34 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<div><span>新闻风险系数</span><b>×' + factor + '</b></div>'
         + '<div><span>AI 新闻</span><b>' + (counts.ai || 0) + ' 条</b></div>'
         + '<div><span>加密新闻</span><b>' + (counts.crypto || 0) + ' 条</b></div>'
-        + '<div><span>风险事件</span><b class="cr-down">' + (counts.risk || 0) + '</b></div>'
-        + '<div><span>利好事件</span><b class="cr-up">' + (counts.positive || 0) + '</b></div>';
+        + '<div><span>风险/去重</span><b class="cr-down">' + (counts.risk || 0) + ' / ' + (counts.events || counts.total || 0) + '</b></div>'
+        + '<div><span>利好事件</span><b class="cr-up">' + (counts.positive || 0) + '</b></div>'
+        + '<div><span>识别币种库</span><b>' + ((n.market && n.market.trackedSymbols) || 0) + '</b></div>';
     }
     if (coins) {
       var cm = Array.isArray(n.coinMentions) ? n.coinMentions : [];
-      coins.innerHTML = cm.length ? cm.slice(0, 10).map(function(c){
-        return '<span class="ai-news-chip">' + newsEsc(c.sym) + ' ×' + (+c.mentions || 0) + '</span>';
+      coins.innerHTML = cm.length ? cm.slice(0, 18).map(function(c){
+        var cls = (+c.latestSevereAt || 0) ? ' ai-news-chip-risk' : ((+c.severe || +c.risk || 0) ? ' ai-news-chip-warn' : '');
+        var tail = (+c.severe > 0) ? ' · 严重' + c.severe : ((+c.risk > 0) ? ' · 风险' + c.risk : '');
+        return '<span class="ai-news-chip' + cls + '">' + newsEsc(c.sym) + ' ×' + (+c.mentions || 0) + newsEsc(tail) + '</span>';
       }).join('') : '';
+    }
+    if (gateEl) {
+      var active = trade && Array.isArray(trade.activeCoins) ? trade.activeCoins : [];
+      if (!trade || trade.fresh === false) {
+        gateEl.innerHTML = '<div class="ai-comp"><small>新闻交易闸门：' + newsEsc((trade && trade.label) || '新闻过期或缺失，当前不做单币干预；既有硬风控继续生效。') + '</small></div>';
+      } else if (active.length) {
+        gateEl.innerHTML = active.slice(0, 8).map(function(c){
+          var severe = c.level === 'severe';
+          var tag = severe ? '暂停新多' : '降分/提门槛';
+          var title = c.title ? '：' + String(c.title).slice(0, 110) : '';
+          return '<div class="ai-news-item"><b><span class="ai-news-tag ' + (severe ? 'risk' : '') + '">' + tag + ' · ' + newsEsc(c.sym) + '</span>'
+            + newsEsc(title) + '</b><small>' + newsEsc(c.mentions || 0) + ' 条提及 · 风险事件 ' + newsEsc(c.risk || 0)
+            + (c.severe ? ' · 严重 ' + newsEsc(c.severe) : '') + ' · ' + fmtT(c.latestAt) + '</small></div>';
+        }).join('');
+      } else {
+        gateEl.innerHTML = '<div class="ai-comp"><small>当前没有达到单币禁开/降权阈值；宏观新闻系数仍由 monitor 与执行层统一应用，避免重复缩仓。</small></div>';
+      }
     }
     if (list) {
       var tops = Array.isArray(n.top) ? n.top : [];
@@ -924,7 +950,11 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           + '<small>' + newsEsc(x.source || '') + ' · ' + fmtT(Date.parse(x.pubDate) || n.ts) + newsEsc(coinTxt) + '</small></div>';
       }).join('') : '<div class="ai-comp"><small>本轮没有抓到可展示的重点标题。</small></div>';
     }
-    if (note) note.textContent = '当前新闻闸门系数 ×' + factor + '；监控最终风险预算取波动率、回撤、胜率、异常哨兵和新闻中的更严格值，当前总系数 ×' + finalFactor + '。新闻不直接触发市价平仓，也不因为利好提高仓位。';
+    if (note) {
+      var blocked = trade && Array.isArray(trade.blockedCoins) && trade.blockedCoins.length ? '；严重事件禁开币种：' + trade.blockedCoins.join('/') : '';
+      note.textContent = '宏观新闻系数 ×' + factor + '，监控最终风险预算取波动率、回撤、胜率、异常哨兵和新闻中的更严格值，当前执行总系数 ×' + finalFactor
+        + blocked + '。单币降分/风险预算只作用于对应新仓；新闻不直接触发市价平仓，也不因利好提高仓位，亏损保护和交易所 OCO 优先。';
+    }
   }
   function renderGithubRadar(s){
     var box = $('aiGithubBox');
@@ -1595,7 +1625,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@06de8d37de54a807899b08deab3f41e7179c8bee/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-win-review-v108';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e6fc3246e420e49e6698335f6530f607c7727c86/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-news-guard-v109';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
