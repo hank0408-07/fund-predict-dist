@@ -311,7 +311,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v118</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v119</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -406,6 +406,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiWinReview" style="margin-top:8px">最新止盈复盘：等待新版本后的真实止盈样本；历史盈利单缺少完整入场指标，不伪造形态回补。</div>
         <div class="ai-src" id="aiPatternMemory" style="margin-top:8px">成功形态库：样本积累中，达到多次验证前不会自动加分。</div>
         <div class="ai-src" id="aiLossGuard" style="margin-top:8px">同类亏因保护：等待真实止损样本。</div>
+        <div class="ai-src" id="aiExitReview" style="margin-top:8px">平仓规则反事实回测：尚未读取结果（电脑端运行 exit-rule-review.mjs 后显示；只读研究，不自动改实盘规则）。</div>
       </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
@@ -911,6 +912,20 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         guardEl.textContent = '🛡️ 同类亏因保护：同方向/同币同亏因重复出现时，会自动提高效率门槛、降低风险预算或短暂冷静；阈值会继续用真实样本校准。';
       }
     }
+  }
+  /* ---------- 平仓规则反事实回测（只读研究，不自动改实盘规则） ---------- */
+  function renderExitReview(s){
+    var el = $('aiExitReview'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var r = s && s.exitRuleReview;
+    if (!r || !r.verdict) { el.textContent = '🔬 平仓规则反事实回测：尚未生成 exit-rule-review.json（电脑端运行 exit-rule-review.mjs 后显示；只读研究，不自动改实盘规则）。'; return; }
+    var v = r.verdict;
+    var best = (r.variants || []).slice().sort(function(a, b){ return (+b.expectancyR || 0) - (+a.expectancyR || 0); }).slice(0, 3);
+    el.innerHTML = '🔬 <b>平仓规则反事实回测（只读研究，不自动改实盘规则）</b> · 样本 ' + esc(r.sample) + ' 笔 · 更新 ' + esc(new Date(r.testedAt).toLocaleString('zh-CN', {hour12:false}))
+      + '<br>' + esc(v.summary || '')
+      + '<br><span style="color:var(--cool)">实盘保持：</span>' + esc(v.policyKept || '不改变退出规则')
+      + '<br><span style="color:var(--muted,#8a94a6)">头部方案：</span>' + best.map(function(x){ return esc(x.name) + ' 期望' + esc(x.expectancyR) + 'R/笔 · PF ' + esc(x.profitFactor); }).join('；')
+      + '<br><span style="color:var(--muted,#8a94a6)">边界：仅用 ' + esc(r.sample) + ' 笔历史入场做 OKX 1m K 线路径反事实（含双边成本 0.14%，未计资金费与滑点冲击）；样本少，只用于否决不稳健的改参，不代表未来收益，也不会自动修改交易参数。</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
   function renderPosList(s){
@@ -1810,7 +1825,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -2014,7 +2029,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@f0a76ab7d2c2f415e97fceb2ab849b76f9709eb7/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-min-notional-v118';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@533433acdbbad2a54bc153793fa697934375c240/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-exit-review-v119';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
