@@ -1809,6 +1809,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
   }
   var GH_PROXY_BASE = 'https://ghproxy.net/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/';
+  var GH_PROXY0_BASE = 'https://gh-proxy.org/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/';
   var GH_PROXY2_BASE = 'https://gh-proxy.com/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/';
   var AUDIT_API = 'https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state';
   var _auditApiAt = 0;
@@ -1825,14 +1826,15 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   function fetchAudit(){
     /* 优先本机接口；手机端用 GitHub API 原始文件，绕开 CDN 旧缓存（旧缓存曾停在 96 分） */
     var pLocal = (location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) ? fetchJ('http://127.0.0.1:8791/audit?t=' + Date.now(), null, 3000).catch(function(){ return null; }) : Promise.resolve(null);  /* CAN_LOCAL_ORIGIN */
-    var pProxy = fetchJ(GH_PROXY_BASE + 'ai-audit.json?t=' + Date.now(), null, 6000).catch(function(){ return null; });
+    var pProxy = fetchJ(GH_PROXY_BASE + 'ai-audit.json?t=' + Date.now(), null, 12000).catch(function(){ return null; });
+    var pProxy2 = fetchJ(GH_PROXY2_BASE + 'ai-audit.json?t=' + Date.now(), null, 12000).catch(function(){ return null; });
     var pGithub = Promise.resolve(null);
     if (!_auditApiAt || Date.now() - _auditApiAt > 600000) {
       _auditApiAt = Date.now();
-      pGithub = fetch(AUDIT_API + '&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(8000) })
+      pGithub = fetch(AUDIT_API + '&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(20000) })
         .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
     }
-    Promise.all([pLocal, pProxy, pGithub]).then(function(rs){
+    Promise.all([pLocal, pProxy, pProxy2, pGithub]).then(function(rs){
       var best = null;
       rs.forEach(function(r){ if (r && r.ts && r.capTotal != null && (!best || r.ts > best.ts)) best = r; });
       if (best) {
@@ -2202,6 +2204,16 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (rb) { rb.style.display = st === 'running' ? 'none' : ''; rb.style.opacity = '1'; }
   }
   var _apiAt = 0, _apiCache = null, _apiBackoff = 0;
+  var STATUS_CACHE_KEY = 'HANK_STATUS_LAST_GOOD_V2';
+  function saveLastStatus(obj){
+    try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function loadLastStatus(){
+    try {
+      var o = JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || 'null');
+      return (o && o.ok && o.updatedAt) ? o : null;
+    } catch (e) { return null; }
+  }
   function fetchStatusApi(force){
     // GitHub API 匿名每小时 60 次：平时 62 秒节流；当云端缓存超过 70 秒时允许绕过节流强制取一次最新（最多 20 秒一次），403 只退避 90 秒
     var nowApi = Date.now();
@@ -2209,8 +2221,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (!force && _apiCache && nowApi - _apiAt < 62000) return Promise.resolve(_apiCache);
     _apiAt = nowApi;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var tm = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 7000);
-    var o = { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache' } };
+    var tm = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 20000);
+    // 注意：只设置 Accept，绝不加 Cache-Control 头（后者会触发 CORS 预检并被 api.github.com 拒绝）
+    var o = { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } };
     if (ctrl) o.signal = ctrl.signal;
     return fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state&t=' + Date.now(), o)
       .then(function(r){
@@ -2219,12 +2232,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         return r.json();
       })
       .then(function(j){
-        var raw = atob(String(j.content || '').replace(/\s/g, ''));
-        var bytes = new Uint8Array(raw.length);
-        for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-        var obj = JSON.parse(new TextDecoder('utf-8').decode(bytes));
-        _apiCache = obj;
-        return obj;
+        if (!j || typeof j.ok === 'undefined') { _apiCache = j; saveLastStatus(j); return j; }
+        _apiCache = j; saveLastStatus(j); return j;
       }).catch(function(){ return _apiCache; }).finally(function(){ clearTimeout(tm); });
   }
   var _bestRemoteAt = 0, _bestRemoteShown = 0, _lastForceAt = 0, _forcing = false;
@@ -2268,6 +2277,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     fetchStatusApi().then(handle).catch(function(){}).then(finish);
     // 国内手机网络优先走可用加速镜像（超时放宽到 12 秒，单文件约 400KB）；其余源并行兜底
+    fetchJ(GH_PROXY0_BASE + 'ai-status.json?t=' + Date.now(), null, 12000).then(handle).catch(function(){}).then(finish);
     fetchJ(GH_PROXY2_BASE + 'ai-status.json?t=' + Date.now(), null, 12000).then(handle).catch(function(){}).then(finish);
     fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 6000).then(handle).catch(function(){}).then(finish);
     fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 3000).then(handle).catch(function(){}).then(finish);
@@ -2297,9 +2307,14 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   if (pb) pb.addEventListener('click', function(){ act('/pause', pb); });
   if (rb) rb.addEventListener('click', function(){ act('/resume', rb); });
   function start(){
+    // 先用本机上次拿到的最新快照立刻填好面板，再异步拉新数据（避免网络慢时一直停在“连接中…”）
+    if (!_bestRemoteShown) {
+      var cached0 = loadLastStatus();
+      if (cached0) { _bestRemoteShown = +cached0.updatedAt || 0; render(cached0, '上次同步缓存（正在刷新）'); }
+    }
     poll();
     fetchAudit();
-    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 10000 : 3000);
+    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 10000 : 5000);
     setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 15000);
   }
   window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
