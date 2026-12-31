@@ -386,6 +386,18 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-news-list" id="aiNewsList"><div class="ai-comp"><small>正在等待本机新闻学习器推送摘要；线上状态会随托管心跳同步。</small></div></div>
         <div class="ai-src" id="aiNewsNote">新闻模块会统计黑客攻击、监管、暴跌爆仓、ETF/降息和资金流入等事件；极端风险时降低新开仓预算，但不会因为利好关键词直接加仓，也不会直接平掉现有仓位。关键词因子仍需历史回测验证。</div>
       </div>
+      <div class="ai-sec pane-on" id="aiGithubBox" data-pane="overview">
+        <div class="ai-sec-h"><b>🐙 GitHub 量化源码雷达</b><small id="aiGithubTime">每天自动扫描 · 许可清晰才落源码</small></div>
+        <div class="ai-perf" id="aiGithubStats">
+          <div><span>候选项目</span><b>--</b></div>
+          <div><span>高匹配</span><b>--</b></div>
+          <div><span>仅学习</span><b>--</b></div>
+          <div><span>待确认许可</span><b>--</b></div>
+          <div><span>已保存源码</span><b>--</b></div>
+        </div>
+        <div class="ai-news-list" id="aiGithubList"><div class="ai-comp"><small>正在等待 GitHub 雷达首次扫描；雷达只做源码发现和本地留存，不会自动改变下单逻辑。</small></div></div>
+        <div class="ai-src" id="aiGithubNote">筛选资金费率/OI/爆仓、盘口执行、回测、风控仓位和因子研究项目；MIT/Apache/BSD/Unlicense 且匹配度高的源码会原样保存到 vendor/github-radar 并保留 LICENSE。GPL/AGPL 或许可证不明项目只看设计；任何外部策略接入前仍需本地样本、全成本回测和既有硬风控校验。</div>
+      </div>
       <div class="ai-sec pane-on" id="aiPosTrendBox" data-pane="overview">
         <div class="ai-sec-h"><b>📉 持仓合约实时走向分析</b><small id="aiTrendTime">每 10 秒按 15 分钟 K 线重算</small></div>
         <div class="ai-trend-head"><span class="ai-trend-tag flat" id="aiTrendVerdict">--</span><span class="ai-src" id="aiTrendDetail">等待持仓数据…</span></div>
@@ -877,6 +889,50 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     if (note) note.textContent = '当前新闻闸门系数 ×' + factor + '；监控最终风险预算取波动率、回撤、胜率、异常哨兵和新闻中的更严格值，当前总系数 ×' + finalFactor + '。新闻不直接触发市价平仓，也不因为利好提高仓位。';
   }
+  function renderGithubRadar(s){
+    var box = $('aiGithubBox');
+    if (!box) return;
+    var g = (s && s.githubRadar) || null;
+    var stats = $('aiGithubStats'), list = $('aiGithubList'), note = $('aiGithubNote'), timeEl = $('aiGithubTime');
+    if (!g) {
+      if (stats) stats.innerHTML = '<div><span>候选项目</span><b>--</b></div><div><span>可落源码</span><b>--</b></div><div><span>仅学习</span><b>--</b></div><div><span>待确认许可</span><b>--</b></div><div><span>已保存源码</span><b>--</b></div>';
+      if (list) list.innerHTML = '<div class="ai-comp"><small>GitHub 雷达启动后，会在这里显示每日候选、许可证、匹配分数和源码保存状态。</small></div>';
+      return;
+    }
+    var c = g.counts || {};
+    if (timeEl) timeEl.textContent = '更新 ' + fmtT(g.ts) + ' · 每 24 小时扫描';
+    if (stats) {
+      stats.innerHTML = ''
+        + '<div><span>候选项目</span><b>' + (c.total || 0) + '</b></div>'
+        + '<div><span>高匹配</span><b class="cr-up">' + (c.vendorSource || 0) + '</b></div>'
+        + '<div><span>仅学习</span><b>' + (c.studyOnly || 0) + '</b></div>'
+        + '<div><span>许可待确认</span><b class="cr-down">' + (c.licenseReview || 0) + '</b></div>'
+        + '<div><span>已保存</span><b>' + (c.vendored || 0) + '</b></div>';
+    }
+    if (list) {
+      var items = Array.isArray(g.candidates) ? g.candidates.slice(0, 6) : [];
+      list.innerHTML = items.length ? items.map(function(x){
+        var actionMap = {
+          'vendor-source': ['可落源码', 'good'],
+          'study-only': ['仅学习', 'risk'],
+          'license-review': ['许可待确认', 'risk'],
+          reference: ['架构参考', '']
+        };
+        var am = actionMap[x.action] || ['观察', ''];
+        var labels = Array.isArray(x.labels) ? x.labels.slice(0, 3).join(' / ') : '';
+        return '<div class="ai-news-item"><b><span class="ai-news-tag ' + am[1] + '">' + newsEsc(am[0]) + ' · ' + (+x.matchScore || 0) + '</span>'
+          + '<a href="' + newsEsc(x.url) + '" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">' + newsEsc(x.fullName) + '</a></b>'
+          + '<small>' + newsEsc(x.stars || 0) + ' stars · ' + newsEsc(x.license || 'UNKNOWN') + ' · ' + newsEsc(x.language || '未知语言') + ' · ' + newsEsc(labels) + '</small>'
+          + '<small>' + newsEsc(x.reason || '') + '</small></div>';
+      }).join('') : '<div class="ai-comp"><small>' + newsEsc(g.error || '本轮没有筛选到符合条件的项目。') + '</small></div>';
+    }
+    if (note) {
+      var adopted = Array.isArray(g.adoptions) ? g.adoptions.filter(function(a){ return a.status === 'vendored' || a.status === 'already-vendored'; }) : [];
+      note.textContent = adopted.length
+        ? '本轮源码保存：' + adopted.map(function(a){ return a.fullName + '（' + (a.commit || '').slice(0, 8) + '）'; }).join('、') + '。源码默认标记为“已保存但未接入”，必须完成适配、样本回测和风控校验后才会影响实盘。'
+        : (g.boundary || '许可证不明确或 copyleft 项目只观察；外部策略不能绕过回测和硬风控直接下单。');
+    }
+  }
   function renderPerf(s){
     var box = $('aiPerf');
     if (!box) return;
@@ -1297,6 +1353,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     try { renderMonitor(s); } catch (e) {}
     try { renderNews(s); } catch (e) {}
+    try { renderGithubRadar(s); } catch (e) {}
     try { renderPosList(s); renderPosWin(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
@@ -1501,7 +1558,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@035a33bd462fe63bec885cdf67760396612f7c8d/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=20261231-loss-guard-v106';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@3c675f57a6988bfe3b7d4a8eb843e70e047c25f7/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-github-radar-v107';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
