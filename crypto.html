@@ -1585,7 +1585,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   ] };
   function fetchAudit(){
     /* 优先本机接口；手机端用 GitHub API 原始文件，绕开 CDN 旧缓存（旧缓存曾停在 96 分） */
-    var pLocal = fetchJ('http://127.0.0.1:8791/audit?t=' + Date.now(), null, 3000).catch(function(){ return null; });
+    var pLocal = (location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) ? fetchJ('http://127.0.0.1:8791/audit?t=' + Date.now(), null, 3000).catch(function(){ return null; }) : Promise.resolve(null);  /* CAN_LOCAL_ORIGIN */
     var pProxy = fetchJ(GH_PROXY_BASE + 'ai-audit.json?t=' + Date.now(), null, 6000).catch(function(){ return null; });
     var pGithub = Promise.resolve(null);
     if (!_auditApiAt || Date.now() - _auditApiAt > 600000) {
@@ -1998,7 +1998,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }  function poll(){
     var panel = $('panel-crypto');
     if (!panel || panel.classList.contains('hidden')) return;
-    if (IS_MOBILE) { remote(); return; }
+    if (IS_MOBILE || !(location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost'))) { remote(); return; }  /* CAN_LOCAL_HOST */
     fetchJ(LOCAL + '/status', null, 2000).then(function(s){ if (!s || !s.ok) throw new Error('bad'); render(s, '本机实时'); }).catch(function(){ remote(); });
   }
   function act(path, btn){
