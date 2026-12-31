@@ -2253,6 +2253,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
     }
     var label = age <= 45e3 ? '云端同步 · 实时' : age <= 5 * 60e3 ? ('云端同步 · ' + ageSec + ' 秒前') : ('云端同步延迟 ' + Math.round(ageSec / 60) + ' 分钟');
+    saveLastStatus(best);
     render(best, label);
     if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
       var pl = $('aiPill');
@@ -2260,29 +2261,64 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       pl.textContent = '◐ 运行中 · 同步延迟 ' + ageSec + ' 秒';
     }
   }
+  var _srcBusy = {}, _remoteFails = 0;
   function remote(){
-    // 源各自到达各自渲染；加速镜像优先，GitHub API 仅低频兜底（匿名限流 60 次/小时）
-    var done = 0, total = 5, gotAny = false;
-    function handle(r){
-      if (r && r.ok && (!(_bestRemoteAt) || (+r.updatedAt || 0) >= _bestRemoteAt - 60000)) { gotAny = true; renderRemoteBest(r); }
+    // 按源防重入（单个源上一次请求未结束就不再重发，避免慢源堆积拖垮整页）
+    // 状态 JSON 约 350KB，国内裸连 GitHub 慢，镜像超时统一放宽；jsDelivr 仅作兜底且严格过滤旧缓存
+    var done = 0, total = 6, gotAny = false;
+    function track(name, p){
+      if (_srcBusy[name]) { done++; return; }
+      _srcBusy[name] = true;
+      Promise.resolve(p).then(function(r){
+        _srcBusy[name] = false;
+        handle(r, name === 'jsd');
+        finish();
+      }, function(){ _srcBusy[name] = false; finish(); });
+    }
+    function handle(r, isCdn){
+      if (!r || !r.ok || !r.updatedAt) return;
+      var bestRef = Math.max(_bestRemoteAt, +((loadLastStatus() || {}).updatedAt || 0));
+      if (isCdn && bestRef && (+r.updatedAt || 0) < bestRef - 90000) return; // CDN 快照太旧，忽略
+      if (bestRef && (+r.updatedAt || 0) < bestRef - 120000) return;
+      gotAny = true;
+      renderRemoteBest(r);
     }
     function finish(){
       done++;
-      if (done >= total && !gotAny && !_bestRemoteShown) {
-        var pill = $('aiPill');
-        if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知（读不到同步状态）'; }
-        var src = $('aiSrc');
-        if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻同步源都读不到（网络波动）—— 稍后会自动重试，不代表托管一定停止';
+      if (done >= total && !gotAny) {
+        _remoteFails++;
+        var cached = loadLastStatus();
+        if (cached) {
+          // 有本机缓存：先显示最近一次成功读取的状态并标明重连中，绝不显示“状态未知”
+          if (cached.updatedAt >= _bestRemoteShown) {
+            _bestRemoteShown = +cached.updatedAt;
+            var cp = Object.assign({}, cached);
+            if (Date.now() - (+cp.updatedAt || 0) > 15 * 60e3 && (cp.state || 'running') === 'running') {
+              cp.state = 'stopped';
+              cp.stoppedReason = '超过 15 分钟没有收到托管心跳（当前为缓存快照）';
+            }
+            render(cp, '上次同步缓存 · 网络重连中');
+          }
+          return;
+        }
+        if (!_bestRemoteShown && _remoteFails >= 2) {
+          var pill = $('aiPill');
+          if (pill) { pill.className = 'ai-state-pill stopped'; pill.textContent = '⛔ 状态未知（读不到同步状态）'; }
+          var src = $('aiSrc');
+          if (src) src.textContent = (IS_MOBILE ? '📱 手机端只读 · ' : '') + '此刻同步源都读不到（网络波动）—— 稍后会自动重试，不代表托管一定停止';
+        }
+      } else if (done >= total) {
+        _remoteFails = 0;
       }
     }
-    fetchStatusApi().then(handle).catch(function(){}).then(finish);
-    // 国内手机网络优先走可用加速镜像（超时放宽到 12 秒，单文件约 400KB）；其余源并行兜底
-    fetchJ(GH_PROXY0_BASE + 'ai-status.json?t=' + Date.now(), null, 12000).then(handle).catch(function(){}).then(finish);
-    fetchJ(GH_PROXY2_BASE + 'ai-status.json?t=' + Date.now(), null, 12000).then(handle).catch(function(){}).then(finish);
-    fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 6000).then(handle).catch(function(){}).then(finish);
-    fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 3000).then(handle).catch(function(){}).then(finish);
-    // 不再依赖 jsDelivr：ai-state 分支是滚动提交，CDN 曾落后数小时，导致页面显示“同步延迟 300 多秒”
-  }  function poll(){
+    track('api', fetchStatusApi());
+    track('org', fetchJ(GH_PROXY0_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
+    track('com', fetchJ(GH_PROXY2_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
+    track('net', fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
+    track('raw', fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 10000));
+    track('jsd', fetchJ('https://cdn.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json?t=' + Date.now(), null, 8000));
+  }
+  function poll(){
     var panel = $('panel-crypto');
     if (!panel || panel.classList.contains('hidden')) return;
     if (IS_MOBILE || !(location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost'))) { remote(); return; }  /* CAN_LOCAL_HOST */
