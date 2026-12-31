@@ -244,6 +244,21 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 }
   #crListWrap.cr-collapsed #crList { max-height: 560px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent); mask-image: linear-gradient(to bottom, #000 76%, transparent); }
   #crFoldBar { text-align: center; margin-top: 12px; }
+  .ai-weak-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+  .ai-weak-item{border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:9px 10px;background:rgba(255,255,255,.03)}
+  .ai-weak-item.weak{border-color:rgba(255,107,134,.28);background:rgba(255,107,134,.06)}
+  .ai-weak-item.watch{border-color:rgba(255,210,138,.28);background:rgba(255,210,138,.06)}
+  .ai-weak-item.improving{border-color:rgba(77,212,172,.24);background:rgba(77,212,172,.05)}
+  .ai-weak-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:750;line-height:1.45}
+  .ai-weak-badge{flex:0 0 auto;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800;letter-spacing:.02em}
+  .ai-weak-badge.weak{color:#ff9aac;background:rgba(255,107,134,.14)}
+  .ai-weak-badge.watch{color:#ffd28a;background:rgba(255,193,92,.14)}
+  .ai-weak-badge.improving{color:#7fe6c8;background:rgba(77,212,172,.13)}
+  .ai-weak-badge.strong{color:#9fb7ff;background:rgba(130,160,255,.13)}
+  .ai-weak-meta{font-size:11px;color:var(--mut);margin-top:4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ai-weak-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+  .ai-weak-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff6b86,#ffd18a,#4dd4ac)}
+  .ai-weak-detail{font-size:11.5px;line-height:1.6;color:rgba(235,242,255,.76);margin-top:6px}
 </style>
 </head>
 <body>
@@ -297,6 +312,16 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-comp"><b><span>硬风控仍然保留</span><span style="color:var(--cool)">最多 2 仓</span></b><small>单笔风险上限、交易所 OCO 止盈止损、日/周亏损限制、异常波动降档和小币流动性过滤不会因自主模式被绕过。</small></div>
           <div class="ai-comp"><b><span>每笔记录可审计</span><span style="color:var(--cool)">成交/复盘/存证</span></b><small>开仓、平仓、手续费、滑点、止损复盘和每日哈希存证都会留在本机与审计页，不伪造收益。</small></div>
         </div>
+      </div>
+      <div class="ai-win" id="aiWeakBox" style="border-color:rgba(255,107,134,.22)">
+        <div class="ai-win-h">
+          <b>🔍 系统短板实时榜</b>
+          <span class="ai-win-num na" id="aiWeakSummary">读取中</span>
+        </div>
+        <div class="ai-weak-list" id="aiWeakList">
+          <div class="ai-src">正在根据真实成交、存证、费用、样本外验证和风控状态计算短板…</div>
+        </div>
+        <div class="ai-src" style="margin-top:8px">这里不展示“看起来很强”的宣传语，只列当前尚未验证或会限制收益的问题；样本、费用核算、存证天数、资金精度和演练报告改善后，状态会自动从“待补强/观察”迁移到“变强中/已达标”。</div>
       </div>
       <div class="ai-win" id="aiWinBox">
         <div class="ai-win-h"><b>📈 当前持仓实时胜率（分仓独立计算）</b><span class="ai-win-num na" id="aiWinNum">--</span></div>
@@ -894,6 +919,44 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         '<div class="ai-win-comps">' + compsHtml + '</div></div>';
     }).join('');
     if ($('aiWinNote')) $('aiWinNote').innerHTML = '每个持仓分别计算胜率：趋势 28% + 动量 20% + 超卖回弹 18% + 止盈位置 22% + 资金费率 12%，每 45 秒按 OKX 1H/15m K 线重算；分项 -100~+100，正分利多当前持仓。<b>不是爆仓概率</b>；每单最大亏损已由交易所 OCO 止损锁定；45 分钟仍无有效浮盈且方向因子不占优会进入快退确认，最长持仓 2 小时。概率估算，不构成收益保证。';
+  }
+  function renderWeakness(s){
+    var box = $('aiWeakList'), sum = $('aiWeakSummary');
+    if (!box) return;
+    var b = s && s.weakness;
+    if (!b || !Array.isArray(b.items)) {
+      box.innerHTML = '<div class="ai-src">等待托管状态推送短板评估…</div>';
+      if (sum) sum.textContent = '--';
+      return;
+    }
+    function esc(v){
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+      });
+    }
+    var labelMap = { weak:'待补强', watch:'观察/防守', improving:'变强中', strong:'已达标' };
+    var c = b.counts || {};
+    if (sum) {
+      sum.textContent = '短板 ' + (c.weak || 0) + ' · 观察 ' + (c.watch || 0) + ' · 变强中 ' + (c.improving || 0);
+      sum.className = 'ai-win-num ' + ((c.weak || 0) > 0 ? 'down' : 'na');
+    }
+    box.innerHTML = b.items.map(function(it){
+      var st = it.status || 'watch';
+      var bar = '';
+      if (it.progress != null && isFinite(+it.progress)) {
+        bar = '<div class="ai-weak-bar"><i style="width:' + Math.max(0, Math.min(100, (+it.progress || 0) * 100)).toFixed(1) + '%"></i></div>';
+      }
+      var meta = '';
+      if (it.current || it.target != null) {
+        meta = '<div class="ai-weak-meta"><span>' + esc(it.current || '') + '</span>' +
+          (it.target != null ? '<span>目标 ' + esc(it.target) + esc(it.unit || '') + '</span>' : '') + '</div>';
+      }
+      return '<div class="ai-weak-item ' + esc(st) + '">' +
+        '<div class="ai-weak-top"><span>' + esc(it.label) + '</span><span class="ai-weak-badge ' + esc(st) + '">' + esc(labelMap[st] || '观察') + '</span></div>' +
+        meta + bar +
+        '<div class="ai-weak-detail">' + esc(it.detail || '') + '</div>' +
+      '</div>';
+    }).join('');
   }
   function renderDailyGoal(s){
     var g = s && s.dailyGoal;
@@ -1565,7 +1628,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -1769,7 +1832,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e7a3d8727fa274c0d5622aa846054dd154faa3f9/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-min-order-notional-v113';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e4926a46330da1873042e7aa9d4fe07a1c2ca908/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-weakness-board-v114';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
