@@ -2383,7 +2383,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   var pb = $('aiPauseBtn'), rb = $('aiResumeBtn');
   if (pb) pb.addEventListener('click', function(){ act('/pause', pb); });
   if (rb) rb.addEventListener('click', function(){ act('/resume', rb); });
+  var _aiStarted = false;
   function start(){
+    if (_aiStarted) return; _aiStarted = true;
     // 先用本机上次拿到的最新快照立刻填好面板，再异步拉新数据（避免网络慢时一直停在“连接中…”）
     if (!_bestRemoteShown) {
       var cached0 = loadLastStatus();
@@ -2394,8 +2396,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 10000 : 3000);
     setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 15000);
   }
-  window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.addEventListener('crypto:unlock', function(){ setTimeout(function(){ poll(); fetchAudit(); }, 300); });
+  // 立即启动：面板 DOM 已在本脚本上方就绪，不等外部 CDN 脚本阻塞 DOMContentLoaded（实测外部脚本可阻塞 15s+）
+  start();
 })();
 </script>
 <script>
