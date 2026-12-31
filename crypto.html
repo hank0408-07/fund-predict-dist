@@ -2350,7 +2350,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     poll();
     fetchAudit();
-    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 10000 : 5000);
+    setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 10000 : 3000);
     setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 15000);
   }
   window.addEventListener('crypto:unlock', function(){ setTimeout(poll, 300); });
