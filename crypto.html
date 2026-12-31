@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v131</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v132</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -1095,7 +1095,24 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br>看对但扣费不赚钱：' + esc(cb.grossPositiveNetNonPositiveCount) + ' 笔（毛收益>0但净≤0）；正确但微利≤0.02U：' + esc(cb.lowProfitCount) + ' 笔'
         + '<br>被风控拦截建议：共 ' + esc(rj.total) + ' 次，暂未评估“拦截后本应赚/亏”（缺少被拒后的前向价格路径，不编造减少损失结论）· <span style="color:var(--muted,#8a94a6)">' + esc(rj.note || '') + '</span>';
     }
-    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+    var pra = L.portfolioRiskAggregate || null; var praLine = '';
+    if (pra) {
+      var pdc = pra.drawdown || {}; var pco = pra.correlation || {}; var plr = pra.limitsReference || {};
+      var ppos = (pra.positions || []).map(function(x){ return esc(x.sym) + ' ' + esc(x.dirLabel) + ' · 名义 ' + esc(x.notional) + 'U（' + esc(x.exposurePctEquity) + '%权益）· 止损风险 ' + esc(x.riskUsdt) + 'U · 浮盈亏 ' + esc(x.uplUsdt) + 'U'; }).join('；') || '空仓';
+      var psame = (pra.sameCoinSameDir || []).map(function(x){ return esc(x.sym) + ' ' + esc(x.dirLabel) + ' ×' + esc(x.count) + '（' + esc(x.notional) + 'U，' + esc(x.exposurePctEquity) + '%权益）' + (x.duplicate ? ' ⚠同币同向叠加' : ''); }).join('；') || '无持仓';
+      var pcorr = '';
+      if (pco.status === 'available') {
+        pcorr = (pco.pairs || []).map(function(x){ return esc(x.a) + '/' + esc(x.b) + ' 原始' + esc(x.rawCorr) + ' / 方向调整' + esc(x.dirAdjustedCorr) + '（' + (x.level === 'high' ? '高' : (x.level === 'medium' ? '中' : '低')) + '）'; }).join('；') + ' · 平均方向调整相关 ' + esc(pco.avgDirAdjustedCorr) + ' · 最大绝对相关 ' + esc(pco.maxAbsDirAdjustedCorr);
+      } else pcorr = (pco.note || '当前无法计算组合内相关性');
+      var pdd = (pdc.currentPct == null ? '—' : esc(pdc.currentPct) + '%') + '（回撤线 ' + esc(pdc.maxDrawdownLimitPct) + '%，已用 ' + esc(pdc.limitUsagePct == null ? '—' : pdc.limitUsagePct + '%') + '）· equityCurve 历史最大回撤 ' + esc(pdc.curveMaxPct) + '%（' + esc(pdc.curvePoints) + ' 个点）· 当前总权益 ' + esc(pdc.currentEquityUsdt) + 'U';
+      praLine = '<b>总敞口</b>：权益 ' + esc(pra.equityUsdt) + 'U · 名义总敞口 <b>' + esc(pra.grossExposureUsdt) + 'U</b>（' + esc(pra.grossExposurePctEquity) + '%权益）· 净敞口 ' + esc(pra.netExposureUsdt) + 'U（' + esc(pra.netExposurePctEquity) + '%权益）· 仓位 ' + esc(pra.positionCount) + '/' + esc(pra.maxPositions) + ' · 名义上限 ×' + esc(plr.maxNotionalXEquity) + '（' + esc(pra.exposureCapUsdt) + 'U）已用 ' + esc(pra.exposureCapUsagePct) + '% · 最大单仓占总敞口 ' + esc(pra.largestPositionPctOfGross) + '%'
+        + '<br><b>同币同向暴露</b>：' + psame + (pra.oppositeDirSameCoin && pra.oppositeDirSameCoin.length ? '；同币反向同时持有：' + pra.oppositeDirSameCoin.map(esc).join('、') : '') + (pra.sameCoinSameDirViolation ? ' · <span style="color:#ffb4a8">检测到同币同向多仓叠加</span>' : '')
+        + '<br><b>相关性</b>：' + pcorr
+        + '<br><b>组合回撤</b>：当前 ' + pdd
+        + '<br><b>当前持仓暴露</b>：' + ppos
+        + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(pra.boundary || '') + '</span>';
+    }
+    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
       + '<br><b>① 策略假设库</b>：' + esc(L.registry && L.registry.count || 0) + ' 个 · 状态 ' + esc(JSON.stringify(sc))
       + '<br><b>② 自动实验</b>：' + esc(L.experiments && L.experiments.supported || 0) + ' 个可评估，通过 ' + esc(L.experiments && L.experiments.passed || 0) + ' 个（历史回测 + 4 段 Walk-Forward + 参数邻域网格 + 成本敏感性）' + rows
       + '<br><b>③ 影子盘统一管理</b>：验证中 ' + esc(sh.active || 0) + ' · 降级观察 ' + esc(sh.watch || 0) + ' · 已废弃 ' + esc(sh.discarded || 0) + ' · 持仓 ' + esc(sh.open || 0) + ' / 待入场 ' + esc(sh.pending || 0) + ' / 已平 ' + esc(sh.trades || 0)
@@ -1108,6 +1125,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + (at ? '<br><b>⑨ 策略失效归因（历史回放，只解释不改参数）</b>：' + atLine : '')
       + (ed ? '<br><b>⑩ 实盘 vs 影子盘执行偏差（真实执行字段）</b>：' + edLine : '')
       + (aq ? '<br><b>⑪ 模型建议质量校准（已平实盘，样本少仅观察）</b>：' + aqLine : '')
+      + (pra ? '<br><b>⑫ 只读组合风险聚合（总敞口 / 相关性 / 同币同向 / 组合回撤；不改实盘风控）</b>：' + praLine : '')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(L.boundary || '只读研究并写研究产物，不自动改实盘、不下真实订单。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
@@ -2214,7 +2232,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@0190ce39d552fd4bc76f5d556d9f19c5dd21079f/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-newyear2027-v131';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@9286f43a52d423f48d6998068ef0e1f99157ed93/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-portfolio-risk-aggregate-v132';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
