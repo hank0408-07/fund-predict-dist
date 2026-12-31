@@ -393,6 +393,19 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-news-list" id="aiNewsList"><div class="ai-comp"><small>正在等待本机新闻学习器推送摘要；线上状态会随托管心跳同步。</small></div></div>
         <div class="ai-src" id="aiNewsNote">新闻模块按全市场币种名称、交易对和 $代码识别黑客攻击、监管/下架、暴跌爆仓、ETF/降息等事件；宏观风险进入 monitor/执行降档，单币严重负面会暂停对应新多单或降低评分、效率门槛与风险预算。利好不自动加分，不直接平现有仓，不替代交易所 OCO、2% 风险、最多两仓和日周亏损保护；关键词因子仍需真实样本校准。</div>
       </div>
+      <div class="ai-sec pane-on" id="aiMarketGuardBox" data-pane="overview">
+        <div class="ai-sec-h"><b>🧊 大盘 / 拥挤度 / 相关性影子因子</b><small id="aiMarketGuardTime">开仓时点留痕 · 暂不直接拦截</small></div>
+        <div class="ai-perf" id="aiMarketGuardStats">
+          <div><span>BTC 大盘</span><b>--</b></div>
+          <div><span>BTC 24h</span><b>--</b></div>
+          <div><span>市场宽度</span><b>--</b></div>
+          <div><span>候选拥挤</span><b>--</b></div>
+          <div><span>同向相关性</span><b>--</b></div>
+          <div><span>开仓样本</span><b>--</b></div>
+        </div>
+        <div class="ai-news-list" id="aiMarketGuardList"><div class="ai-comp"><small>等待本机托管扫描；v110 会先记录大盘 regime、资金费/基差/盘口/爆仓拥挤度和双仓相关性。</small></div></div>
+        <div class="ai-src" id="aiMarketGuardNote">当前为 shadow 模式：只保存开仓时点因子并展示“若启用会如何降分/缩风险”，不直接改变真实下单。已有极端拥挤过滤、成本闸门、2% 风险、最多两仓、交易所 OCO、日周亏损和三连止损继续生效；样本不足时不会把先验阈值表述为稳定盈利规律。</div>
+      </div>
       <div class="ai-sec pane-on" id="aiGithubBox" data-pane="overview">
         <div class="ai-sec-h"><b>🐙 GitHub 量化源码雷达</b><small id="aiGithubTime">每天自动扫描 · 许可清晰才落源码</small></div>
         <div class="ai-perf" id="aiGithubStats">
@@ -956,6 +969,54 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + blocked + '。单币降分/风险预算只作用于对应新仓；新闻不直接触发市价平仓，也不因利好提高仓位，亏损保护和交易所 OCO 优先。';
     }
   }
+  function renderMarketGuard(s){
+    var box = $('aiMarketGuardBox');
+    if (!box) return;
+    var g = (s && s.marketGuard) || null;
+    var stats = $('aiMarketGuardStats'), list = $('aiMarketGuardList'), timeEl = $('aiMarketGuardTime');
+    if (!g) {
+      if (stats) stats.innerHTML = '<div><span>BTC 大盘</span><b>--</b></div><div><span>BTC 24h</span><b>--</b></div><div><span>市场宽度</span><b>--</b></div><div><span>候选拥挤</span><b>--</b></div><div><span>同向相关性</span><b>--</b></div><div><span>开仓样本</span><b>--</b></div>';
+      if (list) list.innerHTML = '<div class="ai-comp"><small>等待托管状态推送。</small></div>';
+      return;
+    }
+    var m = g.macro || {}, c = g.candidate || null, crowd = c && c.crowd, corr = c && c.correlation, p = c && c.proposed;
+    var regimeMap = { risk_off: '风险关闭', caution: '谨慎', neutral: '中性', risk_on: '风险偏好', unknown: '计算中', warming: '预热中' };
+    var regime = regimeMap[m.regime] || m.regime || '--';
+    var btcMom = m.btcMom24 == null ? '--' : (m.btcMom24 > 0 ? '+' : '') + (+m.btcMom24).toFixed(2) + '%';
+    var breadth = m.breadthUp == null ? '--' : Math.round(m.breadthUp * 100) + '%';
+    var heat = crowd ? (crowd.heat + ' 项') : '无候选';
+    var corrTxt = corr && corr.maxCorr != null ? (corr.highSameDirection ? '高相关 ' : '') + (+corr.maxCorr).toFixed(2) : (corr && corr.pairs && corr.pairs.length === 0 ? '样本不足' : '--');
+    if (timeEl) timeEl.textContent = '更新 ' + fmtT(g.ts) + ' · 开仓时点落盘';
+    if (stats) {
+      stats.innerHTML = ''
+        + '<div><span>BTC 大盘</span><b class="' + (m.regime === 'risk_off' ? 'cr-down' : m.regime === 'risk_on' ? 'cr-up' : '') + '">' + newsEsc(regime) + (m.score != null ? ' ' + m.score : '') + '</b></div>'
+        + '<div><span>BTC 24h</span><b class="' + (m.btcMom24 < -2 ? 'cr-down' : m.btcMom24 > 2 ? 'cr-up' : '') + '">' + btcMom + '</b></div>'
+        + '<div><span>市场宽度</span><b>' + breadth + (m.sampleCoins ? ' / ' + m.sampleCoins : '') + '</b></div>'
+        + '<div><span>候选拥挤</span><b class="' + (crowd && crowd.heat >= 2 ? 'cr-down' : '') + '">' + heat + '</b></div>'
+        + '<div><span>同向相关性</span><b class="' + (corr && corr.highSameDirection ? 'cr-down' : '') + '">' + corrTxt + '</b></div>'
+        + '<div><span>开仓样本</span><b>' + (+g.sampleCount || 0) + '</b></div>';
+    }
+    if (list) {
+      var rows = [];
+      if (c) {
+        var sym = c.sym || g.bestSym || '--';
+        rows.push('<div class="ai-news-item"><b><span class="ai-news-tag">当前候选 ' + newsEsc(sym) + '</span>'
+          + (c.reasons && c.reasons.length ? newsEsc(c.reasons.join('；')) : '未触发额外影子降权。') + '</b>'
+          + '<small>影子系数：评分 ×' + (p ? p.scoreFactor : '1.00') + ' · 风险 ×' + (p ? p.riskFactor : '1.00')
+          + ' · 效率门槛 ×' + (p ? p.effMult : '1.00') + '（当前不实际应用）</small></div>');
+      } else if (m.reasons && m.reasons.length) {
+        rows.push('<div class="ai-news-item"><b><span class="ai-news-tag">大盘结构</span>' + newsEsc(m.reasons.join('；')) + '</b></div>');
+      } else {
+        rows.push('<div class="ai-comp"><small>当前没有通过前置过滤的候选；大盘、宽度和相关性会在扫描时持续计算。</small></div>');
+      }
+      if (corr && Array.isArray(corr.pairs) && corr.pairs.length) {
+        rows.push('<div class="ai-comp"><small>持仓相关性：' + corr.pairs.map(function(x){
+          return newsEsc(x.sym) + ' ' + (x.sameDirection ? '同向' : '反向') + ' ' + (+x.corr).toFixed(2);
+        }).join(' · ') + '</small></div>');
+      }
+      list.innerHTML = rows.join('');
+    }
+  }
   function renderGithubRadar(s){
     var box = $('aiGithubBox');
     if (!box) return;
@@ -1420,6 +1481,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     try { renderMonitor(s); } catch (e) {}
     try { renderNews(s); } catch (e) {}
+    try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
     try { renderPosList(s); renderPosWin(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
@@ -1625,7 +1687,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@e6fc3246e420e49e6698335f6530f607c7727c86/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-news-guard-v109';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@64aeece203a64e9635617c6a1e9c1c4bf7f5beb7/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-market-factor-shadow-v110';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
