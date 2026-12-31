@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v124</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v125</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -418,6 +418,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
         <div class="ai-src" id="aiEntryShadow" style="margin-top:8px">🧪 入场候选影子盘：等待本机 entry-shadow.mjs 状态（只记录虚拟交易，不下真实订单、不改实盘开仓）。</div>
         <div class="ai-src" id="aiImproveLoop" style="margin-top:8px">🔁 复盘改进闭环：等待本机 improve-loop.mjs 状态（复盘→提案→验证→否决/生效记录；不自动改实盘）。</div>
+        <div class="ai-src" id="aiStrategyLab" style="margin-top:8px">🧪 策略实验室：等待本机 strategy-pipeline.mjs 状态（假设库→回测/Walk-Forward/参数网格/成本敏感性→影子盘→相关性→建议结果闭环；不改实盘）。</div>
       </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
@@ -984,7 +985,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       var st = c.stats || {};
       var dis = c.status === 'discarded';
       var srcTag = c.source === 'auto:entry-research' ? ' · 自动纳入' : '';
-      var stTag = dis ? ' · <span style="color:#ffb4a8">已自动废弃</span>' : (c.status === 'active' ? ' · 验证中' : '');
+      var stTag = dis ? ' · <span style="color:#ffb4a8">已自动废弃</span>' : (c.status === 'watch' ? ' · <span style="color:#ffd479">已自动降级观察</span>' : (c.status === 'active' ? ' · 验证中' : ''));
       return '<div style="margin-top:3px"><b>' + esc(c.id) + ' ' + esc(c.name) + '</b>' + srcTag + stTag + '：已平 ' + esc(st.n || 0) + ' 笔 · EV ' + esc(st.evPct != null ? st.evPct : 0) + '%/笔 · 胜率 ' + esc(st.winRate || 0) + '% · 总净 ' + esc(st.totalPct || 0) + '% · 最近15笔EV ' + esc(st.evLast15Pct || 0) + '% · 持仓 ' + esc(st.open || 0) + ' / 待入场 ' + esc(st.pending || 0)
         + '<br><span style="color:' + (dis ? '#ffb4a8' : (c.gate && c.gate.passed ? '#8ff0d0' : 'var(--muted,#8a94a6)')) + '">' + esc((c.gate && c.gate.label) || '') + '</span></div>';
     }).join('');
@@ -1023,6 +1024,33 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + (gaps ? '<br><span style="color:#ffd479">当前缺口：</span><br>' + gaps : '')
       + '<br><span style="color:var(--cool)">下一步：</span>' + esc(m.nextAction || '')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(m.boundary || '只生成追踪提案，不自动改实盘参数、不下单；影子达标后也需人工确认。') + '</span>';
+  }
+  /* ---------- 策略实验室（假设库/自动实验/影子统一管理/相关性/建议结果闭环；不改实盘） ---------- */
+  function renderStrategyLab(s){
+    var el = $('aiStrategyLab'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var L = s && s.strategyLab;
+    if (!L || !L.updatedAt) { el.textContent = '🧪 策略实验室：尚未读取 strategy-lab.json（本机运行 strategy-pipeline.mjs 后显示；只读研究，不改实盘）。'; return; }
+    var sc = (L.registry && L.registry.statusCounts) || {};
+    var exp = (L.experiments && L.experiments.perStrategy) || [];
+    var rows = exp.map(function(x){
+      var flags = 'WF ' + esc(x.positiveFolds) + '/4' + (x.degradationPass ? '✔' : '✘') + ' · 网格' + (x.platformPass ? '✔' : '✘') + ' · 成本+15bp' + (x.costPass15bps ? '✔' : '✘') + ' · ' + (x.pass ? '通过' : '未通过');
+      return '<div style="margin-top:3px"><b>' + esc(x.ruleKey) + '</b>：' + esc(x.n) + ' 笔 · EV ' + esc(x.evPct) + '% · 胜率 ' + esc(x.winRate) + '% · 回撤 ' + esc(x.maxDD) + '% · ' + flags + '</div>';
+    }).join('');
+    var sh = L.shadow || {};
+    var cor = L.correlation || {};
+    var cl = (cor.currentExposureClusters || []).map(function(c){ return esc(c.inst) + ' ' + (c.dir > 0 ? '多' : '空') + ' [' + (c.cands || []).map(esc).join(',') + ']'; }).join('；');
+    var adv = L.advice || {}; var as = adv.summary || {};
+    var cal = (adv.calibration || []).filter(function(b){ return b.n > 0; }).map(function(b){ return esc(b.range) + '：预测' + esc(b.predictedAvgWinRate) + '% / 实际' + esc(b.actualWinRate) + '%（' + esc(b.n) + '单）'; }).join('；');
+    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+      + '<br><b>① 策略假设库</b>：' + esc(L.registry && L.registry.count || 0) + ' 个 · 状态 ' + esc(JSON.stringify(sc))
+      + '<br><b>② 自动实验</b>：' + esc(L.experiments && L.experiments.supported || 0) + ' 个可评估，通过 ' + esc(L.experiments && L.experiments.passed || 0) + ' 个（历史回测 + 4 段 Walk-Forward + 参数邻域网格 + 成本敏感性）' + rows
+      + '<br><b>③ 影子盘统一管理</b>：验证中 ' + esc(sh.active || 0) + ' · 降级观察 ' + esc(sh.watch || 0) + ' · 已废弃 ' + esc(sh.discarded || 0) + ' · 持仓 ' + esc(sh.open || 0) + ' / 待入场 ' + esc(sh.pending || 0) + ' / 已平 ' + esc(sh.trades || 0)
+      + '<br><b>④ 淘汰/降级</b>：满30笔未过闸门或早期失败→自动废弃；EV转负、成本≥0.6%/笔、回撤≤-6%、7天样本<5笔→自动降级观察，停止新信号'
+      + '<br><b>⑤ 相关性检查</b>：高风险策略对 ' + esc(cor.highRiskCount || 0) + ' 组 · 当前同币同向叠加簇 ' + (cl || '无') + '；同币同向只允许 1 个影子候选持仓'
+      + '<br><b>⑥ 建议-结果闭环</b>：已记录 ' + esc(as.total || 0) + ' 笔 · 判断正确 ' + esc(as.correct || 0) + ' · 正确率 ' + esc(as.accuracyPct || 0) + '% · 均盈 ' + esc(as.avgWinUSDT || 0) + 'U / 均亏 ' + esc(as.avgLossUSDT || 0) + 'U'
+      + (cal ? '<br><span style="color:var(--muted,#8a94a6)">回测胜率校准：' + cal + '</span>' : '')
+      + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(L.boundary || '只读研究并写研究产物，不自动改实盘、不下真实订单。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
   function renderPosList(s){
@@ -1923,7 +1951,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -2127,7 +2155,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@7ae03309d8db4037180ca70372a4efd72f2196a4/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-shadow-auto-v124';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5726b52dd8d22e8555e7bc964f4d31dc4e998e3c/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-strategy-lab-v125';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
