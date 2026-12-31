@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; ">
@@ -282,13 +282,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   }
   @media(max-width:420px){.hank-pane .ai-win-comps{grid-template-columns:1fr}}
 </style>
-<meta name="description" content="虚拟货币预测：542 个合约 1h 趋势动量信号、止盈止损、实时托管状态与公开审计证据链。">
+<meta name="description" content="虚拟货币预测：全部币种合约 1h 趋势动量信号、止盈止损、实时托管状态与公开审计证据链。">
 <!-- SITE_OPT_V52 -->
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HANK">
 <meta property="og:title" content="XHQ 虚拟货币预测">
-<meta property="og:description" content="虚拟货币预测：542 个合约 1h 趋势动量信号、止盈止损、实时托管状态与公开审计证据链。">
+<meta property="og:description" content="虚拟货币预测：全部币种合约 1h 趋势动量信号、止盈止损、实时托管状态与公开审计证据链。">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
@@ -563,7 +563,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     </div>
 
     <div class="card glass">
-      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，覆盖 <b>542 个加密永续合约</b>（全部为 OKX USDT 永续可实盘下单币种，行情来自 Gate.io / Binance / OKX 原生 K 线）。日线 160 根 + 1小时 200 根内置快照秒开，随后只用 <b>1 次批量 tickers 接口</b>更新全部币种现价与 24h 涨跌，每 15 秒刷新；1 小时开单模型按批轮转刷新候选币 K 线。7 日相对技术强度评分是<b>横截面相对强弱（50=当前币池中位，不是上涨概率）</b>，真正用于开单的是下方 1 小时顺势双向模型（上升趋势超卖回踩做多 + 下降趋势超买反弹做空）。纯前端计算，仅供参考，不构成投资建议。</div>
+      <div class="desc">数据来自 Gate.io USDT 永续合约公共行情，覆盖 <b>全部币种加密永续合约</b>（全部为 OKX USDT 永续可实盘下单币种，行情来自 Gate.io / Binance / OKX 原生 K 线）。日线 160 根 + 1小时 200 根内置快照秒开，随后只用 <b>1 次批量 tickers 接口</b>更新全部币种现价与 24h 涨跌，每 15 秒刷新；1 小时开单模型按批轮转刷新候选币 K 线。7 日相对技术强度评分是<b>横截面相对强弱（50=当前币池中位，不是上涨概率）</b>，真正用于开单的是下方 1 小时顺势双向模型（上升趋势超卖回踩做多 + 下降趋势超买反弹做空）。纯前端计算，仅供参考，不构成投资建议。</div>
       <div class="cr-toolbar">
         <div class="cr-status" id="crStatus" aria-live="polite"><span class="cr-dot cr-dot-load"></span>进入页面后自动拉取行情…</div>
         <button class="ghost-btn cr-refresh" id="crRefresh">刷新</button>
@@ -583,9 +583,9 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <details class="cr-details">
         <summary>数据口径与风险说明</summary>
         <div class="cr-details-body">
-          <b>币种范围：</b>542 个永续合约 = OKX USDT 永续可实盘且有至少 60 根日线历史的币种（OKX 共 558 个 USDT 永续，其余 16 个上市不满 60 天无法计算中期指标故暂不纳入）；非 OKX 可实盘币种已全部剔除，页面排行与 AI 托管使用同一币池，每个币都能真实下单。<br>
-          <b>快照与实时：</b>页面先用内置快照秒开 542 币日线与 1 小时 K 线，再发 <b>1 次</b> /futures/usdt/tickers 批量请求更新全部币种现价和 24h 涨跌（每 15 秒），不再逐个拉日线；1 小时开单模型按批轮转刷新候选币 K 线（每批 170 币，约 90 秒覆盖全体）。实时请求失败时保留最近一次数据并明确标注来源与时间，不会把旧快照写成实时。<br>
-          <b>评分模型边界：</b>「7日相对技术强度评分」是横截面规则评分：低波动 50% + 接近 90 日高位 25% + MA20/MA60 中期趋势 15% + 价格相对 MA60 10% − RSI 过热 5%，再做全币池标准化并映射到 0–100（50=币池中位，平均约 50）。旧版绝对比分均值仅 42 且与未来 7 日涨跌秩相关约 -0.05（反向）；新版用 230 币 × 500 根日线回放，样本外日度秩相关约 +0.09，但仍较弱，而且不同阶段会变化，<b>只表示相对技术强弱，不是上涨概率、不是胜率、不是开单依据</b>。<br><b>开单模型：</b>「现在开哪个合约」为 1 小时顺势双向模型：上升趋势（MA20&gt;MA60）+ RSI(14)&lt;26 极端超卖 + z30&lt;-2.0 + z4&lt;0 做多；下降趋势（MA20&lt;MA60）+ RSI(14)&gt;74 极端超买 + z30&gt;+2.0 + z4&gt;0 做空；均要求 ATR 1.5%–3.0%，做多要求前一日收盘口径的日线相对强度评分≥52，做空镜像要求≤48；只交易 OKX 可实盘的 542 个币。止盈 1.4 ATR / 止损 3.0 ATR / 最长持有 24 小时，往返费用 0.1%。样本内回测：505 币 × 2000 根 1h（约 83 天）共 895 笔信号（多 450 / 空 445），胜率 73.4%，平均 +0.488%，盈利因子 1.35，最大连亏 6 笔。<b>不代表未来胜率，也无法保证下一单盈利</b>。单笔按账户风险 0.5% 计算仓位，同时最多 2 单，到止损价无条件执行；只做 K 线收盘后 55 分钟内的新信号，超过 20 分钟才扫到则要求价格偏离信号 K 线不超过 0.8 ATR，过期不追。</div>
+          <b>币种范围：</b>全部币种永续合约 = OKX USDT 永续可实盘且有至少 60 根日线历史的币种（OKX 共 558 个 USDT 永续，其余 16 个上市不满 60 天无法计算中期指标故暂不纳入）；非 OKX 可实盘币种已全部剔除，页面排行与 AI 托管使用同一币池，每个币都能真实下单。<br>
+          <b>快照与实时：</b>页面先用内置快照秒开全量币种日线与 1 小时 K 线，再发 <b>1 次</b> /futures/usdt/tickers 批量请求更新全部币种现价和 24h 涨跌（每 15 秒），不再逐个拉日线；1 小时开单模型按批轮转刷新候选币 K 线（每批 170 币，约 90 秒覆盖全体）。实时请求失败时保留最近一次数据并明确标注来源与时间，不会把旧快照写成实时。<br>
+          <b>评分模型边界：</b>「7日相对技术强度评分」是横截面规则评分：低波动 50% + 接近 90 日高位 25% + MA20/MA60 中期趋势 15% + 价格相对 MA60 10% − RSI 过热 5%，再做全币池标准化并映射到 0–100（50=币池中位，平均约 50）。旧版绝对比分均值仅 42 且与未来 7 日涨跌秩相关约 -0.05（反向）；新版用 230 币 × 500 根日线回放，样本外日度秩相关约 +0.09，但仍较弱，而且不同阶段会变化，<b>只表示相对技术强弱，不是上涨概率、不是胜率、不是开单依据</b>。<br><b>开单模型：</b>「现在开哪个合约」为 1 小时顺势双向模型：上升趋势（MA20&gt;MA60）+ RSI(14)&lt;26 极端超卖 + z30&lt;-2.0 + z4&lt;0 做多；下降趋势（MA20&lt;MA60）+ RSI(14)&gt;74 极端超买 + z30&gt;+2.0 + z4&gt;0 做空；均要求 ATR 1.5%–3.0%，做多要求前一日收盘口径的日线相对强度评分≥52，做空镜像要求≤48；只交易 OKX 可实盘的 全部币种币。止盈 1.4 ATR / 止损 3.0 ATR / 最长持有 24 小时，往返费用 0.1%。样本内回测：505 币 × 2000 根 1h（约 83 天）共 895 笔信号（多 450 / 空 445），胜率 73.4%，平均 +0.488%，盈利因子 1.35，最大连亏 6 笔。<b>不代表未来胜率，也无法保证下一单盈利</b>。单笔按账户风险 0.5% 计算仓位，同时最多 2 单，到止损价无条件执行；只做 K 线收盘后 55 分钟内的新信号，超过 20 分钟才扫到则要求价格偏离信号 K 线不超过 0.8 ATR，过期不追。</div>
       </details>
     </div>
 
@@ -599,7 +599,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     </div>
 
     <div class="card glass">
-      <h3 class="cr-h3">📊 永续合约技术面排行 <span class="cr-h3-sub">542 个合约 · 7日相对强度评分非胜率 · 50=币池中位 · 点任意一行看 K 线详情</span></h3>
+      <h3 class="cr-h3">📊 永续合约技术面排行 <span class="cr-h3-sub">全部币种合约 · 7日相对强度评分非胜率 · 50=币池中位 · 点任意一行看 K 线详情</span></h3>
       <div class="cr-chips" id="crSort">
         <span class="cr-chip active" data-sort="prob">按技术评分</span>
         <span class="cr-chip" data-sort="chg24">按24h涨跌</span>
@@ -609,7 +609,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div id="crListWrap" class="cr-collapsed">
         <div id="crList"><div class="load"><div class="spin"></div>正在等待加载行情…</div></div>
       </div>
-      <div id="crFoldBar"><button id="crFoldBtn" class="ghost-btn" type="button">展开全部 542 个币 ▾</button></div>
+      <div id="crFoldBar"><button id="crFoldBtn" class="ghost-btn" type="button">展开全部 ▾</button></div>
     </div>
 
     <div class="card glass">
@@ -618,7 +618,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     </div>
 
     <div class="foot">
-      虚拟货币数据：542 币（全部 OKX USDT 永续可实盘） · 日线相对技术强度评分（非概率） + 1小时顺势双向模型（做多 + 做空）<br>
+      虚拟货币数据：全量币种（全部 OKX USDT 永续可实盘） · 日线相对技术强度评分（非概率） + 1小时顺势双向模型（做多 + 做空）<br>
       仅供研究参考，不构成投资建议 · 加密货币波动极大，投资需谨慎
     </div>
   </div>
@@ -2091,7 +2091,8 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   if (!btn || !wrap) return;
   btn.addEventListener('click', function(){
     var collapsed = wrap.classList.toggle('cr-collapsed');
-    btn.textContent = collapsed ? '展开全部 542 个币 ▾' : '收起 ▴';
+    var n = document.querySelectorAll('#crList .cr-item').length;
+btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开全部 ▾') : '收起 ▴';
   });
 })();
 </script>
