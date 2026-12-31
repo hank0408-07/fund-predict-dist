@@ -318,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138.9</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v139.1</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -1027,12 +1027,30 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><span style="color:var(--muted,#8a94a6)">结论：' + esc((fr.verdict && fr.verdict.summary) || '') + '</span>'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(cfg.limitations || '1H K线近似，未模拟1m/15m快退；未通过验证的过滤只进入观察，不改实盘。') + '</span>';
     }
+    var tr = s && s.timingResearch, trHtml = '';
+    if (tr && tr.testedAt) {
+      var tb = tr.baseline || {}, ed = tr.earlyDiag || {}, re = ed.reached05In30m || {}, nr = ed.notReached05In30m || {};
+      var tv = (tr.topVariants || []).map(function(v){ return esc(v.name) + ' ' + esc(v.ev) + '%（训练 ' + esc(v.trainEv) + '% / 样本外 ' + esc(v.testEv) + '%）'; }).join('；');
+      var bd = tr.breakdown || {};
+      var pos5 = (bd.bySymTop5 || []).map(function(b){ return esc(b.bucket) + ' ' + esc(b.ev) + '%(' + esc(b.n) + ')'; }).join('、');
+      var neg5 = (bd.bySymBottom5 || []).map(function(b){ return esc(b.bucket) + ' ' + esc(b.ev) + '%(' + esc(b.n) + ')'; }).join('、');
+      var sides = (bd.bySide || []).map(function(b){ return esc(b.bucket) + ' ' + esc(b.ev) + '%(胜' + esc(b.winRate) + '%)'; }).join(' / ');
+      trHtml = '<br><span style="color:var(--muted,#8a94a6)">⏱ 入场时点与早期跟随质量研究（v139.1，只读）：</span>'
+        + '<b>' + esc(tr.coins || 0) + ' 币</b> · 15m 真实路径 · ' + esc(tr.baseSignals || 0) + ' 笔基础信号 · 立即入场净EV <b style="color:' + ((+tb.ev || 0) > 0 ? '#7fe6c8' : '#ff8fa3') + '">' + esc(tb.ev || 0) + '%/笔</b>、胜率 ' + esc(tb.winRate || 0) + '% · 30m 内触达 0.5ATR 仅 ' + esc(tb.reach05Pct || 0) + '%'
+        + ' · 触达组 EV ' + esc(re.ev || 0) + '%（n=' + esc(re.n || 0) + '，胜率 ' + esc(re.winRate || 0) + '%） / 未触达组 EV ' + esc(nr.ev || 0) + '%（n=' + esc(nr.n || 0) + '）'
+        + '<br>入场时点/快退变体 <b>' + esc(tr.tested || 0) + ' 个，通过全样本/训练/样本外净EV门槛：<b>' + esc(tr.robustCount || 0) + ' 个</b>'
+        + (tv ? ' · 最靠前：' + tv : '')
+        + '<br><span style="color:var(--muted,#8a94a6)">负期望拆解：按方向 ' + esc(sides) + '；单币较好：' + esc(pos5 || '—') + '；单币较差：' + esc(neg5 || '—') + '（小样本不据此加仓或剔除，样本外不足）</span>'
+        + '<br><span style="color:var(--muted,#8a94a6)">结论：' + esc((tr.verdict && tr.verdict.summary) || '') + '</span>'
+        + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc((tr.config && tr.config.limitations) || '') + '</span>';
+    }
     el.innerHTML = '🧪 <b>入场候选影子盘（只记录虚拟交易，不下真实订单、不改实盘开仓）</b> · 第 ' + esc(e.cycleCount) + ' 轮 · 更新 ' + esc(new Date(e.updatedAt).toLocaleString('zh-CN', {hour12:false}))
       + ' · 行情 ' + esc(e.scanOk) + '/' + esc((e.scanOk || 0) + (e.scanFail || 0)) + ' 币种 · 验证中 ' + esc(activeN) + ' · 已自动废弃 ' + esc(discN) + ' · 自动纳入 ' + esc((e.enrollLog || []).length)
       + ' · 退出模型 ' + esc(e.exitModel || 'legacy-24h')
       + lines
       + (recent ? '<br><span style="color:var(--muted,#8a94a6)">最近影子平仓：</span>' + recent : '')
       + frHtml
+      + trHtml
       + '<br><span style="color:var(--muted,#8a94a6)">纳排规则：' + esc(e.autoEnrollPolicy || '研究稳健候选自动纳入影子盘') + '；' + esc(e.discardPolicy || '验证失败自动废弃') + '</span>'
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(e.boundary || '影子盘只记录虚拟交易，不下真实订单、不改实盘；达标后仍需人工确认才可上线。') + '</span>';
   }
@@ -1252,6 +1270,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>HANK 手机远控（v138.7 / v1.1）</b>：remote-agent.mjs 升级为约 60fps 采集 + 二进制 MJPEG 流，增加触屏模式（轻点点击、单指滑动滚轮、长按后拖动，可切鼠标模式）；同一 Wi-Fi 优先局域网直连（端口 8795），公网临时隧道带宽有限会自动降帧。手机需输入本机 remote-access.json 内的 8 位访问码（公开面板不展示访问码），登录失败限流。仅本人自用，不含声音；电脑关机/睡眠/断网不可用，临时隧道重启后地址会变；公网稳定远控仍需 UU 远程/RustDesk 等中继可用或同账号方案。局域网访问需 Windows 防火墙放行 8795 入站（仅 LocalSubnet）。'
         + '<br><b>交易所账实核对 + 盘口冲击影子（v138.8）</b>：每 60 秒用 OKX 真实持仓核对本地张数/孤儿仓，同一问题连续 2 次确认才暂停新开仓、连续 2 次通过自动解除（只暂停开仓，已有仓位交易所 OCO 继续生效，不自动平仓）；新增执行前盘口前 20 档深度走簿估算与拆单规划（只读影子，当前实盘仍为单笔市价单，不改变下单/不加权限）；虚拟货币页改为单独访问密码登录，不再要求输入账号。'
         + '<br><b>入场后跟随质量研究 + 连续同向亏损保护（v138.9）</b>：新增 <b>follow-research.mjs</b> 用现有 38 币真实 1H 历史（2026-06-05 至 2026-12-30，5,005 根/币）按贴近实盘的 2 小时快节奏退出（2ATR/3ATR OCO、45%TP 启动的 35% 回撤锁盈近似、最长 2 小时、扣 35bps 往返成本和资金费）回放 5,248 笔信号，并做前 65% 训练 / 后 35% 样本外切分：基础信号净 EV <b>-0.1439%/笔</b>、胜率 48.2%、平均最大有利波动仅 0.202R；25 组先验过滤（BTC 同向趋势、市场广度、6h 顺势动量、不追高、末根跟随确认及组合）<b>0 组</b>同时通过全样本/训练/样本外净 EV 正门槛，因此<b>未把任何未验证过滤硬加到实盘</b>。<b>entry-shadow.mjs</b> 退出模型改为与实盘一致的 2 小时快节奏（修复旧版最长 24 小时、下一根收盘才入场、以及超时后仍扫描行情的问题），现有 5 个影子候选将按新口径重新验证，样本达标前不改实盘开仓。<b>auto-trade.mjs</b> 新增连续同方向净亏损保护：近 6 小时同方向连续 2 笔净亏损时新仓风险预算降至 50%、效率门槛×1.15、评分×0.72；连续 3 笔时该方向冷静 2 小时（只限制新开仓，不撤已有仓位 OCO、不平仓；单笔≤2%、最多两仓、周 6%、回撤 15%、交易所 OCO、对账暂停和 guard 全部保留）。'
+        + '<br><b>15分钟入场时点与早期跟随研究（v139.1）</b>：新增 <b>fetch-follow-15m.mjs</b> 从 Gate 公共永续抓取 38 币真实 15 分钟 K 线（2026-09-20 至 2026-12-31 约 102 天）与 <b>timing-research.mjs</b>，用 S2 同源信号 + 15m 路径按贴近实盘的 2 小时快节奏退出回放 <b>3,019 笔</b>：立即入场净 EV <b>-0.326%/笔</b>、胜率 46.3%、30 分钟内仅 50.8% 触达 0.5ATR；早期诊断显示触达组 EV +1.00%（胜率 80.3%）、未触达组 EV -1.70%，但这是入场后才知道的结果，<b>有前视偏差，不能直接当入场过滤</b>。19 个可执行变体（15m/30m 跟随确认、回踩限价、30–60 分钟无跟随快退、只看 12 主流币/只看 BTC+ETH）<b>全部未通过</b>全样本/训练/样本外净 EV 全正门槛，因此<b>不改实盘入场/退出参数、不加风险预算</b>；逐币/方向/时段/RSI/波动/效率拆解已写入面板供观察，小样本优势币不据此加仓。'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
