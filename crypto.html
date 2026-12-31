@@ -311,7 +311,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v120</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v121</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -407,6 +407,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiPatternMemory" style="margin-top:8px">成功形态库：样本积累中，达到多次验证前不会自动加分。</div>
         <div class="ai-src" id="aiLossGuard" style="margin-top:8px">同类亏因保护：等待真实止损样本。</div>
         <div class="ai-src" id="aiExitReview" style="margin-top:8px">平仓规则反事实回测：尚未读取结果（电脑端运行 exit-rule-review.mjs 后显示；只读研究，不自动改实盘规则）。</div>
+        <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
       </div>
       <div class="ai-hub-actions">
         <button class="ghost-btn ai-btn" id="aiPauseBtn" type="button">⏸ 暂停 AI 托管</button>
@@ -926,6 +927,35 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + '<br><span style="color:var(--cool)">实盘保持：</span>' + esc(v.policyKept || '不改变退出规则')
       + '<br><span style="color:var(--muted,#8a94a6)">头部方案：</span>' + best.map(function(x){ return esc(x.name) + ' 期望' + esc(x.expectancyR) + 'R/笔 · PF ' + esc(x.profitFactor); }).join('；')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：仅用 ' + esc(r.sample) + ' 笔历史入场做 OKX 1m K 线路径反事实（含双边成本 0.14%，未计资金费与滑点冲击）；样本少，只用于否决不稳健的改参，不代表未来收益，也不会自动修改交易参数。</span>';
+  }
+  /* ---------- 自主工具编排与复盘研究（规则驱动；只读研究，不自动改实盘） ---------- */
+  function renderAgentLoop(s){
+    var el = $('aiAgentLoop'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var a = s && s.agentLoop;
+    if (!a || !a.updatedAt) { el.textContent = '🤖 自主工具编排与复盘研究：尚未读取 agent-loop.json（本机运行 agent-loop.mjs 后显示；规则驱动，不自动改实盘）。'; return; }
+    var caps = a.capabilities || {};
+    var capTxt = ['seeData', 'callTools', 'executeTask', 'recordResult', 'reviewImprove'].map(function(k){
+      var c = caps[k] || {};
+      return '<span style="color:' + (c.done ? '#8ff0d0' : '#ff9aaa') + '">' + (c.done ? '✔ ' : '✘ ') + ({ seeData: '看数据', callTools: '调用工具', executeTask: '执行任务', recordResult: '记录结果', reviewImprove: '复盘改进' }[k]) + '</span>';
+    }).join(' · ');
+    var last = a.lastCycle || {};
+    var tools = (last.tools || []).map(function(t){ return esc(t.name) + (t.ok ? '' : '(失败)') + ' ' + esc(t.ms) + 'ms'; }).join('、');
+    var r = a.entryResearch;
+    var rTxt = '';
+    if (r && r.baseline) {
+      rTxt = '入场研究：基线 EV ' + esc(r.baseline.ev) + '%/笔（' + esc(r.baseline.n) + ' 笔）· 测试 ' + esc(r.tested) + ' 组 · 时间切分稳健候选 <b>' + esc(r.robustCount) + '</b> 个';
+      if (r.best) rTxt += '<br><span style="color:#8ff0d0">最佳候选：</span>' + esc(r.best.desc || r.best.name) + ' · 全样本 EV ' + esc(r.best.full.ev) + '%（' + esc(r.best.full.n) + ' 笔）· 前段 ' + esc(r.best.train.ev) + '% / 后段 ' + esc(r.best.test.ev) + '%';
+      var rob = (r.robust || []).slice(0, 3).map(function(x){ return esc(x.desc || x.name) + ' EV ' + esc(x.ev) + '%（' + esc(x.n) + ' 笔）'; }).join('；');
+      if (rob) rTxt += '<br><span style="color:var(--muted,#8a94a6)">其他稳健候选：</span>' + rob;
+    } else { rTxt = '入场研究：等待结果'; }
+    el.innerHTML = '🤖 <b>自主工具编排与复盘研究（规则驱动，不是大模型意识；只读研究，不自动改实盘）</b> · 第 ' + esc(a.cycleNo) + ' 轮 · 每 ' + esc(a.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(a.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+      + '<br>' + capTxt
+      + '<br><span style="color:var(--muted,#8a94a6)">本轮调用工具：</span>' + esc(tools || '无')
+      + '<br><span style="color:var(--cool)">自主判断：</span>' + esc(a.latestDecision || '')
+      + '<br><span style="color:var(--muted,#8a94a6)">下一步：</span>' + esc(a.nextAction || '')
+      + '<br>' + rTxt
+      + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(a.boundary || '候选只登记，不自动改实盘参数；上线前需更多真实样本/影子盘复核和人工确认。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
   function renderPosList(s){
@@ -1825,7 +1855,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderAgentLoop(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -2029,7 +2059,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@037f0508b636d73d739bf30a191a7c1d7bee1a33/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-news-10min-v120';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@283fe4d1833d45bb6de5748a3dd756078d0bc2e8/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-agent-loop-v121';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
