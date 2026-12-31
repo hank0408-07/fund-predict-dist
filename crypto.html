@@ -345,6 +345,18 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         </div>
         <div class="ai-src" style="margin-top:8px">这里不展示“看起来很强”的宣传语，只列当前尚未验证或会限制收益的问题；样本、费用核算、存证天数、资金精度和演练报告改善后，状态会自动从“待补强/观察”迁移到“变强中/已达标”。</div>
       </div>
+      <div class="ai-win" id="aiResilienceBox" style="border-color:rgba(127,230,200,.24)">
+        <div class="ai-win-h"><b>🧾 OKX 真实净收益与故障演练</b><span class="ai-win-num na" id="aiResilienceBadge">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>近30笔净字段覆盖</span><b id="aiNetCoverage">--</b></div>
+          <div class="ai-pos-cell"><span>已覆盖记录净盈亏</span><b id="aiNetPnl">--</b></div>
+          <div class="ai-pos-cell"><span>费用 / 资金费</span><b id="aiFeeFunding">--</b></div>
+          <div class="ai-pos-cell"><span>离线韧性演练</span><b id="aiDrillResult">--</b></div>
+        </div>
+        <div class="ai-src" id="aiResilienceDetail" style="margin-top:7px">等待 OKX 仓位历史与演练报告…</div>
+        <div class="ai-win-comps" id="aiResilienceScenarios" style="margin-top:7px"></div>
+        <div class="ai-src" style="margin-top:7px">净收益优先采用 OKX realizedPnl，已包含手续费、资金费和强平罚金；毛盈亏仍单独保留。历史记录只在合约和时间匹配时回补，匹配不到就显示待回补。演练仅验证生产共用的计算与保护判断，不发送真实订单，也不代表未来稳赚。</div>
+      </div>
       <div class="ai-win" id="aiWinBox">
         <div class="ai-win-h"><b>📈 当前持仓实时胜率（分仓独立计算）</b><span class="ai-win-num na" id="aiWinNum">--</span></div>
         <div class="ai-bar"><i id="aiWinBar" style="width:0%"></i></div>
@@ -726,7 +738,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         trade: ['aiAutoModeBox', 'aiWeakBox', 'aiWinBox', 'aiAiExitBox', 'aiPosListBox', 'aiPosTrendBox', 'aiRelaxBox'],
         review: ['aiEvolveBox'],
         strategy: ['aiStratBox', 'aiMainstreamBox', 'simBrokerBox'],
-        risk: ['aiMonBox', 'aiCapBox', 'aiNewsBox', 'aiMarketGuardBox', 'aiGithubBox'],
+        risk: ['aiMonBox', 'aiResilienceBox', 'aiCapBox', 'aiNewsBox', 'aiMarketGuardBox', 'aiGithubBox'],
         market: []
       };
       var panes = {};
@@ -1085,6 +1097,26 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         '<div class="ai-weak-detail">' + esc(it.detail || '') + '</div>' +
       '</div>';
     }).join('');
+  }
+  function renderResilience(s){
+    var a = s && s.accounting, r = s && s.resilience;
+    if (!a && !r) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function txt(id, value, color){ var el=$(id); if(el){ el.textContent=value; if(color) el.style.color=color; } }
+    a = a || {sampleCount:0,netCovered:0,feeCovered:0,pending:0,coveragePct:0,netPnlUSDT:0,feeCostUSDT:0,fundingUSDT:0};
+    r = r || {available:false,passed:0,total:0,scenarios:[]};
+    txt('aiNetCoverage', (a.netCovered || 0) + '/' + (a.sampleCount || 0) + '（' + (+a.coveragePct || 0).toFixed(0) + '%）', +a.coveragePct >= 90 ? '#7fe6c8' : '#ffd28a');
+    txt('aiNetPnl', ((+a.netPnlUSDT || 0) >= 0 ? '+' : '') + (+a.netPnlUSDT || 0).toFixed(4) + 'U', +a.netPnlUSDT >= 0 ? '#ff8fa3' : '#7fe6c8');
+    txt('aiFeeFunding', (+a.feeCostUSDT || 0).toFixed(4) + 'U / ' + ((+a.fundingUSDT || 0) >= 0 ? '+' : '') + (+a.fundingUSDT || 0).toFixed(4) + 'U');
+    txt('aiDrillResult', (r.passed || 0) + '/' + (r.total || 0) + (r.allPassed ? ' 通过' : ' 待处理'), r.allPassed ? '#7fe6c8' : '#ffd28a');
+    var badge = $('aiResilienceBadge');
+    if (badge) { badge.textContent = +a.coveragePct >= 90 && r.allPassed ? '净账本运行中' : '回补/验证中'; badge.className = 'ai-win-num ' + (+a.coveragePct >= 90 && r.allPassed ? 'up' : 'na'); }
+    var rec = a.reconciliation || {};
+    txt('aiResilienceDetail', 'OKX毛盈亏 ' + ((+a.grossPnlUSDT || 0) >= 0 ? '+' : '') + (+a.grossPnlUSDT || 0).toFixed(4) + 'U · 费用字段 ' + (a.feeCovered || 0) + '/' + (a.sampleCount || 0) + ' · 开平仓费可拆分 ' + (a.splitFeeCovered || 0) + '/' + (a.sampleCount || 0) + ' · 待回补 ' + (a.pending || 0) + ' 笔' + (rec.lastOkAt ? ' · 最近对账 ' + fmtT(rec.lastOkAt) : '') + '。演练为离线夹具，真实订单发送 0 笔。');
+    var box = $('aiResilienceScenarios');
+    if (box) box.innerHTML = (r.scenarios || []).map(function(x){
+      return '<div class="ai-comp"><b><span>' + esc(x.name) + '</span><span style="color:' + (x.passed ? '#7fe6c8' : '#ff8fa3') + '">' + (x.passed ? '通过' : '未通过') + '</span></b><small>' + esc(typeof x.details === 'string' ? x.details : JSON.stringify(x.details || {})) + '</small></div>';
+    }).join('') || '<div class="ai-comp"><small>等待首次离线演练报告…</small></div>';
   }
   function renderDailyGoal(s){
     var g = s && s.dailyGoal;
@@ -1741,14 +1773,17 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (box) {
       if (!tr.length) box.innerHTML = '<div class="ai-empty">暂无已平仓记录 · 每单止盈 / 止损成交后自动记账</div>';
       else box.innerHTML = tr.map(function(t){
-        var win = t.result === 'TP';
+        var netKnown = t.netPnlUSDT != null && isFinite(+t.netPnlUSDT);
+        var net = netKnown ? +t.netPnlUSDT : (+t.pnlUSDT || 0);
+        var win = netKnown ? net > 0 : t.result === 'TP';
+        var pct = t.netPnlPct != null && isFinite(+t.netPnlPct) ? +t.netPnlPct : (+t.pnlPct || 0);
         return '<div class="ai-tr ' + (win ? 'win' : 'loss') + '">'
           + '<span>' + fmtT(t.closedAt) + '</span>'
           + '<span>' + (t.sym || '') + ' ' + (t.dir > 0 ? '多' : '空') + '</span>'
-          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + (win ? '止盈 TP' : '止损 SL') + '</span>'
+          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + (netKnown ? (win ? '净盈' : '净亏') : (win ? '止盈 TP' : '止损 SL')) + '</span>'
           + '<span>' + fmtPx(t.entry) + ' → ' + fmtPx(t.exit) + '</span>'
-          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + fmtCnySigned(t.pnlUSDT, 2) + '</span>'
-          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + ((t.pnlPct || 0) >= 0 ? '+' : '') + (+(t.pnlPct || 0)).toFixed(2) + '%</span>'
+          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + fmtCnySigned(net, 2) + (netKnown ? '' : '（旧口径）') + '</span>'
+          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%</span>'
           + '</div>';
       }).join('');
     }
@@ -1756,7 +1791,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -1960,7 +1995,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@88f45c3cd40ba85817c49d48860364dc78db2ef1/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-layout-v115';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@bb9858d680bf4f326a76ac1f2b5e69556f913f99/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-net-ledger-v116';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@5615ea8b4741aaa6af3c0a05eb435c01a067ce49/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
