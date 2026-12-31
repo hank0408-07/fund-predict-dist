@@ -319,7 +319,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v135</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v136</span>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -1152,7 +1152,29 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>审计链校验</b>：<b>' + esc(daud.status || '—') + '</b> · 总 ' + esc(daud.totalEntries || 0) + ' 条 / 已哈希 ' + esc(daud.hashedEntries || 0) + ' / 旧无哈希 ' + esc(daud.legacyUnhashed || 0) + ' / 不一致 ' + esc(daud.mismatches || 0) + ' / 断链 ' + esc(daud.chainBreaks || 0) + ' · lastHash ' + esc(daud.lastHash || '—')
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(dlp.boundary || '') + '</span>';
     }
-    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
+    var g = L.governanceSuite || null;
+    var govLine = '';
+    if (g && g.summary) {
+      var gs = g.summary, ga = g.attributionSummary || {}, gst = g.stressSummary || {}, grc = g.reconSummary || {}, grg = g.regimeSummary || {}, grb = g.robustnessSummary || {}, glk = g.linkageSummary || {}, gcf = g.conflictsSummary || {}, gpt = g.patrolSummary || {}, gaq = g.adviceSummary || {}, ggv = g.governanceSummary || {};
+      var stressWorst = (gst.scenarios || []).slice().sort(function(a,b){return (b.estimatedLossUsdt||0)-(a.estimatedLossUsdt||0);})[0];
+      var robustList = (grb.items || []).map(function(x){return esc(x.ruleKey) + '=' + esc(x.verdict);}).join('；');
+      var alerts = (gpt.alerts || []).map(function(x){return esc(x.name) + '(' + esc(x.status) + ')';}).join('；') || '无';
+      var wfList = (ggv.versions || []).map(function(x){return esc(x.version) + '（回滚点 ' + esc(x.rollbackPoint) + '）';}).join(' → ');
+      var conf = gaq.confidence || {};
+      govLine = '只读 10 项治理套件 · 版本 ' + esc(g.version) + ' · 开关 ' + esc(glk.switch) + '（enabled=' + (glk.enabled ? 'true' : 'false') + '）· 自动权限变化：无 · 硬风控变化：无'
+        + '<br><b>① 决策效果归因与权重校准</b>：实盘已平 ' + esc((ga.sample||{}).liveClosed||0) + ' 笔 · 权重建议 ' + esc(ga.weightSuggestions||0) + ' 条（仅提案、不自动调权；当前快照维度不用于调权）'
+        + '<br><b>② 组合压力测试</b>：' + esc((gst.summary||{}).count||0) + ' 个场景 · 压力越界 ' + esc((gst.summary||{}).hardBreachCount||0) + ' 个 · 最差 ' + esc((stressWorst||{}).name||'—') + ' ≈ -' + esc((stressWorst||{}).lossPctEquity||0) + '% 权益（静态敞口假设，非预测）'
+        + '<br><b>③ 实盘/影子盘统一对账</b>：实盘已平 ' + esc((grc.counts||{}).liveClosed||0) + ' / 影子(auto state) ' + esc((grc.counts||{}).shadowClosedInAutoState||0) + ' / entry-shadow ' + esc((grc.counts||{}).shadowClosedInEntryShadow||0) + ' · 净额核验缺失 ' + esc((grc.missing||{}).liveMissingNet||0) + ' · 延迟缺失 ' + esc((grc.missing||{}).execMissingLatency||0) + ' · 影子/实盘口径差 ' + esc((grc.divergence||{}).shadowMinusLivePp==null?'—':(grc.divergence.shadowMinusLivePp+'pp')) + '（不可逐信号匹配处标 unknown）'
+        + '<br><b>④ 市场状态识别</b>：当前 ' + esc((grg.summary||{}).currentLabel||'—') + ' · 客观规则 ' + esc((grg.definitions||[]).length) + ' 类 · 有样本外证据策略 ' + esc((grg.summary||{}).strategiesWithValidatedEvidence||0) + '/' + esc((grg.summary||{}).totalStrategies||0) + ' · 新闻冲击未做历史验证，不参与自动降权'
+        + '<br><b>⑤ 参数稳健性验证</b>：稳健 ' + esc((grb.counts||{}).robust||0) + ' / 脆弱或过拟合 ' + esc((grb.counts||{}).fragile||0) + ' / 不足 ' + esc((grb.counts||{}).insufficient||0) + ' · ' + robustList + ' · 未通过不进实盘候选'
+        + '<br><b>⑥ 候选排序/准入联动灰度</b>：<b>' + esc(glk.switch||'OFF') + '</b> · 当前可开启=' + (glk.canEnableNow ? 'true' : 'false') + ' · 即使开启也只影响候选排序/新信号准入，不改仓位杠杆止损止盈硬风控 · 失败兜底与人工回滚方案已记录'
+        + '<br><b>⑦ 风控规则冲突检测</b>：' + esc((gcf.counts||{}).rules||0) + ' 条规则 · 直接冲突 ' + esc((gcf.counts||{}).conflicts||0) + ' · 重复/重叠 ' + esc((gcf.counts||{}).overlaps||0) + ' · 规则真空 ' + esc((gcf.counts||{}).vacuums||0) + ' · 提示 ' + esc((gcf.counts||{}).warns||0) + '（含 maxConsecSL=0 连续止损自动停机已关闭；不自动恢复）'
+        + '<br><b>⑧ 自动巡检与故障恢复</b>：<b>' + esc(gpt.overall||'—') + '</b> · 检查 ' + esc(gpt.total||0) + ' 项（正常 ' + esc(gpt.ok||0) + ' / 提示 ' + esc(gpt.warn||0) + ' / 异常 ' + esc(gpt.fail||0) + '）· 告警：' + alerts + ' · 巡检只读告警，建议冻结需人工确认，不自动 /pause'
+        + '<br><b>⑨ 模型建议质量校准</b>：总体 ' + esc((gaq.overall||{}).n||0) + ' 笔 · 准确率 ' + esc((gaq.overall||{}).accuracyPct??'—') + '% · 平均净盈亏 ' + esc((gaq.overall||{}).avgPnlUsdt??'—') + 'U · 置信度覆盖 ' + esc((conf.coverage||{}).coveragePct??'—') + '% · 校准可用=' + (conf.calibrationUsable ? '是' : '否（样本不足，仅观察）') + ' · 置信度≠胜率'
+        + '<br><b>⑩ 样本积累与版本治理</b>：实盘 ' + esc((ggv.samples||{}).liveClosed||0) + '/50 · 影子 ' + esc((ggv.samples||{}).shadowClosed||0) + '/30 · 人工决策 ' + esc((ggv.samples||{}).decisionRecords||0) + '/10 · 自动扩权=' + ((ggv.permissionPolicy||{}).autoExpandAllowed ? '是' : '否') + ' · 版本 ' + wfList + ' · 文件清单哈希 ' + esc(ggv.manifestRootHash||'—')
+        + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(g.boundary || '只读治理；不自动改仓位或硬风控。') + '</span>';
+    }
+    el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
       + '<br><b>① 策略假设库</b>：' + esc(L.registry && L.registry.count || 0) + ' 个 · 状态 ' + esc(JSON.stringify(sc))
       + '<br><b>② 自动实验</b>：' + esc(L.experiments && L.experiments.supported || 0) + ' 个可评估，通过 ' + esc(L.experiments && L.experiments.passed || 0) + ' 个（历史回测 + 4 段 Walk-Forward + 参数邻域网格 + 成本敏感性）' + rows
       + '<br><b>③ 影子盘统一管理</b>：验证中 ' + esc(sh.active || 0) + ' · 降级观察 ' + esc(sh.watch || 0) + ' · 已废弃 ' + esc(sh.discarded || 0) + ' · 持仓 ' + esc(sh.open || 0) + ' / 待入场 ' + esc(sh.pending || 0) + ' / 已平 ' + esc(sh.trades || 0)
@@ -1169,6 +1191,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       + (prs ? prsLine : '')
       + (db ? '<br><b>⑭ 统一人工决策建议与审计日志（只读、人工确认，不自动执行）</b>：' + dbLine : '')
       + (dlp ? '<br><b>⑮ 人工决策执行闭环与回滚验证（只读记录，采纳/拒绝由人工触发；不自动改仓位/权限）</b>：' + dlpLine : '')
+      + (govLine ? '<br><b>⑯ 组合治理与验证套件 v136（10 项只读：归因校准/压力测试/统对账/状态识别/参数稳健/灰度开关/规则冲突/自动巡检/建议校准/版本治理；不自动扩权）</b>：' + govLine : '')
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(L.boundary || '只读研究并写研究产物，不自动改实盘、不下真实订单。') + '</span>';
   }
   /* ---------- 当前全部持仓列表：双持仓时第 1 仓、第 2 仓都单独显示 ---------- */
@@ -2275,7 +2298,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@7f67bb1ef0bc465e170ceadac62030c2faf0a4f5/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-decision-loop-v135';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@d5ee86810d560934693028298121e911b8e61193/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-governance-suite-v136';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 </body>
