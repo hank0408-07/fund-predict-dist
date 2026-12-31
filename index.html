@@ -559,7 +559,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
 /* 系统建设估值（自用参考）：按系统评分/实盘样本/存证/体检/安全项动态估算，不构成转让或收益承诺 */
 (function(){
   var BASE=8000, SCORE_PER=35, TRADE_PER=20, TRADE_CAP=100, DAY_PER=50, DAY_CAP=60, PASS_BONUS=600, SECURITY_PER=100, SECURITY_ITEMS=7, USDCNY=6.66;
-  var auditScore=94, totalPnl=-0.4586, lastUpl=0, perfN=9, evidenceDays=3, passed=17, totalChecks=17, source='默认缓存', EXEC_BONUS=0;
+  var auditScore=94, totalPnl=-0.4586, lastUpl=0, perfN=9, evidenceDays=3, passed=17, totalChecks=17, source='默认缓存', EXEC_BONUS=0, FOLLOW_BONUS=0;
   var elV=document.getElementById('siteVal'), elT=document.getElementById('siteValTime'), elF=document.getElementById('siteValFormula');
   if(!elV) return;
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
@@ -569,19 +569,19 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     var dayPart=Math.min(evidenceDays, DAY_CAP) * DAY_PER;
     var passPart=totalChecks>0 ? Math.round(PASS_BONUS * passed / totalChecks) : 0;
     var secPart=SECURITY_ITEMS * SECURITY_PER;
-    return Math.round(BASE + auditScore*SCORE_PER + tradePart + dayPart + passPart + secPart + pnlAdj + EXEC_BONUS);
+    return Math.round(BASE + auditScore*SCORE_PER + tradePart + dayPart + passPart + secPart + pnlAdj + EXEC_BONUS + FOLLOW_BONUS);
   }
   /* RENDER_THROTTLE_V52 仅在值变化时写 DOM，时间文本 5s 刷新一次 */
   var __lastRenderKey='', __lastTimeAt=0;
   function render(){
     var val=calc();
     var now=Date.now();
-    var key=val+'|'+auditScore+'|'+perfN+'|'+evidenceDays+'|'+passed+'/'+totalChecks+'|'+source+'|'+Math.round(totalPnl*100)+'|'+Math.round(lastUpl*100)+'|eb'+EXEC_BONUS;
+    var key=val+'|'+auditScore+'|'+perfN+'|'+evidenceDays+'|'+passed+'/'+totalChecks+'|'+source+'|'+Math.round(totalPnl*100)+'|'+Math.round(lastUpl*100)+'|eb'+EXEC_BONUS+'|fb'+FOLLOW_BONUS;
     if(key===__lastRenderKey && now-__lastTimeAt<5000) return;
     __lastRenderKey=key; __lastTimeAt=now;
     elV.textContent='¥'+val.toLocaleString('zh-CN');
     if(elT) elT.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
-    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+' · 来源：'+source;
+    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+(FOLLOW_BONUS?' + 跟随研究/连续同向亏损保护 ¥'+FOLLOW_BONUS+'（v138.9）':'')+' · 来源：'+source;
   }
   function applyLocal(){
     Promise.all([
@@ -590,6 +590,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     ]).then(function(a){
       var s=a[0]||{}, au=a[1]||{};
       EXEC_BONUS = (s.exchangeRecon && s.executionDepth) ? 150 : 0;
+      FOLLOW_BONUS = (s.followResearch && s.followResearch.testedAt) ? 120 : 0;
       if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0;
       if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0;
       if(s.lastUpl!=null) lastUpl=+s.lastUpl||0;
@@ -608,6 +609,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
       function dec(x){ try { return x && x.content ? JSON.parse(decodeURIComponent(escape(atob(String(x.content).replace(/\n/g,''))))) : null; } catch(e){ return null; } }
       var s=dec(a[0]), au=dec(a[1]), ev=dec(a[2]);
       EXEC_BONUS = (s && s.exchangeRecon && s.executionDepth) ? 150 : 0;
+      FOLLOW_BONUS = (s && s.followResearch && s.followResearch.testedAt) ? 120 : 0;
       if(s){ if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0; if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0; if(s.lastUpl!=null) lastUpl=+s.lastUpl||0; }
       if(au && au.capTotal!=null) auditScore=+au.capTotal||auditScore;
       if(au && au.passed!=null) passed=+au.passed||0;

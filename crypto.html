@@ -318,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138.8</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138.9</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -1019,10 +1019,20 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var recent = (e.trades || []).slice(-4).map(function(t){ return esc(t.cand) + ' ' + esc(t.sym) + ' ' + (t.dir > 0 ? '多' : '空') + ' ' + esc(t.hit) + ' ' + esc(t.netPct) + '%'; }).join('；');
     var activeN = (e.candidates || []).filter(function(c){ return c.status === 'active'; }).length;
     var discN = (e.candidates || []).filter(function(c){ return c.status === 'discarded'; }).length;
+    var fr = s && s.followResearch, frHtml = '';
+    if (fr && fr.testedAt) {
+      var fb = fr.baseline || {}, cfg = fr.config || {};
+      frHtml = '<br><span style="color:var(--muted,#8a94a6)">🔬 入场后跟随质量研究（v138.9，只读）：</span>'
+        + '<b>' + esc(fr.coins || 0) + ' 币</b> · ' + esc(fr.tested || 0) + ' 组过滤 · 贴近实盘2小时快节奏退出（含锁盈近似与全成本） · 基础信号 ' + esc(fb.n || 0) + ' 笔，净EV <b style="color:' + ((+fb.ev || 0) > 0 ? '#7fe6c8' : '#ff8fa3') + '">' + esc(fb.ev || 0) + '%/笔</b>，胜率 ' + esc(fb.winRate || 0) + '% · 通过全样本/训练/样本外门槛的稳健过滤：<b>' + esc(fr.robustCount || 0) + ' 个</b>'
+        + '<br><span style="color:var(--muted,#8a94a6)">结论：' + esc((fr.verdict && fr.verdict.summary) || '') + '</span>'
+        + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(cfg.limitations || '1H K线近似，未模拟1m/15m快退；未通过验证的过滤只进入观察，不改实盘。') + '</span>';
+    }
     el.innerHTML = '🧪 <b>入场候选影子盘（只记录虚拟交易，不下真实订单、不改实盘开仓）</b> · 第 ' + esc(e.cycleCount) + ' 轮 · 更新 ' + esc(new Date(e.updatedAt).toLocaleString('zh-CN', {hour12:false}))
       + ' · 行情 ' + esc(e.scanOk) + '/' + esc((e.scanOk || 0) + (e.scanFail || 0)) + ' 币种 · 验证中 ' + esc(activeN) + ' · 已自动废弃 ' + esc(discN) + ' · 自动纳入 ' + esc((e.enrollLog || []).length)
+      + ' · 退出模型 ' + esc(e.exitModel || 'legacy-24h')
       + lines
       + (recent ? '<br><span style="color:var(--muted,#8a94a6)">最近影子平仓：</span>' + recent : '')
+      + frHtml
       + '<br><span style="color:var(--muted,#8a94a6)">纳排规则：' + esc(e.autoEnrollPolicy || '研究稳健候选自动纳入影子盘') + '；' + esc(e.discardPolicy || '验证失败自动废弃') + '</span>'
       + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(e.boundary || '影子盘只记录虚拟交易，不下真实订单、不改实盘；达标后仍需人工确认才可上线。') + '</span>';
   }
@@ -1241,6 +1251,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>电脑电量监测（v138.5）</b>：新增 <b>battery-monitor.mjs</b>，每 5 秒读取 Windows 电源状态，顶部“电脑电量 / 充电状态”实时显示电量百分比、充电中/未充电/已接电源和低电量标色；该信息只读展示，不参与开仓、风控或自动关机。'
         + '<br><b>HANK 手机远控（v138.7 / v1.1）</b>：remote-agent.mjs 升级为约 60fps 采集 + 二进制 MJPEG 流，增加触屏模式（轻点点击、单指滑动滚轮、长按后拖动，可切鼠标模式）；同一 Wi-Fi 优先局域网直连（端口 8795），公网临时隧道带宽有限会自动降帧。手机需输入本机 remote-access.json 内的 8 位访问码（公开面板不展示访问码），登录失败限流。仅本人自用，不含声音；电脑关机/睡眠/断网不可用，临时隧道重启后地址会变；公网稳定远控仍需 UU 远程/RustDesk 等中继可用或同账号方案。局域网访问需 Windows 防火墙放行 8795 入站（仅 LocalSubnet）。'
         + '<br><b>交易所账实核对 + 盘口冲击影子（v138.8）</b>：每 60 秒用 OKX 真实持仓核对本地张数/孤儿仓，同一问题连续 2 次确认才暂停新开仓、连续 2 次通过自动解除（只暂停开仓，已有仓位交易所 OCO 继续生效，不自动平仓）；新增执行前盘口前 20 档深度走簿估算与拆单规划（只读影子，当前实盘仍为单笔市价单，不改变下单/不加权限）；虚拟货币页改为单独访问密码登录，不再要求输入账号。'
+        + '<br><b>入场后跟随质量研究 + 连续同向亏损保护（v138.9）</b>：新增 <b>follow-research.mjs</b> 用现有 38 币真实 1H 历史（2026-06-05 至 2026-12-30，5,005 根/币）按贴近实盘的 2 小时快节奏退出（2ATR/3ATR OCO、45%TP 启动的 35% 回撤锁盈近似、最长 2 小时、扣 35bps 往返成本和资金费）回放 5,248 笔信号，并做前 65% 训练 / 后 35% 样本外切分：基础信号净 EV <b>-0.1439%/笔</b>、胜率 48.2%、平均最大有利波动仅 0.202R；25 组先验过滤（BTC 同向趋势、市场广度、6h 顺势动量、不追高、末根跟随确认及组合）<b>0 组</b>同时通过全样本/训练/样本外净 EV 正门槛，因此<b>未把任何未验证过滤硬加到实盘</b>。<b>entry-shadow.mjs</b> 退出模型改为与实盘一致的 2 小时快节奏（修复旧版最长 24 小时、下一根收盘才入场、以及超时后仍扫描行情的问题），现有 5 个影子候选将按新口径重新验证，样本达标前不改实盘开仓。<b>auto-trade.mjs</b> 新增连续同方向净亏损保护：近 6 小时同方向连续 2 笔净亏损时新仓风险预算降至 50%、效率门槛×1.15、评分×0.72；连续 3 笔时该方向冷静 2 小时（只限制新开仓，不撤已有仓位 OCO、不平仓；单笔≤2%、最多两仓、周 6%、回撤 15%、交易所 OCO、对账暂停和 guard 全部保留）。'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
