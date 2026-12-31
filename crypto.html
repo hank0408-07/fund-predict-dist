@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fundmobapi.eastmoney.com https://fundcomapi.tiantianfunds.com https://push2.eastmoney.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://gcore.jsdelivr.net https://fastly.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss: http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; ">
@@ -320,6 +320,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
       <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v138.6</span>
+      <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -763,6 +764,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       // aiManaged 原本包住了所有 AI 卡片；只保留顶部状态和 KPI，其余移入工作区。
       Array.prototype.slice.call(managed.children).forEach(function(ch){
         if (ch.classList && (ch.classList.contains('ai-managed-top') || ch.classList.contains('ai-kpis'))) return;
+        if (ch.id === 'aiRemoteBox') return; // 手机远控面板固定在顶部 KPI 下方，不折叠进标签页
         workspace.appendChild(ch);
       });
 
@@ -2122,7 +2124,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     var rb = $('aiRemoteBadge');
     if (rb) {
-      var rm = s.remote, rLink = $('aiRemoteLink'), rCap = $('aiRemoteCap'), rLocal = $('aiRemoteLocal'), rDetail = $('aiRemoteDetail'), rBtn = $('aiRemoteBtn'), rCopy = $('aiRemoteCopy');
+      var rm = s.remote, rLink = $('aiRemoteLink'), rCap = $('aiRemoteCap'), rLocal = $('aiRemoteLocal'), rDetail = $('aiRemoteDetail'), rBtn = $('aiRemoteBtn'), rCopy = $('aiRemoteCopy'), rQuick = $('crRemoteQuick');
       var rReady = !!(rm && rm.ok && rm.tunnelReady && rm.tunnelUrl);
       if (rm && rm.ok) {
         rb.textContent = rm.stale ? '状态滞后' : (rReady ? '公网入口就绪' : '仅本机');
@@ -2137,11 +2139,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           rBtn.onclick = rReady ? null : function(e){ e.preventDefault(); };
         }
         if (rCopy) rCopy.onclick = function(){ if (!rReady) return; try { navigator.clipboard.writeText(rm.tunnelUrl).then(function(){ rCopy.textContent = '已复制 ✓'; setTimeout(function(){ rCopy.textContent = '复制远控地址'; }, 1600); }); } catch (e) {} };
+        if (rQuick) { rQuick.style.display = 'inline-flex'; rQuick.href = rReady ? rm.tunnelUrl : '#'; rQuick.style.opacity = rReady ? '1' : '0.45'; rQuick.style.cursor = rReady ? 'pointer' : 'not-allowed'; rQuick.onclick = rReady ? null : function(e){ e.preventDefault(); }; rQuick.title = rReady ? '打开手机远控页（需输入访问码）' : '远控入口未就绪'; }
       } else {
         rb.textContent = '未运行'; rb.style.color = '#ffd18a';
         if (rLink) rLink.textContent = '--'; if (rCap) rCap.textContent = '--'; if (rLocal) rLocal.textContent = '--';
         if (rDetail) rDetail.textContent = '未读取到 remote-status.json；请确认 remote-agent.mjs 已启动（已加入 start-hank.ps1）。';
         if (rBtn) { rBtn.href = '#'; rBtn.style.opacity = '0.45'; rBtn.onclick = function(e){ e.preventDefault(); }; }
+        if (rQuick) { rQuick.style.display = 'inline-flex'; rQuick.href = '#'; rQuick.style.opacity = '0.45'; rQuick.style.cursor = 'not-allowed'; rQuick.onclick = function(e){ e.preventDefault(); }; rQuick.title = '远控入口未就绪'; }
       }
     }
     var pnlEl = $('aiKPnl');
