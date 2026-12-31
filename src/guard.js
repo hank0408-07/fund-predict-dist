@@ -83,12 +83,26 @@
     log('csp', (e.violatedDirective || '') + ' 拦截 ' + String(e.blockedURI || '').slice(0, 120), 'danger');
   }, true);
 
+  // HANK 手机远控白名单：仅放行本机/局域网 8795 端口，以及 Serveo/Cloudflare 临时 HTTPS 隧道域名
+  function isHankRemoteLink(href) {
+    try {
+      var u = new URL(href, location.href);
+      var h = String(u.hostname || '').toLowerCase();
+      var p = String(u.port || '');
+      var priv = h === '127.0.0.1' || h === 'localhost' || /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h) || /^192\.168\.\d{1,3}\.\d{1,3}$/.test(h) || /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(h);
+      if (p === '8795' && priv) return true;
+      if (u.protocol === 'https:' && /^[a-z0-9.-]+\.(serveousercontent\.com|trycloudflare\.com)$/i.test(h)) return true;
+    } catch (err) {}
+    return false;
+  }
+
   // 拦截点击跳转非白名单外链（防止恶意注入链接钓鱼）
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
     if (!/^https?:\/\//i.test(href)) return;
+    if (isHankRemoteLink(href)) return; // 放行 HANK 手机远控入口（不拦截、不弹“可疑外链”）
     var allow = /(^|\.)(netlify\.app|github\.io|github\.com|bigdatacloud\.net|open-meteo\.com|ipwho\.is|fonts\.googleapis\.com|fonts\.gstatic\.com|jsdelivr\.net|unpkg\.com|npmmirror\.com|huggingface\.co|hf-mirror\.com|pollinations\.ai|openrouter\.ai|bigmodel\.cn|doubao\.com|qianwen\.com|workbuddy\.cn|yuanbao\.tencent\.com|z\.ai|baidu\.com|chatgpt\.com|claude\.ai|gemini\.google\.com|deepseek\.com|perplexity\.ai|kimi\.com|microsoft\.com|grok\.com)$/i;
     try {
       var host = new URL(href, location.href).hostname;
