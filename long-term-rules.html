@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v165）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v166）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v165 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v166 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -272,6 +272,15 @@
       <li><b>已实盘验证</b>：2027-01-01 15:34（本地）在独立风控人工复核 ack 后，30秒强制双开成功开出 BTC 空仓（0.12张，约48886 USDT，TP 47987.8 / SL 49346.1）与 ETH 多仓（0.38张，约1613.5 USDT，TP 1641.6 / SL 1594.8），两仓均带交易所 OCO，恢复2/2持仓；同时组合一键止盈 10ms 检查、Gate WS 双币标记价和 OKX 最新价复核保持运行。</li>
       <li><b>为什么不是100%永不停仓</b>：强制兜底仍需经过独立风控审批、3x杠杆、固定净额±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO与账实核对；若独立风控（如维护重启导致控制接口短暂不可用后的人工复核暂停）、保证金不足、交易所接口/网络异常，系统会每30秒重试但可能短暂空仓，不能伪造仓位或承诺100%成交。此前暂停原因是维护重启导致 auto-trade 本机控制接口短暂不可用触发 <code>operations-guard</code> 人工复核，ack 且 infra 恢复后已自动恢复开仓。</li>
       <li><b>保留不变</b>：每仓交易所止损 OCO、只剩一腿时组合止盈失效、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对全部保留；30秒检查/重试只提高巡检与补仓频率，不降低任何风控阈值；不保证胜率、成交价或盈利；无新增净EV/样本外证据，不提高网站建设估值（约13372）。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>25. 组合止盈取消固定0.18U，改为每次按开平合计手续费×1.5动态计算（v166）</h2>
+    <ul>
+      <li><b>动态目标</b>：按用户要求，不再使用固定0.18U毛浮盈目标；<code>pairBasketTargetGrossUsdt = 0</code>（关闭固定目标），<code>pairBasketFeeMultiple = 1.5</code>。每次计算实时读取“实际开仓手续费（entryFee）+ 按当前两仓名义预估的平仓taker手续费”得到开仓+平仓合计手续费，目标毛浮盈 = <b>合计手续费 × 1.5（即手续费基础上+50%）</b>；名义/手续费变化时目标自动跟着变，不再写死。</li>
+      <li><b>当前实盘读数</b>：重启加载 v166 后，status.pairBasket 版本为 <code>v166-pair-basket-tp-10ms-fee150</code>，当前两仓合计手续费约 <b>0.1200U</b>，动态目标约 <b>0.1801U</b>（与之前固定0.18U接近，但现在由手续费实时推导）；10ms 检查、Gate WS 双币实时标记价、OKX 最新价复核与同时市价双平全部保留。</li>
+      <li><b>单腿提前止损/止盈处理</b>：若其中一仓先触发交易所 OCO 止盈或止损，只剩另一仓时，组合一键止盈立即停止（<code>active=false</code>，状态提示“仅剩1仓，等待另一仓止盈/止损后下一轮双开再生效”），不会用剩余单仓去凑组合目标；等另一仓也通过 OCO 止盈或止损平掉后，下一轮强制双开补齐 BTC+ETH 两仓时组合止盈才重新生效。</li>
+      <li><b>边界不变</b>：滑点缓冲2bps仅用于估算净收益，不叠加进触发目标；仍保留各仓交易所止损OCO、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对；市价滑点、资金费、网络延迟仍可能让实际净额偏离；0.18U级小目标下，一次止损可能吞掉多次小止盈，不保证盈利或胜率；无新增净EV/样本外证据，不提高网站建设估值（约13372）。</li>
     </ul>
   </div>
   <div class="card">
