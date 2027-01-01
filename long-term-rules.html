@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v170）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v171）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v170 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v171 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -320,6 +320,17 @@
       <li><b>两仓双绿一起止盈</b>：v170 把 <code>pairBasketMetrics</code> 版本更新为 <code>v170-pair-basket-tp-10ms-fee150-hedge-or-bothwin</code>：除保留 v167“一盈一亏”模式外，新增 <code>both_win_net_positive</code> 模式——两仓均浮盈，且每一仓的浮盈都大于自身开仓费+预估平仓费+滑点缓冲（两仓都估算净正），同时两仓合计毛浮盈达到合计手续费×1.5 时，10ms 循环即触发组合一键止盈，OKX 最新价复核后同时市价平掉两仓，避免等其中一仓回吐后又变成一盈一亏。两仓均浮亏或一仓浮盈为0仍不生效。</li>
       <li><b>面板与状态</b>：<code>status.pairBasket</code> 新增 <code>mode</code>（one_win_one_loss / both_win_net_positive / inactive）、<code>winCount</code>、<code>lossCount</code>、<code>legNetEsts</code>（每仓估算净额）；加密面板组合止盈标题与规则更新，双绿模式徽标显示“双绿监控”；<code>status.forcedDual</code> 新增 <code>roundSameDirectionEnabled</code>、<code>roundSameDir</code>，轮次面板显示“两仓同向对齐”。</li>
       <li><b>边界</b>：同向对齐只是把自动开成反向对冲的概率降下来，不保证每次两仓都盈利，也不保证一定出现两仓同时浮盈；两仓都净正才触发双绿止盈，可能因此错过单仓更大的趋势利润；目标仍为手续费×1.5的小额周转，一次同向止损可能吞掉多次小止盈。保留3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、交易所OCO、独立风控与账实核对。未新增净EV/样本外证据，不提高网站建设估值，不保证盈利。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>30. BTC/ETH 专属 + 每分钟导师学习（v171）</h2>
+    <ul>
+      <li><b>只做 BTC/ETH</b>：量化业务明确只研究、只扫描、只为 BTC 与 ETH 开新仓（<code>FOCUS_SYMS=['BTC','ETH']</code>、<code>FOCUS_SLOTS={BTC:1,ETH:2}</code>）。不研究小币、不新增小币策略、不为小币开新仓；若账户仍有历史非 BTC/ETH 旧仓，继续只做巡检和交易所 OCO，不强制平仓、不新开。</li>
+      <li><b>每分钟导师</b>：新增常驻服务 <code>btc-eth-mentor.mjs</code>（已加入 <code>start-hank.ps1</code> 的 <code>$HankServices</code>），每 <b>60 秒</b>学习一次：抓取 OKX 公共 1H K 线、24h 行情、资金费率、持仓量，计算 EMA20/EMA50、RSI14、ATR、1H/4H/24h 动量与趋势结构，并结合 <code>okx-top-traders.json</code> 顶级交易员公开共识、<code>news-signal.json</code> BTC/ETH 新闻情绪、<code>auto-trade-state.json</code> 已平仓复盘，生成 <code>focus-mentor.json</code> 作战卡与学习要点日志 <code>focus-mentor.log</code>。</li>
+      <li><b>如何进入实盘判断</b>：<code>auto-trade.mjs</code> 新增 <code>focusMentorBiasFor</code>，每个币的导师分夹在 <b>±0.25</b>，分别加入 <code>combinedExternalBiasFor</code>（常规信号开仓前外部参考闸门）和 <code>chooseForcedDualDirection</code>（强制双开与轮次同向偏好方向评分）；导师卡超过 4 分钟未更新视为过期、该分归零，不阻塞开仓。导师分只占方向分的一小部分，不能绕过独立风控、3x 杠杆、固定±1U、单笔风险≤2.6%、最多两仓、17U 最低保证金和交易所 OCO。</li>
+      <li><b>学习顶级交易员的边界</b>：系统无法读取 OKX Orbit 动态正文/私信，使用的是 OKX 公开带单榜与公开当前持仓（每 10 分钟刷新）以及公开新闻 RSS（每 10 分钟）；导师每 60 秒复算本地技术面、资金费、OI 与历史复盘，并读取最新牛人共识/新闻缓存。顶级交易员只做 ±0.20 轻量修正，样本不足时自动降权，不伪造其持仓或观点。</li>
+      <li><b>可见面板</b>：<code>status.focusMentor</code> 输出导师卡（每币 bias/信心/趋势/RSI/ATR/资金费/OI变化/证据/学习要点、下一轮同向偏好、已平样本统计、过期标记）；<code>crypto.html</code> 新增“🧠 BTC/ETH 每分钟导师（v171）”面板，展示实时作战卡、顶级交易员对齐、新闻、历史样本胜率/净额与边界。</li>
+      <li><b>诚实边界</b>：导师是规则化技术面+公开情绪+复盘的重复学习，不是预测保证；当前已平 BTC/ETH 样本仍少，历史复盘常出现低胜率提示，系统只降低信心、不放大风险，不保证高胜率或盈利。本次未新增净 EV 或样本外证据，<b>不提高网站建设估值</b>，也保留“不保证 100% 永不停仓、不伪造仓位/收益”。</li>
     </ul>
   </div>
   <div class="card">

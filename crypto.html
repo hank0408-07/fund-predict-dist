@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v170</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v171</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -454,7 +454,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>旧仓（只管理不强平）</span><b id="aiFocusLegacy">--</b></div>
           <div class="ai-pos-cell"><span>扫描范围 / 开仓策略</span><b id="aiFocusScan">--</b></div>
         </div>
-        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v169 起改为轮次制：两仓同时开出为一轮，一轮未结束前一仓先止盈/止损不会补开；两仓全部结束后空槽等待上限收紧为 0 秒（立即开启下一轮双币，失败约3秒重试）；v170 起新开一轮两仓同向对齐（避免BTC/ETH自动开成反向对冲），已有反向旧仓不强平。仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束，不保证每次都能成交或盈利。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
+        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v171 起量化业务明确只做 BTC/ETH，不扫描小币、不为小币开新仓（已有非 BTC/ETH 旧仓继续巡检和交易所 OCO）；新增每60秒导师学习并作为±0.25方向修正进入开仓判断。v169 起改为轮次制：两仓同时开出为一轮，一轮未结束前一仓先止盈/止损不会补开；两仓全部结束后空槽等待上限收紧为 0 秒（立即开启下一轮双币，失败约3秒重试）；v170 起新开一轮两仓同向对齐（避免BTC/ETH自动开成反向对冲），已有反向旧仓不强平。仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束，不保证每次都能成交或盈利。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
       </div>
       <div class="ai-win" id="aiRoundFlowBox" style="border-color:rgba(170,160,255,.4)">
         <div class="ai-win-h"><b>🔁 轮次制开仓锁（v169/v170 · 两仓为一轮 / 一轮未结束不补开 / 两仓同向不对冲 / 结束后立即下一轮）</b><span class="ai-win-num na" id="aiRoundFlowBadge">读取中</span></div>
@@ -523,6 +523,18 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         </div>
         <div id="aiFocusNewsRows" class="ai-src" style="margin-top:6px">等待 status.focusNews…</div>
         <div class="ai-src" style="margin-top:6px">来源：news-learner.mjs 每10分钟抓取 Cointelegraph / Decrypt / The Block / Bitcoin Magazine / AMBCrypto / BeInCrypto / CryptoPotato / Blockworks / The Defiant / U.Today / CoinGape 等公开加密新闻 RSS（当前成功源见页面）；v161 起按 BTC/ETH 新闻加权分×0.06（夹在±0.4内）计入每次开仓前分析，不直接下单、不构成收益保证。</div>
+      </div>
+      <div class="ai-win" id="aiFocusMentorBox" style="border-color:rgba(140,190,255,.35)">
+        <div class="ai-win-h"><b>🧠 BTC/ETH 每分钟导师（v171 · 60秒学习 · 学习顶级交易员思路 · 只读作战卡）</b><span class="ai-win-num na" id="aiFocusMentorBadge">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>BTC 导师方向</span><b id="aiFocusMentorBtc">--</b></div>
+          <div class="ai-pos-cell"><span>ETH 导师方向</span><b id="aiFocusMentorEth">--</b></div>
+          <div class="ai-pos-cell"><span>下一轮同向偏好</span><b id="aiFocusMentorShared">--</b></div>
+          <div class="ai-pos-cell"><span>更新 / 已平复盘样本</span><b id="aiFocusMentorMeta">--</b></div>
+        </div>
+        <div id="aiFocusMentorRows" class="ai-src" style="margin-top:6px">等待 status.focusMentor…</div>
+        <div id="aiFocusMentorLessons" class="ai-src" style="margin-top:6px"></div>
+        <div class="ai-src" style="margin-top:6px">来源：btc-eth-mentor.mjs 只研究 BTC / ETH 永续合约（不研究小币），每 60 秒抓 OKX 公共 1H K线 / 24h 行情 / 资金费 / 持仓量，并融合 OKX 公开带单榜顶级交易员共识（不读取 OKX Orbit 动态正文或私信）、BTC/ETH 新闻情绪与已平仓复盘，生成 ±0.25 轻量方向修正进入 auto-trade 开仓前综合方向评分（常规信号与强制双开/同向对齐均使用）。不直接下单、不改止损/杠杆/仓位上限，只降信心不放大风险；样本仍少，不保证高胜率或盈利，不提高网站建设估值。</div>
       </div>
       <div class="ai-win" id="aiFocusEffBox" style="border-color:rgba(127,230,200,.3)">
         <div class="ai-win-h"><b>📡 双币信号效率（v157 · 2.5秒加强扫描 · 只读）</b><span class="ai-win-num na" id="aiFocusEffBadge">读取中</span></div>
@@ -1702,6 +1714,28 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       }).join('<br>') : '暂无相关标题') + '</div>';
     }
     if (rows) rows.innerHTML = list(b, 'BTC') + list(e, 'ETH');
+  }
+  function renderFocusMentor(s){
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var m = s && s.focusMentor;
+    var badge = $('aiFocusMentorBadge'), btc = $('aiFocusMentorBtc'), eth = $('aiFocusMentorEth'), shared = $('aiFocusMentorShared'), meta = $('aiFocusMentorMeta'), rows = $('aiFocusMentorRows'), lessons = $('aiFocusMentorLessons');
+    if (!m || !m.coins) { if (rows) rows.textContent = '🧠 BTC/ETH 每分钟导师：等待 status.focusMentor…'; if (badge) badge.textContent = '等待'; return; }
+    function fmtT(ts){ if (!ts) return '暂无'; var d = new Date(ts); return d.toLocaleTimeString('zh-CN', { hour12: false }); }
+    function coinTxt(c){ if (!c || !c.ok) return '数据不足/等待下次学习'; var b = +c.bias || 0; return (b >= 0.18 ? '偏多' : b <= -0.18 ? '偏空' : '中性') + ' · bias ' + (b > 0 ? '+' : '') + b.toFixed(2) + ' · 信心 ' + Math.round((+c.confidence || 0) * 100) + '% · 修正 ' + ((+c.mentorBiasAppliedToAutoTrade || 0) > 0 ? '+' : '') + (+c.mentorBiasAppliedToAutoTrade || 0).toFixed(2); }
+    var b = (m.coins && m.coins.BTC) || {}, e = (m.coins && m.coins.ETH) || {};
+    if (badge) badge.textContent = (!m.available) ? '未就绪' : (m.stale ? '数据已过期' : '每60秒学习');
+    if (btc) btc.textContent = coinTxt(b);
+    if (eth) eth.textContent = coinTxt(e);
+    if (shared) shared.textContent = m.sharedDir === 'long' ? '偏多（两仓同向做多）' : m.sharedDir === 'short' ? '偏空（两仓同向做空）' : '中性';
+    if (meta) { var rv = m.review || {}; meta.textContent = '更新 ' + fmtT(m.updatedAt) + ' · 间隔 ' + Math.round((m.intervalMs || 60000) / 1000) + '秒 · 已平样本 ' + (rv.sample != null ? rv.sample : '--') + ' 笔 · 胜率 ' + (rv.winRatePct != null ? rv.winRatePct + '%' : '--') + ' · 净 ' + (rv.totalNetUsdt != null ? (rv.totalNetUsdt > 0 ? '+' : '') + rv.totalNetUsdt + 'U' : '--'); }
+    function coinBlock(c, sym){
+      if (!c || !c.ok) return '<div style="margin-top:5px"><b>' + sym + '</b>：' + esc((c && c.error) || '等待下次学习') + '</div>';
+      var ev = (c.evidence || []).map(function(x){ return '· ' + esc(x); }).join('<br>');
+      var ls = (c.lessons || []).slice(0, 3).map(function(x){ return '· ' + esc(x); }).join('<br>');
+      return '<div style="margin-top:6px"><b>' + sym + ' · ' + esc(c.actionHint || '') + '</b><br>' + ev + (ls ? '<br><span style="color:#9fd8ff">' + ls + '</span>' : '') + '</div>';
+    }
+    if (rows) rows.innerHTML = coinBlock(b, 'BTC') + coinBlock(e, 'ETH');
+    if (lessons) { var arr = (m.systemLessons || []); if (m.review && m.review.lessons) arr = arr.concat(m.review.lessons); lessons.innerHTML = arr.length ? '<b>📚 本轮学习要点</b><br>' + arr.map(function(x){ return '· ' + esc(x); }).join('<br>') : ''; }
   }
   function renderTopTraders(s){
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -3160,7 +3194,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderSourcePack(s); renderFocusEfficiency(s); renderPairBasket(s); renderSingleLeg(s); renderRoundFlow(s); renderForcedDual(s); renderTopTraders(s); renderFocusNews(s); renderInstitution(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderSourcePack(s); renderFocusEfficiency(s); renderPairBasket(s); renderSingleLeg(s); renderRoundFlow(s); renderForcedDual(s); renderTopTraders(s); renderFocusNews(s); renderFocusMentor(s); renderInstitution(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
