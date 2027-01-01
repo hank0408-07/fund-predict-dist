@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v155）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v156）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v155 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v156 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -185,6 +185,17 @@
       <li><b>行情与扫描提速</b>：<code>src/futures.js</code> 的 <code>fetchFutures</code> 支持可选币种参数；双币模式只并行请求 BTC_USDT/ETH_USDT 两张 ticker 并刷新 2 根 1H K 线，不再等待全市场大列表。本机 dry-scan 单次实测约 1.1 秒（此前约 8.1 秒），属于当次网络结果、不保证每次都一样。MOMSTRONG 独立 Gate 缓存只保留 BTC/ETH、约 10 秒刷新；主流币看板只保留 BTC/ETH；实际扫描周期仍由 <code>auto-trade.json</code>（当前 10 秒）控制。</li>
       <li><b>风控不变</b>：固定净额 ±1U、新仓最低保证金 17U、最多两仓、单笔风险硬上限 2.6%、周亏 6%、回撤 15%、3x、交易所 OCO、成本闸门、恐慌 MFI、账实核对、连续亏损/同因保护与 operations-guard 全部保留；不因盈利加仓。</li>
       <li><b>估值口径</b>：只收窄币池与降低行情延迟，未新增真实净 EV/样本外/实盘收益证据，不提高网站建设估值；不保证盈利。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>16. 机构级源码库接入与双币信号效率面板（v156）</h2>
+    <ul>
+      <li><b>完整归档</b>：用户上传《机构级量化引擎源码库·终极单文件版》2,288 个文件（约 35.4MB）原样解包到 <code>vendor/quant-source-pack/source-library-v156/</code>，保留原始 HTML、<code>extract.mjs</code> 与 <code>manifest.json</code>；仅本地研究与归档，不公开分发，版权归 NautilusTrader / Hummingbot / Freqtrade / Jesse 各自上游。</li>
+      <li><b>实际接入（只读审计）</b>：<code>source-engine-v156.mjs</code> 按 Jesse <code>services/metrics.py</code> 计算逐笔胜率、盈亏比、期望、Sharpe/Sortino、最大回撤（样本少，不年化、不外推）；按 Nautilus <code>value_at_risk.rs</code> 的线性分位数计算单笔历史 VaR95/CVaR95；按 Nautilus <code>protection.rs</code> 与 <code>risk/sizing.rs</code> 语义只读核对持仓 TP/SL 结构、账实核对、名义敞口与止损风险。</li>
+      <li><b>未直接接入实盘</b>：Nautilus Rust 撮合/回测引擎、交易所适配器、Hummingbot 做市执行器、Freqtrade 策略/Protections、Jesse 策略与回测服务等只做本地源码归档，未直接接进实盘开仓/下单链路；避免把未经 HANK 时间切分验证与真实样本验证的外部代码直接放大实盘风险。</li>
+      <li><b>双币信号效率面板</b>：每 30 秒记录 BTC/ETH 当前阻塞原因（24h 动量、均线、RSI、波动、基础效率、复盘收紧效率、成本闸门、策略暂停、同币冷静、总仓位已满），按小时分桶保留约 7 天；显示近 24h/7 天“合格”和“可开仓”次数及最近一次合格时间。只读统计，不降门槛、不强制开仓。</li>
+      <li><b>风控不变</b>：固定净额 ±1U、新仓最低保证金 17U、最多两仓、单笔风险 2.6% 硬顶、周亏 6%、回撤 15%、3x、交易所 OCO、成本闸门、恐慌 MFI、账实核对、连续亏损与同因保护全部保留。</li>
+      <li><b>估值口径</b>：只新增源码归档、只读审计与效率可视化，没有新增真实净 EV/样本外/实盘收益证据，不提高网站建设估值；不保证盈利，样本少。</li>
     </ul>
   </div>
   <div class="card">

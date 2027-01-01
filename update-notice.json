@@ -1,9 +1,34 @@
 {
-  "version": "2027-01-01-v155-btc-eth-focus-pool",
+  "version": "2027-01-01-v156-institution-source-focus-efficiency",
   "date": "2027-01-01",
-  "title": "HANK 量化系统 v155：BTC/ETH 双币专用仓位 + 扫描提速 + 不强制开仓",
+  "title": "HANK 量化系统 v156：机构级源码库接入（只读审计）+ 双币信号效率面板",
   "subtitle": "只搬可核实、能保守落地的部分：NFI 恐慌 MFI 只拦新开仓，Squeeze/BBWP 只看不开；固定±1U、17U最低保证金、两仓、交易所 OCO 全部保留",
   "items": [
+    {
+      "category": "源码库归档",
+      "t": "【v156】《机构级量化引擎源码库·终极单文件版》2,288 个源码文件本地归档",
+      "d": "把用户上传 HTML 中内嵌的 2,288 个源码文件（6 类、约 3,538 万字符、35.4MB）原样解包到 vendor/quant-source-pack/source-library-v156/files/，保留原始 HTML、extract.mjs 与 manifest.json；类别：Nautilus Rust 撮合与风控内核 552、Nautilus Rust 交易所适配器 379、Nautilus Python/Cython 控制层 345、Hummingbot 做市与 V2 执行器 341、Freqtrade 策略/FreqAI/回测与风控 186、Jesse 回测内核/指标/策略库 485。仅本地研究与归档，不公开分发，版权归各上游项目。"
+    },
+    {
+      "category": "源码库接入",
+      "t": "【v156】接入 Jesse 逐笔统计、Nautilus 历史 VaR 与保护/仓位只读审计",
+      "d": "新增 source-engine-v156.mjs：按 Jesse services/metrics.py 口径计算胜率、盈亏比、期望、Sharpe/Sortino、最大回撤（按每笔净收益/开仓权益，样本少不年化）；按 Nautilus value_at_risk.rs 线性分位数口径计算单笔历史 VaR95/CVaR95；按 Nautilus protection.rs 与 risk/sizing.rs 语义只读检查持仓 TP/SL 结构、账实核对、名义敞口与止损风险。结果通过 status.sourceEngineV156 输出，只读，不提交/不撤销订单，不改开仓阈值与硬风控；其余源码仅归档，未直接接入实盘。"
+    },
+    {
+      "category": "双币信号效率",
+      "t": "【v156】BTC/ETH 双币信号效率只读面板：看清卡在哪一条",
+      "d": "refreshMainstreamWatch 每 30 秒记录 BTC/ETH 的当前阻塞原因：24h 动量、均线、RSI、波动、基础效率、复盘收紧效率、成本闸门、策略暂停、同币冷静、总仓位已满；按小时分桶保留约 7 天，统计近 24h/7 天合格信号次数与可开仓次数、最近一次合格时间。只读统计，不降低门槛、不强制开仓；“合格”还需通过复盘效率收紧与成本闸门，“可开仓”还需同币冷静结束且总仓位未满。"
+    },
+    {
+      "category": "网站可视化",
+      "t": "【v156】crypto.html 简洁页与详细面板新增双币信号效率、机构源码审计",
+      "d": "crypto.html 顶部版本 v156；简洁页新增“信号效率”一行（每个币当前状态、原因、24h 合格/可开次数）；详细区新增 aiFocusEffBox（逐币阻塞原因、24h/7天合格与可开次数、最近合格时间、当前效率与成本门槛）和 aiInstitutionBox（逐笔统计、VaR95、最大回撤、持仓保护/敞口），主流币趋势卡改为区分“有信号但不能开”与“可开仓”。所有新展示均为只读，不改变交易权限。"
+    },
+    {
+      "category": "规则与估值",
+      "t": "【v156】不提高网站建设估值，硬风控与实盘阈值全部保留",
+      "d": "v156 只新增本地源码归档、只读审计与信号效率可视化，没有新增真实净 EV、样本外验证或实盘收益证据，按动态估值口径不提高网站建设估值（仍约 ¥13,372）。固定净额 ±1U、新仓最低保证金 17U、最多两仓、单笔风险 2.6% 硬顶、周亏 6%、回撤 15%、3x、交易所 OCO、成本闸门、恐慌 MFI、账实核对、连续亏损与同因保护全部保留；不保证盈利，样本少。"
+    },
     {
       "category": "源码库影子验证",
       "t": "【v154】离线撮合复算 + 连接器只读对照 + 行情 WS 并行影子",
