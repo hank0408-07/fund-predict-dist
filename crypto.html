@@ -318,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v139.4</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v140</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -443,14 +443,25 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-src" id="aiExitReview" style="margin-top:8px">平仓规则反事实回测：尚未读取结果（电脑端运行 exit-rule-review.mjs 后显示；只读研究，不自动改实盘规则）。</div>
         <div id="aiEdgeDiag" style="margin-top:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025)">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <b>📒 全成本账本 · 策略级暂停闸门（v139.4）</b>
+            <b>📒 全成本账本 · 策略级暂停闸门（v140）</b>
             <span class="ai-win-num na" id="aiEdgeDiagBadge" style="font-size:15px">--</span>
           </div>
           <div class="ai-pos-grid" id="aiEdgeDiagKpis" style="margin-top:7px"></div>
           <div class="ai-src" id="aiEdgeDiagGate" style="margin-top:7px">策略级实盘闸门：等待本机状态…</div>
+          <div class="ai-src" id="aiEdgeDiagScore" style="margin-top:6px"></div>
           <div class="ai-src" id="aiEdgeDiagLoss" style="margin-top:6px"></div>
           <div class="ai-src" id="aiEdgeDiagGroups" style="margin-top:6px"></div>
           <div class="ai-src" id="aiEdgeDiagNote" style="margin-top:6px"></div>
+        </div>
+        <div id="aiChecklist100" style="margin-top:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b>📋 100 步执行清单审计 · 每日账本冻结（v140）</b>
+            <span class="ai-win-num na" id="aiChecklist100Badge" style="font-size:15px">--</span>
+          </div>
+          <div class="ai-pos-grid" id="aiChecklist100Kpis" style="margin-top:7px"></div>
+          <div class="ai-src" id="aiChecklist100Partial" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiChecklist100Retro" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiChecklist100Analysis" style="margin-top:6px"></div>
         </div>
         <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
         <div class="ai-src" id="aiEntryShadow" style="margin-top:8px">🧪 入场候选影子盘：等待本机 entry-shadow.mjs 状态（只记录虚拟交易，不下真实订单、不改实盘开仓）。</div>
@@ -996,7 +1007,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var el = $('aiEdgeDiag'); if (!el) return;
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function n(v, d){ return v == null || !isFinite(+v) ? '--' : (+v).toFixed(d == null ? 2 : d); }
-    var badge = $('aiEdgeDiagBadge'), kp = $('aiEdgeDiagKpis'), gateEl = $('aiEdgeDiagGate'), lossEl = $('aiEdgeDiagLoss'), grpEl = $('aiEdgeDiagGroups'), noteEl = $('aiEdgeDiagNote');
+    var badge = $('aiEdgeDiagBadge'), kp = $('aiEdgeDiagKpis'), gateEl = $('aiEdgeDiagGate'), scoreEl = $('aiEdgeDiagScore'), lossEl = $('aiEdgeDiagLoss'), grpEl = $('aiEdgeDiagGroups'), noteEl = $('aiEdgeDiagNote');
     var g0 = s && s.strategyGate;
     var ed = s && s.edgeDiagnostics;
     var pausedNow = g0 && g0.pausedStrategies && g0.pausedStrategies.length ? g0.pausedStrategies : [];
@@ -1007,35 +1018,51 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (!ed || !ed.overall) {
       if (kp) kp.innerHTML = '';
       if (gateEl) gateEl.textContent = '策略级实盘闸门：已实时评估 · ' + (g0 && g0.strategies ? Object.keys(g0.strategies).map(function(k){ var x = g0.strategies[k]; return k + '=' + x.status + '（n=' + ((x.metrics||{}).n||0) + '）'; }).join(' · ') : '等待状态');
-      if (lossEl) lossEl.textContent = '全成本账本等待 edge-diagnostics.json（本机 auto-trade.mjs v139.4 自动生成）。';
+      if (scoreEl) scoreEl.textContent = '';
+      if (lossEl) lossEl.textContent = '全成本账本等待 edge-diagnostics.json（本机 auto-trade.mjs v140 自动生成，含置信区间/独立样本簇/五状态机）。';
       if (grpEl) grpEl.textContent = '';
       if (noteEl) noteEl.textContent = '';
       return;
     }
     var o = ed.overall || {};
+    var boot = (o.bootstrapCi95LowUSDT != null) ? '[' + n(o.bootstrapCi95LowUSDT, 4) + ', ' + n(o.bootstrapCi95HighUSDT, 4) + ']U' : '--';
     var cards = [
       ['样本 / 胜率', (o.n || 0) + ' 笔 · ' + n(o.winRatePct, 1) + '%'],
       ['净盈亏（全成本）', (o.netPnlUSDT >= 0 ? '+' : '') + n(o.netPnlUSDT, 4) + 'U'],
       ['毛盈亏 / 总成本', (o.grossPnlUSDT >= 0 ? '+' : '') + n(o.grossPnlUSDT, 4) + 'U / ' + n(o.totalCostUSDT, 4) + 'U'],
       ['手续费 / 资金费 / 滑点', n(o.totalFeesUSDT, 4) + ' / ' + n(o.totalFundingUSDT, 4) + ' / ' + (o.slippageCoverage ? n(o.totalSlippageUSDT, 4) + 'U(' + o.slippageCoverage + '笔)' : '旧单缺失')],
       ['盈亏比 / PF / 最大连亏', n(o.payoffRatio, 2) + ' / ' + n(o.profitFactor, 2) + ' / ' + (o.maxConsecLosses == null ? '--' : o.maxConsecLosses)],
-      ['均值 95% 近似区间 / 最大回撤', (o.ci95LowUSDT == null ? '--' : '[' + n(o.ci95LowUSDT, 4) + ', ' + n(o.ci95HighUSDT, 4) + ']U') + ' / ' + n(o.maxDrawdownUSDT, 3) + 'U']
+      ['bootstrap 95% 区间 / 均值区间', boot + ' / ' + (o.ci95LowUSDT == null ? '--' : '[' + n(o.ci95LowUSDT, 4) + ', ' + n(o.ci95HighUSDT, 4) + ']U')],
+      ['独立样本簇 / 最大簇 / 时间跨度', (o.independentClusters == null ? '--' : o.independentClusters) + ' / ' + (o.largestClusterN == null ? '--' : o.largestClusterN) + ' / ' + n(o.timeSpanDays, 2) + '天'],
+      ['最大单日/单币占比 / 最大回撤', n(o.topDaySharePct, 1) + '% / ' + n(o.topCoinSharePct, 1) + '% / ' + n(o.maxDrawdownUSDT, 3) + 'U']
     ];
     if (kp) kp.innerHTML = cards.map(function(c){ return '<div class="ai-pos-cell"><span>' + esc(c[0]) + '</span><b>' + esc(c[1]) + '</b></div>'; }).join('');
     var gate = (s && s.strategyGate) || ed.strategyGate || {};
+    var stateMap = { insufficient_sample: ['样本不足/观察', '#ffd27a'], temporarily_invalid: ['暂时无效', '#ffb86b'], suspected_negative_ev: ['疑似负EV/暂停', '#ff9aaa'], preliminary_positive_ev: ['初步正EV/极小仓', '#8ff0d0'], live_eligible: ['达到实盘门槛', '#8ff0d0'] };
     var gateLines = Object.keys(gate.strategies || {}).map(function(k){
       var x = gate.strategies[k], m = x.metrics || {};
-      var col = x.status === 'paused' ? '#ff9aaa' : x.status === 'probation' ? '#ffd27a' : '#8ff0d0';
-      var txt = '<span style="color:' + col + '"><b>' + esc(k) + '：' + (x.status === 'paused' ? '⛔ 已暂停实盘新开仓' : x.status === 'probation' ? '⚠ 观察期(风险减半/禁放宽)' : '✅ 正常') + '</b></span>'
+      var st = stateMap[x.state] || (x.status === 'paused' ? stateMap.suspected_negative_ev : ['运行中', '#8ff0d0']);
+      var txt = '<span style="color:' + st[1] + '"><b>' + esc(k) + '：' + (x.status === 'paused' ? '⛔ ' : x.status === 'probation' ? '⚠ ' : '✅ ') + esc(x.stateLabel || st[0]) + (x.status === 'paused' ? '（暂停新开仓）' : '') + '</b></span>'
         + ' · ' + (m.n || 0) + '笔 · 净' + (m.netPnlUSDT >= 0 ? '+' : '') + n(m.netPnlUSDT, 4) + 'U · 胜率' + n(m.winRatePct, 1) + '% · 近10笔' + (x.recentNetUSDT >= 0 ? '+' : '') + n(x.recentNetUSDT, 4) + 'U';
       if (x.reasons && x.reasons.length) txt += '<br><span style="color:var(--muted,#8a94a6)">原因：' + esc(x.reasons.slice(0, 2).join('；')) + '</span>';
-      if (x.status === 'paused') txt += '<br><span style="color:var(--muted,#8a94a6)">恢复门槛未满足：' + esc((x.recoveryMissing || []).slice(0, 4).join('；') || '等待验证') + '（暂停只拦新仓，已有仓位 OCO 保留；影子盘继续）</span>';
+      if (x.status === 'paused' || x.state === 'insufficient_sample' || x.state === 'temporarily_invalid') txt += '<br><span style="color:var(--muted,#8a94a6)">尚未满足：' + esc((x.recoveryMissing || []).slice(0, 5).join('；') || '等待验证') + '（只拦新仓，已有仓位 OCO 保留；影子盘继续）</span>';
       return '<div style="margin-top:4px">' + txt + '</div>';
     }).join('');
-    if (gateEl) gateEl.innerHTML = '🛡 <b>策略级实盘闸门</b> · 基础风险预算配置 ' + esc((s && s.riskPosture && s.riskPosture.configuredRiskPct != null) ? s.riskPosture.configuredRiskPct : '--') + '%（硬顶≤2%不变）· 更新 ' + esc(new Date(gate.evaluatedAt || Date.now()).toLocaleString('zh-CN', {hour12:false})) + gateLines;
+    if (gateEl) gateEl.innerHTML = '🛡 <b>策略级实盘闸门 · 五状态机</b> · 基础风险预算配置 ' + esc((s && s.riskPosture && s.riskPosture.configuredRiskPct != null) ? s.riskPosture.configuredRiskPct : '--') + '%（硬顶≤2%不变）· 更新 ' + esc(new Date(gate.evaluatedAt || Date.now()).toLocaleString('zh-CN', {hour12:false})) + gateLines;
+    if (scoreEl) {
+      var sc = (ed.strategyScorecard || []).map(function(z){
+        var mm = z.metrics || {};
+        return '<span style="color:' + (z.score && z.score.totalScore >= 60 ? '#8ff0d0' : '#ffd27a') + '"><b>' + esc(z.strategyTag) + '</b> ' + n(z.score && z.score.totalScore, 1) + '/100</span> · 成本敏感度×' + n(z.costSensitivity && z.costSensitivity.costMultipleOfGross, 2) + ' · 回本所需毛利 ' + n(z.costSensitivity && z.costSensitivity.grossNeededForNetZeroUSDT, 3) + 'U';
+      }).join('；');
+      var ledger = ed.ledgerChecks || {};
+      var corr = ed.strategyCorrelation || {};
+      scoreEl.innerHTML = '💯 <b>策略评分（只诊断，不自动加仓）</b>：' + (sc || '样本不足') + '<br><span style="color:var(--muted,#8a94a6)">账本校验：' + (ledger.ok ? '通过' : '异常') + ' · 缺 signalId 旧单 ' + (ledger.missingSignalId == null ? '--' : ledger.missingSignalId) + ' 笔 · 策略日收益相关性：' + esc(corr.status || '--') + (corr.overlapDays != null ? '（重叠' + esc(corr.overlapDays) + '天）' : '') + ' · 状态迁移历史 ' + ((ed.stateTransitions || []).length) + ' 条</span>';
+    }
     var lossRows = (ed.lossCodeDiagnostics || []).map(function(d){
       var color = d.n >= 3 && d.flags && d.flags.length ? '#ffb86b' : d.n === 0 ? 'var(--muted,#8a94a6)' : '#cbd5e1';
-      return '<div style="margin-top:3px"><span style="color:' + color + '"><b>' + esc(d.code) + '</b>（' + esc(d.label || '') + '，' + (d.n || 0) + '笔）</span>：' + esc(d.finding || '样本不足，仅记录观察') + '</div>';
+      var fv = d.forwardValidation ? '（后续验证 ' + (d.forwardValidation.currentLabeledSamples || 0) + '/' + (d.forwardValidation.requiredForwardSamples || '--') + ' 笔，' + (d.forwardValidation.status === 'ready_for_forward_review' ? '可复核' : '收集中') + '）' : '';
+      var fs = d.factorShares ? ' · 高资金费成本' + n(d.factorShares.highFundingCostPct, 0) + '% · 低效率' + n(d.factorShares.lowEfficiencyUnder02Pct, 0) + '% · 信号滞后' + n(d.factorShares.entryLateOver20mPct, 0) + '% · 高平仓滑点' + n(d.factorShares.highExitSlipOver20bpsPct, 0) + '%' : '';
+      return '<div style="margin-top:3px"><span style="color:' + color + '"><b>' + esc(d.code) + '</b>（' + esc(d.label || '') + '，' + (d.n || 0) + '笔，占全部亏损' + n(d.shareOfAllLossesPct, 1) + '%）</span>：' + esc(d.finding || '样本不足，仅记录观察') + esc(fs) + esc(fv) + '</div>';
     }).join('');
     if (lossEl) lossEl.innerHTML = '🔎 <b>六类亏损标签诊断</b>' + lossRows;
     var g = ed.groups || {};
@@ -1044,6 +1071,38 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (grpEl) grpEl.innerHTML = '🧩 <b>分组诊断</b>（策略×方向×币种×行情阶段×亏损标签，共 ' + esc(g.compositeTotal || 0) + ' 组）<br><span style="color:var(--muted,#8a94a6)">净亏损靠前：</span>' + (comps.join('；') || '暂无明显负期望分组')
       + (syms.length ? '<br><span style="color:var(--muted,#8a94a6)">币种净盈亏靠后：</span>' + syms.join('；') : '');
     if (noteEl) noteEl.innerHTML = '📌 <b>边界</b>：净收益以交易所已结算净盈亏为准；旧单缺失字段保留 legacyMissing，不伪造。' + esc((ed.notes || []).slice(0, 2).join(' ')) + ' 样本少，以上仅为观察与保护依据，不代表稳赚；当前不提高风险、不增加仓位、不因盈利加仓。';
+  }
+  /* ---------- 100 步执行清单审计 + 每日账本冻结（v140，只读） ---------- */
+  function renderChecklist100(s){
+    var el = $('aiChecklist100'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function n(v,d){ return v == null || !isFinite(+v) ? '--' : (+v).toFixed(d == null ? 2 : d); }
+    var a = s && s.checklist100;
+    var badge = $('aiChecklist100Badge'), kp = $('aiChecklist100Kpis'), partEl = $('aiChecklist100Partial'), retroEl = $('aiChecklist100Retro'), anEl = $('aiChecklist100Analysis');
+    if (!a || !a.summary) {
+      if (badge) badge.textContent = '等待 checklist-100-audit.json';
+      if (kp) kp.innerHTML = '';
+      if (partEl) partEl.textContent = '100步清单审计：本机 checklist-audit-loop.mjs 尚未生成结果（v140 每5分钟只读审计）。';
+      if (retroEl) retroEl.textContent = '';
+      if (anEl) anEl.textContent = '';
+      return;
+    }
+    var sm = a.summary || {};
+    if (badge) { badge.textContent = sm.done + '/' + sm.total + ' 已落实 · ' + sm.partial + ' 项待补样本/能力'; badge.style.color = sm.partial ? '#ffd27a' : '#8ff0d0'; }
+    var an = a.analyses || {}, ls = an.ledgerSnapshot || {}, fc = an.factorCorrelation || {}, pf = an.portfolio || {};
+    var cards = [
+      ['清单覆盖', sm.done + ' 完成 / ' + sm.partial + ' 部分 / ' + sm.todo + ' 未做 · 约 ' + n(sm.percentReady, 1) + '%'],
+      ['每日账本冻结', (ls.day || '--') + ' · ' + (ls.status || '--') + ' · 快照' + (ls.snapshots == null ? '--' : ls.snapshots) + '份'],
+      ['组合回撤（日/周/月）', n(pf.dailyDrawdownPct, 2) + '% / ' + n(pf.weeklyDrawdownPct, 2) + '% / ' + n(pf.monthlyDrawdownPct, 2) + '%'],
+      ['两仓同向同时止损压力', n(pf.twoPositionSameDirectionStress && pf.twoPositionSameDirectionStress.simultaneousTwoStopsPctEquity, 2) + '% 权益（历史最大单笔×2 估算）'],
+      ['因子相关性', fc.status === 'ok' ? ('样本' + fc.n + ' · 高相关对：' + ((fc.highCorrelationPairs || []).map(function(p){ return p.a + '/' + p.b + ' r=' + p.r; }).join('；') || '无')) : (fc.status || '--')],
+      ['已平仓日收益最大回撤', n(pf.closedTradeDailyMaxDrawdownUSDT, 3) + 'U']
+    ];
+    if (kp) kp.innerHTML = cards.map(function(c){ return '<div class="ai-pos-cell"><span>' + esc(c[0]) + '</span><b>' + esc(c[1]) + '</b></div>'; }).join('');
+    if (partEl) partEl.innerHTML = '🧩 <b>待补/部分项（如实披露，不虚报完成）</b>：' + ((a.partials || []).map(function(p){ return '#' + p.id + ' ' + esc(p.title) + '（' + esc(p.gap || '样本/验证待补') + '）'; }).join('；') || '无');
+    var rt = a.retrospective || {};
+    if (retroEl) retroEl.innerHTML = '🔁 <b>本轮复盘</b><br><span style="color:#8ff0d0">已证实：</span>' + esc((rt.confirmed || []).join('；')) + '<br><span style="color:#ffb86b">已证伪/不成立：</span>' + esc((rt.disproved || []).join('；')) + '<br><span style="color:#ffd27a">仍需样本：</span>' + esc((rt.needsSamples || []).join('；')) + '<br><b>下一轮唯一最高优先级：</b>' + esc(rt.nextSinglePriority || '');
+    if (anEl) anEl.innerHTML = '📌 <b>边界</b>：' + esc(a.boundary || '只读审计与账本冻结，不改实盘参数、不加仓、不绕过硬风控。') + ' 生成 ' + esc(a.generatedAt ? new Date(a.generatedAt).toLocaleString('zh-CN', {hour12:false}) : '--');
   }
   /* ---------- 自主工具编排与复盘研究（规则驱动；只读研究，不自动改实盘） ---------- */
   function renderAgentLoop(s){
@@ -1346,6 +1405,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>交易所杠杆档位固定 3x（v139.2）</b>：按用户要求“以后都三倍杠杆”，新开仓在 OKX 全仓模式下统一把杠杆档位设为 <b>3x</b>（不再用 1x）。<b>重要边界</b>：本系统按止损距离反推名义仓位，单笔最坏亏损仍锁定 ≤2% 权益、最多两仓、名义仓位 ≤2×权益；3x 只是降低保证金占用、释放可用保证金，<b>不会把名义仓位、盈亏或速度放大 3 倍</b>。已有持仓保持原档位至平仓；交易所 OCO、连续同向亏损保护、周 6%、回撤 15%、成本闸门和账实核对全部不变。'
         + '<br><b>弱方向保护 + 连续同向冷静收紧（v139.3）</b>：复盘 46 笔实盘发现多头 25 笔胜率仅 40.0%、净亏 -1.0733U，空头 21 笔胜率 57.1%、净赚 +0.7729U；且“连续同向净亏损→冷静 2 小时”的事后回放显示 2 连亏冷静可避开 8 笔全亏（约少亏 0.58U）。因此新增<b>方向滚动表现保护</b>：近 7 天同方向 ≥12 笔且胜率 &lt;45%、净盈亏为负时，该方向新仓风险预算乘 <b>0.70</b>、效率门槛乘 <b>1.12</b>、评分乘 <b>0.78</b>（只降风险，不硬停、不撤已有仓位）；连续同方向净亏损的冷静阈值由 3 笔收紧为 <b>2 笔</b>（仍冷静 2 小时，到期后仍按 0.5 风险/1.15 门槛/0.72 评分降档）。同时完成平仓规则反事实回测：44 笔样本、16 组止盈/止损/锁盈/超时方案 <b>0 组期望为正</b>，最好方案仍 -0.067R/笔且前后两段不一致，因此<b>实盘退出参数（2ATR/3ATR、0.30R 锁盈回撤 35%、最长 2h）保持不变</b>。这是小样本回放后的保守降风险，不是稳赚证明；单笔≤2%、最多两仓、周 6%、回撤 15%、OCO、guard、成本闸门与账实核对全部保留。'
         + '<br><b>极小风险运行 + 全成本交易账本 / 后验走势 / 分组诊断 / 策略暂停闸门（v139.4）</b>：按“先压低实盘风险、补齐证据再谈恢复”的要求，配置单笔风险预算由 2% 下调至 <b>0.25%</b>，最小张数/5U 最小名义补足兜底上限收紧为 <b>0.5%</b>（不能再借补足把风险抬回 2%）；独立风控 2% 硬顶、最多两仓、周亏 6%、回撤 15%、交易所 OCO、成本闸门、账实核对全部保留，盈利不加仓。每笔平仓从本版起记录完整字段：signalId、策略标签/版本、开平仓时间和价格、仓位/名义、手续费/资金费/滑点、持仓分钟、MFE/MAE、退出类型与原因、动量/RSI/趋势/效率/成交量/资金费/ATR/信号年龄/宏观阶段等，并用 Gate 公共 5m K 线回填平仓后 1h/4h/24h 价格与区间走势；旧 46 笔缺失字段标 legacyMissing，不伪造。新增 <b>edge-diagnostics.mjs</b> 按策略×方向×币种×行情阶段×亏损标签分组，统计净收益/胜率/盈亏比/平均持仓/平均成本/最大回撤/最大连亏/均值 95% 近似区间，并逐项检查六类亏损标签。当前 46 笔全成本净亏 -0.3004U（毛利 +0.0045U、成本 0.3049U，手续费 0.2987U、资金费净支出约 0.0062U）：<b>MOMENTUM</b> 45 笔净 -0.3327U、胜率 46.7%、最近 10 笔净 -0.1597U，触发策略级暂停新开实盘仓（只拦新仓，已有仓位 OCO 保留，S2 影子盘与 entry-shadow 继续）；MAINSTREAM 仅 1 笔 +0.0323U，以极小风险运行。同类亏因保护改为按“同一策略+方向+原因”：6h 内 2 次提门槛/风险减半/评分×0.72，3 次冷静 2h；同币同向同因 12h 2 次冷静 6h。恢复需独立样本≥30、净盈亏>0、均值 95% 区间下沿>0、最大回撤≤10%、最大连亏≤5、覆盖≥3 种行情阶段，未满足前只算观察样本，不代表稳赚。'
+        + '<br><b>100 步执行清单审计 + 每日账本冻结 + 全服务守护（v140）</b>：逐项对照用户上传的 1–100 步清单并写入 <b>checklist-100-audit.json</b> 与网站面板：<b>86 项已落实、14 项部分落实、0 项完全未做（约 93%）</b>；部分项如实标注缺口（#4 持仓量OI、#7 延迟成本未货币化、#42 无限价单成交样本、#45 分批止盈未实盘、#49 结构止损未单独对比、#54 币种级成本阈值未强执行、#62/#66 跨币种高相关硬限制、#67 主流/山寨分风险预算、#70 部分阈值待校准、#72 幸存者偏差/重采样独立检查、#78 影子盘环境覆盖、#87 新闻误杀/漏杀台账、#95 OKX 提现/IP白名单 API 实测）。v140 账本升级：固定种子 bootstrap 2000 次 95% 区间、独立样本簇/集中度（最大日占比/最大币占比/时间跨度）、策略 100 分透明评分、五状态机（样本不足/暂时无效/疑似负EV/初步正EV/可实盘）、六类亏损环境因子与后续样本验证、策略日收益相关性、账本完整性校验、状态迁移历史 <b>strategy-gate-history.jsonl</b>；平仓后走势扩为 <b>15m/1h/4h/24h</b>，新平仓补 openOrdId/openAlgoId/positionId/closeOrdId/标记价/真实风险口径。新增 <b>checklist-audit-loop.mjs</b>（已加入 start-hank 与 guard）：每日首次冻结不可覆盖账本快照 ledger-snapshots/ledger-YYYY-MM-DD.json（哈希链，修正只追加 corrections.jsonl），并从权益曲线计算日/周/月回撤、两仓同向同时止损压力（当前约 2.01% 权益）；当前实盘样本 46 笔、全成本净 -0.3004U、bootstrap [-0.0405,+0.0241]U、独立簇 36、3.39 天、最大单日占比 47.8%；因子相关 rsi/mom24 r=0.732 标为可能重复信息。<b>infra-monitor</b> 扩为监控全部 16 个常驻服务 + CPU/内存/磁盘/运行时间/电池，<b>guard</b> 对缺失服务兜底拉起。MOMENTUM 继续暂停新开仓、MAINSTREAM 仅极小仓观察；单笔≤2%硬顶、最多两仓、周6%、回撤15%、OCO、成本闸门、账实核对全部保留，不提高风险、不因盈利加仓，非稳赚。'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
@@ -2337,7 +2397,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }

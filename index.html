@@ -559,7 +559,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
 /* 系统建设估值（自用参考）：按系统评分/实盘样本/存证/体检/安全项动态估算，不构成转让或收益承诺 */
 (function(){
   var BASE=8000, SCORE_PER=35, TRADE_PER=20, TRADE_CAP=100, DAY_PER=50, DAY_CAP=60, PASS_BONUS=600, SECURITY_PER=100, SECURITY_ITEMS=7, USDCNY=6.66;
-  var auditScore=94, totalPnl=-0.4586, lastUpl=0, perfN=9, evidenceDays=3, passed=17, totalChecks=17, source='默认缓存', EXEC_BONUS=0, FOLLOW_BONUS=0, TIMING_BONUS=0, DIR_GUARD_BONUS=0, EDGE_BONUS=0;
+  var auditScore=94, totalPnl=-0.4586, lastUpl=0, perfN=9, evidenceDays=3, passed=17, totalChecks=17, source='默认缓存', EXEC_BONUS=0, FOLLOW_BONUS=0, TIMING_BONUS=0, DIR_GUARD_BONUS=0, EDGE_BONUS=0, CHECKLIST_BONUS=0;
   var elV=document.getElementById('siteVal'), elT=document.getElementById('siteValTime'), elF=document.getElementById('siteValFormula');
   if(!elV) return;
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
@@ -569,19 +569,19 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     var dayPart=Math.min(evidenceDays, DAY_CAP) * DAY_PER;
     var passPart=totalChecks>0 ? Math.round(PASS_BONUS * passed / totalChecks) : 0;
     var secPart=SECURITY_ITEMS * SECURITY_PER;
-    return Math.round(BASE + auditScore*SCORE_PER + tradePart + dayPart + passPart + secPart + pnlAdj + EXEC_BONUS + FOLLOW_BONUS + TIMING_BONUS + DIR_GUARD_BONUS + EDGE_BONUS);
+    return Math.round(BASE + auditScore*SCORE_PER + tradePart + dayPart + passPart + secPart + pnlAdj + EXEC_BONUS + FOLLOW_BONUS + TIMING_BONUS + DIR_GUARD_BONUS + EDGE_BONUS + CHECKLIST_BONUS);
   }
   /* RENDER_THROTTLE_V52 仅在值变化时写 DOM，时间文本 5s 刷新一次 */
   var __lastRenderKey='', __lastTimeAt=0;
   function render(){
     var val=calc();
     var now=Date.now();
-    var key=val+'|'+auditScore+'|'+perfN+'|'+evidenceDays+'|'+passed+'/'+totalChecks+'|'+source+'|'+Math.round(totalPnl*100)+'|'+Math.round(lastUpl*100)+'|eb'+EXEC_BONUS+'|fb'+FOLLOW_BONUS+'|tb'+TIMING_BONUS+'|gb'+DIR_GUARD_BONUS+'|ed'+EDGE_BONUS;
+    var key=val+'|'+auditScore+'|'+perfN+'|'+evidenceDays+'|'+passed+'/'+totalChecks+'|'+source+'|'+Math.round(totalPnl*100)+'|'+Math.round(lastUpl*100)+'|eb'+EXEC_BONUS+'|fb'+FOLLOW_BONUS+'|tb'+TIMING_BONUS+'|gb'+DIR_GUARD_BONUS+'|ed'+EDGE_BONUS+'|cl'+CHECKLIST_BONUS;
     if(key===__lastRenderKey && now-__lastTimeAt<5000) return;
     __lastRenderKey=key; __lastTimeAt=now;
     elV.textContent='¥'+val.toLocaleString('zh-CN');
     if(elT) elT.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
-    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+(FOLLOW_BONUS?' + 跟随研究/连续同向亏损保护 ¥'+FOLLOW_BONUS+'（v138.9）':'')+(TIMING_BONUS?' + 15分钟入场时点/早期跟随研究 ¥'+TIMING_BONUS+'（v139.1，只读未改实盘）':'')+(DIR_GUARD_BONUS?' + 弱方向滚动保护/平仓反证研究 ¥'+DIR_GUARD_BONUS+'（v139.3，只降风险不加仓）':'')+(EDGE_BONUS?' + 全成本账本/平仓后1h4h24h走势/亏因分组诊断/策略暂停闸门 ¥'+EDGE_BONUS+'（v139.4，压低实盘风险）':'')+' · 来源：'+source;
+    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+(FOLLOW_BONUS?' + 跟随研究/连续同向亏损保护 ¥'+FOLLOW_BONUS+'（v138.9）':'')+(TIMING_BONUS?' + 15分钟入场时点/早期跟随研究 ¥'+TIMING_BONUS+'（v139.1，只读未改实盘）':'')+(DIR_GUARD_BONUS?' + 弱方向滚动保护/平仓反证研究 ¥'+DIR_GUARD_BONUS+'（v139.3，只降风险不加仓）':'')+(EDGE_BONUS?' + 全成本账本/平仓后1h4h24h走势/亏因分组诊断/策略暂停闸门 ¥'+EDGE_BONUS+'（v139.4，压低实盘风险）':'')+(CHECKLIST_BONUS?' + 100步清单逐项审计/每日不可覆盖账本快照/独立样本簇与bootstrap/全服务+系统资源监控 ¥'+CHECKLIST_BONUS+'（v140，先验证净EV再谈优化）':'')+' · 来源：'+source;
   }
   function applyLocal(){
     Promise.all([
@@ -594,6 +594,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
       TIMING_BONUS = (s.timingResearch && s.timingResearch.testedAt) ? 100 : 0;
       DIR_GUARD_BONUS = (Array.isArray(s.directionPerf) && s.directionPerf.length) ? 80 : 0;
       EDGE_BONUS = (s.edgeDiagnostics && s.edgeDiagnostics.overall && s.riskPosture) ? 120 : 0;
+      CHECKLIST_BONUS = (s.checklist100 && s.checklist100.summary && s.edgeDiagnostics && s.edgeDiagnostics.version === 'edge-diagnostics-v140') ? 100 : 0;
       if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0;
       if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0;
       if(s.lastUpl!=null) lastUpl=+s.lastUpl||0;
@@ -616,6 +617,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
       TIMING_BONUS = (s && s.timingResearch && s.timingResearch.testedAt) ? 100 : 0;
       DIR_GUARD_BONUS = (s && Array.isArray(s.directionPerf) && s.directionPerf.length) ? 80 : 0;
       EDGE_BONUS = (s && s.edgeDiagnostics && s.edgeDiagnostics.overall && s.riskPosture) ? 120 : 0;
+      CHECKLIST_BONUS = (s && s.checklist100 && s.checklist100.summary && s.edgeDiagnostics && s.edgeDiagnostics.version === 'edge-diagnostics-v140') ? 100 : 0;
       if(s){ if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0; if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0; if(s.lastUpl!=null) lastUpl=+s.lastUpl||0; }
       if(au && au.capTotal!=null) auditScore=+au.capTotal||auditScore;
       if(au && au.passed!=null) passed=+au.passed||0;
