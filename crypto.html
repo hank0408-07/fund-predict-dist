@@ -318,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v142</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v143</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -484,6 +484,20 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-src" id="aiChecklist100Partial" style="margin-top:6px"></div>
           <div class="ai-src" id="aiChecklist100Retro" style="margin-top:6px"></div>
           <div class="ai-src" id="aiChecklist100Analysis" style="margin-top:6px"></div>
+        </div>
+        <div id="aiPhase3" style="margin-top:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b>🧭 第三阶段治理审计 201–300 · 证据分级（v143）</b>
+            <span class="ai-win-num na" id="aiPhase3Badge" style="font-size:15px">--</span>
+          </div>
+          <div class="ai-pos-grid" id="aiPhase3Kpis" style="margin-top:7px"></div>
+          <div class="ai-src" id="aiPhase3Grade" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase3Rolling" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase3Disc" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase3Review" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase3Reverse" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase3Boundary" style="margin-top:6px"></div>
+          <div class="ai-src" style="margin-top:6px"><a href="long-term-rules.html" style="color:#8ff0d0;font-weight:700">查看长期规则页（准入/对账/证据分级/扩容冻结/降级停机）→</a></div>
         </div>
         <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
         <div class="ai-src" id="aiEntryShadow" style="margin-top:8px">🧪 入场候选影子盘：等待本机 entry-shadow.mjs 状态（只记录虚拟交易，不下真实订单、不改实盘开仓）。</div>
@@ -1125,6 +1139,47 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var rt = a.retrospective || {};
     if (retroEl) retroEl.innerHTML = '🔁 <b>本轮复盘</b><br><span style="color:#8ff0d0">已证实：</span>' + esc((rt.confirmed || []).join('；')) + '<br><span style="color:#ffb86b">已证伪/不成立：</span>' + esc((rt.disproved || []).join('；')) + '<br><span style="color:#ffd27a">仍需样本：</span>' + esc((rt.needsSamples || []).join('；')) + '<br><b>下一轮唯一最高优先级：</b>' + esc(rt.nextSinglePriority || '');
     if (anEl) anEl.innerHTML = '📌 <b>边界</b>：' + esc(a.boundary || '只读审计与账本冻结，不改实盘参数、不加仓、不绕过硬风控。') + ' 生成 ' + esc(a.generatedAt ? new Date(a.generatedAt).toLocaleString('zh-CN', {hour12:false}) : '--');
+  }
+  /* ---------- 第三阶段治理审计 201–300（只读证据分级/对账/滚动健康/容量/长期规则） ---------- */
+  function renderPhase3(s){
+    var el = $('aiPhase3'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function n(v,d){ return v == null || !isFinite(+v) ? '--' : (+v).toFixed(d == null ? 2 : d); }
+    var a = s && s.phase3;
+    var badge = $('aiPhase3Badge'), kp = $('aiPhase3Kpis'), gEl = $('aiPhase3Grade'), rEl = $('aiPhase3Rolling'), dEl = $('aiPhase3Disc'), qEl = $('aiPhase3Review'), revEl = $('aiPhase3Reverse'), bEl = $('aiPhase3Boundary');
+    if (!a || !a.summary) {
+      if (badge) badge.textContent = '等待 phase3-audit.json';
+      if (kp) kp.innerHTML = '';
+      if (gEl) gEl.textContent = '第三阶段审计：本机 phase3-governance.mjs 每5分钟只读生成结果（不等同于扩容许可）。';
+      if (rEl) rEl.textContent = ''; if (dEl) dEl.textContent = ''; if (qEl) qEl.textContent = ''; if (revEl) revEl.textContent = ''; if (bEl) bEl.textContent = '';
+      return;
+    }
+    var sm = a.summary || {}, g = a.evidenceGrade || {}, an = a.analyses || {}, ro = an.rolling || {}, cs = ro.costSensitivity || {}, cap = an.capacity || {}, mr = an.manualReview || {}, dsc = an.discrepancies || {};
+    if (badge) { badge.textContent = sm.done + '/' + sm.total + ' 完成 · ' + sm.partial + ' 部分 · ' + esc(g.current || '--'); badge.style.color = sm.partial ? '#ffd27a' : '#8ff0d0'; }
+    var cards = [
+      ['第三阶段 201–300', sm.done + ' 完成 / ' + sm.partial + ' 部分 / ' + sm.todo + ' 未做 · 约 ' + n(sm.percentReady, 0) + '%'],
+      ['证据等级', esc(g.current || '--') + ' · ' + esc((g.labels || {})[g.current] || '')],
+      ['实盘验证样本', (g.verified || 0) + '/' + (g.n || 0) + ' 可对账 · ' + (g.eligible || 0) + '/' + (g.n || 0) + ' 准入'],
+      ['对账差异', (dsc.count == null ? '--' : dsc.count) + ' 项 · cleanStreak ' + (dsc.cleanStreak == null ? '--' : dsc.cleanStreak)],
+      ['滚动7/30/90天净EV', n(ro.windows && ro.windows.d7 && ro.windows.d7.netEVUSDT, 4) + ' / ' + n(ro.windows && ro.windows.d30 && ro.windows.d30.netEVUSDT, 4) + ' / ' + n(ro.windows && ro.windows.d90 && ro.windows.d90.netEVUSDT, 4) + ' U'],
+      ['成本1.5×敏感性', cs.passesAt1_5x ? '通过' : '未通过（禁止扩容）'],
+      ['人工复核队列', (mr.pending || 0) + ' 待复核 / 共 ' + (mr.count || 0) + ' 笔'],
+      ['扩容冻结', cap.scaleAllowed ? '允许（仍需人工）' : '已冻结 · 边际成本 ' + esc((cap.marginalCost || {}).status || '--')]
+    ];
+    if (kp) kp.innerHTML = cards.map(function(c){ return '<div class="ai-pos-cell"><span>' + esc(c[0]) + '</span><b>' + esc(c[1]) + '</b></div>'; }).join('');
+    if (gEl) gEl.innerHTML = '🏷️ <b>证据分级（L0 口头 → L4 交易所可对账实盘）</b>：当前 <b>' + esc(g.current || '--') + '</b>（' + esc((g.labels || {})[g.current] || '') + '）；对账检查 ' + esc(JSON.stringify(g.checks || {})) + '；' + esc(g.rule || '');
+    if (rEl) {
+      var dec = ro.decay || {}, hl = ro.signalHalfLife || {};
+      rEl.innerHTML = '📈 <b>滚动健康 / 衰减</b>：近10笔 vs 前20笔 Δ净EV ' + n(dec.deltaNetEVUSDT, 4) + 'U · Δ胜率 ' + n(dec.deltaWinRatePct, 1) + 'pt · 状态 ' + esc(dec.status || '--') + '（动作：' + esc(dec.action || '--') + '）'
+        + '；成本倍数上限 ' + (cs.maxCostMultipleForPositiveEV == null ? '无（毛EV不足以覆盖成本）' : n(cs.maxCostMultipleForPositiveEV, 2) + '×')
+        + '；信号半衰期近似 ' + (hl.proxyHours == null ? '样本不足' : esc(hl.proxyHours) + 'h')
+        + '；安慰剂：' + esc((ro.placeboStatus || '--'));
+    }
+    if (dEl) dEl.innerHTML = '🧾 <b>对账差异表</b>：' + ((dsc.items || []).map(function(x){ return esc(x.kind) + '(' + esc(x.severity) + ') ' + esc(x.detail); }).join('；') || '当前无差异') + ' · 差异只告警/提示，不篡改账本。';
+    if (qEl) qEl.innerHTML = '👤 <b>人工复核队列</b>：' + ((mr.top || []).map(function(x){ return esc(x.sym) + ' ' + esc(x.tradeId) + ' [' + esc((x.reasons || []).join('/')) + '] ' + esc(x.status); }).join('；') || '当前队列为空');
+    var rr = an.reverseReview || {};
+    if (revEl) revEl.innerHTML = '🔎 <b>反向评审（防止高估自己）</b>：' + esc((rr.overestimationRisks || []).slice(0, 4).join('；')) + '；结论：' + esc(rr.conclusion || '只适合小资金观察');
+    if (bEl) bEl.innerHTML = '📌 <b>边界</b>：' + esc(a.boundary || '只读治理审计；不改实盘参数、不绕过风控、不把回测/小样本当稳赚。') + ' 生成 ' + esc(a.generatedAt ? new Date(a.generatedAt).toLocaleString('zh-CN', {hour12:false}) : '--');
   }
   /* ---------- 自主工具编排与复盘研究（规则驱动；只读研究，不自动改实盘） ---------- */
   function renderAgentLoop(s){
@@ -2455,7 +2510,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }

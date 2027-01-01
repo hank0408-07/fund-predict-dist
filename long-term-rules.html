@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HANK 量化系统 · 长期规则与验证边界（v143）</title>
+<style>
+  :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
+  .card{background:#111827;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:16px 18px;margin:12px 0} .warn{color:#ffd27a}.bad{color:#ff9aaa}.ok{color:#8ff0d0} ul{margin:6px 0 0;padding-left:20px} li{margin:4px 0} a{color:#8ff0d0} code{background:#1a2333;padding:1px 6px;border-radius:5px}
+</style>
+</head>
+<body>
+<main>
+  <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
+  <div class="sub">版本 v143 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+
+  <div class="card">
+    <h2>1. 准入与证据分级（201–220）</h2>
+    <ul>
+      <li><b>三层账本</b>：交易所成交/仓位回报、本地信号与订单、本地平仓记录用唯一 <code>signalId / tradeId / orderId / positionId</code> 关联；旧的缺失字段标 legacy，不补造、不删除。</li>
+      <li><b>证据等级</b>：<b>L0</b> 口头结论 → <b>L1</b> 回测 → <b>L2</b> 影子盘 → <b>L3</b> 小实盘（部分待对账）→ <b>L4</b> 交易所可对账实盘。面板明确标注当前等级，不把回测或影子盘当实盘业绩。</li>
+      <li><b>样本准入</b>：只有净收益/手续费/资金费/退出原因完整且完成对账的样本才进入正式净 EV 结论；未对账数据只标“待验证”，不用于估值上调。</li>
+      <li><b>每日/每月对账</b>：交易所持仓与本地持仓核对；月度权益对账剔除出入金（<code>capital-transfers.json</code> 单笔记账），不把出入金混入交易盈亏。</li>
+      <li><b>差异处理</b>：交易所/仓位/完整性高优先级差异触发告警并暂停新开仓，人工 ack 后恢复；差异只记录、不自动篡改历史账本。</li>
+      <li><b>人工复核队列</b>：大额盈亏、异常滑点、快速止损、hard_stop 自动入队，结论写入 <code>manual-review-results.json</code>。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>2. 滚动样本外与衰减监控（221–240）</h2>
+    <ul>
+      <li>按近 7 / 30 / 90 天滚动计算净 EV、胜率、盈亏比、最大回撤与平均成本，不只看全样本。</li>
+      <li>衰减预警只告警/建议降风险预算，严重线才考虑停止新开仓；不自动改参数。</li>
+      <li>按市场状态、币种、流动性分别统计；样本不足的币种不参与扩容。</li>
+      <li>成本敏感性：手续费/滑点/资金费上浮到 1.5× 后净 EV 仍为负，<span class="bad">不允许扩容</span>。</li>
+      <li>保留真正的 held-out 验收窗口、PIT 时点检查、安慰剂与多重试验惩罚；未完成的项目在面板如实标注 partial。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>3. 执行、运维与降级（241–260）</h2>
+    <ul>
+      <li>下单链路（信号→风控→下单→成交→持仓→平仓）每步留日志；<code>signalId</code>/幂等键防重复下单/平仓。</li>
+      <li>降级模式：<b>正常 / 保守 / 只读 / 停机</b>；行情异常告警不下单，对账异常停止新开仓，风控异常优先保护本金。</li>
+      <li>硬约束不可绕过：交易所 OCO、单笔风险 ≤2%、最多 2 仓、周亏 6%、回撤 15%、成本闸门、账实核对与人工接管开关。</li>
+      <li>开机自启、进程存活、异常重启、资源/网络/时间同步监控与故障演练已建立；<b>日志自动轮转仍需补</b>（诚实标注 partial）。</li>
+      <li>上线前回归检查 + 快照备份，上线后冒烟验证；回滚可使用 <code>rollback.mjs</code> 与 backups。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>4. 容量、扩容与长期规则（261–280）</h2>
+    <ul>
+      <li>容量只给粗略盘口深度/成交额估算，不是可执行容量承诺；当前资金约 43U、单笔约 50U，只有一个规模档，边际成本 <span class="warn">样本不足</span>。</li>
+      <li><b>扩容冻结线</b>：新增资金导致滑点上升或净 EV 下降，立即停止扩容并回退上一档；当前净 EV 为负，<span class="bad">扩容冻结中</span>。</li>
+      <li>逐档增加风险预算，每档必须重新通过成本闸门、对账、滚动 EV 检查和人工确认；不因连续盈利加仓。</li>
+      <li>组合层风控：总敞口、相关性、周亏损与同时回撤压力；高度相关仓位应视为同一风险暴露（硬拒绝规则仍待补，当前为展示/预算修正）。</li>
+      <li>长期规则写入 <code>long-term-rules.json</code> 与版本库，修改必须有记录，不允许临时口头改风控。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>5. 停止条件与最终原则（281–300）</h2>
+    <ul>
+      <li><b>停止条件</b>：对账失败；成本失控/成本敏感性不通过；滚动净 EV 转负且触发衰减严重线；运维不稳定（重复进程/心跳丢失/资源或时间异常）；市场结构明显变化。</li>
+      <li>触发后必须复盘、修复、影子验证，再逐档小步恢复；不得直接回到原风险档位。</li>
+      <li><b>禁止黑箱自动升级</b>：任何自动改参数、自动放大风险、自动关闭风控的行为禁止。</li>
+      <li><b>优先级</b>：先保护本金，再谈 EV，最后才是功能数量；不能增加可验证证据的功能不优先增加复杂度。</li>
+      <li><b>估值原则</b>：只按可追溯证据与已上线可审计能力调整；不虚构用户数、付费收入、第三方审计或收益承诺，不把未实现浮盈计入估值，自用系统按自用价值评估。</li>
+      <li><b>最终规则</b>：先证明净 EV 真实、可对账、稳健，再谈扩容、参数优化和自动化增强；任何一步没通过，就不进入下一步。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>当前诚实状态（动态数据见加密面板）</h2>
+    <ul>
+      <li>证据等级：<b>L3</b>（小实盘，部分样本待完整准入/对账）。</li>
+      <li>实盘全成本净 EV 仍为负；<span class="bad">尚未证明正期望，不能宣称稳赚</span>。</li>
+      <li>MOMENTUM 已暂停新开仓；MAINSTREAM 仅极小仓观察；MOMSTRONG 仅有回测、实盘样本 0。</li>
+      <li>扩容：<span class="bad">禁止</span>。只允许继续影子盘/小仓观察与补证据。</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
