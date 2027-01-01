@@ -334,7 +334,7 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v149</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v150</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -1066,8 +1066,11 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
     function mins(ms){ return Math.max(1, Math.round((+ms || 0) / 60000)); }
     var r = s && s.lossReview;
     var wr = s && s.successReview;
-    var lossN = (s && s.lossReviews || []).length;
-    var winN = (s && s.successReviews || []).length;
+    var cov = s && s.reviewCoverage;
+    var lossN = cov ? (+cov.lossReviews || 0) : (s && s.lossReviews || []).length;
+    var winN = cov ? (+cov.successReviews || 0) : (s && s.successReviews || []).length;
+    var closedN = cov ? (+cov.closedTrades || 0) : 0;
+    var reviewedN = cov ? (+cov.reviewedTrades || 0) : 0;
     if (r) {
       var t = new Date(r.ts).toLocaleString('zh-CN', {hour12:false});
       var pnl = (+(r.pnlUSDT || 0)).toFixed(4);
@@ -1078,8 +1081,9 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
       el.textContent = '最新止损复盘：暂无止损记录，规则持续生效中。';
     }
     if (badge) {
-      badge.textContent = (lossN || winN) ? ('亏 ' + lossN + ' / 盈 ' + winN) : '每单必做';
-      badge.className = (lossN || winN) ? 'ai-win-num up' : 'ai-win-num na';
+      badge.textContent = closedN ? ('已复盘 ' + reviewedN + '/' + closedN) : ((lossN || winN) ? ('亏 ' + lossN + ' / 盈 ' + winN) : '每单必做');
+      badge.className = (lossN || winN || closedN) ? 'ai-win-num up' : 'ai-win-num na';
+      if (cov) badge.title = '已平仓 ' + closedN + ' 笔；亏损复盘 ' + lossN + ' 条 / 止盈复盘 ' + winN + ' 条；净盈 ' + (+cov.netWins || 0) + ' 笔 / 净亏 ' + (+cov.netLosses || 0) + ' 笔';
     }
     if (winEl) {
       if (wr) {
@@ -1099,14 +1103,15 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
     if (patternEl) {
       var pm = s && s.winPatterns;
       var top = pm && pm.top || [];
+      var covLine = cov && closedN ? ('📋 <b>复盘覆盖：已平仓 ' + reviewedN + '/' + closedN + ' 笔</b> · 亏损复盘 ' + lossN + ' 条 / 止盈复盘 ' + winN + ' 条 · 净盈 ' + (+cov.netWins || 0) + ' 笔 / 净亏 ' + (+cov.netLosses || 0) + ' 笔' + (cov.everyClosedReviewed ? ' · 每笔已平仓均已复盘' : ' · 仍待补 ' + (+cov.missingTrades || 0) + ' 笔') + '<br>') : '';
       if (top.length) {
-        patternEl.innerHTML = '🧬 <b>成功形态库（近 ' + (pm.windowDays || 30) + ' 天，仅展示样本较多的形态）</b><br>' + top.slice(0, 5).map(function(p){
+        patternEl.innerHTML = covLine + '🧬 <b>成功形态库（近 ' + (pm.windowDays || 30) + ' 天，仅展示样本较多的形态）</b><br>' + top.slice(0, 5).map(function(p){
           var cls = p.eligible ? 'color:var(--up,#16c784)' : 'color:var(--muted,#8a94a6)';
           var boost = p.eligible ? (' · 排序×' + (+p.scoreBoost || 1).toFixed(2)) : '';
           return '<span style="' + cls + '">• ' + esc(p.label) + '：' + p.wins + '胜' + p.losses + '负 / 胜率' + (+p.winRate || 0).toFixed(0) + '% / 均盈亏' + (+p.avgPnl || 0).toFixed(3) + 'U' + boost + '</span>';
         }).join('<br>') + '<br><span style="color:var(--muted,#8a94a6)">门槛：至少 ' + (pm.minWins || 3) + ' 胜 ' + (pm.minTotal || 5) + ' 单、胜率≥' + Math.round((pm.minWinRate || .65) * 100) + '% 且平均盈利为正；最多小幅加分，不提高风险预算。</span>';
       } else {
-        patternEl.textContent = '🧬 成功形态库：新版本上线后，每笔止盈会按方向、策略、动量、RSI、效率、止损距离和资金费沉淀样本；达到多次验证前不会自动加分。';
+        patternEl.innerHTML = covLine + '🧬 成功形态库：新版本上线后，每笔止盈会按方向、策略、动量、RSI、效率、止损距离和资金费沉淀样本；达到多次验证前不会自动加分。';
       }
     }
     if (guardEl) {
