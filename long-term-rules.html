@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v144）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v145）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v144 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v145 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -87,13 +87,28 @@
   </div>
 
   <div class="card">
+    <h2>7. 第五阶段治理（401–900）</h2>
+    <ul>
+      <li><b>研究证据</b>：统一策略研究模板、唯一策略ID/版本/哈希、实验登记、样本集中度与健康分、门槛与失效生命周期；样本外/多重检验/滤波移除测试未完整者标 partial。</li>
+      <li><b>成本与执行</b>：真实净额扣除手续费/资金费/滑点，按币种计算盈亏平衡成本；平仓先验尚未完全由真实成交替换、maker/taker与多交易所对比未完成者如实标注，禁止为成交率放宽成本闸门。</li>
+      <li><b>组合风控</b>：保留单笔≤2%、最多两仓、周亏6%、回撤15%、OCO、成本闸门、连续止损保护；相关性高合并预算、强平距离、动态资金分配未硬实现部分标 partial，不用收益目标覆盖硬风控。</li>
+      <li><b>新闻与状态</b>：仅保留加密相关可追溯来源作为风险过滤/市场状态输入，不直接生成高风险开仓；新闻增量净EV、事件日历、情绪因子未验证，不计入稳定收益。</li>
+      <li><b>运维安全</b>：统一服务注册（与 start-hank.ps1 的 $HankServices 对齐）、公开文件密钥扫描、站点/配置备份校验、人工接管与安全模式；日志轮转未实际应用、异地备份与年度外部安全审计未完成，标 partial/todo。</li>
+      <li><b>AI复盘与形态</b>：每笔平仓结构化复盘、6类亏损标签稳定、successReviews 分开统计、形态权重门槛与上限；AI仅辅助分析，不越权改风控；跨策略形态隔离/漂移监控部分未完成。</li>
+      <li><b>灾备与内审</b>：极端情景量化压力（2%/5%/10%不利、多仓同时止损+滑点）、事故手册、BCP、估值历史与敏感性分析；异地容灾/真实断电断网演练/年度审计未完成，不伪造已演练。</li>
+      <li><b>估值原则</b>：新增功能、页面、公告不自动提高估值；第五阶段只读治理加分 <b>0</b>，估值维持上一版可复现口径；只有真实可对账可复现可承受净 EV 才支持扩容。</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <h2>当前诚实状态（动态数据见加密面板）</h2>
     <ul>
+      <li>第五阶段审计（401–900）：<b>259 完成 / 238 部分 / 3 未做（覆盖约 75.6%）</b>；未完成项为多交易所成本比较(#497)、异地备份(#811)、续费/证书/域名提醒(#842)；阶段门槛未通过，扩容继续冻结。</li>
       <li>第四阶段审计：<b>84 完成 / 16 部分 / 0 未做（约 92%）</b>；独立复算通过，但阶段门槛未通过，扩容继续冻结。</li>
       <li>证据等级：<b>L3</b>（小实盘，部分样本待完整准入/对账）。</li>
       <li>实盘全成本净 EV 仍为负；<span class="bad">尚未证明正期望，不能宣称稳赚</span>。</li>
       <li>MOMENTUM 已暂停新开仓；MAINSTREAM 仅极小仓观察；MOMSTRONG 仅有回测、实盘样本 0。</li>
-      <li>扩容：<span class="bad">禁止</span>。只允许继续影子盘/小仓观察与补证据。</li>
+      <li>扩容：<span class="bad">禁止</span>。只允许继续影子盘/小仓观察与补证据；第五阶段治理功能/面板/公告不提高网站建设估值。</li>
     </ul>
   </div>
 </main>
