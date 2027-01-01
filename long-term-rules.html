@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v153）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v154）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v153 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v154 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -167,6 +167,16 @@
   </div>
 
   <div class="card">
+    <h2>14. 源码库离线/只读影子验证（v154）</h2>
+    <ul>
+      <li><b>离线撮合复算（不改账本）</b>：<code>source-library-shadow.mjs</code> 按 Gainium 回测/撮合口径逐笔复算已平仓净额（毛价差－手续费＋资金费）并核对 TP/SL 与结果方向；只读比对现有账本，不重写下单记录。</li>
+      <li><b>连接器只读对照</b>：检查本地持仓 TP/SL 结构、OKX 账实核对结果与订单状态机，不提交、不撤销、不改交易所 OCO；结果写入 <code>source-library-shadow.json</code>，由 status.sourceLibraryShadow 挂载展示。</li>
+      <li><b>行情 WS 影子</b>：Gate 公共永续 WS 与 REST 并行采样 20 秒，只读比较价格偏差和 WS 新鲜度；未切换生产行情源，偏差或样本不足时面板如实显示不可用/需检查。</li>
+      <li><b>策略组合影子</b>：Squeeze fired + BBWP&lt;25 + CHOP(14)&lt;38.2 趋势 + 价格位于 UTC 日内 VWAP 同侧（多空对称）只记录候选，不拦截、不自动开单；沿用现有 entry-shadow，源码库组合仍需样本外验证。</li>
+      <li><b>边界与估值</b>：本版只读/离线影子验证，不影响实盘风控与下单；不新增真实净 EV/样本外证据，不提高网站建设估值，不保证盈利。</li>
+    </ul>
+  </div>
+  <div class="card">
     <h2>当前诚实状态（动态数据见加密面板）</h2>
     <ul>
       <li>第六阶段审计（901–1400）：<b>414 完成 / 83 部分 / 3 未做（约 91.1%）</b>；阶段门槛未通过，扩容继续冻结。</li>
@@ -183,3 +193,4 @@
 </main>
 </body>
 </html>
+

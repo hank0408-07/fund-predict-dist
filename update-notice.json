@@ -1,9 +1,29 @@
 {
-  "version": "2027-01-01-v153-source-library",
+  "version": "2027-01-01-v154-source-library-shadow",
   "date": "2027-01-01",
-  "title": "HANK 量化系统 v153：顶级源码库 643 文件归档 + CHOP/SuperTrend/VWAP 只读观察",
+  "title": "HANK 量化系统 v154：源码库离线撮合复算 + 连接器只读 + WS/策略影子验证",
   "subtitle": "只搬可核实、能保守落地的部分：NFI 恐慌 MFI 只拦新开仓，Squeeze/BBWP 只看不开；固定±1U、17U最低保证金、两仓、交易所 OCO 全部保留",
   "items": [
+    {
+      "category": "源码库影子验证",
+      "t": "【v154】离线撮合复算 + 连接器只读对照 + 行情 WS 并行影子",
+      "d": "按约定顺序先做不改实盘的三项验证：① source-library-shadow.mjs 按 Gainium 回测/撮合口径逐笔复算已平仓净额（毛价差－手续费＋资金费）并核对 TP/SL/结果方向；② 连接器只读对照本地持仓 TP/SL、OKX 账实核对与订单状态机，不提交/不撤销订单；③ Gate 公共永续 WS 与 REST 并行采样 20 秒，比较价格偏差与 WS 新鲜度但不切换生产行情源。结果写入 source-library-shadow.json 并通过 status.sourceLibraryShadow 展示。"
+    },
+    {
+      "category": "策略组合影子",
+      "t": "【v154】源码库组合只做影子信号：Squeeze+BBWP+CHOP+VWAP 同侧",
+      "d": "扫描层新增只读组合影子：Squeeze fired + BBWP<25 + CHOP(14)<38.2 趋势 + 价格位于 UTC 日内锚定 VWAP 同侧（多空对称），只写入 status.sourcePack.squeezeWatch.comboShadowLong/Short，不拦截、不自动开单。现有 entry-shadow 继续运行；源码库组合没有 HANK 样本外验证，不进入实盘开仓。"
+    },
+    {
+      "category": "网站可视化",
+      "t": "【v154】源码库面板新增离线/只读影子验证结果",
+      "d": "crypto.html 顶部版本 v154；简洁页源码库观察一行增加组合影子多/空数量；详细区 aiSourcePackBox 显示撮合复算通过数、连接器只读一致状态、WS 影子采样与最大偏差、组合影子数量及更新时间，并明确标注只读、不影响实盘。"
+    },
+    {
+      "category": "估值口径",
+      "t": "【v154】离线/只读影子验证不提高网站建设估值",
+      "d": "v154 只做离线撮合复算、连接器只读对照、行情 WS 影子采样与策略组合影子记录，未新增真实净 EV、样本外验证或实盘收益证据，按动态估值口径不提高网站建设估值。固定±1U、17U 最低保证金、3x、两仓、单笔风险、周亏6%、回撤15%、交易所 OCO、成本闸门与恐慌 MFI 过滤全部保留；源码库组合不保证盈利。"
+    },
     {
       "category": "源码库归档",
       "t": "【v153】《顶级量化平台逆向源码库_单文件版》643 个文件本地归档",
