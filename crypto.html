@@ -334,7 +334,7 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v148</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v149</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -379,7 +379,7 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
           <div class="ai-pos-cell"><span>新仓平仓方式</span><b id="aiFixedNetExit">--</b></div>
         </div>
         <div class="ai-src" id="aiFixedNetDetail" style="margin-top:7px">等待本机 auto-trade 状态…</div>
-        <div class="ai-src" id="aiFixedNetBoundary" style="margin-top:6px">边界：固定 ±1U 只作用于 MOMENTUM/MAINSTREAM 新开仓；MOMSTRONG 是独立 ATR OCO 策略，单笔风险预算≤0.8%权益且硬上限≤1U，同样受交易所 OCO、最多2仓、新闻/亏损/追高/成本闸门保护；止损滑点、跳空和资金费会使实际净额略偏离目标，不保证每单必赚。</div>
+        <div class="ai-src" id="aiFixedNetBoundary" style="margin-top:6px">边界：固定 ±1U 只作用于 MOMENTUM/MAINSTREAM 新开仓；v149 起所有新开仓保证金不得低于 17U（按当前3x杠杆折合名义≥51U；低于17U直接跳过，不降杠杆、不放宽±1U/2.6%风险硬顶硬凑）；MOMSTRONG 是独立 ATR OCO 策略，单笔风险预算≤0.8%权益且硬上限≤1U，同样受新仓最低保证金17U、交易所 OCO、最多2仓、新闻/亏损/追高/成本闸门保护；止损滑点、跳空和资金费会使实际净额略偏离目标，不保证每单必赚。</div>
       </div>
       <div class="ai-win" id="aiMomStrongBox" style="border-color:rgba(127,230,200,.28)">
         <div class="ai-win-h"><b>⚡ MOMSTRONG 强动量多头引擎（v142）</b><span class="ai-win-num na" id="aiMomStrongBadge">读取中</span></div>
@@ -2032,9 +2032,9 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
     if(b){ b.textContent = cfg.enabled ? '已开启' : '已关闭'; b.className = 'ai-win-num ' + (cfg.enabled ? 'up' : 'na'); }
     setTxt('aiFixedNetTP', cfg.enabled ? ('约 +' + (+cfg.profitUsdt || 1).toFixed(2) + 'U（已计双边费 ' + (+cfg.feeRateRoundTrip * 100).toFixed(2) + '%）') : '未启用');
     setTxt('aiFixedNetSL', cfg.enabled ? ('约 -' + (+cfg.lossUsdt || 1).toFixed(2) + 'U（上限 ≤1U；权益不足时按 ' + (+cfg.maxRiskPct || 2.6) + '% 风险自动封顶）') : '未启用');
-    setTxt('aiFixedNetNotional', cfg.enabled ? ('≤ ' + (+cfg.maxNotionalXEquity || 1.25).toFixed(2) + '×权益名义 · ' + (+cfg.leverage || 3) + 'x 杠杆（保证金≈名义÷' + (+cfg.leverage || 3) + '）') : '--');
+    setTxt('aiFixedNetNotional', cfg.enabled ? ('≤ ' + (+cfg.maxNotionalXEquity || 1.25).toFixed(2) + '×权益名义 · ' + (+cfg.leverage || 3) + 'x 杠杆 · 新仓保证金≥' + (+cfg.minMarginUsdt || 17) + 'U（不足直接跳过）') : '--');
     setTxt('aiFixedNetExit', cfg.enabled ? '交易所 OCO（新仓不做 AI 提前平仓/超时快退）' : '旧规则');
-    setTxt('aiFixedNetDetail', cfg.enabled ? ('当前固定新仓 ' + (cfg.activeFixedPositions || 0) + ' 仓 · 旧规则仓 ' + (cfg.legacyPositions || 0) + ' 仓 · 止损滑点缓冲 ' + (+cfg.stopSlipBps || 0) + 'bps · 开仓滑点缓冲 ' + (+cfg.entrySlipBufferBps || 0) + 'bps · 止盈滑点缓冲 ' + (+cfg.tpSlipBps || 0) + 'bps · 版本 ' + (cfg.version || 'v141')) : '固定净额模式当前关闭');
+    setTxt('aiFixedNetDetail', cfg.enabled ? ('当前固定新仓 ' + (cfg.activeFixedPositions || 0) + ' 仓 · 旧规则仓 ' + (cfg.legacyPositions || 0) + ' 仓 · 新仓最低保证金 ' + (+cfg.minMarginUsdt || 17) + 'U（按' + (+cfg.leverage || 3) + 'x折合名义≥' + ((+cfg.minMarginUsdt || 17) * (+cfg.leverage || 3)).toFixed(0) + 'U；低于直接跳过，不降杠杆/不放大风险硬凑）· 止损滑点缓冲 ' + (+cfg.stopSlipBps || 0) + 'bps · 开仓滑点缓冲 ' + (+cfg.entrySlipBufferBps || 0) + 'bps · 止盈滑点缓冲 ' + (+cfg.tpSlipBps || 0) + 'bps · 版本 ' + (cfg.version || 'v141')) : '固定净额模式当前关闭');
     var bd = $('aiFixedNetBoundary'); if(bd && cfg.boundary) bd.textContent = '边界：' + cfg.boundary;
   }
   function renderMomStrong(s){

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v148）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v149）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v148 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v149 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -122,6 +122,15 @@
       <li><b>样本外与诚实表述</b>：Walk-Forward/phase6 门槛未过，全成本净 EV 未证明转正；1401–1900 清单逐项审计的 partial/todo 在面板如实展示，不用功能/面板/公告替代真实证据。</li>
       <li><b>网站可视化补齐与排版</b>：新增 <code>aiPhase7</code> 数据/归因面板与关键状态补齐区（execQuality、realtime、postCloseSummary、dailyReports、operationsGuard、dataLineage）；顶部固定导航，旧阶段审计默认折叠但未删除，可一键展开；新增功能与排版不提高估值分（PHASE7=0）。</li>
       <li><b>最终规则不变</b>：任何自动化/研究能力保留人工确认与硬风控边界；不伪造用户数、收入、第三方审计或收益承诺；样本少、非稳赚、成本可能恶化、市场可能变化。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>10. 新开仓最低保证金 17U 硬规则（v149）</h2>
+    <ul>
+      <li><b>双重硬校验</b>：<code>auto-trade.mjs</code> 在下单前检查实际取整后的保证金；独立 <code>risk-warden.mjs</code> 按本地 3x 杠杆独立复算名义/保证金，低于 17U 直接拒绝，不信任请求里的杠杆字段。</li>
+      <li><b>不足直接跳过</b>：若信号止损距离较宽，导致 17U 保证金对应的仓位会让固定±1U/单笔 2.6% 风险硬顶被突破，则宁可不开口，也不降杠杆、不放大风险硬凑；已有持仓不受影响。</li>
+      <li><b>其他风控不变</b>：固定净额±1U、最多两仓、周亏 6%、回撤 15%、交易所 OCO、成本闸门、账实核对和人工复核保护全部保留；v149 风控加固不加估值分。</li>
     </ul>
   </div>
 
