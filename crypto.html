@@ -318,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v146</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v147</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -1134,7 +1134,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       if (x.status === 'paused' || x.state === 'insufficient_sample' || x.state === 'temporarily_invalid') txt += '<br><span style="color:var(--muted,#8a94a6)">尚未满足：' + esc((x.recoveryMissing || []).slice(0, 5).join('；') || '等待验证') + '（只拦新仓，已有仓位 OCO 保留；影子盘继续）</span>';
       return '<div style="margin-top:4px">' + txt + '</div>';
     }).join('');
-    if (gateEl) gateEl.innerHTML = '🛡 <b>策略级实盘闸门 · 五状态机</b> · 基础风险预算配置 ' + esc((s && s.riskPosture && s.riskPosture.configuredRiskPct != null) ? s.riskPosture.configuredRiskPct : '--') + '%（硬顶≤2%不变）· 更新 ' + esc(new Date(gate.evaluatedAt || Date.now()).toLocaleString('zh-CN', {hour12:false})) + gateLines;
+    var rp = s && s.repairProbe;
+    var rpLine = '';
+    if (rp && rp.enabled) {
+      var rpAct = (rp.active || []).map(function(x){ return ' ' + esc(x.sym) + (x.dir > 0 ? '多' : '空') + ' 固定±' + esc(x.fixedNetTargetProfitUsdt || 1) + 'U'; }).join('；');
+      rpLine = '<div style="margin-top:4px">🧪 <b>MOMENTUM 证据修复试探（v147）</b>：' + (rp.activeCount ? ('进行中 ' + esc(rp.activeCount) + '/' + esc(rp.maxActive || 1) + ' 笔' + rpAct) : '当前无试探仓') + ' · 累计 ' + esc(rp.probeTrades || 0) + ' 笔(' + esc(rp.wins || 0) + '胜/' + esc(rp.losses || 0) + '亏) · 连续亏损 ' + esc(rp.consecutiveLosses || 0) + '/' + esc(rp.maxConsecutiveLosses || 2) + (rp.suspended ? (' · 已冷却至 ' + esc(new Date(rp.suspendedUntil).toLocaleString('zh-CN', {hour12:false}))) : '') + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(rp.boundary || '仅用于积累真实前向样本，不代表策略转正') + '</span></div>';
+    }
+    if (gateEl) gateEl.innerHTML = '🛡 <b>策略级实盘闸门 · 五状态机</b> · 基础风险预算配置 ' + esc((s && s.riskPosture && s.riskPosture.configuredRiskPct != null) ? s.riskPosture.configuredRiskPct : '--') + '%（硬顶≤2%不变）· 更新 ' + esc(new Date(gate.evaluatedAt || Date.now()).toLocaleString('zh-CN', {hour12:false})) + gateLines + rpLine;
     if (scoreEl) {
       var sc = (ed.strategyScorecard || []).map(function(z){
         var mm = z.metrics || {};

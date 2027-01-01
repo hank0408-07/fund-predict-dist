@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v146）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v147）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v146 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v147 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -108,6 +108,7 @@
       <li><b>组合风险与资金</b>：保留单笔≤2%、最多两仓、周亏6%、回撤15%、固定±1U、OCO、成本闸门；不因短期盈利加仓，不把待验证潜力计入估值。</li>
       <li><b>运维安全与业务连续性</b>：服务注册、人工接管、故障降级、备份校验、极端情景压力测试；异地离线备份、真实断网/崩溃演练、续费/证书/域名提醒未完成者如实标 partial/todo。</li>
       <li><b>独立审计与年度复盘</b>：只追加审计日志、同机隔离复算、合规/自用边界；第二台干净环境复现、实际季度演练和年度安全审计尚未执行，不伪造已完成。</li>
+      <li><b>MOMENTUM 证据修复试探（v147）</b>：策略暂停后不再产生新真实样本会形成证据死锁；v147 仅在 MOMENTUM 暂停时放行非放宽信号，最多同时 1 笔试探仓，连续 2 笔试探净亏自动暂停试探 24 小时；固定 ±1U、两仓上限、单笔风险≤2.6%、周亏 6%、回撤 15%、OCO、成本闸门和独立风控审批全部保留。
       <li><b>最终规则</b>：只有真实、可对账、可复现、可承受的净 EV 才支持扩容；任何功能、公告、面板或估值都不能替代证据和风控。</li>
     </ul>
   </div>
