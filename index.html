@@ -559,7 +559,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
 /* 系统建设估值（自用参考）：按系统评分/实盘样本/存证/体检/安全项动态估算，不构成转让或收益承诺 */
 (function(){
   var BASE=8000, SCORE_PER=35, TRADE_PER=20, TRADE_CAP=100, DAY_PER=50, DAY_CAP=60, PASS_BONUS=600, SECURITY_PER=100, SECURITY_ITEMS=7, USDCNY=6.66;
-  var auditScore=94, totalPnl=-0.4586, lastUpl=0, perfN=9, evidenceDays=3, passed=17, totalChecks=17, source='默认缓存', EXEC_BONUS=0, FOLLOW_BONUS=0, TIMING_BONUS=0, DIR_GUARD_BONUS=0, EDGE_BONUS=0, CHECKLIST_BONUS=0, FIXED_NET_BONUS=0, MOMSTRONG_BONUS=0, PHASE3_BONUS=0, PHASE4_BONUS=0, PHASE4_BREAKDOWN='', PHASE5_BONUS=0, PHASE5_BREAKDOWN='', PHASE6_BONUS=0, PHASE6_BREAKDOWN='';
+  var auditScore=94, totalPnl=-0.4586, lastUpl=0, perfN=9, evidenceDays=3, passed=17, totalChecks=17, source='默认缓存', EXEC_BONUS=0, FOLLOW_BONUS=0, TIMING_BONUS=0, DIR_GUARD_BONUS=0, EDGE_BONUS=0, CHECKLIST_BONUS=0, FIXED_NET_BONUS=0, MOMSTRONG_BONUS=0, PHASE3_BONUS=0, PHASE4_BONUS=0, PHASE4_BREAKDOWN='', PHASE5_BONUS=0, PHASE5_BREAKDOWN='', PHASE6_BONUS=0, PHASE6_BREAKDOWN='', PHASE7_BONUS=0, PHASE7_BREAKDOWN='';
   var elV=document.getElementById('siteVal'), elT=document.getElementById('siteValTime'), elF=document.getElementById('siteValFormula');
   var siteLiveEl=document.querySelector('#siteValCard .sv-live');
   if(!elV) return;
@@ -588,6 +588,18 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     if(!v||!v.totalEstimatedCny) return '';
     return '；第六阶段 901–1400 长期存活治理已接入（功能/页面/公告不加分，PHASE6=0，不以新增功能抬高估值；扩容继续冻结）';
   }
+  function phase7GovernanceBonus(s){
+    var v=s&&s.phase7&&s.phase7.analyses&&s.phase7.analyses.valuation&&s.phase7.analyses.valuation.phase7Bonus;
+    var b=v&&+v;
+    return isFinite(b)?Math.max(0,Math.min(0,b)):0;
+  }
+  function phase7BreakdownText(s){
+    var v=s&&s.phase7&&s.phase7.analyses&&s.phase7.analyses.valuation;
+    var cap=s&&s.phase7&&s.phase7.analyses&&s.phase7.analyses.capability;
+    if(!v||!v.totalEstimatedCny) return '';
+    var m=cap&&cap.maturity?('能力成熟度 '+cap.maturity.done+'达/'+cap.maturity.partial+'部分/'+cap.maturity.todo+'未做'):'能力成熟度见会话页';
+    return '；第七阶段 1401–1900 数据/特征/归因/执行/组合/可视化已接入（'+m+'；功能/面板/排版不加分，PHASE7=0，样本/净EV未增加不虚增估值）';
+  }
   function phase5BreakdownText(s){
     var v=s&&s.phase5&&s.phase5.analyses&&s.phase5.analyses.valuation;
     if(!v||!v.totalEstimatedCny) return '';
@@ -605,14 +617,14 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     var dayPart=Math.min(evidenceDays, DAY_CAP) * DAY_PER;
     var passPart=totalChecks>0 ? Math.round(PASS_BONUS * passed / totalChecks) : 0;
     var secPart=SECURITY_ITEMS * SECURITY_PER;
-    return Math.round(BASE + auditScore*SCORE_PER + tradePart + dayPart + passPart + secPart + pnlAdj + EXEC_BONUS + FOLLOW_BONUS + TIMING_BONUS + DIR_GUARD_BONUS + EDGE_BONUS + CHECKLIST_BONUS + FIXED_NET_BONUS + MOMSTRONG_BONUS + PHASE3_BONUS + PHASE4_BONUS + PHASE5_BONUS + PHASE6_BONUS);
+    return Math.round(BASE + auditScore*SCORE_PER + tradePart + dayPart + passPart + secPart + pnlAdj + EXEC_BONUS + FOLLOW_BONUS + TIMING_BONUS + DIR_GUARD_BONUS + EDGE_BONUS + CHECKLIST_BONUS + FIXED_NET_BONUS + MOMSTRONG_BONUS + PHASE3_BONUS + PHASE4_BONUS + PHASE5_BONUS + PHASE6_BONUS + PHASE7_BONUS);
   }
   /* RENDER_THROTTLE_V52 仅在值变化时写 DOM，时间文本 5s 刷新一次 */
   var __lastRenderKey='', __lastTimeAt=0;
   function render(){
     var val=calc();
     var now=Date.now();
-    var key=val+'|'+auditScore+'|'+perfN+'|'+evidenceDays+'|'+passed+'/'+totalChecks+'|'+source+'|'+Math.round(totalPnl*100)+'|'+Math.round(lastUpl*100)+'|eb'+EXEC_BONUS+'|fb'+FOLLOW_BONUS+'|tb'+TIMING_BONUS+'|gb'+DIR_GUARD_BONUS+'|ed'+EDGE_BONUS+'|cl'+CHECKLIST_BONUS+'|fn'+FIXED_NET_BONUS+'|ms'+MOMSTRONG_BONUS+'|ph'+PHASE3_BONUS+'|ph4'+PHASE4_BONUS+'|ph5'+PHASE5_BONUS+'|ph6'+PHASE6_BONUS+'|'+PHASE4_BREAKDOWN+'|'+PHASE5_BREAKDOWN;
+    var key=val+'|'+auditScore+'|'+perfN+'|'+evidenceDays+'|'+passed+'/'+totalChecks+'|'+source+'|'+Math.round(totalPnl*100)+'|'+Math.round(lastUpl*100)+'|eb'+EXEC_BONUS+'|fb'+FOLLOW_BONUS+'|tb'+TIMING_BONUS+'|gb'+DIR_GUARD_BONUS+'|ed'+EDGE_BONUS+'|cl'+CHECKLIST_BONUS+'|fn'+FIXED_NET_BONUS+'|ms'+MOMSTRONG_BONUS+'|ph'+PHASE3_BONUS+'|ph4'+PHASE4_BONUS+'|ph5'+PHASE5_BONUS+'|ph6'+PHASE6_BONUS+'|ph7'+PHASE7_BONUS+'|'+PHASE4_BREAKDOWN+'|'+PHASE5_BREAKDOWN+'|'+PHASE7_BREAKDOWN;
     if(key===__lastRenderKey && now-__lastTimeAt<5000) return;
     __lastRenderKey=key; __lastTimeAt=now;
     elV.textContent='¥'+val.toLocaleString('zh-CN');
@@ -626,7 +638,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
       if(!_lastAppliedTs) siteLiveEl.innerHTML='<i></i>同步连接中';
       else { var ageL=Math.max(0,Date.now()-_lastAppliedTs); if(ageL<=60000){ siteLiveEl.innerHTML='<i></i>实时同步'; siteLiveEl.style.color='#34d399'; } else if(ageL<=180000){ siteLiveEl.innerHTML='<i></i>同步延迟 '+Math.round(ageL/1000)+' 秒'; siteLiveEl.style.color='#f59e0b'; } else if(ageL<=900000){ siteLiveEl.innerHTML='<i></i>同步延迟 '+Math.round(ageL/60000)+' 分'; siteLiveEl.style.color='#f59e0b'; } else { siteLiveEl.innerHTML='<i></i>缓存数据'; siteLiveEl.style.color='#f59e0b'; } }
     }
-    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+(FOLLOW_BONUS?' + 跟随研究/连续同向亏损保护 ¥'+FOLLOW_BONUS+'（v138.9）':'')+(TIMING_BONUS?' + 15分钟入场时点/早期跟随研究 ¥'+TIMING_BONUS+'（v139.1，只读未改实盘）':'')+(DIR_GUARD_BONUS?' + 弱方向滚动保护/平仓反证研究 ¥'+DIR_GUARD_BONUS+'（v139.3，只降风险不加仓）':'')+(EDGE_BONUS?' + 全成本账本/平仓后1h4h24h走势/亏因分组诊断/策略暂停闸门 ¥'+EDGE_BONUS+'（v139.4，压低实盘风险）':'')+(CHECKLIST_BONUS?' + 100步清单逐项审计/每日不可覆盖账本快照/独立样本簇与bootstrap/全服务+系统资源监控 ¥'+CHECKLIST_BONUS+'（v140，先验证净EV再谈优化）':'')+(FIXED_NET_BONUS?' + 平仓固定净收益±1U模式/更多保证金与风控适配 ¥'+FIXED_NET_BONUS+'（v141.1，首个固定仓已实盘落地+风控审批/主流信号源修复，如实披露边界）':'')+(MOMSTRONG_BONUS?' + MOMSTRONG强动量多头引擎/独立Gate数据缓存/安全闸门/网站面板 ¥'+MOMSTRONG_BONUS+'（v142，ATR OCO风险≤0.8%权益且单笔≤1U；回测最大回撤约25.3%，不保证稳赚）':'')+(PHASE3_BONUS?' + 第三阶段治理审计/证据分级系数/对账差异/滚动健康/长期规则 ¥'+PHASE3_BONUS+'（v143，按 L1–L4 证据等级分档计入，不预支未验证收益；实盘调整仅计已实现盈亏）':'')+(PHASE4_BONUS?' + 第四阶段治理/独立复现归档/对账勾稽/市场结构/组合韧性/缺陷库 ¥'+PHASE4_BONUS+'（v144，只给可复现可追溯证据加分，潜力项 0，净EV为负与对账差异已扣分）':'')+(PHASE4_BREAKDOWN||'')+(PHASE5_BREAKDOWN||'')+(PHASE6_BREAKDOWN||'')+' · 来源：'+source;
+    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+(FOLLOW_BONUS?' + 跟随研究/连续同向亏损保护 ¥'+FOLLOW_BONUS+'（v138.9）':'')+(TIMING_BONUS?' + 15分钟入场时点/早期跟随研究 ¥'+TIMING_BONUS+'（v139.1，只读未改实盘）':'')+(DIR_GUARD_BONUS?' + 弱方向滚动保护/平仓反证研究 ¥'+DIR_GUARD_BONUS+'（v139.3，只降风险不加仓）':'')+(EDGE_BONUS?' + 全成本账本/平仓后1h4h24h走势/亏因分组诊断/策略暂停闸门 ¥'+EDGE_BONUS+'（v139.4，压低实盘风险）':'')+(CHECKLIST_BONUS?' + 100步清单逐项审计/每日不可覆盖账本快照/独立样本簇与bootstrap/全服务+系统资源监控 ¥'+CHECKLIST_BONUS+'（v140，先验证净EV再谈优化）':'')+(FIXED_NET_BONUS?' + 平仓固定净收益±1U模式/更多保证金与风控适配 ¥'+FIXED_NET_BONUS+'（v141.1，首个固定仓已实盘落地+风控审批/主流信号源修复，如实披露边界）':'')+(MOMSTRONG_BONUS?' + MOMSTRONG强动量多头引擎/独立Gate数据缓存/安全闸门/网站面板 ¥'+MOMSTRONG_BONUS+'（v142，ATR OCO风险≤0.8%权益且单笔≤1U；回测最大回撤约25.3%，不保证稳赚）':'')+(PHASE3_BONUS?' + 第三阶段治理审计/证据分级系数/对账差异/滚动健康/长期规则 ¥'+PHASE3_BONUS+'（v143，按 L1–L4 证据等级分档计入，不预支未验证收益；实盘调整仅计已实现盈亏）':'')+(PHASE4_BONUS?' + 第四阶段治理/独立复现归档/对账勾稽/市场结构/组合韧性/缺陷库 ¥'+PHASE4_BONUS+'（v144，只给可复现可追溯证据加分，潜力项 0，净EV为负与对账差异已扣分）':'')+(PHASE4_BREAKDOWN||'')+(PHASE5_BREAKDOWN||'')+(PHASE6_BREAKDOWN||'')+(PHASE7_BREAKDOWN||'')+' · 来源：'+source;
   }
   var SNAP_KEY='HANK_SITEVAL_SNAPSHOT_V1', _apiBackoff=0, _cloudBusy=false, _evAt=0, _lastAppliedTs=0, _lastSyncOK=0, _lastSyncErr='';
   function pad2(n){return n<10?'0'+n:''+n;}
@@ -687,15 +699,17 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     PHASE5_BREAKDOWN = phase5BreakdownText(s);
     PHASE6_BONUS = phase6GovernanceBonus(s);
     PHASE6_BREAKDOWN = phase6BreakdownText(s);
+    PHASE7_BONUS = phase7GovernanceBonus(s);
+    PHASE7_BREAKDOWN = phase7BreakdownText(s);
   }
   function saveSnap(){
-    try{ localStorage.setItem(SNAP_KEY, JSON.stringify({updatedAt:_lastAppliedTs,totalPnl:totalPnl,perfN:perfN,lastUpl:lastUpl,auditScore:auditScore,passed:passed,totalChecks:totalChecks,evidenceDays:evidenceDays,EXEC_BONUS:EXEC_BONUS,FOLLOW_BONUS:FOLLOW_BONUS,TIMING_BONUS:TIMING_BONUS,DIR_GUARD_BONUS:DIR_GUARD_BONUS,EDGE_BONUS:EDGE_BONUS,CHECKLIST_BONUS:CHECKLIST_BONUS,FIXED_NET_BONUS:FIXED_NET_BONUS,MOMSTRONG_BONUS:MOMSTRONG_BONUS,PHASE3_BONUS:PHASE3_BONUS,PHASE4_BONUS:PHASE4_BONUS,PHASE4_BREAKDOWN:PHASE4_BREAKDOWN,PHASE5_BONUS:PHASE5_BONUS,PHASE5_BREAKDOWN:PHASE5_BREAKDOWN,PHASE6_BONUS:PHASE6_BONUS,PHASE6_BREAKDOWN:PHASE6_BREAKDOWN,source:source})); }catch(e){}
+    try{ localStorage.setItem(SNAP_KEY, JSON.stringify({updatedAt:_lastAppliedTs,totalPnl:totalPnl,perfN:perfN,lastUpl:lastUpl,auditScore:auditScore,passed:passed,totalChecks:totalChecks,evidenceDays:evidenceDays,EXEC_BONUS:EXEC_BONUS,FOLLOW_BONUS:FOLLOW_BONUS,TIMING_BONUS:TIMING_BONUS,DIR_GUARD_BONUS:DIR_GUARD_BONUS,EDGE_BONUS:EDGE_BONUS,CHECKLIST_BONUS:CHECKLIST_BONUS,FIXED_NET_BONUS:FIXED_NET_BONUS,MOMSTRONG_BONUS:MOMSTRONG_BONUS,PHASE3_BONUS:PHASE3_BONUS,PHASE4_BONUS:PHASE4_BONUS,PHASE4_BREAKDOWN:PHASE4_BREAKDOWN,PHASE5_BONUS:PHASE5_BONUS,PHASE5_BREAKDOWN:PHASE5_BREAKDOWN,PHASE6_BONUS:PHASE6_BONUS,PHASE6_BREAKDOWN:PHASE6_BREAKDOWN,PHASE7_BONUS:PHASE7_BONUS,PHASE7_BREAKDOWN:PHASE7_BREAKDOWN,source:source})); }catch(e){}
   }
   function loadSnap(){
     try{
       var o=JSON.parse(localStorage.getItem(SNAP_KEY)||'null');
       if(!o||!o.updatedAt) return false;
-      EXEC_BONUS=+o.EXEC_BONUS||0; FOLLOW_BONUS=+o.FOLLOW_BONUS||0; TIMING_BONUS=+o.TIMING_BONUS||0; DIR_GUARD_BONUS=+o.DIR_GUARD_BONUS||0; EDGE_BONUS=+o.EDGE_BONUS||0; CHECKLIST_BONUS=+o.CHECKLIST_BONUS||0; FIXED_NET_BONUS=+o.FIXED_NET_BONUS||0; MOMSTRONG_BONUS=+o.MOMSTRONG_BONUS||0; PHASE3_BONUS=+o.PHASE3_BONUS||0; PHASE4_BONUS=+o.PHASE4_BONUS||0; PHASE5_BONUS=+o.PHASE5_BONUS||0; PHASE6_BONUS=+o.PHASE6_BONUS||0; PHASE4_BREAKDOWN=o.PHASE4_BREAKDOWN||''; PHASE5_BREAKDOWN=o.PHASE5_BREAKDOWN||''; PHASE6_BREAKDOWN=o.PHASE6_BREAKDOWN||'';
+      EXEC_BONUS=+o.EXEC_BONUS||0; FOLLOW_BONUS=+o.FOLLOW_BONUS||0; TIMING_BONUS=+o.TIMING_BONUS||0; DIR_GUARD_BONUS=+o.DIR_GUARD_BONUS||0; EDGE_BONUS=+o.EDGE_BONUS||0; CHECKLIST_BONUS=+o.CHECKLIST_BONUS||0; FIXED_NET_BONUS=+o.FIXED_NET_BONUS||0; MOMSTRONG_BONUS=+o.MOMSTRONG_BONUS||0; PHASE3_BONUS=+o.PHASE3_BONUS||0; PHASE4_BONUS=+o.PHASE4_BONUS||0; PHASE5_BONUS=+o.PHASE5_BONUS||0; PHASE6_BONUS=+o.PHASE6_BONUS||0; PHASE7_BONUS=+o.PHASE7_BONUS||0; PHASE4_BREAKDOWN=o.PHASE4_BREAKDOWN||''; PHASE5_BREAKDOWN=o.PHASE5_BREAKDOWN||''; PHASE6_BREAKDOWN=o.PHASE6_BREAKDOWN||''; PHASE7_BREAKDOWN=o.PHASE7_BREAKDOWN||'';
       totalPnl=+o.totalPnl||0; perfN=+o.perfN||0; lastUpl=+o.lastUpl||0; auditScore=+o.auditScore||auditScore; passed=+o.passed||0; totalChecks=+o.totalChecks||totalChecks; evidenceDays=+o.evidenceDays||evidenceDays;
       _lastAppliedTs=+o.updatedAt||0; source='上次同步缓存 · 数据 '+clockOf(_lastAppliedTs);
       return true;

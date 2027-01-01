@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v147）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v148）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v147 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v148 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -114,8 +114,22 @@
   </div>
 
   <div class="card">
+    <h2>9. 第七阶段能力提升（1401–1900）与排版整理（v148）</h2>
+    <ul>
+      <li><b>数据质量与 PIT</b>：每 5 分钟只读检查本地 1H K 线缓存的重复时间戳、缺口、异常 OHLC、极端跳变和过期币种；只使用已收盘 bar，未收盘 bar 不进入信号；生成特征字典（动量/波动/RSI/ATR/均线/量比/漂移/广度），不虚构全市场统一行情层。</li>
+      <li><b>评分观察与归因</b>：按真实平仓账本做 strategy/exit/regime 归因、MFE/MAE、费用、持仓时长与捕获比；entryScore 只做分桶观察，样本&lt;100 笔不宣称概率校准，Brier 不计算，不把规则评分冒充概率。</li>
+      <li><b>执行/组合/自适应边界</b>：展示 execQuality 开平仓滑点、盘口只读影子；组合仍受两仓、单笔≤2%、周亏 6%、回撤 15%、固定±1U 约束；regime 自适应仅观察，跨 regime 样本外未过，禁止自动调权/扩容。</li>
+      <li><b>样本外与诚实表述</b>：Walk-Forward/phase6 门槛未过，全成本净 EV 未证明转正；1401–1900 清单逐项审计的 partial/todo 在面板如实展示，不用功能/面板/公告替代真实证据。</li>
+      <li><b>网站可视化补齐与排版</b>：新增 <code>aiPhase7</code> 数据/归因面板与关键状态补齐区（execQuality、realtime、postCloseSummary、dailyReports、operationsGuard、dataLineage）；顶部固定导航，旧阶段审计默认折叠但未删除，可一键展开；新增功能与排版不提高估值分（PHASE7=0）。</li>
+      <li><b>最终规则不变</b>：任何自动化/研究能力保留人工确认与硬风控边界；不伪造用户数、收入、第三方审计或收益承诺；样本少、非稳赚、成本可能恶化、市场可能变化。</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <h2>当前诚实状态（动态数据见加密面板）</h2>
     <ul>
+      <li>第六阶段审计（901–1400）：<b>414 完成 / 83 部分 / 3 未做（约 91.1%）</b>；阶段门槛未通过，扩容继续冻结。</li>
+      <li>第七阶段审计（1401–1900）：<b>115 完成 / 321 部分 / 64 未做（覆盖约 55.1%）</b>；数据质量/PIT/特征字典/归因/可视化已落地，概率模型、跨所执行、完整样本外与独立复现仍 partial/todo，不把覆盖数当收益。</li>
       <li>第五阶段审计（401–900）：<b>259 完成 / 238 部分 / 3 未做（覆盖约 75.6%）</b>；未完成项为多交易所成本比较(#497)、异地备份(#811)、续费/证书/域名提醒(#842)；阶段门槛未通过，扩容继续冻结。</li>
       <li>第四阶段审计：<b>84 完成 / 16 部分 / 0 未做（约 92%）</b>；独立复算通过，但阶段门槛未通过，扩容继续冻结。</li>
       <li>证据等级：<b>L3</b>（小实盘，部分样本待完整准入/对账）。</li>
@@ -124,7 +138,7 @@
       <li>扩容：<span class="bad">禁止</span>。只允许继续影子盘/小仓观察与补证据；第五阶段治理功能/面板/公告不提高网站建设估值。</li>
     </ul>
   </div>
-  <p style="font-size:12px;color:#8a94a6;padding:0 4px">第六阶段 901–1400：414 完成 / 83 部分 / 3 未做（约 91.1%）；阶段门槛未通过，扩容继续冻结；估值不加分（实时公式约 ¥14,547）。</p>
+  <p style="font-size:12px;color:#8a94a6;padding:0 4px">第七阶段 1401–1900：115 完成 / 321 部分 / 64 未做（约 55.1%）；数据/特征/归因/执行/组合/可视化已接入，阶段门槛未通过，扩容继续冻结；估值不加分（实时公式约 ¥14,547，功能与面板不抬高估值）。</p>
 </main>
 </body>
 </html>

@@ -290,6 +290,22 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 <meta property="og:title" content="XHQ 虚拟货币预测">
 <meta property="og:description" content="虚拟货币预测：多币种永续合约 1h 趋势动量信号、止盈止损、实时托管状态与公开审计证据链。">
 <meta name="twitter:card" content="summary_large_image">
+<style id="aiLayoutStyleV148">
+/* v148：量化页面信息架构整理（旧阶段审计默认折叠、顶部固定导航） */
+.ai-layout-nav{position:sticky;top:6px;z-index:40;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;margin:10px 0 8px;border:1px solid rgba(127,230,200,.24);border-radius:12px;background:rgba(8,14,22,.94);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ai-layout-nav button{cursor:pointer;font-family:inherit;font-size:11px;line-height:1.2;padding:6px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.045);color:#cfe6f5}
+.ai-layout-nav button.on{border-color:rgba(127,230,200,.55);color:#8ff0d0;background:rgba(127,230,200,.1)}
+.ai-layout-nav .ai-nav-note{font-size:10px;color:#89a3b5;margin-left:auto}
+#aiChecklist100,#aiPhase3,#aiPhase4,#aiPhase5,#aiPhase6{display:none}
+body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy-show #aiPhase4,body.ai-legacy-show #aiPhase5,body.ai-legacy-show #aiPhase6{display:block}
+#aiPhase7,#aiExtraViz{margin-top:10px;padding:10px 12px;border:1px solid rgba(127,230,200,.3);border-radius:12px;background:rgba(127,230,200,.035)}
+.ai-cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:7px}
+.ai-cap-item{padding:7px 8px;border:1px solid rgba(255,255,255,.08);border-radius:9px;background:rgba(255,255,255,.025);font-size:11px;line-height:1.45}
+.ai-cap-item b{display:block;font-size:11px;margin-bottom:2px}
+.ai-cap-item small{color:#9bb2c2;font-size:10px}
+.ai-viz-missing{font-size:11px;line-height:1.55;padding:7px 8px;border-radius:8px;background:rgba(255,210,138,.07);border:1px solid rgba(255,210,138,.2);margin-top:6px}
+@media(max-width:640px){.ai-layout-nav{top:3px;padding:6px;gap:4px}.ai-layout-nav button{font-size:10px;padding:5px 7px}.ai-layout-nav .ai-nav-note{width:100%;margin-left:0}}
+</style>
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
@@ -318,7 +334,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v147</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v148</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -336,6 +352,15 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         <div class="ai-kpi"><span>持仓浮盈亏</span><b id="aiKPnl">--</b></div>
         <div class="ai-kpi"><span>连续止损</span><b id="aiKSl">0 / 已关闭</b></div>
         <div class="ai-kpi"><span>已平仓记录</span><b id="aiKN">0 单</b></div>
+      </div>
+      <div class="ai-layout-nav" id="aiLayoutNav" role="navigation" aria-label="量化面板导航">
+        <button type="button" onclick="window.aiNavTo&&aiNavTo('aiManaged')">⚡ 实时总览</button>
+        <button type="button" onclick="window.aiNavTo&&aiNavTo('aiEdgeDiag')">📒 策略与证据闸门</button>
+        <button type="button" class="on" onclick="window.aiNavTo&&aiNavTo('aiPhase7')">🧪 数据/归因 v148</button>
+        <button type="button" onclick="window.aiNavTo&&aiNavTo('aiExtraViz')">🩺 关键状态补齐</button>
+        <button type="button" id="aiLegacyToggleBtn" onclick="window.aiToggleLegacy&&aiToggleLegacy(this)">📂 展开旧阶段审计</button>
+        <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 顶部</button>
+        <span class="ai-nav-note">页面已分组：旧阶段审计默认折叠，功能与数据未删除；点按钮可展开查看。</span>
       </div>
       <div class="ai-win ai-auto-mode" id="aiAutoModeBox">
         <div class="ai-win-h"><b>🤝 AI 自主交易执行模式</b><span class="ai-auto-pill">已授权 · 风控不拆</span></div>
@@ -548,6 +573,38 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-src" id="aiPhase6Compliance" style="margin-top:6px"></div>
           <div class="ai-src" id="aiPhase6Extreme" style="margin-top:6px"></div>
           <div class="ai-src" id="aiPhase6Boundary" style="margin-top:6px"></div>
+        </div>
+        <div id="aiPhase7">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b>🧪 第七阶段能力提升 1401–1900 · 数据/特征/校准/归因/执行/组合/可视化（v148）</b>
+            <span class="ai-win-num na" id="aiPhase7Badge" style="font-size:15px">--</span>
+          </div>
+          <div class="ai-pos-grid" id="aiPhase7Kpis" style="margin-top:7px"></div>
+          <div class="ai-src" id="aiPhase7Data" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7Model" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7Attribution" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7Regime" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7Execution" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7Portfolio" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7Ai" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7News" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7Validation" style="margin-top:6px"></div>
+          <div id="aiPhase7Capability" style="margin-top:7px"></div>
+          <div class="ai-src" id="aiPhase7Valuation" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiPhase7Boundary" style="margin-top:6px"></div>
+        </div>
+        <div id="aiExtraViz">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b>🩺 关键状态可视化补齐（v148 · 执行质量 / 实时心跳 / 收盘后跟随 / 日报 / 人工接管 / 数据血缘）</b>
+            <span class="ai-win-num na" id="aiExtraVizBadge" style="font-size:14px">--</span>
+          </div>
+          <div class="ai-src" id="aiExtraExecQuality" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiExtraRealtime" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiExtraPostClose" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiExtraDailyReports" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiExtraOpsGuard" style="margin-top:6px"></div>
+          <div class="ai-src" id="aiExtraDataLineage" style="margin-top:6px"></div>
+          <div class="ai-viz-missing" id="aiExtraVizBoundary">这些状态原先只在后台文件/接口里，没有在手机上完整展示；v148 统一补成只读可视化。展示用于审计与排查，不改变实盘下单、风控参数或仓位。</div>
         </div>
         <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
         <div class="ai-src" id="aiEntryShadow" style="margin-top:8px">🧪 入场候选影子盘：等待本机 entry-shadow.mjs 状态（只记录虚拟交易，不下真实订单、不改实盘开仓）。</div>
@@ -1350,6 +1407,61 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     if (exEl) exEl.innerHTML = '🚨 <b>极端情景/连续性/年度复盘</b>：情景库 ' + (ex.scenarios == null ? '--' : ex.scenarios) + ' 个 · 真实演练 ' + (ex.realDrill ? '有' : '无') + ' · 季度演练 ' + (ex.quarterlyDrill ? '有' : '无') + ' · 年度审计 ' + (ex.annualAudit ? '有' : '无') + '；未演练不承诺 RTO/RPO。';
     if (bEl) bEl.textContent = '边界：' + (a.boundary || '只读治理审计') + ' 阶段门槛未过，扩容继续冻结；partial/todo 如实展示，不伪造收益或第三方审计。';
   }
+  function renderPhase7(s){
+    var el = $('aiPhase7'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function n(v,d){ return v == null || !isFinite(+v) ? '--' : (+v).toFixed(d == null ? 2 : d); }
+    var a = s && s.phase7;
+    var badge = $('aiPhase7Badge'), kp = $('aiPhase7Kpis'), dEl = $('aiPhase7Data'), mEl = $('aiPhase7Model'), atEl = $('aiPhase7Attribution'), rEl = $('aiPhase7Regime'), exEl = $('aiPhase7Execution'), pEl = $('aiPhase7Portfolio'), aiEl = $('aiPhase7Ai'), nwEl = $('aiPhase7News'), vEl = $('aiPhase7Validation'), capEl = $('aiPhase7Capability'), valEl = $('aiPhase7Valuation'), bEl = $('aiPhase7Boundary');
+    if (!a || !a.summary) {
+      if (badge) badge.textContent = '等待 phase7-audit.json';
+      if (kp) kp.innerHTML = '';
+      if (dEl) dEl.textContent = '第七阶段能力提升 1401–1900：等待本机 phase7-governance.mjs 只读生成（不改实盘、不代表扩容许可）。';
+      [mEl,atEl,rEl,exEl,pEl,aiEl,nwEl,vEl,capEl,valEl,bEl].forEach(function(x){ if(x) x.textContent=''; });
+      return;
+    }
+    var sm = a.summary || {}, an = a.analyses || {}, d = an.data || {}, m = an.model || {}, at = an.attribution || {}, r = an.regime || {}, ex = an.execution || {}, pf = an.portfolio || {}, ai = an.ai || {}, nw = an.news || {}, va = an.validation || {}, cap = an.capability || {}, val = an.valuation || {};
+    if (badge) { badge.textContent = sm.done + '/' + sm.total + ' 完成 · ' + sm.partial + ' 部分 · ' + sm.todo + ' 未做 · 能力门槛' + (a.stageGate && a.stageGate.overall && a.stageGate.overall.passed ? '通过' : '未过'); badge.style.color = (a.stageGate && a.stageGate.overall && a.stageGate.overall.passed) ? '#8ff0d0' : '#ffd27a'; }
+    var cards = [
+      ['1401–1900 覆盖', (sm.done || 0) + ' 完成 / ' + (sm.partial || 0) + ' 部分 / ' + (sm.todo || 0) + ' 未做 · ' + n(sm.percentReady, 1) + '%'],
+      ['数据质量/PIT', (d.symbols || '--') + ' 币 · ' + (d.closedBars || '--') + ' 收盘bar · 重复 ' + (d.duplicateTs || 0) + ' / 缺口 ' + (d.gapCount || 0) + ' · ' + (d.pass ? '通过' : '需检查')],
+      ['截面特征/宽度', '广度 ' + n(d.breadthPct, 1) + '% · 中位24H动量 ' + n(d.medianMom24Pct, 2) + '% · 漂移观察 ' + (d.highDriftCount || 0)],
+      ['评分分桶观察', '有评分 ' + (m.scoredN || 0) + '/' + (m.closedN || 0) + ' 笔 · ' + (m.calibrationStatus === 'insufficient_samples' ? '样本不足不宣称校准' : '可观察')],
+      ['退出归因', (at.closedN || 0) + ' 笔 · 胜率 ' + n(at.winRatePct, 1) + '% · 净额 ' + n(at.totalNetUSDT, 4) + 'U · 捕获比 ' + n(at.captureRatio, 2)],
+      ['执行质量', '开仓滑点 ' + n(ex.avgOpenSlipBps, 2) + 'bps · 平仓 ' + n(ex.avgCloseSlipBps, 2) + 'bps · 盘口 ' + esc(ex.depthMode || '--')],
+      ['组合/风险预算', '持仓 ' + (pf.positions || 0) + '/' + (pf.maxPositions || 0) + ' · 敞口 ' + n(pf.grossNotionalUSDT, 2) + 'U · 止损风险 ' + n(pf.stopRiskUSDT, 4) + 'U'],
+      ['能力/估值', '成熟度 ' + (cap.maturity ? cap.maturity.done + '达/ ' + cap.maturity.partial + '部分' : '--') + ' · 估值 ¥' + n(val.totalEstimatedCny, 0) + ' · 第七阶段加分 +' + n(val.phase7Bonus || 0, 0)]
+    ];
+    if (kp) kp.innerHTML = cards.map(function(c){ return '<div class="ai-pos-cell"><span>' + esc(c[0]) + '</span><b>' + esc(c[1]) + '</b></div>'; }).join('');
+    if (dEl) dEl.innerHTML = '🧹 <b>数据质量与特征</b>：1H 缓存 ' + (d.symbols || '--') + ' 币 / ' + (d.closedBars || '--') + ' 根已收盘 bar（排除未收盘 ' + (d.staleSymbols || 0) + ' 个过期币）· 重复 ' + (d.duplicateTs || 0) + ' · 缺口 ' + (d.gapCount || 0) + ' · 异常OHLC ' + (d.ohlcInvalid || 0) + ' · 跳变 ' + (d.outlierJumps || 0) + ' · 特征字典 ' + (d.dictionaryCount || 0) + ' 项 · 只读 PIT，未收盘 bar 不入信号。';
+    if (mEl) mEl.innerHTML = '🎯 <b>评分校准/模型边界</b>：仅按 entryScore 分桶观察真实胜率（样本 ' + (m.scoredN || 0) + ' 笔，' + (m.calibrationStatus === 'insufficient_samples' ? '小于100笔，不宣称概率校准' : '可观察') + '）· Brier 未计算 · 不随机打乱时间序列，不自动改模型权重，不把规则分数冒充概率。';
+    if (atEl) { var bs = (at.byStrategy || []).map(function(x){ return esc(x.key) + ' ' + (x.n || 0) + '单/' + n(x.netUSDT, 3) + 'U'; }).join(' · '); atEl.innerHTML = '🧾 <b>入场退出归因</b>：' + (at.closedN || 0) + ' 笔 · 平均持仓 ' + n(at.avgHoldMin, 1) + 'min · 均MFE ' + n(at.avgMfePct, 3) + '% / 均MAE ' + n(at.avgMaePct, 3) + '% · 捕获比 ' + n(at.captureRatio, 2) + ' · 总费用 ' + n(at.totalFeeUSDT, 4) + 'U' + (bs ? (' · 策略：' + bs) : '') + '；按策略/出场/regime 只读归因。'; }
+    if (rEl) rEl.innerHTML = '🌡️ <b>市场状态/自适应</b>：' + esc(r.current && r.current.regime || '--') + ' · guard ' + esc(r.current && r.current.guard || '--') + ' · 广度 ' + n(r.current && r.current.breadthPct, 1) + '% · 自适应状态 ' + esc(r.adaptiveStatus || 'readonly_observe') + ' · 自动调权=' + (r.weightChangeAllowed ? '允许' : '禁止') + '（跨 regime 样本外未过，保持默认权重）。';
+    if (exEl) exEl.innerHTML = '⚙️ <b>执行算法/滑点</b>：execQuality ' + (ex.n == null ? '--' : ex.n) + ' 笔 · 开仓滑点 ' + n(ex.avgOpenSlipBps, 2) + 'bps · 平仓滑点 ' + n(ex.avgCloseSlipBps, 2) + 'bps · 费用 ' + n(ex.totalFeeUsdt, 4) + 'U · 盘口影子 ' + esc(ex.depthMode || '--') + '（' + (ex.depthItems || 0) + ' 项，最差冲击 ' + n(ex.worstImpactBps, 1) + 'bps）· 实盘仍市价单+交易所 OCO，未启用拆单/maker。';
+    if (pEl) pEl.innerHTML = '🧮 <b>组合优化/风险预算</b>：权益 ' + n(pf.equityUSDT, 2) + 'U · 持仓 ' + (pf.positions || 0) + '/' + (pf.maxPositions || 0) + ' · 总敞口 ' + n(pf.grossNotionalUSDT, 2) + 'U · 止损风险 ' + n(pf.stopRiskUSDT, 4) + 'U · 波动因子 ' + n(pf.volFactor, 3) + ' · 周亏 ' + n(pf.weeklyLoss && pf.weeklyLoss.pnlPct, 2) + '% / 回撤 ' + n(pf.drawdownPct, 2) + '% · 自动扩容=' + (pf.autoScaleAllowed ? '开' : '关') + '；硬顶两仓/单笔≤2%/周6%/回撤15%不变。';
+    if (aiEl) { var lc = Object.keys(ai.lossCodes || {}).map(function(k){ return k + '×' + ai.lossCodes[k]; }).slice(0,6).join('、'); aiEl.innerHTML = '🧠 <b>AI复盘/策略进化</b>：亏损复盘 ' + (ai.lossReviews || 0) + ' / 止盈复盘 ' + (ai.successReviews || 0) + ' · 已验证成功形态 ' + (ai.validatedPatterns || 0) + (lc ? (' · 近期亏因：' + esc(lc)) : '') + '；只做归因与形态记忆，不自动提高风险预算。'; }
+    if (nwEl) nwEl.innerHTML = '📰 <b>新闻/另类数据</b>：可用新闻源 ' + (nw.okSources == null ? '--' : nw.okSources) + ' / ' + (nw.configuredSources == null ? '--' : nw.configuredSources) + ' · 最新 ' + n(nw.ageMin, 1) + ' 分钟前 · 策略 ' + esc(nw.policy || 'risk_filter_only') + '；情绪/OI/跨所价差未统一入库，不凭新闻追涨杀跌。';
+    if (vEl) vEl.innerHTML = '📊 <b>样本外/统计严谨性</b>：独立簇 ' + (va.independentClusters == null ? '--' : va.independentClusters) + ' · Walk-Forward ' + (va.wfPassed ? '通过' : '未过') + ' · phase6 覆盖 ' + n(va.phase6ReadyPct, 1) + '% · phase6门槛 ' + (va.phase6GatePassed ? '通过' : '未过') + '；' + esc(va.conclusion || '样本外证据不足，继续冻结扩容。');
+    if (capEl) { var cs = cap.capabilities || []; var wa = (cap.missingBefore || []).join(', '); capEl.innerHTML = '<div style="font-size:11px;color:#cfe6f5;margin-top:2px"><b>🧭 能力地图（能做什么/不能做什么）</b> · 网站重要状态覆盖 ' + (cap.visibleCount == null ? '--' : cap.visibleCount) + '/' + (cap.checked == null ? '--' : cap.checked) + ' · v148 补齐：' + esc((cap.addedInV148 || []).join(', ') || '无') + '</div>' + '<div class="ai-cap-grid">' + cs.map(function(c){ var col = c.status === 'done' ? '#8ff0d0' : (c.status === 'partial' ? '#ffd27a' : '#ff9aaa'); return '<div class="ai-cap-item"><b><span style="color:' + col + '">' + (c.status === 'done' ? '✔ ' : (c.status === 'partial' ? '◐ ' : '✘ ')) + esc(c.domain) + '</span></b><small>' + esc(c.evidence) + '</small></div>'; }).join('') + '</div>'; }
+    if (valEl) valEl.innerHTML = '💰 <b>估值联动（自用建设参考）</b>：延续 phase6 基数 ¥' + n(val.baseFromPhase6, 0) + ' · 第七阶段加分 +' + n(val.phase7Bonus || 0, 0) + ' · 当前约 ¥' + n(val.totalEstimatedCny, 0) + '；' + esc(val.reason || '未增加实盘样本/净EV，不虚增加分。');
+    if (bEl) bEl.textContent = '边界：' + (a.boundary || '只读能力审计') + ' 阶段门槛未过，扩容继续冻结；数据/特征/归因/校准观察均不构成收益保证。';
+  }
+  function renderExtraViz(s){
+    var box = $('aiExtraViz'); if (!box) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function n(v,d){ return v == null || !isFinite(+v) ? '--' : (+v).toFixed(d == null ? 2 : d); }
+    var badge = $('aiExtraVizBadge'), eqEl = $('aiExtraExecQuality'), rtEl = $('aiExtraRealtime'), pcEl = $('aiExtraPostClose'), drEl = $('aiExtraDailyReports'), ogEl = $('aiExtraOpsGuard'), dlEl = $('aiExtraDataLineage');
+    var eq = s && s.execQuality, rt = s && s.realtime, pc = s && s.postCloseSummary, dr = s && s.dailyReports, og = s && s.operationsGuard, dl = s && s.dataLineage;
+    if (badge) badge.textContent = '已补齐 6 项只读状态';
+    if (eqEl) eqEl.innerHTML = '💸 <b>执行质量</b>：样本文 ' + (eq && eq.n != null ? eq.n : '--') + ' · 开仓滑点 ' + n(eq && eq.avgOpenSlipBps, 2) + 'bps · 平仓滑点 ' + n(eq && eq.avgCloseSlipBps, 2) + 'bps · 累计手续费 ' + n(eq && eq.totalFeeUsdt, 4) + 'U（只读统计，不改执行方式）。';
+    if (rtEl) rtEl.innerHTML = '📡 <b>实时数据心跳</b>：' + esc((rt && rt.status) || '--') + ' · 源 ' + esc((rt && rt.source) || '--') + ' · 合约 ' + esc((rt && rt.contract) || '--') + ' · mark ' + (rt && rt.mark != null ? rt.mark : '--') + ' · 延迟 ' + (rt && rt.latencyMs != null ? rt.latencyMs + 'ms' : '--') + ' · 新鲜 ' + (rt && rt.fresh ? '是' : '否/未知') + '。';
+    if (pcEl) pcEl.innerHTML = '🔭 <b>收盘后跟随统计</b>：已统计 ' + (pc && pc.trades != null ? pc.trades : '--') + ' 笔 · 15m ' + (pc && pc.m15 != null ? pc.m15 : '--') + ' / 1h ' + (pc && pc.h1 != null ? pc.h1 : '--') + ' / 4h ' + (pc && pc.h4 != null ? pc.h4 : '--') + ' / 24h ' + (pc && pc.h24 != null ? pc.h24 : '--') + '；用于反事实复盘，不直接改实盘出场。';
+    if (drEl) drEl.innerHTML = '🗓️ <b>每日复盘</b>：' + esc((dr && dr.date) || '--') + ' · 起/终权益 ' + n(dr && dr.startEq, 2) + '→' + n(dr && dr.endEq, 2) + 'U · 净盈亏 ' + n(dr && dr.netPnl, 4) + 'U（' + n(dr && dr.netPct, 2) + '%）· 胜率 ' + n(dr && dr.winRate, 1) + '% · 次日风险因子 ' + n(dr && dr.nextRiskFactor, 2) + (dr && dr.adjustment ? (' · ' + esc(dr.adjustment).slice(0, 180)) : '');
+    if (ogEl) { if (og && typeof og === 'object' && Object.keys(og).length) { ogEl.innerHTML = '🛑 <b>人工接管/停止状态</b>：' + esc(JSON.stringify(og).slice(0, 260)); } else { ogEl.innerHTML = '🛑 <b>人工接管/停止状态</b>：当前未发现 operations-guard-state.json 或人工接管记录；暂停/恢复按钮与既有风控仍生效（只读提示，不代表无风险）。'; } }
+    if (dlEl) { var ds = (dl && dl.datasets) || []; dlEl.innerHTML = '🧬 <b>数据血缘/版本校验</b>：' + (dl ? (dl.ok ? '通过' : '需检查') : '未读取') + ' · 数据集 ' + (dl && dl.datasetCount != null ? dl.datasetCount : ds.length) + ' 个 · 合计 ' + n(dl && dl.totalBytes ? dl.totalBytes / 1048576 : null, 2) + ' MB' + (ds.length ? (' · ' + ds.slice(0,4).map(function(x){ return esc(x.file) + '(' + (x.symbols != null ? x.symbols + '币' : (x.bytes || 0) + 'B') + ',sha ' + esc(String(x.sha256 || x.id || '').slice(0,8)) + ')'; }).join(' · ')) : '') + ' · 进化规则开关=' + ((s && s.evolutionRule) ? '开启' : '关闭') + ' · 连续止损保护=' + ((s && s.consecStopEnabled) ? '开启' : '未启用（沿用既有止损统计）') + '；哈希链只读校验，不替代异地备份。'; }
+  }
+  window.aiNavTo = function(id){ var el = document.getElementById(id); if (!el) return; if (id === 'aiEdgeDiag' && el.closest('#aiChecklist100')) { document.body.classList.add('ai-legacy-show'); } try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } };
+  window.aiToggleLegacy = function(btn){ var on = document.body.classList.toggle('ai-legacy-show'); if (btn) btn.textContent = on ? '📁 折叠旧阶段审计' : '📂 展开旧阶段审计'; };
   function renderAgentLoop(s){
     var el = $('aiAgentLoop'); if (!el) return;
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -2678,7 +2790,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
