@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v156）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v157）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v156 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v157 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -196,6 +196,17 @@
       <li><b>双币信号效率面板</b>：每 30 秒记录 BTC/ETH 当前阻塞原因（24h 动量、均线、RSI、波动、基础效率、复盘收紧效率、成本闸门、策略暂停、同币冷静、总仓位已满），按小时分桶保留约 7 天；显示近 24h/7 天“合格”和“可开仓”次数及最近一次合格时间。只读统计，不降门槛、不强制开仓。</li>
       <li><b>风控不变</b>：固定净额 ±1U、新仓最低保证金 17U、最多两仓、单笔风险 2.6% 硬顶、周亏 6%、回撤 15%、3x、交易所 OCO、成本闸门、恐慌 MFI、账实核对、连续亏损与同因保护全部保留。</li>
       <li><b>估值口径</b>：只新增源码归档、只读审计与效率可视化，没有新增真实净 EV/样本外/实盘收益证据，不提高网站建设估值；不保证盈利，样本少。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>17. 全仓两仓等额分配与双币加强扫描（v157）</h2>
+    <ul>
+      <li><b>全仓两仓等额</b>：按用户要求启用 <code>fullEquitySplitEnabled=true</code>，两仓平均分配全仓保证金预算：每仓保证金约权益的 <b>48%</b>（两仓合计约 96%，预留约 4% 给手续费和滑点缓冲），按 3x 杠杆折合单仓名义上限约 <b>1.44×权益</b>；单仓不再固定卡在旧的 1.25×权益上限。</li>
+      <li><b>固定±1U与风险硬顶不变</b>：每仓目标净止盈仍约 +1U、净止损目标 ≤1U（计入双边手续费），并继续受单笔风险 2.6% 权益硬顶约束；两仓合计最坏约 -2U，约权益 4.6%，仍不改变单笔风险硬顶与交易所 OCO。新开仓保证金低于 17U 继续直接跳过，不靠降杠杆或放大风险硬凑。</li>
+      <li><b>双币加强扫描</b>：<code>auto-trade.json</code> 的 <code>scanMs</code> 由 10 秒降到 <b>2.5 秒</b>，只扫 BTC/ETH；成交/平仓后 <code>armFastRescan</code> 约 0.8 秒触发下一轮扫描；主流币信号效率看板约每 2.5 秒刷新，MOMSTRONG 双币缓存约每 5 秒刷新。</li>
+      <li><b>防限流</b>：空仓高频扫描时，把 OKX 权益同步、交易所账实核对等重请求限到约每 10 秒一次，避免为了快扫而把账户接口打到限流；账户同步与对账仍是硬风控前置，有持仓时每轮巡检照常执行。</li>
+      <li><b>修复效率面板计数</b>：v156 面板的 <code>basePass/gatePass</code> 字段映射错误，导致合格次数可能一直是 0；v157 已修正并重建分桶，显示最近扫描时间、近 24h/7 天合格/可开次数与阻塞原因。只读统计，不降门槛、不强制开仓。</li>
+      <li><b>风控与估值</b>：最多两仓、17U 最低保证金、单笔风险 2.6% 硬顶、周亏 6%、回撤 15%、3x、交易所 OCO、成本闸门、MFI 恐慌过滤、账实核对、连续亏损/同因保护全部保留；本版只是资金分配与扫描/统计改动，无新增真实净 EV/样本外证据，不提高网站建设估值，不保证盈利。</li>
     </ul>
   </div>
   <div class="card">

@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v156</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v157</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -457,7 +457,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；无合格信号允许空仓，不强制一直开着。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO，不强平；单笔±1U、最低保证金17U、最多两仓、周亏/回撤/OCO 等硬风控不变。</div>
       </div>
       <div class="ai-win" id="aiFocusEffBox" style="border-color:rgba(127,230,200,.3)">
-        <div class="ai-win-h"><b>📡 双币信号效率（v156 · 只读）</b><span class="ai-win-num na" id="aiFocusEffBadge">读取中</span></div>
+        <div class="ai-win-h"><b>📡 双币信号效率（v157 · 2.5秒加强扫描 · 只读）</b><span class="ai-win-num na" id="aiFocusEffBadge">读取中</span></div>
         <div id="aiFocusEffRows" class="ai-src" style="margin-top:7px">等待 status.focusEfficiency…</div>
         <div class="ai-src" id="aiFocusEffNote" style="margin-top:6px">只统计 BTC / ETH 当前卡在哪一条、24 小时和 7 天出现几次合格信号；不改变开仓门槛，不强制开仓。</div>
       </div>
@@ -733,7 +733,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div class="ai-ms-note" id="aiMainstreamNote">优先看主流币是否有明确趋势：24h 动量门槛 1.0%、均线同向且间距 ≥0.20%、趋势效率 ≥0.15、RSI 不追极端、1h 波动 ≥0.25%。有信号时优先开主流币，否则才轮到山寨币；当前仓位满 2 仓时会先显示条件，等空出仓位再开。</div>
       </div>
       <div class="ai-sec pane-on" id="aiRelaxBox" data-pane="overview">
-        <div class="ai-sec-h"><b>⏳ 空仓 / 第二仓位放宽阀门</b><small id="aiRelaxTime">每 10 秒同步空槽计时</small></div>
+        <div class="ai-sec-h"><b>⏳ 空仓 / 第二仓位放宽阀门</b><small id="aiRelaxTime">每 2.5 秒同步空槽计时</small></div>
         <div class="ai-relax-head"><span class="ai-relax-pill" id="aiRelaxPill">严格筛选</span><span class="ai-src" id="aiRelaxNext">等待托管状态…</span></div>
         <div class="ai-relax-track">
           <div class="ai-relax-fill" id="aiRelaxFill"></div>
@@ -1609,10 +1609,10 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     rows.innerHTML = fe.coins.map(function(c){
       var col = map[c.tone] || '#9bb2c2';
       return '<div style="margin-top:4px"><b style="color:' + col + '">' + esc(c.sym) + ' · ' + esc(c.stateLabel) + '</b>：' + esc(c.blockerText || '等待下一次刷新')
-        + '<br><span style="color:#9bb2c2">近24小时：合格 ' + esc((c.counts24h && c.counts24h.episodes) || 0) + ' 次 / 可开 ' + esc((c.counts24h && c.counts24h.execEpisodes) || 0) + ' 次 · 近7天：合格 ' + esc((c.counts7d && c.counts7d.episodes) || 0) + ' 次 / 可开 ' + esc((c.counts7d && c.counts7d.execEpisodes) || 0) + ' 次 · 最近合格信号：' + esc(fmtT(c.lastSignalAt)) + '</span></div>';
+        + '<br><span style="color:#9bb2c2">近24小时：合格 ' + esc((c.counts24h && c.counts24h.episodes) || 0) + ' 次 / 可开 ' + esc((c.counts24h && c.counts24h.execEpisodes) || 0) + ' 次 · 近7天：合格 ' + esc((c.counts7d && c.counts7d.episodes) || 0) + ' 次 / 可开 ' + esc((c.counts7d && c.counts7d.execEpisodes) || 0) + ' 次 · 最近扫描：' + esc(fmtT(c.lastCheckedAt)) + ' · 最近合格信号：' + esc(fmtT(c.lastSignalAt)) + '</span></div>';
     }).join('');
     if (badge) badge.textContent = (fe.reviewPolicy && fe.reviewPolicy.active) ? '复盘收紧中' : '正常';
-    if (note) note.innerHTML = '门槛：趋势效率≥' + esc(fe.rules && fe.rules.effRequired) + '（基础 ' + esc(fe.rules && fe.rules.baseEff) + '）· 目标空间≥' + esc(fe.rules && fe.rules.costNeedPct) + '% · 仓位未满且不在同币冷静期才可开仓。只读统计，不改变开仓门槛，不强制开仓。';
+    if (note) note.innerHTML = '扫描：约每 ' + esc((((fe.rules && fe.rules.scanMs) || 2500) / 1000).toFixed(1)) + ' 秒一轮（只扫 BTC/ETH）· 门槛：趋势效率≥' + esc(fe.rules && fe.rules.effRequired) + '（基础 ' + esc(fe.rules && fe.rules.baseEff) + '）· 目标空间≥' + esc(fe.rules && fe.rules.costNeedPct) + '% · 仓位未满且不在同币冷静期才可开仓。只读统计，不改变开仓门槛，不强制开仓。';
   }
   function renderInstitution(s){
     var el = $('aiInstitutionBox'); if (!el) return;
@@ -2197,9 +2197,10 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     if(b){ b.textContent = cfg.enabled ? '已开启' : '已关闭'; b.className = 'ai-win-num ' + (cfg.enabled ? 'up' : 'na'); }
     setTxt('aiFixedNetTP', cfg.enabled ? ('约 +' + (+cfg.profitUsdt || 1).toFixed(2) + 'U（已计双边费 ' + (+cfg.feeRateRoundTrip * 100).toFixed(2) + '%）') : '未启用');
     setTxt('aiFixedNetSL', cfg.enabled ? ('约 -' + (+cfg.lossUsdt || 1).toFixed(2) + 'U（上限 ≤1U；权益不足时按 ' + (+cfg.maxRiskPct || 2.6) + '% 风险自动封顶）') : '未启用');
-    setTxt('aiFixedNetNotional', cfg.enabled ? ('≤ ' + (+cfg.maxNotionalXEquity || 1.25).toFixed(2) + '×权益名义 · ' + (+cfg.leverage || 3) + 'x 杠杆 · 新仓保证金≥' + (+cfg.minMarginUsdt || 17) + 'U（不足直接跳过）') : '--');
+    var alloc = cfg.allocationMode === 'full-equity-equal-split';
+    setTxt('aiFixedNetNotional', cfg.enabled ? (alloc ? ('全仓两仓等额：每仓保证金约 ' + (+cfg.allocationPerSlotMarginPct || 48) + '%权益（预留 ' + (+cfg.allocationReservePct || 4) + '%费用/滑点缓冲）· 单仓名义≤' + (+cfg.maxNotionalXEquity || 1.44).toFixed(2) + '×权益 · ' + (+cfg.leverage || 3) + 'x 杠杆 · 新仓保证金≥' + (+cfg.minMarginUsdt || 17) + 'U（不足直接跳过）') : ('≤ ' + (+cfg.maxNotionalXEquity || 1.44).toFixed(2) + '×权益名义 · ' + (+cfg.leverage || 3) + 'x 杠杆 · 新仓保证金≥' + (+cfg.minMarginUsdt || 17) + 'U（不足直接跳过）')) : '--');
     setTxt('aiFixedNetExit', cfg.enabled ? '交易所 OCO（新仓不做 AI 提前平仓/超时快退）' : '旧规则');
-    setTxt('aiFixedNetDetail', cfg.enabled ? ('当前固定新仓 ' + (cfg.activeFixedPositions || 0) + ' 仓 · 旧规则仓 ' + (cfg.legacyPositions || 0) + ' 仓 · 新仓最低保证金 ' + (+cfg.minMarginUsdt || 17) + 'U（按' + (+cfg.leverage || 3) + 'x折合名义≥' + ((+cfg.minMarginUsdt || 17) * (+cfg.leverage || 3)).toFixed(0) + 'U；低于直接跳过，不降杠杆/不放大风险硬凑）· 止损滑点缓冲 ' + (+cfg.stopSlipBps || 0) + 'bps · 开仓滑点缓冲 ' + (+cfg.entrySlipBufferBps || 0) + 'bps · 止盈滑点缓冲 ' + (+cfg.tpSlipBps || 0) + 'bps · 版本 ' + (cfg.version || 'v141')) : '固定净额模式当前关闭');
+    setTxt('aiFixedNetDetail', cfg.enabled ? ((alloc ? '全仓两仓等额分配（每仓保证金约 ' + (+cfg.allocationPerSlotMarginPct || 48) + '%权益，两仓合计约 ' + ((+cfg.allocationPerSlotMarginPct || 48) * (+cfg.allocationSlots || 2)).toFixed(0) + '%，预留 ' + (+cfg.allocationReservePct || 4) + '% 费用/滑点缓冲） · ' : '') + '当前固定新仓 ' + (cfg.activeFixedPositions || 0) + ' 仓 · 旧规则仓 ' + (cfg.legacyPositions || 0) + ' 仓 · 新仓最低保证金 ' + (+cfg.minMarginUsdt || 17) + 'U（按' + (+cfg.leverage || 3) + 'x折合名义≥' + ((+cfg.minMarginUsdt || 17) * (+cfg.leverage || 3)).toFixed(0) + 'U；低于直接跳过，不降杠杆/不放大风险硬凑）· 止损滑点缓冲 ' + (+cfg.stopSlipBps || 0) + 'bps · 开仓滑点缓冲 ' + (+cfg.entrySlipBufferBps || 0) + 'bps · 止盈滑点缓冲 ' + (+cfg.tpSlipBps || 0) + 'bps · 版本 ' + (cfg.version || 'v157')) : '固定净额模式当前关闭');
     var bd = $('aiFixedNetBoundary'); if(bd && cfg.boundary) bd.textContent = '边界：' + cfg.boundary;
   }
   function renderMomStrong(s){
@@ -2745,13 +2746,13 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       pill.className = 'ai-relax-pill' + (full ? '' : ' lv' + lv);
       pill.textContent = full ? '2/2 满仓 · 放宽阀门暂停' : (posN === 1 ? '第二仓位 · ' : '') + names[lv] + ' · 已等 ' + flat + ' 分钟';
     }
-    if ($('aiRelaxTime')) $('aiRelaxTime').textContent = full ? '两个仓位都已占用，平掉一个后重新计时' : (posN === 1 ? '第二仓位空槽计时' : '空仓计时') + ' · 每 10 秒同步 · 当前 ' + flat + ' 分钟';
+    if ($('aiRelaxTime')) $('aiRelaxTime').textContent = full ? '两个仓位都已占用，平掉一个后重新计时' : (posN === 1 ? '第二仓位空槽计时' : '空仓计时') + ' · 每 2.5 秒同步 · 当前 ' + flat + ' 分钟';
     var next = $('aiRelaxNext');
     if (next) {
       if (full) next.textContent = '已有 2 个持仓；平掉一个后，空出的第二仓位重新开始 60 / 120 分钟计时';
       else if (lv === 0) next.textContent = '距离' + slotName + '一级放宽还有 ' + Math.max(0, 60 - flat) + ' 分钟';
       else if (lv === 1) next.textContent = '距离' + slotName + '二级放宽还有 ' + Math.max(0, 120 - flat) + ' 分钟';
-      else next.textContent = '已进入' + slotName + '二级放宽，继续每 10 秒扫描合格信号';
+      else next.textContent = '已进入' + slotName + '二级放宽，继续每 2.5 秒扫描合格信号';
     }
     var pct = full ? 0 : Math.min(100, flat / 120 * 100);
     if ($('aiRelaxFill')) $('aiRelaxFill').style.width = pct + '%';
@@ -3316,7 +3317,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
     }
     var fe=s.focusEfficiency, fee=$('svFocusEff');
     if(fee&&fe&&fe.coins){
-      fee.innerHTML='<b>信号效率</b>：'+fe.coins.map(function(c){
+      fee.innerHTML='<b>信号效率（每' + (((fe.rules && fe.rules.scanMs) || 2500) / 1000).toFixed(1) + '秒扫）</b>：'+fe.coins.map(function(c){
         var c24=(c.counts24h||{});
         return esc(c.sym)+' '+esc(c.stateLabel)+'（'+esc(c.blockerText||'等待刷新')+'）· 24小时合格 '+esc(c24.episodes||0)+' 次 / 可开 '+esc(c24.execEpisodes||0)+' 次';
       }).join(' · ');
