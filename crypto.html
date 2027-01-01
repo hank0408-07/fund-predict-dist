@@ -318,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v140</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v141</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -340,10 +340,21 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="ai-win ai-auto-mode" id="aiAutoModeBox">
         <div class="ai-win-h"><b>🤝 AI 自主交易执行模式</b><span class="ai-auto-pill">已授权 · 风控不拆</span></div>
         <div class="ai-win-comps">
-          <div class="ai-comp"><b><span>信号到平仓自动执行</span><span style="color:var(--hot)">无需逐笔确认</span></b><small>合格信号自动开仓，AI 移动止盈、走势反转退出、超时退出和交易所硬止损继续自动运行。</small></div>
-          <div class="ai-comp"><b><span>硬风控仍然保留</span><span style="color:var(--cool)">最多 2 仓</span></b><small>单笔风险上限、交易所 OCO 止盈止损、日/周亏损限制、异常波动降档和小币流动性过滤不会因自主模式被绕过。</small></div>
+          <div class="ai-comp"><b><span>信号到平仓自动执行</span><span style="color:var(--hot)">无需逐笔确认</span></b><small>合格信号自动开仓；v141 起新仓启用“净止盈/净亏损约 1U”固定目标，由交易所 OCO 自动执行；旧仓继续 AI 移动止盈、走势反转退出、超时退出和交易所硬止损。</small></div>
+          <div class="ai-comp"><b><span>硬风控仍然保留</span><span style="color:var(--cool)">最多 2 仓</span></b><small>固定模式新仓保留最多 2 仓、单笔净亏上限约 1U（权益较低时按 2.6% 风险封顶）、周亏损 6%、回撤 15%、交易所 OCO、成本闸门、账实核对和小币流动性过滤；3x 仅降低保证金占用，不放大单笔净亏目标。</small></div>
           <div class="ai-comp"><b><span>每笔记录可审计</span><span style="color:var(--cool)">成交/复盘/存证</span></b><small>开仓、平仓、手续费、滑点、止损复盘和每日哈希存证都会留在本机与审计页，不伪造收益。</small></div>
         </div>
+      </div>
+      <div class="ai-win" id="aiFixedNetBox" style="border-color:rgba(255,210,138,.28)">
+        <div class="ai-win-h"><b>🎯 平仓固定净收益 ±1U 模式（v141）</b><span class="ai-win-num na" id="aiFixedNetBadge">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>净止盈目标（含开平手续费）</span><b id="aiFixedNetTP">--</b></div>
+          <div class="ai-pos-cell"><span>净亏损上限</span><b id="aiFixedNetSL">--</b></div>
+          <div class="ai-pos-cell"><span>单仓名义上限 / 保证金占用</span><b id="aiFixedNetNotional">--</b></div>
+          <div class="ai-pos-cell"><span>新仓平仓方式</span><b id="aiFixedNetExit">--</b></div>
+        </div>
+        <div class="ai-src" id="aiFixedNetDetail" style="margin-top:7px">等待本机 auto-trade 状态…</div>
+        <div class="ai-src" id="aiFixedNetBoundary" style="margin-top:6px">边界：固定模式只作用于新开仓，已有旧仓（当前 2 仓）仍按旧 OCO/AI 规则自然结束；手续费按开平双边 5bps 估算并计入止盈距离；止损市价滑点、跳空和资金费会使实际净额略偏离 ±1U；不保证每单必赚。</div>
       </div>
       <div class="ai-win" id="aiWeakBox" style="border-color:rgba(255,107,134,.22)">
         <div class="ai-win-h">
@@ -807,7 +818,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         { id: 'market', label: '🪙 行情' }
       ];
       var groups = {
-        trade: ['aiAutoModeBox', 'aiWeakBox', 'aiWinBox', 'aiAiExitBox', 'aiPosListBox', 'aiPosTrendBox', 'aiRelaxBox'],
+        trade: ['aiAutoModeBox', 'aiFixedNetBox', 'aiWeakBox', 'aiWinBox', 'aiAiExitBox', 'aiPosListBox', 'aiPosTrendBox', 'aiRelaxBox'],
         review: ['aiEvolveBox'],
         strategy: ['aiStratBox', 'aiMainstreamBox', 'simBrokerBox'],
         risk: ['aiMonBox', 'aiResilienceBox', 'aiCapBox', 'aiNewsBox', 'aiMarketGuardBox', 'aiGithubBox'],
@@ -1667,6 +1678,19 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       if(note) note.textContent = (d.note || '') + (d.warnings && d.warnings.length ? ' · 告警：' + d.warnings.join('；') : '');
     }
   }
+  function renderFixedNet(s){
+    var cfg = s && s.fixedNetPnl;
+    if (!cfg) return;
+    function setTxt(id, v, color){ var el = $(id); if(el){ el.textContent = v; if(color) el.style.color = color; } }
+    var b = $('aiFixedNetBadge');
+    if(b){ b.textContent = cfg.enabled ? '已开启' : '已关闭'; b.className = 'ai-win-num ' + (cfg.enabled ? 'up' : 'na'); }
+    setTxt('aiFixedNetTP', cfg.enabled ? ('约 +' + (+cfg.profitUsdt || 1).toFixed(2) + 'U（已计双边费 ' + (+cfg.feeRateRoundTrip * 100).toFixed(2) + '%）') : '未启用');
+    setTxt('aiFixedNetSL', cfg.enabled ? ('约 -' + (+cfg.lossUsdt || 1).toFixed(2) + 'U（上限 ≤1U；权益不足时按 ' + (+cfg.maxRiskPct || 2.6) + '% 风险自动封顶）') : '未启用');
+    setTxt('aiFixedNetNotional', cfg.enabled ? ('≤ ' + (+cfg.maxNotionalXEquity || 1.25).toFixed(2) + '×权益名义 · ' + (+cfg.leverage || 3) + 'x 杠杆（保证金≈名义÷' + (+cfg.leverage || 3) + '）') : '--');
+    setTxt('aiFixedNetExit', cfg.enabled ? '交易所 OCO（新仓不做 AI 提前平仓/超时快退）' : '旧规则');
+    setTxt('aiFixedNetDetail', cfg.enabled ? ('当前固定新仓 ' + (cfg.activeFixedPositions || 0) + ' 仓 · 旧规则仓 ' + (cfg.legacyPositions || 0) + ' 仓 · 止损滑点缓冲 ' + (+cfg.stopSlipBps || 0) + 'bps · 开仓滑点缓冲 ' + (+cfg.entrySlipBufferBps || 0) + 'bps · 止盈滑点缓冲 ' + (+cfg.tpSlipBps || 0) + 'bps · 版本 ' + (cfg.version || 'v141')) : '固定净额模式当前关闭');
+    var bd = $('aiFixedNetBoundary'); if(bd && cfg.boundary) bd.textContent = '边界：' + cfg.boundary;
+  }
   function renderDailyGoal(s){
     var g = s && s.dailyGoal;
     if (!g) return;
@@ -2101,7 +2125,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     var rLo = +st.rLo || 20;
     if ($('aiStratName')) $('aiStratName').textContent = '自研 S2 趋势动量 × 趋势效率过滤（每日自适应）';
     if ($('aiStratDay')) $('aiStratDay').textContent = '参数日期 ' + (st.day || '--') + ' · 每日自动重选';
-    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：24 小时涨幅 ≥<b>' + (+st.th || 10) + '%</b> 做多、跌幅 ≥<b>' + (+st.th || 10) + '%</b> 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>趋势效率过滤 ≥' + (st.minEff != null ? +st.minEff : 0.25) + '</b>（24h 净涨跌 ÷ 每小时波动路径，过滤来回震荡的假突破）；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 3) + ' 倍 ATR</b>；最长持仓 <b>' + (st.maxHoldHours || st.H || 24) + ' 小时</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15%、1h ATR 波动率 ≥<b>' + (st.minAtrPct || 1.0) + '%</b> 的 OKX 永续合约；交易所全仓杠杆档位固定 <b>' + (st.liveLeverage || 3) + 'x</b>（v139.2，只降低保证金占用，不放大名义仓位、不放大单笔≤' + (st.riskPct || 2) + '% 风险）。';
+    if ($('aiStratRule')) $('aiStratRule').innerHTML = '规则：24 小时涨幅 ≥<b>' + (+st.th || 10) + '%</b> 做多、跌幅 ≥<b>' + (+st.th || 10) + '%</b> 做空；做多需价格站上 MA50 且 MA50&gt;MA150，做空需跌破 MA50 且 MA50&lt;MA150；RSI 过热/过冷不追单；<b>趋势效率过滤 ≥' + (st.minEff != null ? +st.minEff : 0.25) + '</b>（24h 净涨跌 ÷ 每小时波动路径，过滤来回震荡的假突破）；止盈 <b>' + (st.tp || 2) + ' 倍 ATR</b>、止损 <b>' + (st.sl || 3) + ' 倍 ATR</b>；<b>v141 新仓平仓目标：净止盈约 +' + ((s.fixedNetPnl && s.fixedNetPnl.profitUsdt) || 1) + 'U（含双边手续费）/ 净亏上限约 -' + ((s.fixedNetPnl && s.fixedNetPnl.lossUsdt) || 1) + 'U，由交易所 OCO 执行，单仓名义≤' + ((s.fixedNetPnl && s.fixedNetPnl.maxNotionalXEquity) || 1.25) + '×权益；旧仓仍按原规则</b>；单笔风险上限 <b>' + (st.riskPct || 2) + '% 权益</b>（固定净额模式按 2.6% 上限封顶）；只做成交额 ≥500 万 USDT、24h 涨跌 ≤15%、1h ATR 波动率 ≥<b>' + (st.minAtrPct || 1.0) + '%</b> 的 OKX 永续合约；交易所全仓杠杆档位固定 <b>' + (st.liveLeverage || 3) + 'x</b>（只降低保证金占用，不放大名义仓位）。';
     var ms = st.mainstream;
     if ($('aiMainstreamRule') && ms) $('aiMainstreamRule').innerHTML = '<b>主流币独立模块（' + mainstreamSymsLabel(ms) + '）：</b>24h 动量门槛降到 <b>' + (+ms.th || 1.0) + '%</b>，要求 MA50 与 MA150 同向且间距 ≥<b>' + (+ms.minMaGapPct || 0.2) + '%</b>、趋势效率 ≥<b>' + (+ms.minEff || 0.15) + '</b>、RSI 不追极端（多 ' + (+ms.rsiLongMin || 50) + '-' + (+ms.rsiLongMax || 72) + ' / 空 ' + (+ms.rsiShortMin || 28) + '-' + (+ms.rsiShortMax || 50) + '）；止盈 <b>' + (+ms.tpATR || 2.2) + ' 倍 ATR</b>、止损 <b>' + (+ms.slATR || 1.8) + ' 倍 ATR</b>，最长持仓 <b>' + (+ms.maxHoldHours || 24) + ' 小时</b>，单笔风险预算 <b>' + (+ms.riskBudgetPct || 1.2) + '% 权益</b>；覆盖币种增加后仍只在明确趋势里开单，普通高动量策略无信号时启用，不抢山寨币信号。';
     var box = $('aiStratStats');
@@ -2397,7 +2421,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
