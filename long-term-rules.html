@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v167）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v168）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v167 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v168 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -290,6 +290,16 @@
       <li><b>保留动态目标</b>：生效时仍按 v166 规则每次实时计算开仓+平仓合计手续费，目标毛浮盈 = 合计手续费×1.5（手续费+50%）；当前实盘约0.1200U手续费对应目标约0.1801U；10ms检查、Gate WS双币实时标记价、OKX最新价复核、达标后同时市价平两仓全部保留。</li>
       <li><b>单腿提前止损/止盈</b>：若一仓先触发 OCO 只剩一腿，组合止盈立即停止；等另一仓也止盈或止损平掉后，下一轮强制双开补齐双仓且再次满足“一盈一亏”时才重新生效。</li>
       <li><b>实盘核对与边界</b>：重启加载 v167 后 status.pairBasket 版本为 <code>v167-pair-basket-tp-10ms-fee150-hedgeonly</code>；当时 BTC 浮亏约-0.144U、ETH 浮盈约+0.0068U，属于一盈一亏，active=true、reason=“一盈一亏，浮盈未到目标”。仍保留各仓交易所OCO、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对；两仓同向浮盈时不提前锁盈可能回吐，两仓同向浮亏时也不组合平仓、仍靠各仓OCO；不保证盈利或胜率；无新增净EV/样本外证据，不提高网站建设估值（约13372）。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>27. 首仓止损后的单腿回收止盈（v168）</h2>
+    <ul>
+      <li><b>触发场景</b>：同时持有 BTC+ETH 两仓时，若其中一仓先触发交易所止损 OCO 并结算为亏损，只剩另一仓时，组合一键止盈继续停止，不会双平；系统在 <code>livePollOne</code> 平仓结算后为剩余仓附加 <code>singleLegRecovery</code> 单腿回收计划（版本 <code>v168-single-leg-recovery</code>）。</li>
+      <li><b>目标公式</b>：目标毛浮盈 = <b>首仓实际净亏损 + 两仓开仓平仓合计手续费 + 合计手续费的50%</b>（即首仓亏损 + 两仓合计手续费×1.5）。其中两仓合计手续费 = 首仓实际往返手续费 + 剩余仓实际开仓手续费 + 剩余仓按当前名义预估的平仓taker手续费（实时动态计算）；首仓亏损优先取交易所净亏损 <code>netPnlUSDT</code>，确保覆盖亏损后再多赚约50%手续费。</li>
+      <li><b>提前平仓流程</b>：每10ms检查剩余仓浮盈，达到目标后先用 OKX 最新价复核，复核仍达标才用 <code>/api/v5/trade/close-position</code> 市价提前平掉剩余仓并撤残留条件单；状态通过 <code>status.singleLegRecovery</code> 输出，面板新增“单腿回收止盈”卡片展示首仓亏损、两仓手续费、50%加成、目标与当前浮盈。</li>
+      <li><b>期间不补开</b>：单腿回收计划激活期间，常规扫描和30秒强制双开都不会补开另一仓，让剩余仓专注达到回收目标；等剩余仓提前平掉或触发自身 OCO 后，下一轮双开才重新开始。若首仓是止盈而非止损，不建立回收计划，仍按 v167 等另一仓止盈/止损后下一轮再生效。</li>
+      <li><b>边界与实盘状态</b>：当前重启加载 v168 后两仓仍在，<code>status.singleLegRecovery.active=false</code>、reason 为“当前仍持有两仓，单腿回收仅在首仓止损后只剩1仓时生效”；计划只在真实首仓止损后激活。仍保留3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、各仓交易所OCO、独立风控与账实核对；市价滑点、资金费、接口延迟可能使实际净额偏离，不保证盈利；无新增净EV/样本外证据，不提高网站建设估值（约13372）。</li>
     </ul>
   </div>
   <div class="card">
