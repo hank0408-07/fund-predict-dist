@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v159）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v160）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v159 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v160 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -220,6 +220,16 @@
     </ul>
   </div>
   <div class="card">
+    <h2>19. 多源交易员观察、BTC/ETH 实时新闻与止盈止损复核（v160）</h2>
+    <ul>
+      <li><b>扩大 OKX 交易员样本</b>：从只取总榜前20名，扩展为 <code>overview / pnl / aum / pnl_ratio</code> 四个排序各翻页去重（约171人），按 <code>traderInsts</code> 含 BTC/ETH 且带单≥30天、收益率&gt;0、胜率≥50%、AUM≥5000U、跟单≥10人先筛，再最多核查40位公开当前子仓位；v160 实测18位进入持仓核查、3位合格且持币（BTC 2多1空=分歧，ETH 1多=偏多）。仍只读 OKX 公开带单榜/公开子仓位，不读取 OKX Orbit 动态正文或私信。</li>
+      <li><b>更多渠道评估</b>：Bybit / Binance / Hyperliquid 公开接口在本机网络下连接超时，Bitget 公开接口未返回可用数据；没有把这些未验证渠道伪装成已接入。后续若本机可稳定访问，可再加跨所交易员/链上巨鲸持仓作为第二数据源。</li>
+      <li><b>BTC/ETH 实时新闻</b>：<code>news-learner.mjs</code> 每10分钟抓取14个公开加密新闻 RSS，当前约11个源成功、212篇、48小时内事件；v160 已修复 Bitcoin/Ethereum 标题漏识别，生成 <code>focusCoins.BTC/ETH</code>：实测 BTC 65条、平均关键词分 -0.05，ETH 25条、平均 +0.08，均接近中性。方向评分只加 <b>±0.4×新闻情绪</b> 的轻量修正，不直接下单。</li>
+      <li><b>止盈止损复核</b>：目前按 ATR 设初始止损（约 1.8×ATR，最低0.45%），再以固定净额 +1U 和单仓名义≤1.44×权益反推止盈；强制开仓实测 BTC 止损约0.74%/止盈约1.81%（盈亏比约2.4）、ETH 止损约0.97%/止盈约1.77%（约1.9），实际净结果约 -0.66U 到 +0.70U，属于合理但并非精确±1U。为免被正常波动扫损，本轮不把止损再收紧；要保证胜率不可能，强制保底开仓会绕过策略/冷静过滤，止损后可能再次被强制开仓。</li>
+      <li><b>每10分钟保底不变</b>：双币空槽超过10分钟即按“技术面 + OKX牛人共识±0.6 + BTC/ETH新闻情绪±0.4”的综合方向强制双开；仍受独立风控、3x、±1U、单笔≤2.6%、最多两仓、17U最低保证金、交易所OCO与账实核对约束，不保证盈利。</li>
+    </ul>
+  </div>
+  <div class="card">
     <h2>当前诚实状态（动态数据见加密面板）</h2>
     <ul>
       <li>第六阶段审计（901–1400）：<b>414 完成 / 83 部分 / 3 未做（约 91.1%）</b>；阶段门槛未通过，扩容继续冻结。</li>
@@ -236,5 +246,6 @@
 </main>
 </body>
 </html>
+
 
 
