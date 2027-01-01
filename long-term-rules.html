@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v166）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v167）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v166 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v167 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -281,6 +281,15 @@
       <li><b>当前实盘读数</b>：重启加载 v166 后，status.pairBasket 版本为 <code>v166-pair-basket-tp-10ms-fee150</code>，当前两仓合计手续费约 <b>0.1200U</b>，动态目标约 <b>0.1801U</b>（与之前固定0.18U接近，但现在由手续费实时推导）；10ms 检查、Gate WS 双币实时标记价、OKX 最新价复核与同时市价双平全部保留。</li>
       <li><b>单腿提前止损/止盈处理</b>：若其中一仓先触发交易所 OCO 止盈或止损，只剩另一仓时，组合一键止盈立即停止（<code>active=false</code>，状态提示“仅剩1仓，等待另一仓止盈/止损后下一轮双开再生效”），不会用剩余单仓去凑组合目标；等另一仓也通过 OCO 止盈或止损平掉后，下一轮强制双开补齐 BTC+ETH 两仓时组合止盈才重新生效。</li>
       <li><b>边界不变</b>：滑点缓冲2bps仅用于估算净收益，不叠加进触发目标；仍保留各仓交易所止损OCO、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对；市价滑点、资金费、网络延迟仍可能让实际净额偏离；0.18U级小目标下，一次止损可能吞掉多次小止盈，不保证盈利或胜率；无新增净EV/样本外证据，不提高网站建设估值（约13372）。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>26. 组合一键止盈仅在“一仓浮盈 + 一仓浮亏”时生效（v167）</h2>
+    <ul>
+      <li><b>触发条件收紧</b>：按用户要求，组合一键止盈只在同时持有 BTC+ETH 两仓且 <b>一仓浮盈、另一仓浮亏（严格 upl&gt;0 与 upl&lt;0）</b>时生效；两仓都浮盈、两仓都浮亏或任一仓浮盈为0均不生效、不会一键平仓，状态显示“不生效”并给出具体原因。</li>
+      <li><b>保留动态目标</b>：生效时仍按 v166 规则每次实时计算开仓+平仓合计手续费，目标毛浮盈 = 合计手续费×1.5（手续费+50%）；当前实盘约0.1200U手续费对应目标约0.1801U；10ms检查、Gate WS双币实时标记价、OKX最新价复核、达标后同时市价平两仓全部保留。</li>
+      <li><b>单腿提前止损/止盈</b>：若一仓先触发 OCO 只剩一腿，组合止盈立即停止；等另一仓也止盈或止损平掉后，下一轮强制双开补齐双仓且再次满足“一盈一亏”时才重新生效。</li>
+      <li><b>实盘核对与边界</b>：重启加载 v167 后 status.pairBasket 版本为 <code>v167-pair-basket-tp-10ms-fee150-hedgeonly</code>；当时 BTC 浮亏约-0.144U、ETH 浮盈约+0.0068U，属于一盈一亏，active=true、reason=“一盈一亏，浮盈未到目标”。仍保留各仓交易所OCO、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对；两仓同向浮盈时不提前锁盈可能回吐，两仓同向浮亏时也不组合平仓、仍靠各仓OCO；不保证盈利或胜率；无新增净EV/样本外证据，不提高网站建设估值（约13372）。</li>
     </ul>
   </div>
   <div class="card">

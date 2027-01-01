@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v166</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v167</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -469,7 +469,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div class="ai-src" style="margin-top:6px">规则：v165 起按用户“每30秒检查、必须不能停、必须一直在开仓”的要求，双币任一专用仓位空槽持续超过 <b>30 秒</b>，系统按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向强制补仓；失败后每30秒重试，平时仍每2.5秒扫描，另每30秒固定检查一次。每次常规信号开仓前也会先做同样的综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或30秒保底按综合方向开仓。为满足30秒兜底，强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；若独立风控拒单、保证金不足或交易所接口异常，系统每30秒重试但不能伪造仓位或保证100%永不停仓，不保证成交或盈利。</div>
       </div>
       <div class="ai-win" id="aiPairBasketBox" style="border-color:rgba(255,215,120,.34)">
-        <div class="ai-win-h"><b>⚡ 双币组合一键止盈（v166 · 10ms检查 / 开平手续费×1.5动态目标）</b><span class="ai-win-num na" id="aiPairBasketBadge">读取中</span></div>
+        <div class="ai-win-h"><b>⚡ 双币组合一键止盈（v167 · 10ms检查 / 仅一仓浮盈+一仓浮亏生效 / 手续费×1.5动态目标）</b><span class="ai-win-num na" id="aiPairBasketBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>两仓合计毛浮盈</span><b id="aiPairBasketUpl">--</b></div>
           <div class="ai-pos-cell"><span>开仓+平仓合计手续费（实时计算）</span><b id="aiPairBasketFees">--</b></div>
@@ -479,7 +479,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         </div>
         <div id="aiPairBasketRows" class="ai-src" style="margin-top:6px">等待 status.pairBasket…</div>
         <div id="aiPairBasketLast" class="ai-src" style="margin-top:6px">最近触发：暂无</div>
-        <div class="ai-src" style="margin-top:6px">规则：同时持有 BTC+ETH 两仓时，每 <b>10 毫秒</b>检查一次两仓合计毛浮盈；优先使用 Gate USDT 永续 WebSocket 同时订阅的 BTC/ETH 实时标记价（价格每次变化立即复算，WS 未就绪时每1秒兜底）。v166 起<b>不再固定毛浮盈</b>：每次按“实际开仓手续费 + 按当前名义预估的平仓taker手续费”实时算出合计手续费，目标毛浮盈 = <b>合计手续费 × 1.5（手续费基础上 +50%）</b>；按当前约0.120U手续费，目标约0.180U，估算扣手续费+2bps滑点后净约+0.036U。达标后先用 OKX 最新价复核，再撤条件单并同时市价平掉两仓。保留单仓交易所止损OCO；<b>若其中一仓提前触发止盈/止损只剩一腿，一键止盈立即停止</b>，等另一仓也止盈或止损平掉后，下一轮双币重开才重新生效；10ms 是检查间隔，实际触发还受行情源推送频率与网络延迟影响，市价滑点/资金费可能使实际净额偏离；目标小、成交次数多不等于稳赚，一次止损可能吞掉多次小止盈，不保证盈利。</div>
+        <div class="ai-src" style="margin-top:6px">规则：v167 起组合一键止盈<b>只在一种情况下生效：同时持有 BTC+ETH 两仓，且一仓浮盈、另一仓浮亏（严格一盈一亏）</b>；两仓都浮盈、两仓都浮亏或任一仓浮盈为0均不生效、不会一键平仓。生效时每 <b>10 毫秒</b>检查一次两仓合计毛浮盈；优先使用 Gate USDT 永续 WebSocket 同时订阅的 BTC/ETH 实时标记价（价格每次变化立即复算，WS 未就绪时每1秒兜底）。目标<b>不固定</b>：每次按“实际开仓手续费 + 按当前名义预估的平仓taker手续费”实时算出合计手续费，目标毛浮盈 = <b>合计手续费 × 1.5（手续费基础上 +50%）</b>；按当前约0.120U手续费，目标约0.180U，估算扣手续费+2bps滑点后净约+0.036U。达标后先用 OKX 最新价复核，再撤条件单并同时市价平掉两仓。保留单仓交易所止损OCO；<b>若其中一仓提前触发止盈/止损只剩一腿，一键止盈立即停止</b>，等另一仓也止盈或止损平掉后，下一轮双币重开且再次满足一盈一亏才重新生效；10ms 是检查间隔，实际触发还受行情源推送频率与网络延迟影响，市价滑点/资金费可能使实际净额偏离；目标小、成交次数多不等于稳赚，一次止损可能吞掉多次小止盈，不保证盈利。</div>
       </div>
       <div class="ai-win" id="aiTopTradersBox" style="border-color:rgba(150,190,255,.32)">
         <div class="ai-win-h"><b>🐋 OKX 顶级交易员 BTC/ETH 持仓观察（v161 · 每10分钟只读）</b><span class="ai-win-num na" id="aiTopTradersBadge">读取中</span></div>
@@ -1710,7 +1710,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     var p = s && s.pairBasket;
     var badge = $('aiPairBasketBadge'), uplEl = $('aiPairBasketUpl'), feesEl = $('aiPairBasketFees'), targetEl = $('aiPairBasketTarget'), netEl = $('aiPairBasketNet'), modeEl = $('aiPairBasketMode'), rowsEl = $('aiPairBasketRows'), lastEl = $('aiPairBasketLast');
     if (!p) { if (badge) badge.textContent = '等待'; if (rowsEl) rowsEl.textContent = '⚡ 双币组合一键止盈：等待 status.pairBasket…'; return; }
-    if (badge) badge.textContent = p.enabled ? (p.active ? (p.ready ? '已达标' : '监控中') : '待双仓') : '未启用';
+    if (badge) badge.textContent = p.enabled ? (p.active ? (p.ready ? '已达标' : '监控中') : ((String(p.reason || '').indexOf('仅剩1仓') >= 0 || String(p.reason || '').indexOf('需要同时持有') >= 0) ? '待双仓' : '不生效')) : '未启用';
     if (uplEl) uplEl.textContent = (p.totalUpl > 0 ? '+' : '') + num(p.totalUpl, 4) + 'U';
     if (feesEl) feesEl.textContent = '开' + num(p.openFees, 4) + ' + 平估' + num(p.closeFeesEst, 4) + ' = ' + num(p.totalFees, 4) + 'U';
     if (targetEl) targetEl.textContent = p.active ? ('+' + num(p.targetGross, 4) + 'U（' + (p.targetSource || ('手续费' + num(p.totalFees, 4) + ' × ' + (p.feeMultiple || 1.5))) + '）') : '--';
