@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v164）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v165）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v164 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v165 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -263,6 +263,15 @@
       <li><b>防净亏保护</b>：目标自动取 <code>max(0.18, 双边手续费 + 2bps滑点 + 0.01U)</code>；当前约 0.12U手续费 + 0.024U滑点 + 0.01U = 0.154U，所以实际目标仍是 0.18U；若未来费率/名义变大导致手续费超过约0.17U，目标会自动抬高到不亏成本+0.01U，不会为了凑次数净亏平仓。</li>
       <li><b>收益与效率</b>：按当前手续费约0.12U、滑点缓冲0.024U估算，0.18U毛浮盈平仓后净赚约 <b>+0.036U</b>（约为原1倍手续费方案的三分之一），但触发更早、成交次数更多；这只是单次目标的权衡，<b>不能保证次数多了必赚</b>。</li>
       <li><b>风险不变</b>：任何一次单仓止损（约-0.18U或更大）可能吞掉多次小止盈，震荡市里小目标容易被来回扫；保留各仓交易所止损OCO、只剩一腿组合失效、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对；10ms检查+OKX最新价复核逻辑不变；无新增真实样本/净EV证据，不提高网站建设估值。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>24. 双币强制双开收紧为30秒检查、30秒空槽上限与30秒重试（v165）</h2>
+    <ul>
+      <li><b>按用户要求加速</b>：用户明确要求“每30秒检查一下，必须不能停，必须一直在开仓”。v165 把 <code>forceDualMaxFlatMs</code>、<code>forceDualCheckMs</code>、<code>forceDualRetryMs</code> 从原10分钟（600000ms）统一改为 <b>30000ms</b>；<code>forcedDual.version = v165-forced-dual-30s</code>。任一 BTC/ETH 专用仓位空槽超过30秒即按“技术面 + OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4”综合方向尝试强制补仓，失败后每30秒重试，并保留每30秒固定巡检与平时2.5秒常规扫描。</li>
+      <li><b>已实盘验证</b>：2027-01-01 15:34（本地）在独立风控人工复核 ack 后，30秒强制双开成功开出 BTC 空仓（0.12张，约48886 USDT，TP 47987.8 / SL 49346.1）与 ETH 多仓（0.38张，约1613.5 USDT，TP 1641.6 / SL 1594.8），两仓均带交易所 OCO，恢复2/2持仓；同时组合一键止盈 10ms 检查、Gate WS 双币标记价和 OKX 最新价复核保持运行。</li>
+      <li><b>为什么不是100%永不停仓</b>：强制兜底仍需经过独立风控审批、3x杠杆、固定净额±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO与账实核对；若独立风控（如维护重启导致控制接口短暂不可用后的人工复核暂停）、保证金不足、交易所接口/网络异常，系统会每30秒重试但可能短暂空仓，不能伪造仓位或承诺100%成交。此前暂停原因是维护重启导致 auto-trade 本机控制接口短暂不可用触发 <code>operations-guard</code> 人工复核，ack 且 infra 恢复后已自动恢复开仓。</li>
+      <li><b>保留不变</b>：每仓交易所止损 OCO、只剩一腿时组合止盈失效、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对全部保留；30秒检查/重试只提高巡检与补仓频率，不降低任何风控阈值；不保证胜率、成交价或盈利；无新增净EV/样本外证据，不提高网站建设估值（约13372）。</li>
     </ul>
   </div>
   <div class="card">

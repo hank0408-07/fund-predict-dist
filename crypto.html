@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v164</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v165</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -454,10 +454,10 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>旧仓（只管理不强平）</span><b id="aiFocusLegacy">--</b></div>
           <div class="ai-pos-cell"><span>扫描范围 / 开仓策略</span><b id="aiFocusScan">--</b></div>
         </div>
-        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v158 起空槽超过10分钟会按实时综合最优方向强制双开兜底（仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束），不再无限期等合格信号。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
+        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v165 起双币空槽上限与巡检节奏收紧到约30秒（每30秒检查一次、空槽超过30秒按实时综合最优方向强制补仓、失败每30秒重试），仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束，不保证每次都能成交。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
       </div>
       <div class="ai-win" id="aiForcedDualBox" style="border-color:rgba(255,184,120,.32)">
-        <div class="ai-win-h"><b>⏱️ 双币10分钟强制双开（v161 · 每次开仓前结合新闻+牛人）</b><span class="ai-win-num na" id="aiForcedDualBadge">读取中</span></div>
+        <div class="ai-win-h"><b>⏱️ 双币30秒强制双开（v165 · 每30秒巡检/空槽上限30秒/30秒重试）</b><span class="ai-win-num na" id="aiForcedDualBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>空槽最长等待 / 巡检节奏</span><b id="aiForcedDualWait">--</b></div>
           <div class="ai-pos-cell"><span>最近强制开仓</span><b id="aiForcedDualLast">--</b></div>
@@ -466,7 +466,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>当前双仓</span><b id="aiForcedDualSlots">--</b></div>
         </div>
         <div id="aiForcedDualRows" class="ai-src" style="margin-top:6px">等待 status.forcedDual…</div>
-        <div class="ai-src" style="margin-top:6px">规则：双币空槽持续超过10分钟，系统按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向强制开仓；每次常规信号开仓前也会先做同样的综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或10分钟保底按综合方向开仓。平时仍每2.5秒扫描，另每10分钟固定检查一次。为满足10分钟保底，强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批，保留3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；不保证成交或盈利。</div>
+        <div class="ai-src" style="margin-top:6px">规则：v165 起按用户“每30秒检查、必须不能停、必须一直在开仓”的要求，双币任一专用仓位空槽持续超过 <b>30 秒</b>，系统按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向强制补仓；失败后每30秒重试，平时仍每2.5秒扫描，另每30秒固定检查一次。每次常规信号开仓前也会先做同样的综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或30秒保底按综合方向开仓。为满足30秒兜底，强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；若独立风控拒单、保证金不足或交易所接口异常，系统每30秒重试但不能伪造仓位或保证100%永不停仓，不保证成交或盈利。</div>
       </div>
       <div class="ai-win" id="aiPairBasketBox" style="border-color:rgba(255,215,120,.34)">
         <div class="ai-win-h"><b>⚡ 双币组合一键止盈（v164 · 10ms检查 / 固定0.18U毛浮盈）</b><span class="ai-win-num na" id="aiPairBasketBadge">读取中</span></div>
@@ -1734,10 +1734,10 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     var f = s && s.forcedDual;
     var badge = $('aiForcedDualBadge'), waitEl = $('aiForcedDualWait'), lastEl = $('aiForcedDualLast'), dirEl = $('aiForcedDualDir'), biasEl = $('aiForcedDualBias'), slotsEl = $('aiForcedDualSlots'), rows = $('aiForcedDualRows');
-    if (!f) { if (rows) rows.textContent = '⏱️ 双币10分钟强制双开：等待 status.forcedDual…'; if (badge) badge.textContent = '等待'; return; }
+    if (!f) { if (rows) rows.textContent = '⏱️ 双币30秒强制双开：等待 status.forcedDual…'; if (badge) badge.textContent = '等待'; return; }
     function fmtT(ts){ if (!ts) return '暂无'; var d = new Date(ts); return d.toLocaleTimeString('zh-CN', { hour12: false }); }
     if (badge) badge.textContent = f.enabled ? '已启用' : '未启用';
-    if (waitEl) waitEl.textContent = '空槽已等 ' + esc(((+f.emptyWaitMs || 0) / 60000).toFixed(1)) + ' 分钟 / 上限 ' + esc(((+f.maxFlatMs || 600000) / 60000).toFixed(0)) + ' 分钟 · 每10分钟检查';
+    if (waitEl) waitEl.textContent = '空槽已等 ' + esc(((+f.emptyWaitMs || 0) / 1000).toFixed(0)) + ' 秒 / 上限 ' + esc(((+f.maxFlatMs || 30000) / 1000).toFixed(0)) + ' 秒 · 每 ' + esc(((+f.intervalMs || 30000) / 1000).toFixed(0)) + ' 秒检查 · 失败每 ' + esc(((+f.retryMs || 30000) / 1000).toFixed(0)) + ' 秒重试';
     if (lastEl) lastEl.textContent = f.lastOpenAt ? fmtT(f.lastOpenAt) : '尚无';
     if (dirEl) dirEl.textContent = f.lastDir ? (f.lastDir.sym + ' ' + (f.lastDir.dir > 0 ? '做多' : '做空') + '（评分 ' + f.lastDir.score + '）') : '等待触发';
     var eb = (s && s.preOpenBias) || (f.lastDir && f.lastDir.externalBias) || null;
@@ -1745,7 +1745,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     if (slotsEl) slotsEl.textContent = (f.slots || []).map(function(x){ return x.sym + (x.occupied ? ' 已开' : ' 空'); }).join(' / ');
     if (rows) rows.innerHTML = (f.slots || []).map(function(x){
       return '<div style="margin-top:3px"><b>' + esc(x.sym) + ' · 仓位' + esc(x.slot) + '</b>：' + (x.occupied ? '<span style="color:#8ff0d0">已持有</span>' + (x.dir ? (x.dir > 0 ? ' 多' : ' 空') : '') + (x.forcedDual ? ' · v158强制开仓' : '') : '<span style="color:#ffd479">空槽等待</span>') + '</div>';
-    }).join('') + (f.lastError ? '<div style="color:#ff9aaa;margin-top:4px">最近失败：' + esc(f.lastError.sym) + ' ' + esc(f.lastError.message) + '</div>' : '');
+    }).join('') + (f.lastError ? '<div style="color:#ff9aaa;margin-top:4px">最近失败：' + esc(f.lastError.sym) + ' ' + esc(String(f.lastError.message || '').slice(0, 240)) + '</div>' : '');
   }
   function renderInstitution(s){
     var el = $('aiInstitutionBox'); if (!el) return;
