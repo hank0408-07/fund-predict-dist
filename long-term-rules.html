@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v163）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v164）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v163 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v164 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -254,6 +254,15 @@
       <li><b>双合约 WS 订阅</b>：WS 从只订阅第一仓改为同时订阅全部持仓（BTC_USDT + ETH_USDT），缓存每个合约自己的标记价与更新时间；持仓变化后每 3 秒同步订阅列表。面板显示当前价格源、WS连接状态与数据年龄。</li>
       <li><b>OKX 最新价复核</b>：10ms 估算达标后，先用 OKX <code>/api/v5/market/ticker</code> 读取两仓最新价复核浮盈；只有 OKX 复核仍达到目标才撤条件单并同时市价双平，避免 Gate 与 OKX 基差造成误触发；复核限频约每500ms一次。若 OKX 复核未达标，记录 <code>[PAIR BASKET CONFIRM]</code> 并继续监控。</li>
       <li><b>边界不变</b>：仍保留各仓交易所止损 OCO、只剩一腿时组合失效、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对；市价滑点、资金费、网络延迟、行情源推送延迟仍可能让实际净额偏离；不保证每次净赚或胜率；无新增真实样本/净EV证据，不提高网站建设估值。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>23. 组合止盈目标下调为固定毛浮盈 0.18U（v164）</h2>
+    <ul>
+      <li><b>目标下调</b>：按用户要求，不再要求 2×双边手续费（约0.24U）+滑点（约0.024U）≈0.264U；新增配置 <code>pairBasketTargetGrossUsdt = 0.18</code>，两仓合计毛浮盈达到约 <b>0.18U</b> 即触发组合一键止盈复核。</li>
+      <li><b>防净亏保护</b>：目标自动取 <code>max(0.18, 双边手续费 + 2bps滑点 + 0.01U)</code>；当前约 0.12U手续费 + 0.024U滑点 + 0.01U = 0.154U，所以实际目标仍是 0.18U；若未来费率/名义变大导致手续费超过约0.17U，目标会自动抬高到不亏成本+0.01U，不会为了凑次数净亏平仓。</li>
+      <li><b>收益与效率</b>：按当前手续费约0.12U、滑点缓冲0.024U估算，0.18U毛浮盈平仓后净赚约 <b>+0.036U</b>（约为原1倍手续费方案的三分之一），但触发更早、成交次数更多；这只是单次目标的权衡，<b>不能保证次数多了必赚</b>。</li>
+      <li><b>风险不变</b>：任何一次单仓止损（约-0.18U或更大）可能吞掉多次小止盈，震荡市里小目标容易被来回扫；保留各仓交易所止损OCO、只剩一腿组合失效、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对；10ms检查+OKX最新价复核逻辑不变；无新增真实样本/净EV证据，不提高网站建设估值。</li>
     </ul>
   </div>
   <div class="card">
