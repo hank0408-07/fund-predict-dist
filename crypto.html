@@ -465,7 +465,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>当前双仓</span><b id="aiForcedDualSlots">--</b></div>
         </div>
         <div id="aiForcedDualRows" class="ai-src" style="margin-top:6px">等待 status.forcedDual…</div>
-        <div class="ai-src" style="margin-top:6px">规则：双币空槽持续超过10分钟，系统按实时24h动量/MA50/MA150/RSI综合评分选择多空方向强制开仓；平时仍每2.5秒扫描，另每10分钟固定检查一次。强制开仓不绕过独立风控审批、3x杠杆、固定±1U、单笔风险≤2.6%、最多两仓、最低保证金17U和交易所OCO；不保证盈利。</div>
+        <div class="ai-src" style="margin-top:6px">规则：双币空槽持续超过10分钟，系统按实时24h动量/MA50/MA150/RSI综合评分（并叠加OKX公开顶级交易员共识±0.6轻量修正）选择多空方向强制开仓；平时仍每2.5秒扫描，另每10分钟固定检查一次。为满足10分钟保底，强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批，保留3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；不保证成交或盈利。</div>
       </div>
       <div class="ai-win" id="aiTopTradersBox" style="border-color:rgba(150,190,255,.32)">
         <div class="ai-win-h"><b>🐋 OKX 顶级交易员 BTC/ETH 持仓观察（v159 · 每10分钟只读）</b><span class="ai-win-num na" id="aiTopTradersBadge">读取中</span></div>
