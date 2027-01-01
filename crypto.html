@@ -305,6 +305,40 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
 .ai-cap-item small{color:#9bb2c2;font-size:10px}
 .ai-viz-missing{font-size:11px;line-height:1.55;padding:7px 8px;border-radius:8px;background:rgba(255,210,138,.07);border:1px solid rgba(255,210,138,.2);margin-top:6px}
 @media(max-width:640px){.ai-layout-nav{top:3px;padding:6px;gap:4px}.ai-layout-nav button{font-size:10px;padding:5px 7px}.ai-layout-nav .ai-nav-note{width:100%;margin-left:0}}
+/* v151 简洁模式：默认只显示核心数字/持仓/复盘后的改变；旧详细面板仍在，点“显示详细数据”随时展开 */
+body:not(.ai-show-pro) #panel-crypto .cr-wrap > *:not(.cr-topbar):not(#aiSimpleView){display:none!important}
+body.ai-show-pro #aiSimpleView{display:none!important}
+body.ai-show-pro #svProBack{display:inline-flex!important}
+#aiSimpleView{max-width:1080px;margin:12px auto 26px;padding:0 12px;display:flex;flex-direction:column;gap:10px;color:#eaf2ff}
+.sv-card{background:rgba(16,22,35,.94);border:1px solid rgba(127,230,200,.22);border-radius:16px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.sv-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.sv-title{font-size:19px;font-weight:800}
+.sv-sub{font-size:11px;color:#93a7bb;margin-top:2px}
+.sv-pill{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(22,199,132,.16);color:#4be3a6;border:1px solid rgba(22,199,132,.35);white-space:nowrap}
+.sv-pill.warn{background:rgba(255,196,84,.14);color:#ffd479;border-color:rgba(255,196,84,.35)}
+.sv-pill.off{background:rgba(255,107,134,.14);color:#ff8d9b;border-color:rgba(255,107,134,.35)}
+.sv-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sv-kpi{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);min-width:0}
+.sv-kpi span{font-size:11px;color:#93a7bb;display:block}
+.sv-kpi b{font-size:20px;display:block;margin-top:3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-kpi small{font-size:11px;color:#93a7bb}
+.sv-up{color:#4be3a6!important}.sv-down{color:#ff7d8e!important}
+.sv-pos{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.sv-pos-item{padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);font-size:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sv-pos-item b{font-size:14px}
+.sv-note{font-size:12px;line-height:1.65;color:#b8c8d8}
+.sv-note b{color:#fff}
+.sv-policy-list{margin:5px 0 0;padding-left:18px;font-size:12px;line-height:1.65;color:#b8c8d8}
+.sv-sec-title{font-size:14px;font-weight:800;margin-bottom:6px;color:#fff}
+.sv-trades{display:flex;flex-direction:column;gap:6px}
+.sv-trade{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.025)}
+.sv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sv-btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(127,230,200,.35);background:rgba(127,230,200,.1);color:#dffdf3;font:inherit;font-size:12px;cursor:pointer}
+.sv-btn.primary{background:#1fc98b;color:#04140e;border-color:transparent;font-weight:800}
+.sv-empty{font-size:12px;color:#93a7bb}
+.sv-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sv-probtn{font-size:11px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#9fb3c8;cursor:pointer;font-family:inherit}
+@media(max-width:640px){.sv-kpis{grid-template-columns:repeat(2,1fr)}.sv-kpi b{font-size:18px}.sv-card{padding:12px}}
 </style>
 </head>
 <body>
@@ -334,8 +368,47 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v150</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v151</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
+      <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
+    </div>
+
+    <div id="aiSimpleView">
+      <div class="sv-card">
+        <div class="sv-head">
+          <div><div class="sv-title">量化托管</div><div class="sv-sub" id="svUpdated">正在连接…</div></div>
+          <span class="sv-pill" id="svState">连接中</span>
+        </div>
+        <div class="sv-kpis">
+          <div class="sv-kpi"><span>总权益</span><b id="svEquity">--</b><small id="svEquityU">--</small></div>
+          <div class="sv-kpi"><span>当前浮盈</span><b id="svUpl">--</b><small id="svUplPct">--</small></div>
+          <div class="sv-kpi"><span>已平仓净盈亏</span><b id="svNet">--</b><small id="svNetSub">--</small></div>
+          <div class="sv-kpi"><span>胜率</span><b id="svWinRate">--</b><small id="svWinSub">--</small></div>
+        </div>
+        <div class="sv-pos" id="svPositions"><div class="sv-empty">读取持仓中…</div></div>
+        <div class="sv-actions">
+          <button type="button" class="sv-btn" id="svPauseBtn">⏸ 暂停开新仓</button>
+          <button type="button" class="sv-btn primary" id="svResumeBtn">▶ 恢复运行</button>
+          <button type="button" class="sv-btn" id="svRefreshBtn">↻ 刷新</button>
+        </div>
+      </div>
+
+      <div class="sv-card">
+        <div class="sv-sec-title">复盘后改了什么</div>
+        <div class="sv-note" id="svReviewPolicy">读取中…</div>
+        <div class="sv-note" id="svReviewStats" style="margin-top:6px"></div>
+        <div class="sv-note" id="svReviewLatest" style="margin-top:6px"></div>
+      </div>
+
+      <div class="sv-card">
+        <div class="sv-sec-title">最近平仓</div>
+        <div class="sv-trades" id="svTrades"><div class="sv-empty">读取中…</div></div>
+      </div>
+
+      <div class="sv-card sv-footer">
+        <div class="sv-note">最多 2 仓 · 单笔约 ±1U · 交易所自动止盈止损 · 不保证盈利</div>
+        <button type="button" class="sv-probtn" id="svProBtn">显示详细数据</button>
+      </div>
     </div>
 
     <div class="ai-managed" id="aiManaged" role="status" aria-live="polite">
@@ -2705,6 +2778,7 @@ body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy
   function render(s, srcLabel){
     if(!s || !s.ok) return;
     lastSrc = srcLabel || '';
+    try { if (window.renderSimple) window.renderSimple(s, lastSrc); } catch(e) {}
     var st = s.state || 'running';
     var pill = $('aiPill');
     if (pill) {
@@ -3098,5 +3172,70 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@c764104feddb6d7fd9dfb7032a93bf02414581a0/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
+<script>
+/* v151 简洁模式：只展示关键数字、持仓和复盘后的真实改变；详细面板仍保留 */
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var CNY=6.66;
+  function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function cny(u){u=+u||0;return (u>=0?'+':'-')+'¥'+Math.abs(u*CNY).toFixed(2);}
+  function usd(u){u=+u||0;return (u>=0?'+':'')+u.toFixed(3)+' U';}
+  function cls(el,v){if(!el)return;el.classList.remove('sv-up','sv-down');if(v>0)el.classList.add('sv-up');else if(v<0)el.classList.add('sv-down');}
+  var LOSS_CN={no_follow_through:'入场后没跟随',time_no_progress:'长时间没进展',weak_momentum:'动量转弱',fast_invalid:'快速失效',wide_stop:'止损偏宽',hard_stop:'触发止损'};
+  window.renderSimple=function(s,label){
+    if(!s||!s.ok)return;
+    var stEl=$('svState'), state=s.state||'running';
+    if(stEl){ stEl.textContent=state==='running'?'● 正常运行':state==='paused'?'⏸ 已暂停开新仓':'⛔ 已停止'; stEl.className='sv-pill'+(state==='paused'?' warn':state==='stopped'?' off':''); }
+    var up=$('svUpdated'); if(up){var t=s.updatedAt?new Date(s.updatedAt):null;up.textContent=(label||'已同步')+(t?' · '+t.toLocaleTimeString('zh-CN',{hour12:false}):'');}
+    var eq=+s.equity||0;
+    if($('svEquity'))$('svEquity').textContent='¥'+(eq*CNY).toFixed(2);
+    if($('svEquityU'))$('svEquityU').textContent=eq.toFixed(2)+' U';
+    var pos=(s.positions&&s.positions.length)?s.positions:(s.position?[s.position]:[]);
+    var upl=pos.reduce(function(a,p){return a+(+p.upl||0);},0);
+    if($('svUpl')){$('svUpl').textContent=cny(upl);cls($('svUpl'),upl);}
+    if($('svUplPct')){$('svUplPct').textContent=eq>0?((upl/eq*100)>=0?'+':'')+(upl/eq*100).toFixed(2)+'%':'--';}
+    var pf=s.perf||{}, net=+pf.totalPnl||0;
+    if($('svNet')){$('svNet').textContent=cny(net);cls($('svNet'),net);}
+    if($('svNetSub'))$('svNetSub').textContent='共 '+(pf.n||0)+' 单 · '+(net>=0?'+':'')+net.toFixed(2)+' U';
+    if($('svWinRate')){$('svWinRate').textContent=(pf.winRate==null?'--':(+pf.winRate).toFixed(1)+'%');}
+    if($('svWinSub'))$('svWinSub').textContent=(pf.wins||0)+' 赢 / '+(pf.losses||0)+' 亏';
+    var ph=$('svPositions');
+    if(ph){
+      ph.innerHTML=pos.length?pos.map(function(p){
+        var u=+p.upl||0; var dir=p.dir>0?'多':'空';
+        return '<div class="sv-pos-item"><div><b>'+esc(p.sym)+' '+dir+'</b><div style="font-size:11px;color:#93a7bb;margin-top:2px">开仓 '+esc(p.entry)+' · 止损 '+esc(p.sl)+' · 止盈 '+esc(p.tp)+'</div></div><div style="text-align:right"><b class="'+(u>=0?'sv-up':'sv-down')+'">'+cny(u)+'</b><div style="font-size:11px;color:#93a7bb">'+usd(u)+'</div></div></div>';
+      }).join(''):'<div class="sv-empty">当前空仓</div>';
+    }
+    var rp=s.reviewPolicy, pol=$('svReviewPolicy');
+    if(pol){
+      if(rp&&rp.active){
+        pol.innerHTML='<b style="color:#ffd479">已按复盘自动收紧新仓</b><br>'+esc(rp.reason||'')+'<ul class="sv-policy-list">'+(rp.actions||[]).map(function(a){return '<li>'+esc(a)+'</li>';}).join('')+'</ul>';
+      }else if(rp){
+        pol.innerHTML='<b style="color:#4be3a6">复盘检查正常，无需额外收紧</b><br>'+esc(rp.reason||'样本不足');
+      }else{ pol.textContent='正在读取复盘后的规则变化…'; }
+    }
+    var cov=s.reviewCoverage, st=$('svReviewStats');
+    if(st&&cov){st.innerHTML='<b>复盘覆盖</b>：'+cov.reviewedTrades+'/'+cov.closedTrades+' 笔（亏 '+cov.lossReviews+' / 盈 '+cov.successReviews+'）'+(cov.everyClosedReviewed?' · 每笔都已复盘':' · 还差 '+cov.missingTrades+' 笔');}
+    var lr=s.lossReview, le=$('svReviewLatest');
+    if(le&&lr){
+      var codes=(lr.codes||[]).map(function(c){return LOSS_CN[c]||c;}).join('、')||'亏损';
+      le.innerHTML='<b>最近亏损复盘</b>：'+esc(lr.sym||'')+' '+(lr.dir>0?'多':'空')+' · '+esc(codes)+' · '+usd(lr.pnlUSDT||0);
+    }
+    var tr=$('svTrades');
+    if(tr){var list=(s.trades||[]).slice(0,6);tr.innerHTML=list.length?list.map(function(x){var p=x.netPnlUSDT!=null?+x.netPnlUSDT:+x.pnlUSDT||0;var r=p>0?'+':'';return '<div class="sv-trade"><span><b>'+esc(x.sym||'')+' '+(x.dir>0?'多':'空')+'</b> <span style="color:#93a7bb">'+esc(x.result||'')+'</span></span><span class="'+(p>=0?'sv-up':'sv-down')+'">'+r+p.toFixed(3)+' U</span></div>';}).join(''):'<div class="sv-empty">暂无平仓记录</div>';}
+  };
+  var pro=$('svProBtn'), back=$('svProBack');
+  if(pro)pro.addEventListener('click',function(){document.body.classList.add('ai-show-pro');window.scrollTo({top:0});});
+  if(back)back.addEventListener('click',function(){document.body.classList.remove('ai-show-pro');window.scrollTo({top:0});});
+  var pb=$('svPauseBtn'), rb=$('svResumeBtn');
+  if(pb)pb.addEventListener('click',function(){var x=$('aiPauseBtn');if(x)x.click();});
+  if(rb)rb.addEventListener('click',function(){var x=$('aiResumeBtn');if(x)x.click();});
+  var rf=$('svRefreshBtn');
+  if(rf)rf.addEventListener('click',function(){
+    try{ fetch('http://127.0.0.1:8791/status',{cache:'no-store'}).then(function(r){return r.json();}).then(function(s){if(s&&s.ok)window.renderSimple(s,'本机实时');}).catch(function(){window.dispatchEvent(new Event('crypto:unlock'));}); }catch(e){window.dispatchEvent(new Event('crypto:unlock'));}
+  });
+  setTimeout(function(){try{var c=localStorage.getItem('HANK_STATUS_LAST_GOOD_V2');if(c){var s=JSON.parse(c);if(s&&s.ok)window.renderSimple(s,'上次缓存');}}catch(e){}},400);
+})();
+</script>
 </body>
 </html>

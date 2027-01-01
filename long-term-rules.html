@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v149）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v151）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v149 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v151 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -131,6 +131,17 @@
       <li><b>双重硬校验</b>：<code>auto-trade.mjs</code> 在下单前检查实际取整后的保证金；独立 <code>risk-warden.mjs</code> 按本地 3x 杠杆独立复算名义/保证金，低于 17U 直接拒绝，不信任请求里的杠杆字段。</li>
       <li><b>不足直接跳过</b>：若信号止损距离较宽，导致 17U 保证金对应的仓位会让固定±1U/单笔 2.6% 风险硬顶被突破，则宁可不开口，也不降杠杆、不放大风险硬凑；已有持仓不受影响。</li>
       <li><b>其他风控不变</b>：固定净额±1U、最多两仓、周亏 6%、回撤 15%、交易所 OCO、成本闸门、账实核对和人工复核保护全部保留；v149 风控加固不加估值分。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>11. 复盘后必须落地改变新仓规则（v151）</h2>
+    <ul>
+      <li><b>从统计到动作</b>：近 20 笔已平仓若出现“盈亏比偏低且胜率不达标或每单净EV为负”，不再只写复盘文字，而是自动收紧新仓：效率门槛提高 15%、评分×0.80；风险预算×0.80（只在非固定净额模式生效，固定±1U模式继续受单笔 2.6%/权益和 17U 保证金约束）。</li>
+      <li><b>亏损后短期冷静</b>：复盘策略生效时，同策略同方向上一笔为净亏，30 分钟内不开同策略同方向新仓；已有持仓不被平仓或改动。</li>
+      <li><b>不拆硬风控</b>：3x 杠杆、最多两仓、固定±1U、周亏 6%、回撤 15%、单笔最低保证金 17U、交易所 OCO、成本闸门、账实核对和人工复核全部保留；这是基于小样本的保守收紧，不保证未来盈利。</li>
+      <li><b>页面简洁模式</b>：默认只显示总权益、浮盈、已平仓净盈亏、胜率、当前持仓、复盘后改了什么和最近平仓；原详细面板仍保留，点“显示详细数据”展开，点“返回简洁版”收起。</li>
+      <li><b>估值口径</b>：v151 是风控规则收紧和页面展示修复，不新增真实净EV或样本外验证，不提高网站建设估值。</li>
     </ul>
   </div>
 
