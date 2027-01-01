@@ -1,20 +1,20 @@
 {
   "day": "2027-01-01",
   "prevHash": "4c6cc6681d9880c9c30bb72208dd629fa69e80e717e9ae6638368d6bd06c34b2",
-  "snapshotAt": 1798817075641,
+  "snapshotAt": 1798817376318,
   "timezone": "Asia/Shanghai",
   "mode": "live",
   "source": "auto-trade-state.json 真实托管记录",
   "summary": {
-    "closedTrades": 22,
-    "tp": 7,
-    "sl": 15,
-    "winRatePct": 31.82,
-    "pnlUSDT": -0.4791,
-    "pnlPct": -1.07,
-    "equity": 43.6,
+    "closedTrades": 24,
+    "tp": 8,
+    "sl": 16,
+    "winRatePct": 33.33,
+    "pnlUSDT": -0.3116,
+    "pnlPct": -0.69,
+    "equity": 43.64,
     "peak": 44.26,
-    "drawdownPct": 1.49,
+    "drawdownPct": 1.4,
     "auditScore": 88,
     "auditGrade": "A"
   },
@@ -326,23 +326,43 @@
       "pnlPct": 1.74,
       "openedAt": 1798813394327,
       "closedAt": 1798814146354
-    }
-  ],
-  "state": {
-    "equity": 43.646,
-    "peak": 45.5704,
-    "consecSL": 0,
-    "position": {
+    },
+    {
       "sym": "BTC",
       "inst": "BTC-USDT-SWAP",
       "dir": -1,
+      "sz": 0.12,
+      "mode": "live",
+      "result": "SL",
       "entry": 48940,
-      "tp": 48047.9,
-      "sl": 49406.9,
-      "openedAt": 1798814750729
+      "exit": 49037.6,
+      "pnlUSDT": -0.1171,
+      "pnlPct": -0.27,
+      "openedAt": 1798814750729,
+      "closedAt": 1798817127484
+    },
+    {
+      "sym": "ETH",
+      "inst": "ETH-USDT-SWAP",
+      "dir": 1,
+      "sz": 0.38,
+      "mode": "live",
+      "result": "TP",
+      "entry": 1608.78,
+      "exit": 1615.93,
+      "pnlUSDT": 0.2846,
+      "pnlPct": 0.65,
+      "openedAt": 1798814753854,
+      "closedAt": 1798817128793
     }
+  ],
+  "state": {
+    "equity": 43.5855,
+    "peak": 45.5704,
+    "consecSL": 0,
+    "position": null
   },
-  "hash": "354b845a224381e839de4dc46f3a39a75591eb3b36712a2c3a3fea75bbc4a26a",
+  "hash": "dfc90518a90cefdd680a4845a018d0be96a426a3681ea4b64622d1915ad09224",
   "final": false,
   "note": "哈希覆盖 day/prevHash/snapshotAt/summary/trades/state；当天滚动，跨天封存"
 }
