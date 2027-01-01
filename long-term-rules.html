@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v143）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v144）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v143 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v144 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -73,8 +73,23 @@
   </div>
 
   <div class="card">
+    <h2>6. 第四阶段治理与最终原则（301–400）</h2>
+    <ul>
+      <li><b>独立复现</b>：只读归档数据/代码/参数/成本/风控配置/日志尾部，由独立脚本自行实现统计并校验文件哈希；当前为同机隔离归档复算，未在第二台干净机器/容器执行，历史信号无法在缺少原始全量行情时完整重放。</li>
+      <li><b>证据分级分开</b>：回测、影子盘、小实盘、可对账实盘分开展示，禁止合并成一条“总业绩曲线”；样本不足明确标注不能证明正 EV。</li>
+      <li><b>市场适应性</b>：按波动/趋势/资金费/流动性多维标签统计策略适用环境与衰减；持仓政策只读监控，不自动切换/扩容；无跨 regime 正 EV 证据前市场适应性计 0 分。</li>
+      <li><b>组合与容量</b>：总敞口、净方向、相关性、同时止损压力、分币种容量、资金费/换手成本纳入监控；相关性高仍为影子建议，未硬拦截前如实披露。</li>
+      <li><b>执行韧性</b>：故障分级（网络/API/行情/订单不明/崩溃/磁盘/断电/电池）、安全模式、人工接管、备份校验与只读演练；真实崩溃/断网演练须维护窗口人工确认，日志轮转未实际应用前标注 partial。</li>
+      <li><b>长期治理</b>：假设生命周期（提出/验证中/已证实/已证伪/待补充样本）、缺陷库按严重度排序、季度治理报告、版本回滚、知识库；被证伪假设保留，不删除审计轨迹。</li>
+      <li><b>估值拆分</b>：已证实价值 + 风控价值 + 运维价值 + 数据资产 + 待验证潜力；<span class="warn">待验证潜力恒为 0，不计入估值</span>；第四阶段只给独立复现/对账/韧性等可追溯证据小幅加分，净 EV 为负或对账差异触发扣分。</li>
+      <li><b>最终规则</b>：先证明净 EV 真实、可复现、可对账、可承受，再谈扩容和自动化；任何证据不足、对账异常或风控失效，都不得用功能数量或历史盈利替代。</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <h2>当前诚实状态（动态数据见加密面板）</h2>
     <ul>
+      <li>第四阶段审计：<b>84 完成 / 16 部分 / 0 未做（约 92%）</b>；独立复算通过，但阶段门槛未通过，扩容继续冻结。</li>
       <li>证据等级：<b>L3</b>（小实盘，部分样本待完整准入/对账）。</li>
       <li>实盘全成本净 EV 仍为负；<span class="bad">尚未证明正期望，不能宣称稳赚</span>。</li>
       <li>MOMENTUM 已暂停新开仓；MAINSTREAM 仅极小仓观察；MOMSTRONG 仅有回测、实盘样本 0。</li>
