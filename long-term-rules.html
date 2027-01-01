@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v169）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v170）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v169 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v170 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -310,6 +310,16 @@
       <li><b>快速下一轮</b>：两仓归零后 <code>state.flatSince/secondSlotSince</code> 重置为平仓时刻；<code>forceDualMaxFlatMs</code> 从 30000ms 改为 <b>0ms</b>（不再等30秒），<code>forceDualRetryMs</code> 改为 <b>3000ms</b>，平仓后约 0.5 秒 <code>armFastRescan()</code> 立即触发下一轮扫描/强制双开；常规扫描仍每2.5秒，保留30秒巡检标记。下一轮同样会连续尝试把 BTC 与 ETH 两仓开齐。</li>
       <li><b>面板与状态</b>：新增 <code>status.roundFlow</code>（版本 <code>v169-round-flow-lock</code>），输出 phase（between_rounds / round_active / round_solo_wait）、lock、剩余仓、先结束币种与结果；网站加密面板新增“🔁 轮次制开仓锁（v169）”卡片并更新强制双开卡片为空槽上限0秒/3秒重试；<code>auto-trade.json</code> 同步 <code>forceDualMaxFlatMs=0、forceDualCheckMs=30000、forceDualRetryMs=3000</code>。</li>
       <li><b>保留的边界</b>：轮次锁只改变“何时允许开下一轮/是否补开”，不绕过独立风控审批，不移除3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO、账实核对与日/周亏损/回撤保护。若独立风控拒单、保证金不足或接口异常，系统约每3秒重试但不能伪造仓位，不保证100%满仓、成交或盈利；更快的周转也可能增加手续费与滑点暴露，未新增净EV或样本外证据，不提高网站建设估值。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>29. 轮次同向优先 + 两仓双绿一起止盈（v170）</h2>
+    <ul>
+      <li><b>为什么之前总是一盈一亏</b>：旧版对 BTC、ETH 各自独立按动量/均线/RSI/牛人/新闻打分，谁强做谁方向，结果常出现 BTC 空 + ETH 多（反向组合）。这种组合在 BTC 与 ETH 同涨同跌时天然一仓赚一仓亏，实际近似对冲，只在相对强弱拉开时两仓同赚；不是系统故意对冲，但结果就是常一盈一亏，扣掉手续费后每轮只剩很小净额。</li>
+      <li><b>轮次同向对齐</b>：v170 新增 <code>roundSameDirectionEnabled</code>（默认 true）。空仓开新一轮时，用 <code>chooseRoundSharedDirection</code> 汇总 BTC+ETH 各自的综合方向分，按合计正负选一个共同方向，两仓同向开出；本轮已有 1 仓时，第二仓强制对齐已有仓位方向，常规扫描若给出反向信号会被跳过并记录 <code>STATE.scan.sameDirSkip</code>，由强制双开按同向补齐。已有反向旧仓不强平，仍由各自 OCO 走完。这样趋势行情中两仓可以一起浮盈，但也可能在单边反转时一起亏损，单仓固定±1U与2.6%风险上限仍逐仓生效。</li>
+      <li><b>两仓双绿一起止盈</b>：v170 把 <code>pairBasketMetrics</code> 版本更新为 <code>v170-pair-basket-tp-10ms-fee150-hedge-or-bothwin</code>：除保留 v167“一盈一亏”模式外，新增 <code>both_win_net_positive</code> 模式——两仓均浮盈，且每一仓的浮盈都大于自身开仓费+预估平仓费+滑点缓冲（两仓都估算净正），同时两仓合计毛浮盈达到合计手续费×1.5 时，10ms 循环即触发组合一键止盈，OKX 最新价复核后同时市价平掉两仓，避免等其中一仓回吐后又变成一盈一亏。两仓均浮亏或一仓浮盈为0仍不生效。</li>
+      <li><b>面板与状态</b>：<code>status.pairBasket</code> 新增 <code>mode</code>（one_win_one_loss / both_win_net_positive / inactive）、<code>winCount</code>、<code>lossCount</code>、<code>legNetEsts</code>（每仓估算净额）；加密面板组合止盈标题与规则更新，双绿模式徽标显示“双绿监控”；<code>status.forcedDual</code> 新增 <code>roundSameDirectionEnabled</code>、<code>roundSameDir</code>，轮次面板显示“两仓同向对齐”。</li>
+      <li><b>边界</b>：同向对齐只是把自动开成反向对冲的概率降下来，不保证每次两仓都盈利，也不保证一定出现两仓同时浮盈；两仓都净正才触发双绿止盈，可能因此错过单仓更大的趋势利润；目标仍为手续费×1.5的小额周转，一次同向止损可能吞掉多次小止盈。保留3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、交易所OCO、独立风控与账实核对。未新增净EV/样本外证据，不提高网站建设估值，不保证盈利。</li>
     </ul>
   </div>
   <div class="card">

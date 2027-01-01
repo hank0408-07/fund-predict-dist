@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v169</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v170</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -454,20 +454,20 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>旧仓（只管理不强平）</span><b id="aiFocusLegacy">--</b></div>
           <div class="ai-pos-cell"><span>扫描范围 / 开仓策略</span><b id="aiFocusScan">--</b></div>
         </div>
-        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v169 起改为轮次制：两仓同时开出为一轮，一轮未结束前一仓先止盈/止损不会补开；两仓全部结束后空槽等待上限收紧为 0 秒（立即开启下一轮双币，失败约3秒重试），仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束，不保证每次都能成交或盈利。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
+        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v169 起改为轮次制：两仓同时开出为一轮，一轮未结束前一仓先止盈/止损不会补开；两仓全部结束后空槽等待上限收紧为 0 秒（立即开启下一轮双币，失败约3秒重试）；v170 起新开一轮两仓同向对齐（避免BTC/ETH自动开成反向对冲），已有反向旧仓不强平。仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束，不保证每次都能成交或盈利。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
       </div>
       <div class="ai-win" id="aiRoundFlowBox" style="border-color:rgba(170,160,255,.4)">
-        <div class="ai-win-h"><b>🔁 轮次制开仓锁（v169 · 两仓为一轮 / 一轮未结束不补开 / 结束后立即下一轮）</b><span class="ai-win-num na" id="aiRoundFlowBadge">读取中</span></div>
+        <div class="ai-win-h"><b>🔁 轮次制开仓锁（v169/v170 · 两仓为一轮 / 一轮未结束不补开 / 两仓同向不对冲 / 结束后立即下一轮）</b><span class="ai-win-num na" id="aiRoundFlowBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>当前阶段</span><b id="aiRoundFlowPhase">--</b></div>
           <div class="ai-pos-cell"><span>本轮锁定 / 当前仓数</span><b id="aiRoundFlowLock">--</b></div>
           <div class="ai-pos-cell"><span>下一轮节奏</span><b id="aiRoundFlowNext">--</b></div>
         </div>
         <div id="aiRoundFlowRows" class="ai-src" style="margin-top:6px">等待 status.roundFlow…</div>
-        <div class="ai-src" style="margin-top:6px">规则：v169 起，一轮 = 同时开出的 BTC+ETH 两仓。两仓都持有时本轮进行中；若一仓先止盈或止损，本轮尚未结束，系统<b>锁定不补开、不新开另一仓</b>（首仓止损则同时按 v168 做单腿回收止盈，首仓止盈则剩余仓继续按自己的交易所OCO走完）；必须等剩余仓也止盈/止损/单腿回收平掉、两仓归零后，才立即开启下一轮双仓。空槽等待上限为 <b>0 秒</b>、平仓后约0.5秒快速触发扫描、开仓失败约3秒重试；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对。若独立风控拒单或接口异常会重试，但不会绕过风控或伪造仓位，不保证100%满仓或盈利。</div>
+        <div class="ai-src" style="margin-top:6px">规则：v169 起，一轮 = 同时开出的 BTC+ETH 两仓。两仓都持有时本轮进行中；若一仓先止盈或止损，本轮尚未结束，系统<b>锁定不补开、不新开另一仓</b>（首仓止损则同时按 v168 做单腿回收止盈，首仓止盈则剩余仓继续按自己的交易所OCO走完）；必须等剩余仓也止盈/止损/单腿回收平掉、两仓归零后，才立即开启下一轮双仓。v170 起新开一轮两仓同向对齐：空仓按 BTC+ETH 综合方向分合计选共同方向，本轮已有1仓时第二仓对齐已有方向并跳过反向常规信号，避免自动开成反向对冲；已有反向旧仓不强平，由各自OCO走完。空槽等待上限为 <b>0 秒</b>、平仓后约0.5秒快速触发扫描、开仓失败约3秒重试；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对。同向双仓在单边行情中可能同时盈利，也可能同时亏损，不保证盈利。若独立风控拒单或接口异常会重试，但不会绕过风控或伪造仓位，不保证100%满仓或盈利。</div>
       </div>
       <div class="ai-win" id="aiForcedDualBox" style="border-color:rgba(255,184,120,.32)">
-        <div class="ai-win-h"><b>⏱️ 双币强制双开（v169 · 轮次结束0秒补开 / 3秒重试 / 轮内锁定不补）</b><span class="ai-win-num na" id="aiForcedDualBadge">读取中</span></div>
+        <div class="ai-win-h"><b>⏱️ 双币强制双开（v169/v170 · 轮次结束0秒补开 / 3秒重试 / 轮内锁定不补 / 两仓同向对齐）</b><span class="ai-win-num na" id="aiForcedDualBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>空槽最长等待 / 巡检节奏</span><b id="aiForcedDualWait">--</b></div>
           <div class="ai-pos-cell"><span>最近强制开仓</span><b id="aiForcedDualLast">--</b></div>
@@ -476,10 +476,10 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>当前双仓</span><b id="aiForcedDualSlots">--</b></div>
         </div>
         <div id="aiForcedDualRows" class="ai-src" style="margin-top:6px">等待 status.forcedDual…</div>
-        <div class="ai-src" style="margin-top:6px">规则：v169 起，轮次结束时（两仓归零）空槽等待上限为 <b>0 秒</b>：平仓后约0.5秒立即触发扫描/强制双开，按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向开启下一轮；开仓失败约每3秒重试，平时仍每2.5秒扫描，并保留30秒巡检标记。若本轮已有一仓止盈/止损而另一仓仍在，轮次锁生效，常规扫描与强制双开都不会补开缺仓，等剩余仓走完才开下一轮。每次常规信号开仓前同样做牛人+新闻综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或强制兜底。强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；若独立风控拒单、保证金不足或交易所接口异常，系统约每3秒重试但不能伪造仓位或保证100%永不停仓，不保证成交或盈利。</div>
+        <div class="ai-src" style="margin-top:6px">规则：v169 起，轮次结束时（两仓归零）空槽等待上限为 <b>0 秒</b>：平仓后约0.5秒立即触发扫描/强制双开，按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向开启下一轮；v170 起新开一轮启用同向对齐：空仓按 BTC+ETH 综合方向分合计选共同方向，本轮已有1仓时第二仓对齐已有方向并跳过反向常规信号，避免自动开成反向对冲（已有反向旧仓不强平）；开仓失败约每3秒重试，平时仍每2.5秒扫描，并保留30秒巡检标记。若本轮已有一仓止盈/止损而另一仓仍在，轮次锁生效，常规扫描与强制双开都不会补开缺仓，等剩余仓走完才开下一轮。每次常规信号开仓前同样做牛人+新闻综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或强制兜底。强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；若独立风控拒单、保证金不足或交易所接口异常，系统约每3秒重试但不能伪造仓位或保证100%永不停仓，不保证成交或盈利。</div>
       </div>
       <div class="ai-win" id="aiPairBasketBox" style="border-color:rgba(255,215,120,.34)">
-        <div class="ai-win-h"><b>⚡ 双币组合一键止盈（v167 · 10ms检查 / 仅一仓浮盈+一仓浮亏生效 / 手续费×1.5动态目标）</b><span class="ai-win-num na" id="aiPairBasketBadge">读取中</span></div>
+        <div class="ai-win-h"><b>⚡ 双币组合一键止盈（v170 · 10ms检查 / 一盈一亏 或 两仓均净正浮盈 / 手续费×1.5动态目标）</b><span class="ai-win-num na" id="aiPairBasketBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>两仓合计毛浮盈</span><b id="aiPairBasketUpl">--</b></div>
           <div class="ai-pos-cell"><span>开仓+平仓合计手续费（实时计算）</span><b id="aiPairBasketFees">--</b></div>
@@ -489,7 +489,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         </div>
         <div id="aiPairBasketRows" class="ai-src" style="margin-top:6px">等待 status.pairBasket…</div>
         <div id="aiPairBasketLast" class="ai-src" style="margin-top:6px">最近触发：暂无</div>
-        <div class="ai-src" style="margin-top:6px">规则：v167 起组合一键止盈<b>只在一种情况下生效：同时持有 BTC+ETH 两仓，且一仓浮盈、另一仓浮亏（严格一盈一亏）</b>；两仓都浮盈、两仓都浮亏或任一仓浮盈为0均不生效、不会一键平仓。生效时每 <b>10 毫秒</b>检查一次两仓合计毛浮盈；优先使用 Gate USDT 永续 WebSocket 同时订阅的 BTC/ETH 实时标记价（价格每次变化立即复算，WS 未就绪时每1秒兜底）。目标<b>不固定</b>：每次按“实际开仓手续费 + 按当前名义预估的平仓taker手续费”实时算出合计手续费，目标毛浮盈 = <b>合计手续费 × 1.5（手续费基础上 +50%）</b>；按当前约0.120U手续费，目标约0.180U，估算扣手续费+2bps滑点后净约+0.036U。达标后先用 OKX 最新价复核，再撤条件单并同时市价平掉两仓。保留单仓交易所止损OCO；<b>若其中一仓提前触发止盈/止损只剩一腿，组合一键止盈立即停止</b>；若停止原因是止损，则按 v168 单腿回收计划让剩余仓覆盖“首仓亏损+两仓手续费+手续费50%”后提前平掉（见下方单腿回收止盈面板）；若停止原因是止盈，等另一仓也止盈或止损平掉后，下一轮双币重开且再次满足一盈一亏才重新生效；10ms 是检查间隔，实际触发还受行情源推送频率与网络延迟影响，市价滑点/资金费可能使实际净额偏离；目标小、成交次数多不等于稳赚，一次止损可能吞掉多次小止盈，不保证盈利。</div>
+        <div class="ai-src" style="margin-top:6px">规则：v170 起组合一键止盈在两种情况下生效：①同时持有 BTC+ETH 两仓，且一仓浮盈、另一仓浮亏（v167 一盈一亏）；②<b>两仓均浮盈，且每一仓都覆盖自身开仓费+预估平仓费+滑点缓冲（两仓都估算净正）</b>，合计毛浮盈达到手续费×1.5 时直接一键双平，趁两仓都绿一起止盈离场，避免等一仓回吐变成一盈一亏。两仓均浮亏或任一仓浮盈为0仍不生效。生效时每 <b>10 毫秒</b>检查一次两仓合计毛浮盈；优先使用 Gate USDT 永续 WebSocket 同时订阅的 BTC/ETH 实时标记价（价格每次变化立即复算，WS 未就绪时每1秒兜底）。目标<b>不固定</b>：每次按“实际开仓手续费 + 按当前名义预估的平仓taker手续费”实时算出合计手续费，目标毛浮盈 = <b>合计手续费 × 1.5（手续费基础上 +50%）</b>；按当前约0.120U手续费，目标约0.180U，估算扣手续费+2bps滑点后净约+0.036U。达标后先用 OKX 最新价复核，再撤条件单并同时市价平掉两仓。保留单仓交易所止损OCO；<b>若其中一仓提前触发止盈/止损只剩一腿，组合一键止盈立即停止</b>；若停止原因是止损，则按 v168 单腿回收计划让剩余仓覆盖“首仓亏损+两仓手续费+手续费50%”后提前平掉（见下方单腿回收止盈面板）；若停止原因是止盈，等另一仓也止盈或止损平掉后，下一轮双币重开且再次满足条件才重新生效；10ms 是检查间隔，实际触发还受行情源推送频率与网络延迟影响，市价滑点/资金费可能使实际净额偏离；目标小、成交次数多不等于稳赚，一次止损可能吞掉多次小止盈，不保证盈利。</div>
       </div>
       <div class="ai-win" id="aiSingleLegBox" style="border-color:rgba(140,255,200,.34)">
         <div class="ai-win-h"><b>🩹 单腿回收止盈（v168 · 首仓止损后剩余仓覆盖亏损+两仓手续费+50%提前平仓）</b><span class="ai-win-num na" id="aiSingleLegBadge">读取中</span></div>
@@ -1731,7 +1731,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     var p = s && s.pairBasket;
     var badge = $('aiPairBasketBadge'), uplEl = $('aiPairBasketUpl'), feesEl = $('aiPairBasketFees'), targetEl = $('aiPairBasketTarget'), netEl = $('aiPairBasketNet'), modeEl = $('aiPairBasketMode'), rowsEl = $('aiPairBasketRows'), lastEl = $('aiPairBasketLast');
     if (!p) { if (badge) badge.textContent = '等待'; if (rowsEl) rowsEl.textContent = '⚡ 双币组合一键止盈：等待 status.pairBasket…'; return; }
-    if (badge) badge.textContent = p.enabled ? (p.active ? (p.ready ? '已达标' : '监控中') : ((String(p.reason || '').indexOf('仅剩1仓') >= 0 || String(p.reason || '').indexOf('需要同时持有') >= 0) ? '待双仓' : '不生效')) : '未启用';
+    if (badge) badge.textContent = p.enabled ? (p.active ? (p.ready ? '已达标' : (p.mode === 'both_win_net_positive' ? '双绿监控' : '监控中')) : ((String(p.reason || '').indexOf('仅剩1仓') >= 0 || String(p.reason || '').indexOf('需要同时持有') >= 0) ? '待双仓' : '不生效')) : '未启用';
     if (uplEl) uplEl.textContent = (p.totalUpl > 0 ? '+' : '') + num(p.totalUpl, 4) + 'U';
     if (feesEl) feesEl.textContent = '开' + num(p.openFees, 4) + ' + 平估' + num(p.closeFeesEst, 4) + ' = ' + num(p.totalFees, 4) + 'U';
     if (targetEl) targetEl.textContent = p.active ? ('+' + num(p.targetGross, 4) + 'U（' + (p.targetSource || ('手续费' + num(p.totalFees, 4) + ' × ' + (p.feeMultiple || 1.5))) + '）') : '--';
@@ -1761,7 +1761,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     if (badge) badge.textContent = r.lock ? '轮内锁定' : (r.phase === 'round_active' ? '本轮进行中' : (r.phase === 'between_rounds' || r.phase === 'flat' ? '待开下一轮' : '观察'));
     if (phaseEl) phaseEl.textContent = (phaseMap[r.phase] || r.phase || '--') + ' · 当前' + (r.positions != null ? r.positions : '--') + '仓';
     if (lockEl) lockEl.textContent = (r.lock ? '已锁定：不补开' : '未锁定') + ' · 剩余' + (r.survivorSym || '无') + (r.firstClosedSym ? ' · 先结束 ' + r.firstClosedSym + ' ' + (r.firstResult || '') : '');
-    if (nextEl) nextEl.textContent = '结束等待上限 ' + (((+r.forceDualMaxFlatMs || 0) / 1000).toFixed(0)) + ' 秒（立即开）· 失败每 ' + (((+r.forceDualRetryMs || 3000) / 1000).toFixed(0)) + ' 秒重试';
+    if (nextEl) nextEl.textContent = '结束等待上限 ' + (((+r.forceDualMaxFlatMs || 0) / 1000).toFixed(0)) + ' 秒（立即开）· 失败每 ' + (((+r.forceDualRetryMs || 3000) / 1000).toFixed(0)) + ' 秒重试 · ' + (r.roundSameDirectionEnabled === false ? '两仓独立方向' : '两仓同向对齐');
     if (rowsEl) rowsEl.innerHTML = '<b>' + esc(r.reason || '') + '</b>' + (r.singleLegRecovery ? '<div style="margin-top:3px;color:#8ff0d0">剩余仓同时执行 v168 单腿回收止盈：浮盈达到“首仓亏损+两仓手续费×1.5”会提前市价平掉，平掉后两仓归零，立即开下一轮双币。</div>' : '');
   }
   function renderSingleLeg(s){
