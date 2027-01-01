@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v154</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v155</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -386,6 +386,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="sv-kpi"><span>胜率</span><b id="svWinRate">--</b><small id="svWinSub">--</small></div>
         </div>
         <div class="sv-pos" id="svPositions"><div class="sv-empty">读取持仓中…</div></div>
+        <div class="sv-note" id="svFocusPool" style="margin-top:6px"></div>
         <div class="sv-actions">
           <button type="button" class="sv-btn" id="svPauseBtn">⏸ 暂停开新仓</button>
           <button type="button" class="sv-btn primary" id="svResumeBtn">▶ 恢复运行</button>
@@ -407,7 +408,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       </div>
 
       <div class="sv-card sv-footer">
-        <div class="sv-note">最多 2 仓 · 单笔约 ±1U · 交易所自动止盈止损 · 不保证盈利</div>
+        <div class="sv-note">BTC / ETH 双币专用仓位 · 最多 2 仓 · 单笔约 ±1U · 交易所自动止盈止损 · 不保证盈利</div>
         <button type="button" class="sv-probtn" id="svProBtn">显示详细数据</button>
       </div>
     </div>
@@ -439,10 +440,20 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="ai-win ai-auto-mode" id="aiAutoModeBox">
         <div class="ai-win-h"><b>🤝 AI 自主交易执行模式</b><span class="ai-auto-pill">已授权 · 风控不拆</span></div>
         <div class="ai-win-comps">
-          <div class="ai-comp"><b><span>信号到平仓自动执行</span><span style="color:var(--hot)">无需逐笔确认</span></b><small>合格信号自动开仓；MOMENTUM/MAINSTREAM 新仓启用“净止盈/净亏损约 1U”固定目标；v142 新增 MOMSTRONG 强动量多头引擎（独立 ATR OCO，风险预算≤0.8%权益且单笔硬上限≤1U，仍走交易所 OCO）；旧仓继续 AI 移动止盈、走势反转退出、超时退出和交易所硬止损。</small></div>
+          <div class="ai-comp"><b><span>信号到平仓自动执行</span><span style="color:var(--hot)">无需逐笔确认</span></b><small>v155 起只研究/扫描 BTC 与 ETH：仓位1固定 BTC、仓位2固定 ETH，只刷新这两个币行情；无合格信号允许空仓，不强制一直开着。合格信号自动开仓；MOMENTUM/MAINSTREAM 新仓启用“净止盈/净亏损约 1U”固定目标；v142 新增 MOMSTRONG 强动量多头引擎（独立 ATR OCO，风险预算≤0.8%权益且单笔硬上限≤1U，仍走交易所 OCO）；旧仓继续 AI 移动止盈、走势反转退出、超时退出和交易所硬止损。</small></div>
           <div class="ai-comp"><b><span>硬风控仍然保留</span><span style="color:var(--cool)">最多 2 仓</span></b><small>固定模式新仓保留最多 2 仓、单笔净亏上限约 1U（权益较低时按 2.6% 风险封顶）、周亏损 6%、回撤 15%、交易所 OCO、成本闸门、账实核对和小币流动性过滤；3x 仅降低保证金占用，不放大单笔净亏目标。</small></div>
           <div class="ai-comp"><b><span>每笔记录可审计</span><span style="color:var(--cool)">成交/复盘/存证</span></b><small>开仓、平仓、手续费、滑点、止损复盘和每日哈希存证都会留在本机与审计页，不伪造收益。</small></div>
         </div>
+      </div>
+      <div class="ai-win" id="aiFocusPoolBox" style="border-color:rgba(143,180,255,.3)">
+        <div class="ai-win-h"><b>🎯 BTC / ETH 双币专用仓位（v155）</b><span class="ai-win-num na" id="aiFocusMode">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>仓位1 · 固定 BTC</span><b id="aiFocusSlot1">--</b></div>
+          <div class="ai-pos-cell"><span>仓位2 · 固定 ETH</span><b id="aiFocusSlot2">--</b></div>
+          <div class="ai-pos-cell"><span>旧仓（只管理不强平）</span><b id="aiFocusLegacy">--</b></div>
+          <div class="ai-pos-cell"><span>扫描范围 / 开仓策略</span><b id="aiFocusScan">--</b></div>
+        </div>
+        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；无合格信号允许空仓，不强制一直开着。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO，不强平；单笔±1U、最低保证金17U、最多两仓、周亏/回撤/OCO 等硬风控不变。</div>
       </div>
       <div class="ai-win" id="aiFixedNetBox" style="border-color:rgba(255,210,138,.28)">
         <div class="ai-win-h"><b>🎯 平仓固定净收益 ±1U 模式（v142 · MOMENTUM/MAINSTREAM）</b><span class="ai-win-num na" id="aiFixedNetBadge">读取中</span></div>
@@ -680,7 +691,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-src" id="aiExtraDataLineage" style="margin-top:6px"></div>
           <div class="ai-viz-missing" id="aiExtraVizBoundary">这些状态原先只在后台文件/接口里，没有在手机上完整展示；v148 统一补成只读可视化。展示用于审计与排查，不改变实盘下单、风控参数或仓位。</div>
         </div>
-        <div id="aiSourcePackBox" class="ai-src" style="margin-top:8px">📦 源码库机制（v154）：等待 status.sourcePack…</div>
+        <div id="aiSourcePackBox" class="ai-src" style="margin-top:8px">📦 源码库机制（v155）：等待 status.sourcePack…</div>
         <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
         <div class="ai-src" id="aiEntryShadow" style="margin-top:8px">🧪 入场候选影子盘：等待本机 entry-shadow.mjs 状态（只记录虚拟交易，不下真实订单、不改实盘开仓）。</div>
         <div class="ai-src" id="aiImproveLoop" style="margin-top:8px">🔁 复盘改进闭环：等待本机 improve-loop.mjs 状态（复盘→提案→验证→否决/生效记录；不自动改实盘）。</div>
@@ -1544,9 +1555,9 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     var el = $('aiSourcePackBox'); if (!el) return;
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     var sp = s && s.sourcePack;
-    if (!sp) { el.textContent = '📦 源码库机制（v154）：status 暂未返回 sourcePack（旧版接管进程或尚未完成首轮扫描）。'; return; }
+    if (!sp) { el.textContent = '📦 源码库机制（v155）：status 暂未返回 sourcePack（旧版接管进程或尚未完成首轮扫描）。'; return; }
     var mg = sp.mfiGate || {}, sw = sp.squeezeWatch || {}, lb = mg.lastBlock;
-    var html = '<b>📦 源码库机制（v154 · 只读观察 + 离线/影子验证）</b>';
+    var html = '<b>📦 源码库机制（v155 · 只读观察 + 离线/影子验证）</b>';
     html += '<div style="margin-top:5px">🛡️ <b>恐慌 MFI 过滤（只拦新开仓）</b>：4H MFI(14) &lt; ' + esc(mg.longBlockBelow != null ? mg.longBlockBelow : 30) + ' 禁新开多，&gt; ' + esc(mg.shortBlockAbove != null ? mg.shortBlockAbove : 70) + ' 禁新开空；扫描前置 + 下单前用 OKX 真实 1H 量价再复核。' + (mg.liveCheckedAt ? ' 最近下单前复核 ' + esc(new Date(mg.liveCheckedAt).toLocaleString()) : ' 尚未发生下单前复核') + '。</div>';
     html += '<div style="margin-top:4px">最近拦截：' + (lb && lb.reason ? (esc(lb.sym || '') + ' ' + (lb.dir > 0 ? '多' : '空') + ' · ' + esc(lb.reason)) : '暂无（未触发阈值或尚无新仓尝试）') + '；本轮扫描层拦下 ' + esc(mg.scanPanicSkip || 0) + ' 个候选。</div>';
     if (sw && sw.at) {
@@ -1559,7 +1570,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           + (x.comboShadow ? (x.comboShadow === 'long' ? ' 组合影子多' : ' 组合影子空') : '')
           + (x.mfi4h != null ? ' MFI4H ' + esc(x.mfi4h) : '');
       }).join(' · ');
-      html += '<div style="margin-top:4px">👀 <b>Gainium 只读观察（不自动开单）</b>：已算 ' + esc(sw.evaluated || 0) + ' 币 · Squeeze fired ' + esc(sw.firedCount || 0) + ' 个 · BBWP&lt;25 ' + esc(sw.bbwpLowCount || 0) + ' 个 · 强震荡(CHOP&gt;61.8) ' + esc(sw.chopHighCount || 0) + ' 个 · 趋势(CHOP&lt;38.2) ' + esc(sw.chopLowCount || 0) + ' 个 · SuperTrend 多/空 ' + esc(sw.stUpCount || 0) + '/' + esc(sw.stDownCount || 0) + ' · VWAP上方 ' + esc(sw.vwapAboveCount || 0) + ' 个 · 组合影子 多/空 ' + esc(sw.comboShadowLong || 0) + '/' + esc(sw.comboShadowShort || 0) + ' 个' + (items ? ' · ' + items : '') + '。</div>';
+      html += '<div style="margin-top:4px">👀 <b>Gainium 只读观察（不自动开单）</b>：已算 ' + esc(sw.evaluated || 0) + ' 个双币池标的 · Squeeze fired ' + esc(sw.firedCount || 0) + ' 个 · BBWP&lt;25 ' + esc(sw.bbwpLowCount || 0) + ' 个 · 强震荡(CHOP&gt;61.8) ' + esc(sw.chopHighCount || 0) + ' 个 · 趋势(CHOP&lt;38.2) ' + esc(sw.chopLowCount || 0) + ' 个 · SuperTrend 多/空 ' + esc(sw.stUpCount || 0) + '/' + esc(sw.stDownCount || 0) + ' · VWAP上方 ' + esc(sw.vwapAboveCount || 0) + ' 个 · 组合影子 多/空 ' + esc(sw.comboShadowLong || 0) + '/' + esc(sw.comboShadowShort || 0) + ' 个' + (items ? ' · ' + items : '') + '。</div>';
     } else {
       html += '<div style="margin-top:4px">👀 Gainium Squeeze / BBWP / CHOP / SuperTrend / VWAP 观察：等待首轮扫描写入（只读，不自动开单）。</div>';
     }
@@ -1569,9 +1580,9 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       var mtSt = mt.status === 'passed' ? '通过' : mt.status === 'warn' ? '有异常' : '不可用';
       var cnSt = cn.status === 'consistent' ? '一致' : '需检查';
       var wsSt = ws.status === 'compared' ? '正常' : ws.status === 'warn' ? '偏差大' : '不可用';
-      html += '<div style="margin-top:4px">🧪 <b>离线 / 只读影子验证（v154，不影响实盘）</b>：<br>① 撮合复算 ' + esc(mtSt) + '：' + esc(mt.netFormulaPass || 0) + '/' + esc(mt.checked || 0) + ' 笔净额公式一致（毛价差－手续费＋资金费）；② 连接器只读 ' + esc(cnSt) + '：' + esc(cn.ocoProtected || 0) + '/' + esc(cn.positions || 0) + ' 仓有 OCO，账实核对 ' + (cn.exchangeReconOk ? '通过' : '未通过') + '，订单待查 ' + esc(cn.orderStatePending || 0) + '；③ 行情 WS 影子 ' + esc(wsSt) + '：WS ' + esc(ws.wsMessages || 0) + ' 条 / REST ' + esc(ws.restSamples || 0) + ' 样本，最大偏差 ' + esc(ws.maxAbsDiffBps != null ? ws.maxAbsDiffBps : '--') + ' bps；④ 组合影子 多/空 ' + esc(sg.comboLong || 0) + '/' + esc(sg.comboShort || 0) + '（只看不开）。<br><span style="color:#9bb2c2">更新 ' + esc(new Date(sl.updatedAt).toLocaleString()) + '；只读复核，不提交/不撤销订单，不切换行情源，不自动开单。</span></div>';
+      html += '<div style="margin-top:4px">🧪 <b>离线 / 只读影子验证（v154-155，不影响实盘）</b>：<br>① 撮合复算 ' + esc(mtSt) + '：' + esc(mt.netFormulaPass || 0) + '/' + esc(mt.checked || 0) + ' 笔净额公式一致（毛价差－手续费＋资金费）；② 连接器只读 ' + esc(cnSt) + '：' + esc(cn.ocoProtected || 0) + '/' + esc(cn.positions || 0) + ' 仓有 OCO，账实核对 ' + (cn.exchangeReconOk ? '通过' : '未通过') + '，订单待查 ' + esc(cn.orderStatePending || 0) + '；③ 行情 WS 影子 ' + esc(wsSt) + '：WS ' + esc(ws.wsMessages || 0) + ' 条 / REST ' + esc(ws.restSamples || 0) + ' 样本，最大偏差 ' + esc(ws.maxAbsDiffBps != null ? ws.maxAbsDiffBps : '--') + ' bps；④ 组合影子 多/空 ' + esc(sg.comboLong || 0) + '/' + esc(sg.comboShort || 0) + '（只看不开）。<br><span style="color:#9bb2c2">更新 ' + esc(new Date(sl.updatedAt).toLocaleString()) + '；只读复核，不提交/不撤销订单，不切换行情源，不自动开单。</span></div>';
     } else {
-      html += '<div style="margin-top:4px;color:#9bb2c2">🧪 离线 / 只读影子验证（v154）：尚未生成 source-library-shadow.json；可运行 source-library-shadow.mjs 生成，不影响实盘。</div>';
+      html += '<div style="margin-top:4px;color:#9bb2c2">🧪 离线 / 只读影子验证（v154-155）：尚未生成 source-library-shadow.json；可运行 source-library-shadow.mjs 生成，不影响实盘。</div>';
     }
     var mechs = (sp.mechanisms || []).map(function(m){
       var st = m.status === 'live_new_entries' ? '已接新仓过滤' : m.status === 'observe_only' ? '只读观察' : m.status === 'equivalent_existing' ? '等价已有能力' : '仅参考未启用';
@@ -2829,7 +2840,18 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     }
     var posList = (s.positions && s.positions.length) ? s.positions : (s.position ? [s.position] : []);
     var p = posList[0] || s.position;
-    if ($('aiKPos')) $('aiKPos').textContent = posList.length ? (posList.map(function(x){ return x.sym + (x.dir > 0 ? ' 多' : ' 空') + (x.sz != null ? ' ' + x.sz + '张' : ''); }).join(' ｜ ') + (posList.length > 1 ? '（' + posList.length + ' 仓）' : '')) : '空仓';
+    if ($('aiKPos')) $('aiKPos').textContent = posList.length ? (posList.map(function(x){ return (x.slotLabel || x.sym) + (x.dir > 0 ? ' 多' : ' 空') + (x.sz != null ? ' ' + x.sz + '张' : ''); }).join(' ｜ ') + (posList.length > 1 ? '（' + posList.length + ' 仓）' : '')) : '空仓';
+    var fpNow = s.focusPool;
+    if (fpNow && fpNow.enabled) {
+      var fpSlots = fpNow.slots || [];
+      var fp1 = fpSlots.filter(function(x){ return x.slot === 1; })[0] || { sym: 'BTC', occupied: false };
+      var fp2 = fpSlots.filter(function(x){ return x.slot === 2; })[0] || { sym: 'ETH', occupied: false };
+      if ($('aiFocusMode')) $('aiFocusMode').textContent = '最多两仓 · 不强制开仓';
+      if ($('aiFocusSlot1')) $('aiFocusSlot1').textContent = fp1.occupied ? '持仓中 · ' + (fp1.inst || 'BTC') : '空闲 · 等合格信号';
+      if ($('aiFocusSlot2')) $('aiFocusSlot2').textContent = fp2.occupied ? '持仓中 · ' + (fp2.inst || 'ETH') : '空闲 · 等合格信号';
+      if ($('aiFocusLegacy')) $('aiFocusLegacy').textContent = (fpNow.legacyPositions && fpNow.legacyPositions.length) ? fpNow.legacyPositions.join(' / ') + ' · 只巡检/OCO，不强平' : '无';
+      if ($('aiFocusScan')) $('aiFocusScan').textContent = (fpNow.scanSymbols || ['BTC','ETH']).join(' / ') + ' · 只刷新两币行情';
+    } else if ($('aiFocusMode')) { $('aiFocusMode').textContent = '等待新版状态'; }
     if ($('aiKEq')) { var eqLive = s.equityLive != null ? +s.equityLive : (s.equity != null ? (+s.equity + (+s.lastUpl || 0)) : null); $('aiKEq').textContent = (eqLive != null ? fmtCny(eqLive, 2) : '--'); }
     var bEl = $('aiKBattery');
     if (bEl) {
@@ -3245,8 +3267,13 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
     if(ph){
       ph.innerHTML=pos.length?pos.map(function(p){
         var u=+p.upl||0; var dir=p.dir>0?'多':'空';
-        return '<div class="sv-pos-item"><div><b>'+esc(p.sym)+' '+dir+'</b><div style="font-size:11px;color:#93a7bb;margin-top:2px">开仓 '+esc(p.entry)+' · 止损 '+esc(p.sl)+' · 止盈 '+esc(p.tp)+'</div></div><div style="text-align:right"><b class="'+(u>=0?'sv-up':'sv-down')+'">'+cny(u)+'</b><div style="font-size:11px;color:#93a7bb">'+usd(u)+'</div></div></div>';
+        return '<div class="sv-pos-item"><div><b>'+esc(p.slotLabel||p.sym)+' '+dir+'</b><div style="font-size:11px;color:#93a7bb;margin-top:2px">开仓 '+esc(p.entry)+' · 止损 '+esc(p.sl)+' · 止盈 '+esc(p.tp)+'</div></div><div style="text-align:right"><b class="'+(u>=0?'sv-up':'sv-down')+'">'+cny(u)+'</b><div style="font-size:11px;color:#93a7bb">'+usd(u)+'</div></div></div>';
       }).join(''):'<div class="sv-empty">当前空仓</div>';
+    }
+    var fp=s.focusPool, fpe=$('svFocusPool');
+    if(fpe&&fp&&fp.enabled){
+      var fslot=(fp.slots||[]).map(function(x){return esc(x.label)+' '+(x.occupied?'持仓中':'空闲');}).join(' · ');
+      fpe.innerHTML='<b>双币专用仓位</b>：'+fslot+(fp.legacyPositions&&fp.legacyPositions.length?' · 旧仓只管理 '+esc(fp.legacyPositions.join('/')):'')+' · 最多两仓，无合格信号可空仓';
     }
     var rp=s.reviewPolicy, pol=$('svReviewPolicy');
     if(pol){

@@ -329,24 +329,43 @@
     if (h.rsi > 48 || h.z > 0.4 || h.z4 > 0.4) return null;
     return { h: h, dist: Math.max(0, h.rsi - CFG1H.rsiLo) + Math.max(0, h.z + CFG1H.z) * 8 };
   }
-  async function fetchFutures(onProgress) {
+  async function fetchFutures(onProgress, onlySyms) {
     var base = snapCache();
     if (!base) throw new Error("内置 1h 快照缺失，请刷新页面重试");
     var tStart = Date.now();
     // 1) 批量 tickers 与 2) 候选 1h K 线 同时发起：先发请求，不再让 tickers 的等待串在 K 线前面
     var tickerP = null;
+    var focusOnly = Array.isArray(onlySyms) && onlySyms.length;
     try {
-      if (typeof window !== "undefined" && typeof window.CRYPTO_GET_TICKERS === "function") {
+      if (!focusOnly && typeof window !== "undefined" && typeof window.CRYPTO_GET_TICKERS === "function") {
         tickerP = Promise.resolve(window.CRYPTO_GET_TICKERS()).catch(function () { return null; });
       }
     } catch (e) {}
+    if (!tickerP && focusOnly) {
+      // v155：双币专用池只请求 BTC/ETH 两张 ticker，不再拉全市场大列表，缩短扫描延迟
+      tickerP = Promise.all(onlySyms.map(function (sym) {
+        return g(API + "/tickers?contract=" + encodeURIComponent(String(sym).toUpperCase() + "_USDT"), 15000, 2).catch(function () { return []; });
+      })).then(function (arrs) {
+        var out = [];
+        (arrs || []).forEach(function (a) { if (Array.isArray(a)) out = out.concat(a); else if (a && a.contract) out.push(a); });
+        return out;
+      }).catch(function () { return null; });
+    }
     if (!tickerP) tickerP = g(API + "/tickers", 15000, 2).catch(function () { return null; });
     // 候选币只依赖内置快照，不需要等 tickers
     // 全币种轮转刷新：每次按顺序刷新一批（约 3 次扫完 505 币），避免只刷少数候选导致漏信号
     var cands = [];
     var _all = FCOINS.slice();
+    // v155：可传入 onlySyms（如 ['BTC','ETH']）只刷新专用币种；浏览器端不传第二参数时仍保持全币种轮转
+    if (Array.isArray(onlySyms) && onlySyms.length) {
+      var _allow = {};
+      onlySyms.forEach(function (s) { _allow[String(s).toUpperCase()] = 1; });
+      _all = _all.filter(function (c) { return _allow[String(c.sym || "").toUpperCase()]; });
+      fetchFutures._cur = 0;
+    }
+    if (!_all.length) _all = FCOINS.slice();
     var _cur = fetchFutures._cur || 0;
-    var _n = Math.min(_all.length, onProgress ? 24 : (CFG1H.refreshN || 170));
+    var _n = Array.isArray(onlySyms) && onlySyms.length ? _all.length : Math.min(_all.length, onProgress ? 24 : (CFG1H.refreshN || 170));
     for (var _ci = 0; _ci < _n; _ci++) cands.push({ coin: _all[(_cur + _ci) % _all.length], dist: _ci });
     fetchFutures._cur = (_cur + _n) % _all.length;
     var done = 0, idx = 0, refreshed = 0;

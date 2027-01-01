@@ -1,7 +1,7 @@
 {
-  "version": "2027-01-01-v154-source-library-shadow",
+  "version": "2027-01-01-v155-btc-eth-focus-pool",
   "date": "2027-01-01",
-  "title": "HANK 量化系统 v154：源码库离线撮合复算 + 连接器只读 + WS/策略影子验证",
+  "title": "HANK 量化系统 v155：BTC/ETH 双币专用仓位 + 扫描提速 + 不强制开仓",
   "subtitle": "只搬可核实、能保守落地的部分：NFI 恐慌 MFI 只拦新开仓，Squeeze/BBWP 只看不开；固定±1U、17U最低保证金、两仓、交易所 OCO 全部保留",
   "items": [
     {
@@ -458,6 +458,31 @@
     {
       "t": "53. 极小风险运行 + 全成本账本 / 平仓后 1h4h24h 走势 / 分组诊断 / 策略暂停闸门（v139.4）",
       "d": "① 风险压低：auto-trade.json riskPct 由 2 下调至 0.25，新增 minSizeBumpMaxRiskPct=0.5，收紧最小张数与 5U 最小名义补足不再按 2% 兜底；独立 risk-warden 的 2% 单笔硬顶、2×权益名义、最多两仓、周亏 6%、回撤 15%、交易所 OCO、成本闸门、账实核对与人工/连续亏损保护全部保留，不因盈利加仓。② 交易账本：livePollOne 平仓时写入 schemaVersion=2、signalId、strategyTag/strategyVersion、entryFill/signalPrice/tp/sl/stopPct/riskPct/appliedRiskPct、notional、holdMin、峰值 peakPct/mfePct 与逆向 troughPct/maePct、exitType/exitReasonFinal、entrySlipBps/exitSlipBps、signalToOpenMs/orderLatencyMs/fillLatencyMs、mom24/rsi/eff/fr/volume24h/chg24/trendState/atrPct/signalAgeMin/entryScore/patternKey/macroRegime 及 signalFeatures；旧 46 笔启动时自动迁移补齐可验证字段并标 legacyMissing（不伪造 signalId/MAE/滑点/后验价格）。lossReviews/successReviews 同步补 strategyTag/signalId/maePct/patternKey 等字段。③ 平仓后跟踪：auto-trade 内置 sweepPostCloseOutcomes（不新增常驻进程，start-hank.ps1 无需改），每 5 分钟用 Gate 公共 5m K 线回填 postClose.h1/h4/h24（价格、涨跌%、顺方向有利幅度、区间 MFE/MAE、观测滞后秒数）；只读公共数据，HTTP 429 时限流中断、下一轮继续，无数据合约标 unavailable，不伪造。④ 分组诊断：新增 edge-diagnostics.mjs / edge-diagnostics.json，按策略×方向×币种×行情阶段×亏损标签统计毛收益、净收益、胜率、盈亏比、平均持仓、平均成本、最大回撤、最大连亏、均值 95% 近似区间；对 no_follow_through（追高追空严格/宽口径）、time_no_progress（低效率与资金费）、weak_momentum（入场确认）、fast_invalid（短持仓/低峰值/信号滞后/入场滑点）、wide_stop（止损/ATR/MAE 比）、hard_stop（止损过近/单笔风险/成交延迟/滑点）逐项给出证据覆盖率与结论；当前 46 笔净 -0.3004U、成本 0.3049U、胜率 47.8%、盈亏比 0.92、PF 0.84、最大连亏 6；no_follow_through 18 笔中严格追高追空仅 11.1%（宽口径 38.9%），更像入场后无跟随；wide_stop 6 笔全部止损≥6%、平均 8.09%，偏宽；time_no_progress 17 笔低效率占比仅 5.9%，不足以证明主要是震荡/资金费；weak_momentum、fast_invalid 暂无带标签样本，hard_stop 仅 1 笔，均如实标样本不足。⑤ 策略级暂停闸门：MOMENTUM 45 笔净 -0.3327U、胜率 46.67%、最近 10 笔净 -0.1597U，触发暂停新开实盘仓（只拦新仓，不撤已有仓位 OCO；S2 影子盘与 entry-shadow 继续跑）；MAINSTREAM 1 笔 +0.0323U 未触发，以极小风险运行；恢复条件为独立样本≥30、全成本净盈亏>0、均值 95% 区间下沿>0、最大回撤≤10%、最大连亏≤5、覆盖≥3 种行情阶段，未满足前只作观察样本。⑥ 同类亏因保护改为按同一策略+方向+原因统计（6h 内 2 次→门槛提高/风险减半/评分×0.72，3 次→冷静 2h；同币同向同因 12h 2 次→冷静 6h），连续同向净亏与方向滚动表现也按策略过滤；现有 DIR_PERF_GUARD、PAYOFF_GUARD、WIN_PATTERN 保留。⑦ 网站 crypto.html 新增“全成本账本·策略级暂停闸门”面板（风险配置、净盈亏/成本/区间/回撤、各策略状态与恢复缺口、六类亏因诊断、分组靠后项与边界说明）；index.html 估值新增全成本账本/诊断/闸门加分 ¥120（约 ¥14,056，随实盘样本/体检动态计算）。边界：样本小、旧单缺完整特征与平仓后价格（缺失标 legacyMissing，新单从本版起完整记录）；影子盘仅虚拟验证，不构成稳赚或未来收益承诺，不提高风险、不增加仓位、不因连续盈利加仓。"
+    },
+    {
+      "category": "双币专用仓位",
+      "t": "【v155】BTC=仓位1、ETH=仓位2，只研究/扫描这两个币",
+      "d": "auto-trade.mjs 新增 FOCUS_SYMS=[BTC,ETH] 与 FOCUS_SLOTS={BTC:1,ETH:2}：MOMSTRONG、Mainstream、S2 趋势动量、源码包观察全部只扫描 BTC/ETH；下单前再次硬校验白名单。已有非 BTC/ETH 旧仓（当前 LTC）不删除、不强平，继续巡检和交易所 OCO；无合格信号允许空仓，不强制一直开着。"
+    },
+    {
+      "category": "扫描提速",
+      "t": "【v155】行情只刷新 BTC/ETH，并行请求两张 ticker",
+      "d": "src/futures.js 的 fetchFutures 支持可选币种参数，双币模式下只批量请求 BTC_USDT/ETH_USDT 两张 ticker 并刷新 2 根 1H K 线；本机 dry-scan 实测从约 8.1 秒降到约 1.1 秒（单次网络测量，非网络保证）。MOMSTRONG 独立 Gate 缓存也只保留 BTC/ETH，每约 10 秒刷新；主流币看板只保留 BTC/ETH，扫描周期仍由 auto-trade.json（当前 10 秒）控制。"
+    },
+    {
+      "category": "风控边界",
+      "t": "【v155】不强制开仓，硬风控全部保留",
+      "d": "未实现“不允许长期空仓/必须一直开着”：没有合格信号就空仓等待。固定净额±1U、最低保证金17U、最多两仓、单笔风险硬上限2.6%、周亏6%、回撤15%、3x、交易所 OCO、成本闸门、恐慌 MFI、账实核对、连续亏损/同因保护、operations-guard 全部保留；不因盈利加仓，不宣称稳赚。"
+    },
+    {
+      "category": "网站可视化",
+      "t": "【v155】简洁页/详细区新增双币专用仓位，源码库观察收窄到两币",
+      "d": "crypto.html 顶部版本 v155：简洁页持仓显示“仓位2 · ETH”等槽位标签，并显示双币专用仓位状态；详细区新增 aiFocusPoolBox（仓位1 BTC、仓位2 ETH、旧仓只管理不强平、扫描范围与不强制开仓说明）；源码包观察只列 BTC/ETH。"
+    },
+    {
+      "category": "估值口径",
+      "t": "【v155】双币聚焦与扫描提速不提高网站建设估值",
+      "d": "v155 只收窄研究/交易币池并降低行情延迟，未新增真实净 EV、样本外验证或实盘收益证据，按动态估值口径不提高网站建设估值；此前记忆估值约13372，本次不人为调高，待新证据再评估。"
     }
   ]
 }

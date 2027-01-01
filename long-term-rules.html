@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v154）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v155）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v154 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v155 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -174,6 +174,17 @@
       <li><b>行情 WS 影子</b>：Gate 公共永续 WS 与 REST 并行采样 20 秒，只读比较价格偏差和 WS 新鲜度；未切换生产行情源，偏差或样本不足时面板如实显示不可用/需检查。</li>
       <li><b>策略组合影子</b>：Squeeze fired + BBWP&lt;25 + CHOP(14)&lt;38.2 趋势 + 价格位于 UTC 日内 VWAP 同侧（多空对称）只记录候选，不拦截、不自动开单；沿用现有 entry-shadow，源码库组合仍需样本外验证。</li>
       <li><b>边界与估值</b>：本版只读/离线影子验证，不影响实盘风控与下单；不新增真实净 EV/样本外证据，不提高网站建设估值，不保证盈利。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>15. BTC / ETH 双币专用仓位与扫描提速（v155）</h2>
+    <ul>
+      <li><b>专用槽位</b>：仓位1固定 BTC、仓位2固定 ETH；<code>FOCUS_SYMS=[BTC,ETH]</code>、<code>FOCUS_SLOTS={BTC:1,ETH:2}</code>。MOMSTRONG、Mainstream、S2 趋势动量、源码包 Squeeze/BBWP/CHOP/SuperTrend/VWAP 观察都只扫描 BTC/ETH；下单前 <code>liveOpen</code> 再次硬校验白名单，防止其他路径误开其他币。</li>
+      <li><b>旧仓不强平</b>：升级时已有非 BTC/ETH 旧仓（当时为 LTC 空单）不删除、不强平，继续巡检与交易所 OCO，只不再研究和新开其他币；旧仓平掉后对应仓位才释放。</li>
+      <li><b>不强制一直开着</b>：按用户确认，未实现“不允许长期空仓/必须一直开着”；没有合格信号允许空仓等待，不因空槽时间放宽硬风控或强行开单。</li>
+      <li><b>行情与扫描提速</b>：<code>src/futures.js</code> 的 <code>fetchFutures</code> 支持可选币种参数；双币模式只并行请求 BTC_USDT/ETH_USDT 两张 ticker 并刷新 2 根 1H K 线，不再等待全市场大列表。本机 dry-scan 单次实测约 1.1 秒（此前约 8.1 秒），属于当次网络结果、不保证每次都一样。MOMSTRONG 独立 Gate 缓存只保留 BTC/ETH、约 10 秒刷新；主流币看板只保留 BTC/ETH；实际扫描周期仍由 <code>auto-trade.json</code>（当前 10 秒）控制。</li>
+      <li><b>风控不变</b>：固定净额 ±1U、新仓最低保证金 17U、最多两仓、单笔风险硬上限 2.6%、周亏 6%、回撤 15%、3x、交易所 OCO、成本闸门、恐慌 MFI、账实核对、连续亏损/同因保护与 operations-guard 全部保留；不因盈利加仓。</li>
+      <li><b>估值口径</b>：只收窄币池与降低行情延迟，未新增真实净 EV/样本外/实盘收益证据，不提高网站建设估值；不保证盈利。</li>
     </ul>
   </div>
   <div class="card">
