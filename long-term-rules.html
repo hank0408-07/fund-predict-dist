@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v161）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v162）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v161 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v162 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -236,6 +236,15 @@
       <li><b>新闻真正参与打分</b>：旧算法用 <code>avgScore×0.2</code> 会被大量中性新闻稀释到接近0；v161 改为 <code>weightedScore×0.06</code> 并夹在±0.4内，标签阈值改为±0.12。当前样本 BTC 加权-4.46→修正约-0.27（新闻偏空），ETH 加权+2.1→修正约+0.13（偏多），仍由技术面主导。</li>
       <li><b>明显反向时拦截常规信号</b>：若外部合计与常规信号方向相反且反向强度≥0.25，则跳过该常规开仓并写日志 <code>[EXT BIAS BLOCK]</code>，等待更优方向或10分钟保底按综合方向开仓；强制双开保底仍按技术面+牛人+新闻综合方向执行，不因拦截而缺位。</li>
       <li><b>边界不变</b>：OKX Orbit 动态正文/私信仍不可读；Bybit/Binance/Hyperliquid 公共接口本机超时未接入；新闻/交易员样本仍少且可能反向，不保证胜率或盈利；独立风控、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、交易所OCO、账实核对均保留，不提高网站建设估值。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>21. 双币组合一键止盈：2×双边手续费目标（v162）</h2>
+    <ul>
+      <li><b>触发逻辑</b>：同时持有 BTC 与 ETH 两仓（均为固定净额模式）时，系统每 <b>1 秒</b>用最新价重算两仓未实现盈亏合计 <code>totalUpl</code>；同时按实际开仓手续费（<code>entryFee</code>）+ 当前名义估算的平仓 taker 手续费（默认单边5bps，双边合计约0.12U@120U名义）计算 <code>totalFees</code>，目标毛浮盈 = <code>totalFees × 2</code>（约0.24U）+ 总名义2bps滑点缓冲（约0.024U）≈ <b>0.264U</b>，估算净赚约1倍手续费（约+0.12U）。</li>
+      <li><b>一键双平执行</b>：达到目标后，系统对两仓分别调用 OKX <code>/api/v5/trade/close-position</code> 市价同时平仓（失败重试一次），随后清理已平仓合约的残留 OCO/条件单，并在下一轮巡检按实际成交结算盈亏；记录 <code>[PAIR BASKET]</code> 日志、<code>status.pairBasket</code> 与 <code>pairBasketTrigger</code>，面板「双币组合一键止盈」实时展示合计浮盈、双边手续费、目标、距目标、每仓明细与最近触发。</li>
+      <li><b>保留底线</b>：各仓原有交易所止损 OCO 保留（不取消单仓止损）；若某一仓先触发 TP/SL 只剩一腿，组合模式自动失效，待10分钟保底重新补齐双仓后才再次生效；不改变3x、固定±1U目标、单笔风险≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对。</li>
+      <li><b>边界与风险</b>：目标毛浮盈只有约0.24–0.26U（约0.2%价格波动），1秒轮询可能错过瞬时峰值；双边市价滑点、资金费、成交价差异可能使实际净额低于估算，极端行情下也可能只成功平掉一腿；不保证每次触发都净赚，也不保证胜率；新增的是组合止盈执行与可视化，尚无新增真实样本/净EV证据，不提高网站建设估值。</li>
     </ul>
   </div>
   <div class="card">

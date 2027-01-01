@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v161</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v162</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -467,6 +467,18 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         </div>
         <div id="aiForcedDualRows" class="ai-src" style="margin-top:6px">等待 status.forcedDual…</div>
         <div class="ai-src" style="margin-top:6px">规则：双币空槽持续超过10分钟，系统按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向强制开仓；每次常规信号开仓前也会先做同样的综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或10分钟保底按综合方向开仓。平时仍每2.5秒扫描，另每10分钟固定检查一次。为满足10分钟保底，强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批，保留3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；不保证成交或盈利。</div>
+      </div>
+      <div class="ai-win" id="aiPairBasketBox" style="border-color:rgba(255,215,120,.34)">
+        <div class="ai-win-h"><b>⚡ 双币组合一键止盈（v162 · 2×双边手续费）</b><span class="ai-win-num na" id="aiPairBasketBadge">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>两仓合计毛浮盈</span><b id="aiPairBasketUpl">--</b></div>
+          <div class="ai-pos-cell"><span>双边总手续费（实际开仓+估算平仓）</span><b id="aiPairBasketFees">--</b></div>
+          <div class="ai-pos-cell"><span>一键平仓目标毛浮盈</span><b id="aiPairBasketTarget">--</b></div>
+          <div class="ai-pos-cell"><span>估算净收益 / 距目标</span><b id="aiPairBasketNet">--</b></div>
+        </div>
+        <div id="aiPairBasketRows" class="ai-src" style="margin-top:6px">等待 status.pairBasket…</div>
+        <div id="aiPairBasketLast" class="ai-src" style="margin-top:6px">最近触发：暂无</div>
+        <div class="ai-src" style="margin-top:6px">规则：同时持有 BTC+ETH 两仓时，每1秒用最新价计算两仓未实现盈亏合计；当合计毛浮盈 ≥ 双边手续费×2（如手续费约0.12U→目标约0.24U）+ 总名义2bps滑点缓冲（约0.024U）时，撤两仓条件单并同时市价平掉两仓，估算净赚约1倍手续费。保留单仓交易所止损OCO；若单仓先触发OCO只剩一腿，组合模式暂时失效；市价滑点/资金费可能使实际净额偏离，不保证盈利。</div>
       </div>
       <div class="ai-win" id="aiTopTradersBox" style="border-color:rgba(150,190,255,.32)">
         <div class="ai-win-h"><b>🐋 OKX 顶级交易员 BTC/ETH 持仓观察（v161 · 每10分钟只读）</b><span class="ai-win-num na" id="aiTopTradersBadge">读取中</span></div>
@@ -1690,6 +1702,31 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       }).join('；');
       return '<div style="margin-top:4px"><b>#' + esc(x.rank) + ' ' + esc(x.nickName) + '</b>：带单' + esc(x.leadDays) + '天 · 收益' + esc(x.pnlRatioPct) + '% · 胜率' + esc(x.winRatePct) + '% · AUM ' + esc(x.aumUSDT) + 'U<br><span style="color:#8fb4ff">' + esc(p || '当前无BTC/ETH仓位') + '</span></div>';
     }).join('') || '当前没有合格且持有 BTC/ETH 的顶级交易员样本。';
+  }
+  function renderPairBasket(s){
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function num(v, d){ var n = +v; return v == null || !isFinite(n) ? '--' : n.toFixed(d == null ? 4 : d); }
+    var p = s && s.pairBasket;
+    var badge = $('aiPairBasketBadge'), uplEl = $('aiPairBasketUpl'), feesEl = $('aiPairBasketFees'), targetEl = $('aiPairBasketTarget'), netEl = $('aiPairBasketNet'), rowsEl = $('aiPairBasketRows'), lastEl = $('aiPairBasketLast');
+    if (!p) { if (badge) badge.textContent = '等待'; if (rowsEl) rowsEl.textContent = '⚡ 双币组合一键止盈：等待 status.pairBasket…'; return; }
+    if (badge) badge.textContent = p.enabled ? (p.active ? (p.ready ? '已达标' : '监控中') : '待双仓') : '未启用';
+    if (uplEl) uplEl.textContent = (p.totalUpl > 0 ? '+' : '') + num(p.totalUpl, 4) + 'U';
+    if (feesEl) feesEl.textContent = '开' + num(p.openFees, 4) + ' + 平估' + num(p.closeFeesEst, 4) + ' = ' + num(p.totalFees, 4) + 'U';
+    if (targetEl) targetEl.textContent = p.active ? ('+' + num(p.targetGross, 4) + 'U（2×费' + num(p.feeTarget2x, 4) + ' + 滑点' + num(p.slipBuffer, 4) + '）') : '--';
+    if (netEl) netEl.textContent = p.active ? ('约 ' + num(p.netAfterCostsEst, 4) + 'U / 差 ' + num(p.gap, 4) + 'U') : '--';
+    if (rowsEl) {
+      var txt = '<b>' + esc(p.reason || '') + '</b>';
+      (p.positions || []).forEach(function(x){
+        txt += '<div style="margin-top:3px">' + esc(x.sym) + (x.dir > 0 ? ' 多' : ' 空') + ' · 开' + esc(x.entry) + ' → 现' + esc(x.mark) + ' · 名义' + esc(x.notional) + 'U · 浮盈' + (x.upl >= 0 ? '+' : '') + esc(x.upl) + 'U · 开仓费' + esc(x.openFee) + 'U + 平估费' + esc(x.closeFeeEst) + 'U + 滑点缓冲' + esc(x.slipEst) + 'U</div>';
+      });
+      rowsEl.innerHTML = txt;
+    }
+    if (lastEl) {
+      var t = p.lastTrigger;
+      if (t && t.at) {
+        lastEl.innerHTML = '最近触发：' + esc(new Date(t.at).toLocaleString('zh-CN', {hour12:false})) + ' · ' + esc((t.syms || []).join('+')) + ' · 毛浮盈' + esc(t.totalUpl) + 'U / 目标' + esc(t.targetGross) + 'U' + (t.partial ? ' · <span style="color:#ff9aaa">部分平仓(' + esc((t.closed || []).length) + ')</span>' : ' · <span style="color:#8ff0d0">两仓已同时市价平仓（估算净' + esc(t.netAfterCostsEst) + 'U）</span>');
+      } else { lastEl.textContent = '最近触发：暂无'; }
+    }
   }
   function renderForcedDual(s){
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -3067,7 +3104,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderSourcePack(s); renderFocusEfficiency(s); renderForcedDual(s); renderTopTraders(s); renderFocusNews(s); renderInstitution(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderSourcePack(s); renderFocusEfficiency(s); renderPairBasket(s); renderForcedDual(s); renderTopTraders(s); renderFocusNews(s); renderInstitution(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
