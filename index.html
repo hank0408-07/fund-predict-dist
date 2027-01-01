@@ -581,7 +581,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     __lastRenderKey=key; __lastTimeAt=now;
     elV.textContent='¥'+val.toLocaleString('zh-CN');
     if(elT) elT.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
-    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+(FOLLOW_BONUS?' + 跟随研究/连续同向亏损保护 ¥'+FOLLOW_BONUS+'（v138.9）':'')+(TIMING_BONUS?' + 15分钟入场时点/早期跟随研究 ¥'+TIMING_BONUS+'（v139.1，只读未改实盘）':'')+(DIR_GUARD_BONUS?' + 弱方向滚动保护/平仓反证研究 ¥'+DIR_GUARD_BONUS+'（v139.3，只降风险不加仓）':'')+(EDGE_BONUS?' + 全成本账本/平仓后1h4h24h走势/亏因分组诊断/策略暂停闸门 ¥'+EDGE_BONUS+'（v139.4，压低实盘风险）':'')+(CHECKLIST_BONUS?' + 100步清单逐项审计/每日不可覆盖账本快照/独立样本簇与bootstrap/全服务+系统资源监控 ¥'+CHECKLIST_BONUS+'（v140，先验证净EV再谈优化）':'')+(FIXED_NET_BONUS?' + 平仓固定净收益±1U模式/更多保证金与风控适配 ¥'+FIXED_NET_BONUS+'（v141，目标净额并在面板如实披露边界）':'')+' · 来源：'+source;
+    if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+(FOLLOW_BONUS?' + 跟随研究/连续同向亏损保护 ¥'+FOLLOW_BONUS+'（v138.9）':'')+(TIMING_BONUS?' + 15分钟入场时点/早期跟随研究 ¥'+TIMING_BONUS+'（v139.1，只读未改实盘）':'')+(DIR_GUARD_BONUS?' + 弱方向滚动保护/平仓反证研究 ¥'+DIR_GUARD_BONUS+'（v139.3，只降风险不加仓）':'')+(EDGE_BONUS?' + 全成本账本/平仓后1h4h24h走势/亏因分组诊断/策略暂停闸门 ¥'+EDGE_BONUS+'（v139.4，压低实盘风险）':'')+(CHECKLIST_BONUS?' + 100步清单逐项审计/每日不可覆盖账本快照/独立样本簇与bootstrap/全服务+系统资源监控 ¥'+CHECKLIST_BONUS+'（v140，先验证净EV再谈优化）':'')+(FIXED_NET_BONUS?' + 平仓固定净收益±1U模式/更多保证金与风控适配 ¥'+FIXED_NET_BONUS+'（v141.1，首个固定仓已实盘落地+风控审批/主流信号源修复，如实披露边界）':'')+' · 来源：'+source;
   }
   function applyLocal(){
     Promise.all([
@@ -595,7 +595,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
       DIR_GUARD_BONUS = (Array.isArray(s.directionPerf) && s.directionPerf.length) ? 80 : 0;
       EDGE_BONUS = (s.edgeDiagnostics && s.edgeDiagnostics.overall && s.riskPosture) ? 120 : 0;
       CHECKLIST_BONUS = (s.checklist100 && s.checklist100.summary && s.edgeDiagnostics && s.edgeDiagnostics.version === 'edge-diagnostics-v140') ? 100 : 0;
-      FIXED_NET_BONUS = (s.fixedNetPnl && s.fixedNetPnl.enabled === true) ? 90 : 0;
+      FIXED_NET_BONUS = (s.fixedNetPnl && s.fixedNetPnl.enabled === true) ? 110 : 0;
       if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0;
       if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0;
       if(s.lastUpl!=null) lastUpl=+s.lastUpl||0;
