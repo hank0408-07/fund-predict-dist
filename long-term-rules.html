@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v162）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v163）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v162 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v163 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -245,6 +245,15 @@
       <li><b>一键双平执行</b>：达到目标后，系统对两仓分别调用 OKX <code>/api/v5/trade/close-position</code> 市价同时平仓（失败重试一次），随后清理已平仓合约的残留 OCO/条件单，并在下一轮巡检按实际成交结算盈亏；记录 <code>[PAIR BASKET]</code> 日志、<code>status.pairBasket</code> 与 <code>pairBasketTrigger</code>，面板「双币组合一键止盈」实时展示合计浮盈、双边手续费、目标、距目标、每仓明细与最近触发。</li>
       <li><b>保留底线</b>：各仓原有交易所止损 OCO 保留（不取消单仓止损）；若某一仓先触发 TP/SL 只剩一腿，组合模式自动失效，待10分钟保底重新补齐双仓后才再次生效；不改变3x、固定±1U目标、单笔风险≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对。</li>
       <li><b>边界与风险</b>：目标毛浮盈只有约0.24–0.26U（约0.2%价格波动），1秒轮询可能错过瞬时峰值；双边市价滑点、资金费、成交价差异可能使实际净额低于估算，极端行情下也可能只成功平掉一腿；不保证每次触发都净赚，也不保证胜率；新增的是组合止盈执行与可视化，尚无新增真实样本/净EV证据，不提高网站建设估值。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>22. 双币组合一键止盈升级为 10ms 检查 + 双合约 WS 实时价（v163）</h2>
+    <ul>
+      <li><b>10毫秒检查</b>：<code>setInterval(..., 10)</code> 检查两仓合计毛浮盈；优先在 Gate USDT 永续 WebSocket 每次 BTC/ETH 标记价更新时立即复算（WS 未就绪时每 1 秒兜底检查）。实测安静时段 Gate WS 约 1–2 次/秒推送价格更新，波动放大时会更快；10ms 是检查间隔，不能保证每个毫秒都有新行情。</li>
+      <li><b>双合约 WS 订阅</b>：WS 从只订阅第一仓改为同时订阅全部持仓（BTC_USDT + ETH_USDT），缓存每个合约自己的标记价与更新时间；持仓变化后每 3 秒同步订阅列表。面板显示当前价格源、WS连接状态与数据年龄。</li>
+      <li><b>OKX 最新价复核</b>：10ms 估算达标后，先用 OKX <code>/api/v5/market/ticker</code> 读取两仓最新价复核浮盈；只有 OKX 复核仍达到目标才撤条件单并同时市价双平，避免 Gate 与 OKX 基差造成误触发；复核限频约每500ms一次。若 OKX 复核未达标，记录 <code>[PAIR BASKET CONFIRM]</code> 并继续监控。</li>
+      <li><b>边界不变</b>：仍保留各仓交易所止损 OCO、只剩一腿时组合失效、3x、固定±1U、单笔≤2.6%、最多两仓、17U最低保证金、独立风控与账实核对；市价滑点、资金费、网络延迟、行情源推送延迟仍可能让实际净额偏离；不保证每次净赚或胜率；无新增真实样本/净EV证据，不提高网站建设估值。</li>
     </ul>
   </div>
   <div class="card">
