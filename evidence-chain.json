@@ -1,8 +1,8 @@
 {
-  "ts": 1798640897246,
-  "time": "2026/12/30 22:28:17",
+  "ts": 1798798763832,
+  "time": "2027/1/1 18:19:23",
   "timezone": "Asia/Shanghai",
-  "head": "6c015c6a082267199af1331e7c92e64c4a50ba81b3776dd53acd1ccfb909abff",
+  "head": "44824ab8ed73a03e6c7a5d9b745394de4d01f9e1d48915c757259581f4b9097e",
   "days": [
     {
       "day": "2026-12-28",
@@ -24,14 +24,32 @@
     },
     {
       "day": "2026-12-30",
-      "hash": "6c015c6a082267199af1331e7c92e64c4a50ba81b3776dd53acd1ccfb909abff",
+      "hash": "abcb2ad696f261fc3626395389c6280a3678cde66288d1db897ecd2822b17bec",
       "prevHash": "18b16b2a6f0225387bacb698193a1071a39289615a0cf703ed02dad2e54d58a4",
-      "final": false,
+      "final": true,
       "closedTrades": 5,
-      "equity": 45.52,
+      "equity": 45.54,
       "pnlUSDT": 0.2182
+    },
+    {
+      "day": "2026-12-31",
+      "hash": "4c6cc6681d9880c9c30bb72208dd629fa69e80e717e9ae6638368d6bd06c34b2",
+      "prevHash": "abcb2ad696f261fc3626395389c6280a3678cde66288d1db897ecd2822b17bec",
+      "final": true,
+      "closedTrades": 21,
+      "equity": 44.31,
+      "pnlUSDT": -0.9379
+    },
+    {
+      "day": "2027-01-01",
+      "hash": "44824ab8ed73a03e6c7a5d9b745394de4d01f9e1d48915c757259581f4b9097e",
+      "prevHash": "4c6cc6681d9880c9c30bb72208dd629fa69e80e717e9ae6638368d6bd06c34b2",
+      "final": false,
+      "closedTrades": 17,
+      "equity": 43.42,
+      "pnlUSDT": -1.1945
     }
   ],
-  "count": 3,
+  "count": 5,
   "note": "每日实盘存证哈希链；链尾 head 为最新封存/当日记录哈希，已推送到 GitHub ai-state 分支形成公开时间戳"
 }
