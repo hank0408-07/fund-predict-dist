@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v160</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v161</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -457,29 +457,30 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v158 起空槽超过10分钟会按实时综合最优方向强制双开兜底（仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束），不再无限期等合格信号。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
       </div>
       <div class="ai-win" id="aiForcedDualBox" style="border-color:rgba(255,184,120,.32)">
-        <div class="ai-win-h"><b>⏱️ 双币10分钟强制双开（v158）</b><span class="ai-win-num na" id="aiForcedDualBadge">读取中</span></div>
+        <div class="ai-win-h"><b>⏱️ 双币10分钟强制双开（v161 · 每次开仓前结合新闻+牛人）</b><span class="ai-win-num na" id="aiForcedDualBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>空槽最长等待 / 巡检节奏</span><b id="aiForcedDualWait">--</b></div>
           <div class="ai-pos-cell"><span>最近强制开仓</span><b id="aiForcedDualLast">--</b></div>
           <div class="ai-pos-cell"><span>最近方向判断</span><b id="aiForcedDualDir">--</b></div>
+          <div class="ai-pos-cell"><span>最近开仓前综合参考</span><b id="aiForcedDualBias">--</b></div>
           <div class="ai-pos-cell"><span>当前双仓</span><b id="aiForcedDualSlots">--</b></div>
         </div>
         <div id="aiForcedDualRows" class="ai-src" style="margin-top:6px">等待 status.forcedDual…</div>
-        <div class="ai-src" style="margin-top:6px">规则：双币空槽持续超过10分钟，系统按实时24h动量/MA50/MA150/RSI综合评分（并叠加OKX公开顶级交易员共识±0.6轻量修正）选择多空方向强制开仓；平时仍每2.5秒扫描，另每10分钟固定检查一次。为满足10分钟保底，强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批，保留3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；不保证成交或盈利。</div>
+        <div class="ai-src" style="margin-top:6px">规则：双币空槽持续超过10分钟，系统按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向强制开仓；每次常规信号开仓前也会先做同样的综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或10分钟保底按综合方向开仓。平时仍每2.5秒扫描，另每10分钟固定检查一次。为满足10分钟保底，强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批，保留3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；不保证成交或盈利。</div>
       </div>
       <div class="ai-win" id="aiTopTradersBox" style="border-color:rgba(150,190,255,.32)">
-        <div class="ai-win-h"><b>🐋 OKX 顶级交易员 BTC/ETH 持仓观察（v160 · 每10分钟只读）</b><span class="ai-win-num na" id="aiTopTradersBadge">读取中</span></div>
+        <div class="ai-win-h"><b>🐋 OKX 顶级交易员 BTC/ETH 持仓观察（v161 · 每10分钟只读）</b><span class="ai-win-num na" id="aiTopTradersBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>BTC 牛人共识</span><b id="aiTopTradersBtc">--</b></div>
           <div class="ai-pos-cell"><span>ETH 牛人共识</span><b id="aiTopTradersEth">--</b></div>
           <div class="ai-pos-cell"><span>合格样本 / 数据时间</span><b id="aiTopTradersMeta">--</b></div>
-          <div class="ai-pos-cell"><span>对强制开仓的影响</span><b id="aiTopTradersInfluence">--</b></div>
+          <div class="ai-pos-cell"><span>对开仓方向的影响</span><b id="aiTopTradersInfluence">--</b></div>
         </div>
         <div id="aiTopTradersRows" class="ai-src" style="margin-top:6px">等待 status.okxTopTraders…</div>
-        <div class="ai-src" style="margin-top:6px">边界：v160 起轮换 overview/pnl/aum/pnl_ratio 四个排序并翻页去重（每轮约 <b id="aiTopTradersPool">171</b> 人进入初筛，最多核查40位公开持仓），比只看总榜前20名样本更多；只读 OKX 公开带单榜与公开当前子仓位，不读取 OKX Orbit 动态正文或私信；已剔除带单&lt;30天、胜率&lt;50%、AUM&lt;5000U、跟单&lt;10人、杠杆&gt;50x、单币浮亏超保证金50%或方向对冲的样本。牛人共识只对强制双开方向评分做±0.6轻量修正，新闻情绪再做±0.4修正；技术面仍是主项，不保证盈利。</div>
+        <div class="ai-src" style="margin-top:6px">边界：v160 起轮换 overview/pnl/aum/pnl_ratio 四个排序并翻页去重（每轮约 <b id="aiTopTradersPool">171</b> 人进入初筛，最多核查40位公开持仓），比只看总榜前20名样本更多；只读 OKX 公开带单榜与公开当前子仓位，不读取 OKX Orbit 动态正文或私信；已剔除带单&lt;30天、胜率&lt;50%、AUM&lt;5000U、跟单&lt;10人、杠杆&gt;50x、单币浮亏超保证金50%或方向对冲的样本。牛人共识在每次常规信号开仓前和强制双开方向评分中各做±0.6轻量修正，BTC/ETH 新闻情绪再做±0.4修正；技术面仍是主项，不保证盈利。</div>
       </div>
       <div class="ai-win" id="aiFocusNewsBox" style="border-color:rgba(255,170,140,.32)">
-        <div class="ai-win-h"><b>🗞️ BTC/ETH 实时新闻情绪（v160 · 每10分钟全网多源）</b><span class="ai-win-num na" id="aiFocusNewsBadge">读取中</span></div>
+        <div class="ai-win-h"><b>🗞️ BTC/ETH 实时新闻情绪（v161 · 每10分钟全网多源）</b><span class="ai-win-num na" id="aiFocusNewsBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>BTC 新闻</span><b id="aiFocusNewsBtc">--</b></div>
           <div class="ai-pos-cell"><span>ETH 新闻</span><b id="aiFocusNewsEth">--</b></div>
@@ -487,7 +488,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>全市场新闻风险</span><b id="aiFocusNewsRisk">--</b></div>
         </div>
         <div id="aiFocusNewsRows" class="ai-src" style="margin-top:6px">等待 status.focusNews…</div>
-        <div class="ai-src" style="margin-top:6px">来源：news-learner.mjs 每10分钟抓取 Cointelegraph / Decrypt / The Block / Bitcoin Magazine / AMBCrypto / BeInCrypto / CryptoPotato / Blockworks / The Defiant / U.Today / CoinGape 等公开加密新闻 RSS（当前成功源见页面）；只把 BTC/ETH 新闻平均关键词分作为 ±0.4 的方向轻量修正，不直接下单、不构成收益保证。</div>
+        <div class="ai-src" style="margin-top:6px">来源：news-learner.mjs 每10分钟抓取 Cointelegraph / Decrypt / The Block / Bitcoin Magazine / AMBCrypto / BeInCrypto / CryptoPotato / Blockworks / The Defiant / U.Today / CoinGape 等公开加密新闻 RSS（当前成功源见页面）；v161 起按 BTC/ETH 新闻加权分×0.06（夹在±0.4内）计入每次开仓前分析，不直接下单、不构成收益保证。</div>
       </div>
       <div class="ai-win" id="aiFocusEffBox" style="border-color:rgba(127,230,200,.3)">
         <div class="ai-win-h"><b>📡 双币信号效率（v157 · 2.5秒加强扫描 · 只读）</b><span class="ai-win-num na" id="aiFocusEffBadge">读取中</span></div>
@@ -1653,7 +1654,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     var badge = $('aiFocusNewsBadge'), btc = $('aiFocusNewsBtc'), eth = $('aiFocusNewsEth'), meta = $('aiFocusNewsMeta'), risk = $('aiFocusNewsRisk'), rows = $('aiFocusNewsRows');
     if (!n || !n.coins) { if (rows) rows.textContent = '🗞️ BTC/ETH 实时新闻：等待 status.focusNews…'; if (badge) badge.textContent = '等待'; return; }
     function fmtT(ts){ if (!ts) return '暂无'; var d = new Date(ts); return d.toLocaleTimeString('zh-CN', { hour12: false }); }
-    function coinTxt(c){ if (!c || !c.mentions) return '暂无BTC/ETH相关新闻'; return (c.label || '中性') + ' · ' + c.mentions + '条 · 均分 ' + c.avgScore + ' · 修正 ' + (c.bias > 0 ? '+' : '') + c.bias; }
+    function coinTxt(c){ if (!c || !c.mentions) return '暂无BTC/ETH相关新闻'; return (c.label || '中性') + ' · ' + c.mentions + '条 · 加权' + (c.weightedScore != null ? c.weightedScore : '--') + ' · 修正 ' + (c.bias > 0 ? '+' : '') + c.bias; }
     var b = (n.coins && n.coins.BTC) || {}, e = (n.coins && n.coins.ETH) || {};
     if (badge) badge.textContent = n.stale ? '数据已过期' : '每10分钟';
     if (btc) btc.textContent = coinTxt(b);
@@ -1680,7 +1681,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     if (btc) btc.textContent = coinTxt(b);
     if (eth) eth.textContent = coinTxt(e);
     if (meta) meta.textContent = '合格且持币 ' + (t.qualifiedFocusTraders || 0) + ' 位 / 核查 ' + (t.focusCandidates || 0) + ' 位 / 榜单池 ' + (t.leaderboardCount || 0) + ' 位（' + (t.pagesFetched || 0) + '页）· 更新 ' + fmtT(t.updatedAt);
-    if (inf) inf.textContent = t.influence && t.influence.enabled ? ('方向评分 ±' + (t.influence.maxDirectionScoreShift || 0.6) + ' × 共识（技术面为主）') : '未启用';
+    if (inf) inf.textContent = '常规+强制开仓前均参与：牛人±' + ((t.influence && t.influence.maxDirectionScoreShift) || 0.6) + ' + 新闻±0.4（技术面为主）';
     if (rows) rows.innerHTML = (t.traders || []).slice(0, 6).map(function(x){
       var cs = x.coins || {};
       var p = ['BTC','ETH'].filter(function(sym){ return cs[sym]; }).map(function(sym){
@@ -1693,13 +1694,15 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
   function renderForcedDual(s){
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     var f = s && s.forcedDual;
-    var badge = $('aiForcedDualBadge'), waitEl = $('aiForcedDualWait'), lastEl = $('aiForcedDualLast'), dirEl = $('aiForcedDualDir'), slotsEl = $('aiForcedDualSlots'), rows = $('aiForcedDualRows');
+    var badge = $('aiForcedDualBadge'), waitEl = $('aiForcedDualWait'), lastEl = $('aiForcedDualLast'), dirEl = $('aiForcedDualDir'), biasEl = $('aiForcedDualBias'), slotsEl = $('aiForcedDualSlots'), rows = $('aiForcedDualRows');
     if (!f) { if (rows) rows.textContent = '⏱️ 双币10分钟强制双开：等待 status.forcedDual…'; if (badge) badge.textContent = '等待'; return; }
     function fmtT(ts){ if (!ts) return '暂无'; var d = new Date(ts); return d.toLocaleTimeString('zh-CN', { hour12: false }); }
     if (badge) badge.textContent = f.enabled ? '已启用' : '未启用';
     if (waitEl) waitEl.textContent = '空槽已等 ' + esc(((+f.emptyWaitMs || 0) / 60000).toFixed(1)) + ' 分钟 / 上限 ' + esc(((+f.maxFlatMs || 600000) / 60000).toFixed(0)) + ' 分钟 · 每10分钟检查';
     if (lastEl) lastEl.textContent = f.lastOpenAt ? fmtT(f.lastOpenAt) : '尚无';
     if (dirEl) dirEl.textContent = f.lastDir ? (f.lastDir.sym + ' ' + (f.lastDir.dir > 0 ? '做多' : '做空') + '（评分 ' + f.lastDir.score + '）') : '等待触发';
+    var eb = (s && s.preOpenBias) || (f.lastDir && f.lastDir.externalBias) || null;
+    if (biasEl) biasEl.textContent = eb ? ('牛人' + ((eb.social && eb.social.bias) != null ? eb.social.bias : 0) + '(' + ((eb.social && eb.social.sample) || 0) + '人) + 新闻' + ((eb.news && eb.news.bias) != null ? eb.news.bias : 0) + '(' + ((eb.news && eb.news.mentions) || 0) + '条) = ' + eb.total + ' · ' + (eb.verdict || '')) : '尚无开仓前综合分析记录';
     if (slotsEl) slotsEl.textContent = (f.slots || []).map(function(x){ return x.sym + (x.occupied ? ' 已开' : ' 空'); }).join(' / ');
     if (rows) rows.innerHTML = (f.slots || []).map(function(x){
       return '<div style="margin-top:3px"><b>' + esc(x.sym) + ' · 仓位' + esc(x.slot) + '</b>：' + (x.occupied ? '<span style="color:#8ff0d0">已持有</span>' + (x.dir ? (x.dir > 0 ? ' 多' : ' 空') : '') + (x.forcedDual ? ' · v158强制开仓' : '') : '<span style="color:#ffd479">空槽等待</span>') + '</div>';
