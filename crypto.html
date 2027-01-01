@@ -318,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v141.1</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v142</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -340,13 +340,13 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="ai-win ai-auto-mode" id="aiAutoModeBox">
         <div class="ai-win-h"><b>🤝 AI 自主交易执行模式</b><span class="ai-auto-pill">已授权 · 风控不拆</span></div>
         <div class="ai-win-comps">
-          <div class="ai-comp"><b><span>信号到平仓自动执行</span><span style="color:var(--hot)">无需逐笔确认</span></b><small>合格信号自动开仓；v141 起新仓启用“净止盈/净亏损约 1U”固定目标，由交易所 OCO 自动执行；旧仓继续 AI 移动止盈、走势反转退出、超时退出和交易所硬止损。</small></div>
+          <div class="ai-comp"><b><span>信号到平仓自动执行</span><span style="color:var(--hot)">无需逐笔确认</span></b><small>合格信号自动开仓；MOMENTUM/MAINSTREAM 新仓启用“净止盈/净亏损约 1U”固定目标；v142 新增 MOMSTRONG 强动量多头引擎（独立 ATR OCO，风险预算≤0.8%权益且单笔硬上限≤1U，仍走交易所 OCO）；旧仓继续 AI 移动止盈、走势反转退出、超时退出和交易所硬止损。</small></div>
           <div class="ai-comp"><b><span>硬风控仍然保留</span><span style="color:var(--cool)">最多 2 仓</span></b><small>固定模式新仓保留最多 2 仓、单笔净亏上限约 1U（权益较低时按 2.6% 风险封顶）、周亏损 6%、回撤 15%、交易所 OCO、成本闸门、账实核对和小币流动性过滤；3x 仅降低保证金占用，不放大单笔净亏目标。</small></div>
           <div class="ai-comp"><b><span>每笔记录可审计</span><span style="color:var(--cool)">成交/复盘/存证</span></b><small>开仓、平仓、手续费、滑点、止损复盘和每日哈希存证都会留在本机与审计页，不伪造收益。</small></div>
         </div>
       </div>
       <div class="ai-win" id="aiFixedNetBox" style="border-color:rgba(255,210,138,.28)">
-        <div class="ai-win-h"><b>🎯 平仓固定净收益 ±1U 模式（v141.1）</b><span class="ai-win-num na" id="aiFixedNetBadge">读取中</span></div>
+        <div class="ai-win-h"><b>🎯 平仓固定净收益 ±1U 模式（v142 · MOMENTUM/MAINSTREAM）</b><span class="ai-win-num na" id="aiFixedNetBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>净止盈目标（含开平手续费）</span><b id="aiFixedNetTP">--</b></div>
           <div class="ai-pos-cell"><span>净亏损上限</span><b id="aiFixedNetSL">--</b></div>
@@ -354,7 +354,18 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
           <div class="ai-pos-cell"><span>新仓平仓方式</span><b id="aiFixedNetExit">--</b></div>
         </div>
         <div class="ai-src" id="aiFixedNetDetail" style="margin-top:7px">等待本机 auto-trade 状态…</div>
-        <div class="ai-src" id="aiFixedNetBoundary" style="margin-top:6px">边界：固定模式只作用于新开仓，已有旧仓（当前 2 仓）仍按旧 OCO/AI 规则自然结束；手续费按开平双边 5bps 估算并计入止盈距离；止损市价滑点、跳空和资金费会使实际净额略偏离 ±1U；不保证每单必赚。</div>
+        <div class="ai-src" id="aiFixedNetBoundary" style="margin-top:6px">边界：固定 ±1U 只作用于 MOMENTUM/MAINSTREAM 新开仓；MOMSTRONG 是独立 ATR OCO 策略，单笔风险预算≤0.8%权益且硬上限≤1U，同样受交易所 OCO、最多2仓、新闻/亏损/追高/成本闸门保护；止损滑点、跳空和资金费会使实际净额略偏离目标，不保证每单必赚。</div>
+      </div>
+      <div class="ai-win" id="aiMomStrongBox" style="border-color:rgba(127,230,200,.28)">
+        <div class="ai-win-h"><b>⚡ MOMSTRONG 强动量多头引擎（v142）</b><span class="ai-win-num na" id="aiMomStrongBadge">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>扫描 / 通过时段</span><b id="aiMomStrongScan">--</b></div>
+          <div class="ai-pos-cell"><span>通过动量 / 候选 / 闸门跳过</span><b id="aiMomStrongCand">--</b></div>
+          <div class="ai-pos-cell"><span>执行窗口（UTC 04–23，收盘后15m）</span><b id="aiMomStrongWindow">--</b></div>
+          <div class="ai-pos-cell"><span>风险预算 / 持仓</span><b id="aiMomStrongRisk">--</b></div>
+        </div>
+        <div class="ai-src" id="aiMomStrongDetail" style="margin-top:7px">等待本机 auto-trade 状态…</div>
+        <div class="ai-src" id="aiMomStrongBoundary" style="margin-top:6px">规则：只做多 24h 动量≥10% 且 1H 收盘>MA50、资金费率≤0.03%；TP≤12ATR/60%，SL=2.5ATR夹1%~14.5%，最长24h；同币平仓12h冷静；仍过 lossGuard/新闻/追高/成本闸门、策略闸门、独立风控审批和交易所 OCO。回测（27bps严格成本，24个月）44U→119U、四段正收益，但最大回撤约25.3%、26H1仅+5.2%，无长期真实前向样本，不保证稳赚。</div>
       </div>
       <div class="ai-win" id="aiWeakBox" style="border-color:rgba(255,107,134,.22)">
         <div class="ai-win-h">
@@ -818,7 +829,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         { id: 'market', label: '🪙 行情' }
       ];
       var groups = {
-        trade: ['aiAutoModeBox', 'aiFixedNetBox', 'aiWeakBox', 'aiWinBox', 'aiAiExitBox', 'aiPosListBox', 'aiPosTrendBox', 'aiRelaxBox'],
+        trade: ['aiAutoModeBox', 'aiFixedNetBox', 'aiMomStrongBox', 'aiWeakBox', 'aiWinBox', 'aiAiExitBox', 'aiPosListBox', 'aiPosTrendBox', 'aiRelaxBox'],
         review: ['aiEvolveBox'],
         strategy: ['aiStratBox', 'aiMainstreamBox', 'simBrokerBox'],
         risk: ['aiMonBox', 'aiResilienceBox', 'aiCapBox', 'aiNewsBox', 'aiMarketGuardBox', 'aiGithubBox'],
@@ -1691,6 +1702,29 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     setTxt('aiFixedNetDetail', cfg.enabled ? ('当前固定新仓 ' + (cfg.activeFixedPositions || 0) + ' 仓 · 旧规则仓 ' + (cfg.legacyPositions || 0) + ' 仓 · 止损滑点缓冲 ' + (+cfg.stopSlipBps || 0) + 'bps · 开仓滑点缓冲 ' + (+cfg.entrySlipBufferBps || 0) + 'bps · 止盈滑点缓冲 ' + (+cfg.tpSlipBps || 0) + 'bps · 版本 ' + (cfg.version || 'v141')) : '固定净额模式当前关闭');
     var bd = $('aiFixedNetBoundary'); if(bd && cfg.boundary) bd.textContent = '边界：' + cfg.boundary;
   }
+  function renderMomStrong(s){
+    var m = s && s.scan && s.scan.momStrong;
+    var box = $('aiMomStrongBox');
+    if (!m) { var d0 = $('aiMomStrongDetail'); if (d0) d0.textContent = '当前运行版本未返回 MOMSTRONG 状态（可能正在重启或尚未启用）。'; return; }
+    function setTxt(id, v, color){ var el = $(id); if(el){ el.textContent = v; if(color) el.style.color = color; } }
+    var posAll = Array.isArray(s.positions) ? s.positions : [];
+    var msPos = posAll.filter(function(p){ return p && p.momStrong; });
+    var sg = s.strategyGate && s.strategyGate.strategies && s.strategyGate.strategies.MOMSTRONG;
+    var active = s.scan && s.scan.engine === 'MOMSTRONG';
+    var badge = $('aiMomStrongBadge');
+    if (badge) {
+      badge.textContent = active ? '本小时命中' : (sg && sg.status === 'paused' ? '策略闸门暂停' : '扫描中');
+      badge.className = 'ai-win-num ' + (active ? 'up' : (sg && sg.status === 'paused' ? 'na' : 'na'));
+    }
+    setTxt('aiMomStrongScan', (m.scanned != null ? m.scanned : '--') + ' / ' + (m.universe != null ? m.universe : '--') + ' 币 · 时段通过 ' + (m.timePass != null ? m.timePass : '--'));
+    setTxt('aiMomStrongCand', '动量 ' + (m.momPass != null ? m.momPass : '--') + ' · 候选 ' + (m.candidates != null ? m.candidates : '--') + ' · 闸门跳过 ' + (m.guardSkip != null ? m.guardSkip : (m.momPass != null && m.candidates != null ? Math.max(0, m.momPass - m.candidates) : '--')) + ' · 最高 ' + (m.topScore != null ? m.topScore + '%' : '--'));
+    setTxt('aiMomStrongWindow', '当前 UTC ' + (m.hourUtc != null ? String(m.hourUtc).padStart(2,'0') : '--') + ' 时 · 距整点 ' + (m.minAfterClose != null ? m.minAfterClose + 'm' : '--') + ' · 冷却跳过 ' + (m.cooldownSkip != null ? m.cooldownSkip : '--'));
+    setTxt('aiMomStrongRisk', '≤0.8%权益且硬上限1U/笔 · 1×权益名义 · 当前 ' + msPos.length + ' 仓');
+    var extra = '';
+    if (msPos.length) extra = ' · 持仓：' + msPos.map(function(p){ return p.sym + ' 多 ' + (p.entry != null ? fmtPx(p.entry) : '--') + ' TP ' + (p.tp != null ? fmtPx(p.tp) : '--') + ' SL ' + (p.sl != null ? fmtPx(p.sl) : '--'); }).join('；');
+    if (sg) extra += ' · 策略闸门：' + (sg.status || '--') + (sg.reasons && sg.reasons.length ? '（' + sg.reasons[0] + '）' : '');
+    setTxt('aiMomStrongDetail', '量价过滤：资金费 ' + (m.frSkip != null ? m.frSkip : 0) + ' 跳过 · 成交额 ' + (m.volSkip != null ? m.volSkip : 0) + ' 跳过 · 扫描 ' + (m.scanned != null ? m.scanned : 0) + ' 币，环境 ok=' + (s.scan && s.scan.ok != null ? s.scan.ok : '--') + extra);
+  }
   function renderDailyGoal(s){
     var g = s && s.dailyGoal;
     if (!g) return;
@@ -2421,7 +2455,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
