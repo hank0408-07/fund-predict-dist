@@ -318,7 +318,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v139.2</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v139.3</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
     </div>
 
@@ -946,17 +946,24 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
     }
     if (guardEl) {
       var active = (s && s.lossGuard || []).filter(function(g){ return g && ((g.reasons || []).length || g.blocked); });
+      var dpLine = (s && s.directionPerf || []).filter(function(x){ return x && x.n > 0; }).map(function(x){
+        var head = x.dir === 1 ? '多单' : '空单';
+        return head + '近 ' + (x.windowDays || 7) + ' 天 ' + x.n + ' 笔 · 胜率 ' + (+x.winRate || 0).toFixed(1) + '% · 净 ' + (+x.net || 0).toFixed(4) + 'U' + (x.weak ? '（弱：新仓风险×0.70、效率门槛×1.12、评分×0.78）' : '（正常）');
+      }).join('；');
+      var guardHtml = '';
+      if (dpLine) guardHtml += '<span style="color:var(--muted,#8a94a6)">方向滚动表现：</span>' + esc(dpLine) + '<br>';
       if (active.length) {
-        guardEl.innerHTML = '🛡️ <b>同类亏因保护生效中（优先于成功加分）</b><br>' + active.map(function(g){
+        guardHtml += '🛡️ <b>同类亏因保护生效中（优先于成功加分）</b><br>' + active.map(function(g){
           var head = (g.dir === 1 ? '多单' : g.dir === -1 ? '空单' : '方向');
           var mode = g.blocked ? '冷静剩余约 ' + mins(g.remainMs) + ' 分钟' : '风险预算 ×' + (+g.riskFactor || 1).toFixed(2) + ' / 效率门槛提高';
           return '• ' + head + '：' + mode + '；' + (g.reasons || []).map(esc).join('；');
         }).join('<br>');
       } else if (r && r.guardAction) {
-        guardEl.textContent = '🛡️ 同类保护：' + r.guardAction;
+        guardHtml += '🛡️ 同类保护：' + esc(r.guardAction);
       } else {
-        guardEl.textContent = '🛡️ 同类亏因保护：同方向/同币同亏因重复出现时，会自动提高效率门槛、降低风险预算或短暂冷静；阈值会继续用真实样本校准。';
+        guardHtml += '🛡️ 同类亏因保护：同方向/同币同亏因重复出现时，会自动提高效率门槛、降低风险预算或短暂冷静；阈值会继续用真实样本校准。';
       }
+      guardEl.innerHTML = guardHtml;
     }
   }
   /* ---------- 平仓规则反事实回测（只读研究，不自动改实盘规则） ---------- */
@@ -1272,6 +1279,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
         + '<br><b>入场后跟随质量研究 + 连续同向亏损保护（v138.9）</b>：新增 <b>follow-research.mjs</b> 用现有 38 币真实 1H 历史（2026-06-05 至 2026-12-30，5,005 根/币）按贴近实盘的 2 小时快节奏退出（2ATR/3ATR OCO、45%TP 启动的 35% 回撤锁盈近似、最长 2 小时、扣 35bps 往返成本和资金费）回放 5,248 笔信号，并做前 65% 训练 / 后 35% 样本外切分：基础信号净 EV <b>-0.1439%/笔</b>、胜率 48.2%、平均最大有利波动仅 0.202R；25 组先验过滤（BTC 同向趋势、市场广度、6h 顺势动量、不追高、末根跟随确认及组合）<b>0 组</b>同时通过全样本/训练/样本外净 EV 正门槛，因此<b>未把任何未验证过滤硬加到实盘</b>。<b>entry-shadow.mjs</b> 退出模型改为与实盘一致的 2 小时快节奏（修复旧版最长 24 小时、下一根收盘才入场、以及超时后仍扫描行情的问题），现有 5 个影子候选将按新口径重新验证，样本达标前不改实盘开仓。<b>auto-trade.mjs</b> 新增连续同方向净亏损保护：近 6 小时同方向连续 2 笔净亏损时新仓风险预算降至 50%、效率门槛×1.15、评分×0.72；连续 3 笔时该方向冷静 2 小时（只限制新开仓，不撤已有仓位 OCO、不平仓；单笔≤2%、最多两仓、周 6%、回撤 15%、交易所 OCO、对账暂停和 guard 全部保留）。'
         + '<br><b>15分钟入场时点与早期跟随研究（v139.1）</b>：新增 <b>fetch-follow-15m.mjs</b> 从 Gate 公共永续抓取 38 币真实 15 分钟 K 线（2026-09-20 至 2026-12-31 约 102 天）与 <b>timing-research.mjs</b>，用 S2 同源信号 + 15m 路径按贴近实盘的 2 小时快节奏退出回放 <b>3,019 笔</b>：立即入场净 EV <b>-0.326%/笔</b>、胜率 46.3%、30 分钟内仅 50.8% 触达 0.5ATR；早期诊断显示触达组 EV +1.00%（胜率 80.3%）、未触达组 EV -1.70%，但这是入场后才知道的结果，<b>有前视偏差，不能直接当入场过滤</b>。19 个可执行变体（15m/30m 跟随确认、回踩限价、30–60 分钟无跟随快退、只看 12 主流币/只看 BTC+ETH）<b>全部未通过</b>全样本/训练/样本外净 EV 全正门槛，因此<b>不改实盘入场/退出参数、不加风险预算</b>；逐币/方向/时段/RSI/波动/效率拆解已写入面板供观察，小样本优势币不据此加仓。'
         + '<br><b>交易所杠杆档位固定 3x（v139.2）</b>：按用户要求“以后都三倍杠杆”，新开仓在 OKX 全仓模式下统一把杠杆档位设为 <b>3x</b>（不再用 1x）。<b>重要边界</b>：本系统按止损距离反推名义仓位，单笔最坏亏损仍锁定 ≤2% 权益、最多两仓、名义仓位 ≤2×权益；3x 只是降低保证金占用、释放可用保证金，<b>不会把名义仓位、盈亏或速度放大 3 倍</b>。已有持仓保持原档位至平仓；交易所 OCO、连续同向亏损保护、周 6%、回撤 15%、成本闸门和账实核对全部不变。'
+        + '<br><b>弱方向保护 + 连续同向冷静收紧（v139.3）</b>：复盘 46 笔实盘发现多头 25 笔胜率仅 40.0%、净亏 -1.0733U，空头 21 笔胜率 57.1%、净赚 +0.7729U；且“连续同向净亏损→冷静 2 小时”的事后回放显示 2 连亏冷静可避开 8 笔全亏（约少亏 0.58U）。因此新增<b>方向滚动表现保护</b>：近 7 天同方向 ≥12 笔且胜率 &lt;45%、净盈亏为负时，该方向新仓风险预算乘 <b>0.70</b>、效率门槛乘 <b>1.12</b>、评分乘 <b>0.78</b>（只降风险，不硬停、不撤已有仓位）；连续同方向净亏损的冷静阈值由 3 笔收紧为 <b>2 笔</b>（仍冷静 2 小时，到期后仍按 0.5 风险/1.15 门槛/0.72 评分降档）。同时完成平仓规则反事实回测：44 笔样本、16 组止盈/止损/锁盈/超时方案 <b>0 组期望为正</b>，最好方案仍 -0.067R/笔且前后两段不一致，因此<b>实盘退出参数（2ATR/3ATR、0.30R 锁盈回撤 35%、最长 2h）保持不变</b>。这是小样本回放后的保守降风险，不是稳赚证明；单笔≤2%、最多两仓、周 6%、回撤 15%、OCO、guard、成本闸门与账实核对全部保留。'
         + '<br><span style="color:var(--muted,#8a94a6)">边界：' + esc(r.boundary || '仅新开仓幂等防护与异常暂停；不改仓位/杠杆/OCO/2%风险/两仓/日周亏损/回撤硬风控。') + '</span>';
     }
     el.innerHTML = '🧪 <b>策略实验室（假设库→自动实验→影子盘→相关性→建议结果闭环→组合层→市场状态→失效归因→执行偏差→建议校准→组合风险聚合→组合预警与生命周期→统一人工决策与审计→人工闭环与回滚校验→组合治理与验证套件→执行可靠性与治理硬化；不自动改实盘）</b> · 第 ' + esc(L.cycleCount) + ' 轮 · 每 ' + esc(L.cycleMinutes) + ' 分钟 · 更新 ' + esc(new Date(L.updatedAt).toLocaleString('zh-CN', {hour12:false}))
