@@ -1,7 +1,7 @@
 {
   "day": "2027-01-01",
   "prevHash": "4c6cc6681d9880c9c30bb72208dd629fa69e80e717e9ae6638368d6bd06c34b2",
-  "snapshotAt": 1798813170220,
+  "snapshotAt": 1798813470584,
   "timezone": "Asia/Shanghai",
   "mode": "live",
   "source": "auto-trade-state.json 真实托管记录",
@@ -301,12 +301,20 @@
     }
   ],
   "state": {
-    "equity": 43.5032,
+    "equity": 43.4042,
     "peak": 45.5704,
     "consecSL": 1,
-    "position": null
+    "position": {
+      "sym": "BTC",
+      "inst": "BTC-USDT-SWAP",
+      "dir": -1,
+      "entry": 49355.1,
+      "tp": 48462.4,
+      "sl": 49719.2,
+      "openedAt": 1798813394327
+    }
   },
-  "hash": "d8be702169f61e2753439d5df42c5488e1a12836a72e70323abcb6bd9bfe6b48",
+  "hash": "844c680db7f844dfb074d506948c07674ce70795115933e8d0b95e27f94446af",
   "final": false,
   "note": "哈希覆盖 day/prevHash/snapshotAt/summary/trades/state；当天滚动，跨天封存"
 }
