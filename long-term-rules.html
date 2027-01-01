@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v145）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v146）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v145 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v146 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -101,6 +101,18 @@
   </div>
 
   <div class="card">
+    <h2>8. 第六阶段长期存活治理（901–1400）</h2>
+    <ul>
+      <li><b>长期策略证据</b>：策略注册/证据等级、独立样本聚类、盈利集中度、滚动净EV/胜率/回撤、健康分与退役条件；跨 regime、新机器独立复现已如实标 partial/todo。</li>
+      <li><b>成本容量与执行</b>：保守成本模型、币种盈亏平衡、流动性分层、订单状态机与 OCO 检查；maker/taker 分项、真实滑点替换与容量冲击仍 partial，不扩容。</li>
+      <li><b>组合风险与资金</b>：保留单笔≤2%、最多两仓、周亏6%、回撤15%、固定±1U、OCO、成本闸门；不因短期盈利加仓，不把待验证潜力计入估值。</li>
+      <li><b>运维安全与业务连续性</b>：服务注册、人工接管、故障降级、备份校验、极端情景压力测试；异地离线备份、真实断网/崩溃演练、续费/证书/域名提醒未完成者如实标 partial/todo。</li>
+      <li><b>独立审计与年度复盘</b>：只追加审计日志、同机隔离复算、合规/自用边界；第二台干净环境复现、实际季度演练和年度安全审计尚未执行，不伪造已完成。</li>
+      <li><b>最终规则</b>：只有真实、可对账、可复现、可承受的净 EV 才支持扩容；任何功能、公告、面板或估值都不能替代证据和风控。</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <h2>当前诚实状态（动态数据见加密面板）</h2>
     <ul>
       <li>第五阶段审计（401–900）：<b>259 完成 / 238 部分 / 3 未做（覆盖约 75.6%）</b>；未完成项为多交易所成本比较(#497)、异地备份(#811)、续费/证书/域名提醒(#842)；阶段门槛未通过，扩容继续冻结。</li>
@@ -111,6 +123,7 @@
       <li>扩容：<span class="bad">禁止</span>。只允许继续影子盘/小仓观察与补证据；第五阶段治理功能/面板/公告不提高网站建设估值。</li>
     </ul>
   </div>
+  <p style="font-size:12px;color:#8a94a6;padding:0 4px">第六阶段 901–1400：414 完成 / 83 部分 / 3 未做（约 91.1%）；阶段门槛未通过，扩容继续冻结；估值不加分（实时公式约 ¥14,547）。</p>
 </main>
 </body>
 </html>
