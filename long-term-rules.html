@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v151）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v152）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v151 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v152 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -142,6 +142,17 @@
       <li><b>不拆硬风控</b>：3x 杠杆、最多两仓、固定±1U、周亏 6%、回撤 15%、单笔最低保证金 17U、交易所 OCO、成本闸门、账实核对和人工复核全部保留；这是基于小样本的保守收紧，不保证未来盈利。</li>
       <li><b>页面简洁模式</b>：默认只显示总权益、浮盈、已平仓净盈亏、胜率、当前持仓、复盘后改了什么和最近平仓；原详细面板仍保留，点“显示详细数据”展开，点“返回简洁版”收起。</li>
       <li><b>估值口径</b>：v151 是风控规则收紧和页面展示修复，不新增真实净EV或样本外验证，不提高网站建设估值。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>12. 源码包机制接入：只搬可验证部分（v152）</h2>
+    <ul>
+      <li><b>上游归因</b>：<code>vendor/quant-source-pack/</code> 保留用户上传源码包中筛选的 Gainium 官方指标 TS 源码（MIT，@gainium/indicators v1.15.1）、逆向分析报告、Freqtrade 与 Hummingbot 对照文件；<code>README.md</code> 逐项写明已接入/只读观察/等价已有/仅参考，本地归档不公开分发。</li>
+      <li><b>实盘新仓过滤（NFI 恐慌 MFI）</b>：4H MFI(14)&lt;30 禁止新开多，&gt;70 禁止新开空；扫描层（S2/主流币/MOMSTRONG 候选）预筛，<code>liveOpen</code> 下单前再用 OKX 真实 1H K 线（含成交量）复核一次；只拦新仓，不撤已有仓位、不改交易所 OCO；数据不足或成交量缺失时如实不拦截。</li>
+      <li><b>只读观察（不自动开单）</b>：按 Gainium <code>Squeeze.ts</code> / <code>BBWP.ts</code> 公式计算 1H 挤压 fired+positive 与 BBWP(120)&lt;25 低分位，每轮扫描写入 <code>status.sourcePack.squeezeWatch</code>，简洁页显示观察计数、详细区显示列表与阈值边界。</li>
+      <li><b>未启用对照</b>：固定风险÷ATR 止损距离定仓标记为与 HANK 现有能力等价，不重复叠加；Hummingbot 扣费净 PnL 棘轮与 Freqtrade 2ATR 风险+1R 保本仅保留源码/报告对照，未启用，避免与固定±1U 模式和交易所 OCO 冲突。</li>
+      <li><b>风控与估值不变</b>：3x、最多两仓、固定±1U、单笔≤2.6%、周亏 6%、回撤 15%、最低保证金 17U、成本闸门、账实核对全部保留；v152 属于保守新仓过滤、只读观察与源码归因，不新增净EV或样本外验证，不提高估值，不保证盈利。</li>
     </ul>
   </div>
 

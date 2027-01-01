@@ -1,9 +1,29 @@
 {
-  "version": "2027-01-01-v151-review-actions-simple-ui",
+  "version": "2027-01-01-v152-source-pack-mfi",
   "date": "2027-01-01",
-  "title": "HANK 量化系统 v151：复盘后自动收紧新仓 + 页面简洁模式",
-  "subtitle": "复盘不是写作文：低胜率/差盈亏比/负EV会自动变成更严的入场门槛、评分和亏损后冷静；页面默认极简中文，详细面板可展开",
+  "title": "HANK 量化系统 v152：源码包机制接入（恐慌 MFI 新仓过滤 + Gainium 只读观察）",
+  "subtitle": "只搬可核实、能保守落地的部分：NFI 恐慌 MFI 只拦新开仓，Squeeze/BBWP 只看不开；固定±1U、17U最低保证金、两仓、交易所 OCO 全部保留",
   "items": [
+    {
+      "category": "源码包整合",
+      "t": "【v152】NFI 恐慌 MFI 闸门接入新开仓：4H MFI<30 禁新开多 / >70 禁新开空",
+      "d": "从用户上传的源码包中直接归因并落到实盘新仓过滤：扫描层（S2、主流币、MOMSTRONG 候选）用 1H 量价合成 4H MFI(14) 预筛，liveOpen 下单前再用 OKX 真实 1H K线复核一次；触发时只拦截新开仓并记录 sourcePack.lastBlock，不撤销已有仓位、不动交易所 OCO。数据不足或成交量缺失时不拦截；阈值来自 NFI X8/报告，小样本外部规则，不保证盈利。"
+    },
+    {
+      "category": "源码包整合",
+      "t": "【v152】Gainium Squeeze / BBWP 只读观察 + 上游源码本地归档",
+      "d": "vendor/quant-source-pack/ 保留 Gainium MIT 指标源码、报告、Freqtrade/Hummingbot 对照文件及 README 归因；source-pack-signals.mjs 按 Squeeze.ts/BBWP.ts 公式实现 fired+positive 挤压释放与 BBWP(120)<25 低分位观察，每轮扫描写 status.sourcePack.squeezeWatch，只展示不自动开单。固定风险÷ATR定仓标记为与现有能力等价；扣费净PnL棘轮、2ATR+1R保本只作参考未启用。"
+    },
+    {
+      "category": "网站可视化",
+      "t": "【v152】简洁页一行看懂恐慌过滤；详细区新增源码包机制面板",
+      "d": "crypto.html 默认简洁版复盘卡新增“恐慌过滤已生效/最近拦截/源码包观察”；展开详细数据后 aiSourcePackBox 展示实盘过滤状态、最近拦截、Squeeze/BBWP 观察列表、机制对照（已接/只观察/等价/仅参考）与边界；顶部徽标升级 v152。"
+    },
+    {
+      "category": "估值口径",
+      "t": "【v152】源码包整合属于规则收紧与只读研究，不提高网站建设估值",
+      "d": "v152 只接保守新仓过滤、只读观察与源码归因，不新增真实净EV、样本外验证、实盘收益或用户数证据；估值仍按原动态公式（约¥14,547，PHASE7=0），不因功能数量或公告虚增。"
+    },
     {
       "category": "复盘改进",
       "t": "【v151】复盘后不再只写文字：自动收紧新仓规则并增加亏损后冷静 30 分钟",

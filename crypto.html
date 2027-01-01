@@ -298,7 +298,7 @@ html.ai-mobile .ai-hub-actions .ai-btn{display:none}
 .ai-layout-nav .ai-nav-note{font-size:10px;color:#89a3b5;margin-left:auto}
 #aiChecklist100,#aiPhase3,#aiPhase4,#aiPhase5,#aiPhase6{display:none}
 body.ai-legacy-show #aiChecklist100,body.ai-legacy-show #aiPhase3,body.ai-legacy-show #aiPhase4,body.ai-legacy-show #aiPhase5,body.ai-legacy-show #aiPhase6{display:block}
-#aiPhase7,#aiExtraViz{margin-top:10px;padding:10px 12px;border:1px solid rgba(127,230,200,.3);border-radius:12px;background:rgba(127,230,200,.035)}
+#aiPhase7,#aiExtraViz,#aiSourcePackBox{margin-top:10px;padding:10px 12px;border:1px solid rgba(127,230,200,.3);border-radius:12px;background:rgba(127,230,200,.035)}
 .ai-cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:7px}
 .ai-cap-item{padding:7px 8px;border:1px solid rgba(255,255,255,.08);border-radius:9px;background:rgba(255,255,255,.025);font-size:11px;line-height:1.45}
 .ai-cap-item b{display:block;font-size:11px;margin-bottom:2px}
@@ -368,7 +368,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v151</span>
+      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v152</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -398,6 +398,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div class="sv-note" id="svReviewPolicy">读取中…</div>
         <div class="sv-note" id="svReviewStats" style="margin-top:6px"></div>
         <div class="sv-note" id="svReviewLatest" style="margin-top:6px"></div>
+        <div class="sv-note" id="svSourcePack" style="margin-top:6px"></div>
       </div>
 
       <div class="sv-card">
@@ -679,6 +680,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-src" id="aiExtraDataLineage" style="margin-top:6px"></div>
           <div class="ai-viz-missing" id="aiExtraVizBoundary">这些状态原先只在后台文件/接口里，没有在手机上完整展示；v148 统一补成只读可视化。展示用于审计与排查，不改变实盘下单、风控参数或仓位。</div>
         </div>
+        <div id="aiSourcePackBox" class="ai-src" style="margin-top:8px">📦 源码包机制（v152）：等待 status.sourcePack…</div>
         <div class="ai-src" id="aiAgentLoop" style="margin-top:8px">🤖 自主工具编排与复盘研究：等待本机 agent-loop.mjs 状态（规则驱动调用工具、记录结果、生成研究候选；不自动改实盘）。</div>
         <div class="ai-src" id="aiEntryShadow" style="margin-top:8px">🧪 入场候选影子盘：等待本机 entry-shadow.mjs 状态（只记录虚拟交易，不下真实订单、不改实盘开仓）。</div>
         <div class="ai-src" id="aiImproveLoop" style="margin-top:8px">🔁 复盘改进闭环：等待本机 improve-loop.mjs 状态（复盘→提案→验证→否决/生效记录；不自动改实盘）。</div>
@@ -1538,8 +1540,33 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     if (ogEl) { if (og && typeof og === 'object' && Object.keys(og).length) { ogEl.innerHTML = '🛑 <b>人工接管/停止状态</b>：' + esc(JSON.stringify(og).slice(0, 260)); } else { ogEl.innerHTML = '🛑 <b>人工接管/停止状态</b>：当前未发现 operations-guard-state.json 或人工接管记录；暂停/恢复按钮与既有风控仍生效（只读提示，不代表无风险）。'; } }
     if (dlEl) { var ds = (dl && dl.datasets) || []; dlEl.innerHTML = '🧬 <b>数据血缘/版本校验</b>：' + (dl ? (dl.ok ? '通过' : '需检查') : '未读取') + ' · 数据集 ' + (dl && dl.datasetCount != null ? dl.datasetCount : ds.length) + ' 个 · 合计 ' + n(dl && dl.totalBytes ? dl.totalBytes / 1048576 : null, 2) + ' MB' + (ds.length ? (' · ' + ds.slice(0,4).map(function(x){ return esc(x.file) + '(' + (x.symbols != null ? x.symbols + '币' : (x.bytes || 0) + 'B') + ',sha ' + esc(String(x.sha256 || x.id || '').slice(0,8)) + ')'; }).join(' · ')) : '') + ' · 进化规则开关=' + ((s && s.evolutionRule) ? '开启' : '关闭') + ' · 连续止损保护=' + ((s && s.consecStopEnabled) ? '开启' : '未启用（沿用既有止损统计）') + '；哈希链只读校验，不替代异地备份。'; }
   }
-  window.aiNavTo = function(id){ var el = document.getElementById(id); if (!el) return; if (id === 'aiEdgeDiag' && el.closest('#aiChecklist100')) { document.body.classList.add('ai-legacy-show'); } try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } };
-  window.aiToggleLegacy = function(btn){ var on = document.body.classList.toggle('ai-legacy-show'); if (btn) btn.textContent = on ? '📁 折叠旧阶段审计' : '📂 展开旧阶段审计'; };
+  function renderSourcePack(s){
+    var el = $('aiSourcePackBox'); if (!el) return;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var sp = s && s.sourcePack;
+    if (!sp) { el.textContent = '📦 源码包机制（v152）：status 暂未返回 sourcePack（旧版接管进程或尚未完成首轮扫描）。'; return; }
+    var mg = sp.mfiGate || {}, sw = sp.squeezeWatch || {}, lb = mg.lastBlock;
+    var html = '<b>📦 源码包机制（v152 · 只接可验证部分）</b>';
+    html += '<div style="margin-top:5px">🛡️ <b>恐慌 MFI 过滤（只拦新开仓）</b>：4H MFI(14) &lt; ' + esc(mg.longBlockBelow != null ? mg.longBlockBelow : 30) + ' 禁新开多，&gt; ' + esc(mg.shortBlockAbove != null ? mg.shortBlockAbove : 70) + ' 禁新开空；扫描前置 + 下单前用 OKX 真实 1H 量价再复核。' + (mg.liveCheckedAt ? ' 最近下单前复核 ' + esc(new Date(mg.liveCheckedAt).toLocaleString()) : ' 尚未发生下单前复核') + '。</div>';
+    html += '<div style="margin-top:4px">最近拦截：' + (lb && lb.reason ? (esc(lb.sym || '') + ' ' + (lb.dir > 0 ? '多' : '空') + ' · ' + esc(lb.reason)) : '暂无（未触发阈值或尚无新仓尝试）') + '；本轮扫描层拦下 ' + esc(mg.scanPanicSkip || 0) + ' 个候选。</div>';
+    if (sw && sw.at) {
+      var items = (sw.items || []).slice(0, 8).map(function(x){
+        var tag = x.fired ? ('挤压释放' + (x.fired === 'up' ? '↑' : '↓')) : (x.bbwp != null && x.bbwp < 25 ? '低波动' : (x.squeeze === 1 ? '挤压中' : '观察'));
+        return esc(x.sym) + ' ' + tag + (x.bbwp != null ? ' BBWP ' + esc(x.bbwp) : '') + (x.mfi4h != null ? ' MFI4H ' + esc(x.mfi4h) : '');
+      }).join(' · ');
+      html += '<div style="margin-top:4px">👀 <b>Gainium 只读观察（不自动开单）</b>：已算 ' + esc(sw.evaluated || 0) + ' 币 · Squeeze fired ' + esc(sw.firedCount || 0) + ' 个 · BBWP&lt;25 ' + esc(sw.bbwpLowCount || 0) + ' 个' + (items ? ' · ' + items : '') + '。</div>';
+    } else {
+      html += '<div style="margin-top:4px">👀 Gainium Squeeze / BBWP 观察：等待首轮扫描写入（只读，不自动开单）。</div>';
+    }
+    var mechs = (sp.mechanisms || []).map(function(m){
+      var st = m.status === 'live_new_entries' ? '已接新仓过滤' : m.status === 'observe_only' ? '只读观察' : m.status === 'equivalent_existing' ? '等价已有能力' : '仅参考未启用';
+      return esc(m.name) + '（' + st + '）';
+    }).join(' · ');
+    if (mechs) html += '<div style="margin-top:4px">🧩 机制对照：' + mechs + '。</div>';
+    html += '<div style="margin-top:4px;color:#9bb2c2">边界：' + esc(sp.boundary || '只拦新开仓，不动已有仓位 OCO；观察不自动开单；样本少、不保证盈利。') + '</div>';
+    el.innerHTML = html;
+  }
+  window.aiNavTo = function(id){ var el = document.getElementById(id); if (!el) return; if (id === 'aiEdgeDiag' && el.closest('#aiChecklist100')) { document.body.classList.add('ai-legacy-show'); } try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } };  window.aiToggleLegacy = function(btn){ var on = document.body.classList.toggle('ai-legacy-show'); if (btn) btn.textContent = on ? '📁 折叠旧阶段审计' : '📂 展开旧阶段审计'; };
   function renderAgentLoop(s){
     var el = $('aiAgentLoop'); if (!el) return;
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -2869,7 +2896,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderSourcePack(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }
@@ -3220,6 +3247,16 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
     if(le&&lr){
       var codes=(lr.codes||[]).map(function(c){return LOSS_CN[c]||c;}).join('、')||'亏损';
       le.innerHTML='<b>最近亏损复盘</b>：'+esc(lr.sym||'')+' '+(lr.dir>0?'多':'空')+' · '+esc(codes)+' · '+usd(lr.pnlUSDT||0);
+    }
+    var sp=s.sourcePack, spe=$('svSourcePack');
+    if(spe){
+      if(sp){
+        var mg=sp.mfiGate||{}, sw=sp.squeezeWatch||{}, lb=mg.lastBlock, spTxt='<b>恐慌过滤</b>：已生效（4H MFI<30 不开多、>70 不开空）';
+        if(lb&&lb.reason) spTxt+=' · 最近拦截 '+esc(lb.sym||'')+(lb.dir>0?'多':'空')+' MFI '+(lb.mfi4h!=null?esc(lb.mfi4h):'--');
+        else spTxt+=' · 暂无拦截';
+        if(sw&&sw.at) spTxt+='<br><b>源码包观察</b>：挤压释放 '+(sw.firedCount||0)+' 个 · 低波动 '+(sw.bbwpLowCount||0)+' 个（只看不开）';
+        spe.innerHTML=spTxt;
+      } else spe.textContent='恐慌过滤：等待新版接管状态…';
     }
     var tr=$('svTrades');
     if(tr){var list=(s.trades||[]).slice(0,6);tr.innerHTML=list.length?list.map(function(x){var p=x.netPnlUSDT!=null?+x.netPnlUSDT:+x.pnlUSDT||0;var r=p>0?'+':'';return '<div class="sv-trade"><span><b>'+esc(x.sym||'')+' '+(x.dir>0?'多':'空')+'</b> <span style="color:#93a7bb">'+esc(x.result||'')+'</span></span><span class="'+(p>=0?'sv-up':'sv-down')+'">'+r+p.toFixed(3)+' U</span></div>';}).join(''):'<div class="sv-empty">暂无平仓记录</div>';}
