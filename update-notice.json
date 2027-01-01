@@ -1,9 +1,29 @@
 {
-  "version": "2027-01-01-v152-source-pack-mfi",
+  "version": "2027-01-01-v153-source-library",
   "date": "2027-01-01",
-  "title": "HANK 量化系统 v152：源码包机制接入（恐慌 MFI 新仓过滤 + Gainium 只读观察）",
+  "title": "HANK 量化系统 v153：顶级源码库 643 文件归档 + CHOP/SuperTrend/VWAP 只读观察",
   "subtitle": "只搬可核实、能保守落地的部分：NFI 恐慌 MFI 只拦新开仓，Squeeze/BBWP 只看不开；固定±1U、17U最低保证金、两仓、交易所 OCO 全部保留",
   "items": [
+    {
+      "category": "源码库归档",
+      "t": "【v153】《顶级量化平台逆向源码库_单文件版》643 个文件本地归档",
+      "d": "把用户新上传的 HTML 中内嵌 643 个源码文件（10 类、约 791 万字符）原样解包到 vendor/quant-source-pack/source-library-v153/files/，包含 Gainium 官方回测引擎 37、官方技术指标库 84、模拟盘撮合引擎 36、交易所连接器 105、实时行情 WebSocket 60、商业前端逆向 Gainium 66 / Bitsgap 98 / Composer 82 / Gainium 主包 71、TradingView 片段与逆向公式报告 4。仅本地研究归档，不公开分发；原始 HTML 与 extract.mjs 一并保留便于复核。"
+    },
+    {
+      "category": "源码库接入",
+      "t": "【v153】CHOP 强震荡 / SuperTrend 方向 / 日内 VWAP 只读观察写入扫描状态",
+      "d": "按官方指标源码逐行转成 Node 适配层 source-pack-signals.mjs：chopAt 对应 CHOP.ts（CHOP(14)=100*log10(ΣTR/(HHV-LLV))/log10(14)）；superTrendAt 对应 SuperTrend.ts（Wilder ATR10 + factor3、上下轨粘性、direction -1=上涨/1=下跌）；anchoredVwapAt 对应 VWAP.ts（UTC 日锚定 hlc3±1σ，只输出完整周期，换日首根不做假交叉）。每轮扫描计算强震荡(CHOP>61.8)、趋势(CHOP<38.2)、SuperTrend多/空、VWAP上方币数并标注候选，写入 status.sourcePack.squeezeWatch。以上新指标只读观察，不拦截、不自动开单。"
+    },
+    {
+      "category": "网站可视化",
+      "t": "【v153】简洁页与详细面板显示 CHOP / SuperTrend / VWAP 观察",
+      "d": "crypto.html 顶部版本 v153；简洁页复盘卡“源码库观察”一行显示挤压释放、低波动、强震荡、ST多/空数量；详细区 aiSourcePackBox 展示 Squeeze/BBWP/CHOP/SuperTrend/VWAP 计数、候选标签与全部机制边界，并保留 v152 恐慌 MFI 过滤状态与最近拦截。新指标没有样本外证据，不作为开仓理由。"
+    },
+    {
+      "category": "估值口径",
+      "t": "【v153】只读指标与本地归档不提高网站建设估值",
+      "d": "v153 仅新增本地源码归档、只读指标观察与可视化，未新增真实净 EV、样本外验证或实盘收益证据，按动态估值口径不提高网站建设估值。固定±1U、17U 最低保证金、两仓、单笔风险上限、周亏6%、回撤15%、交易所 OCO、成本闸门、账实核对与恐慌 MFI 过滤全部保留；外部源码/小样本规则不保证盈利。"
+    },
     {
       "category": "源码包整合",
       "t": "【v152】NFI 恐慌 MFI 闸门接入新开仓：4H MFI<30 禁新开多 / >70 禁新开空",

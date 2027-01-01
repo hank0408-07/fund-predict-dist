@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v152）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v153）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v152 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v153 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -153,6 +153,16 @@
       <li><b>只读观察（不自动开单）</b>：按 Gainium <code>Squeeze.ts</code> / <code>BBWP.ts</code> 公式计算 1H 挤压 fired+positive 与 BBWP(120)&lt;25 低分位，每轮扫描写入 <code>status.sourcePack.squeezeWatch</code>，简洁页显示观察计数、详细区显示列表与阈值边界。</li>
       <li><b>未启用对照</b>：固定风险÷ATR 止损距离定仓标记为与 HANK 现有能力等价，不重复叠加；Hummingbot 扣费净 PnL 棘轮与 Freqtrade 2ATR 风险+1R 保本仅保留源码/报告对照，未启用，避免与固定±1U 模式和交易所 OCO 冲突。</li>
       <li><b>风控与估值不变</b>：3x、最多两仓、固定±1U、单笔≤2.6%、周亏 6%、回撤 15%、最低保证金 17U、成本闸门、账实核对全部保留；v152 属于保守新仓过滤、只读观察与源码归因，不新增净EV或样本外验证，不提高估值，不保证盈利。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>13. 顶级源码库归档与指标观察（v153）</h2>
+    <ul>
+      <li><b>归因归档</b>：用户上传《顶级量化平台逆向源码库_单文件版.html》已解包 643 个文件（10 类、约 791 万字符）保存在 <code>vendor/quant-source-pack/source-library-v153/</code>，含 Gainium 官方回测/指标/撮合/连接器/WS 源码、商业前端逆向代码与逆向公式报告；仅本地研究归档、不公开分发。</li>
+      <li><b>新增只读指标（不拦截不自动开单）</b>：按官方源码实现 CHOP(14) 强震荡/趋势（阈值 61.8/38.2 为报告惯例）、SuperTrend(factor=3, ATR10，方向 -1=上涨/1=下跌)、UTC 日锚定 VWAP（hlc3±1σ，只输出完整周期）；每轮扫描写入 <code>status.sourcePack.squeezeWatch</code>，简洁页与详细面板显示计数及候选标签。</li>
+      <li><b>仍只归档未接入实盘</b>：Gainium 回测引擎、模拟撮合、交易所连接器、实时行情 WS、Bitsgap/Composer 商业前端代码未完成 HANK 时间切分验证，不接入实盘；报告推荐的 CHOP/SuperTrend/BBWP 组合不自动开单，避免无样本外证据放大风险。</li>
+      <li><b>风控与估值</b>：固定±1U、17U 最低保证金、3x、两仓、单笔风险、周亏 6%、回撤 15%、交易所 OCO、成本闸门、账实核对与 v152 恐慌 MFI 过滤全部保留；v153 只读观察与归档不提高网站建设估值，不保证盈利。</li>
     </ul>
   </div>
 
