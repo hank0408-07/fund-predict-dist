@@ -561,6 +561,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   var BASE=8000, SCORE_PER=35, TRADE_PER=20, TRADE_CAP=100, DAY_PER=50, DAY_CAP=60, PASS_BONUS=600, SECURITY_PER=100, SECURITY_ITEMS=7, USDCNY=6.66;
   var auditScore=94, totalPnl=-0.4586, lastUpl=0, perfN=9, evidenceDays=3, passed=17, totalChecks=17, source='默认缓存', EXEC_BONUS=0, FOLLOW_BONUS=0, TIMING_BONUS=0, DIR_GUARD_BONUS=0, EDGE_BONUS=0, CHECKLIST_BONUS=0, FIXED_NET_BONUS=0, MOMSTRONG_BONUS=0, PHASE3_BONUS=0, PHASE4_BONUS=0, PHASE4_BREAKDOWN='', PHASE5_BONUS=0, PHASE5_BREAKDOWN='';
   var elV=document.getElementById('siteVal'), elT=document.getElementById('siteValTime'), elF=document.getElementById('siteValFormula');
+  var siteLiveEl=document.querySelector('#siteValCard .sv-live');
   if(!elV) return;
   function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
   function phase3GradeBonus(s){
@@ -580,7 +581,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   function phase5BreakdownText(s){
     var v=s&&s.phase5&&s.phase5.analyses&&s.phase5.analyses.valuation;
     if(!v||!v.totalEstimatedCny) return '';
-    return '；第五阶段 401–900 只读治理已接入（功能/页面/公告不加分，PHASE5=0，估值维持 ¥'+(v.totalEstimatedCny||0)+'；实盘净EV仍为负/样本不足不提高估值）';
+    return '；第五阶段 401–900 只读治理已接入（功能/页面/公告不加分，PHASE5=0，不以新增功能抬高估值；实盘净EV仍为负/样本不足不提高估值）';
   }
   function phase4BreakdownText(s){
     var v=s&&s.phase4&&s.phase4.analyses&&s.phase4.analyses.valuation;
@@ -605,71 +606,135 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     if(key===__lastRenderKey && now-__lastTimeAt<5000) return;
     __lastRenderKey=key; __lastTimeAt=now;
     elV.textContent='¥'+val.toLocaleString('zh-CN');
-    if(elT) elT.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    if(elT){
+      if(_lastAppliedTs){
+        var ageT=Math.max(0,Date.now()-_lastAppliedTs);
+        elT.textContent='数据 '+clockOf(_lastAppliedTs)+(ageT>180000?' · 延迟 '+Math.round(ageT/60000)+' 分钟（缓存）':(ageT>70000?' · '+(ageT/1000).toFixed(0)+'秒前':''))+(String(source).indexOf('上次同步缓存')===0?' · 重连中':'');
+      } else elT.textContent='--:--:--';
+    }
+    if(siteLiveEl){
+      if(!_lastAppliedTs) siteLiveEl.innerHTML='<i></i>同步连接中';
+      else { var ageL=Math.max(0,Date.now()-_lastAppliedTs); if(ageL<=60000){ siteLiveEl.innerHTML='<i></i>实时同步'; siteLiveEl.style.color='#34d399'; } else if(ageL<=180000){ siteLiveEl.innerHTML='<i></i>同步延迟 '+Math.round(ageL/1000)+' 秒'; siteLiveEl.style.color='#f59e0b'; } else if(ageL<=900000){ siteLiveEl.innerHTML='<i></i>同步延迟 '+Math.round(ageL/60000)+' 分'; siteLiveEl.style.color='#f59e0b'; } else { siteLiveEl.innerHTML='<i></i>缓存数据'; siteLiveEl.style.color='#f59e0b'; } }
+    }
     if(elF) elF.textContent='基础 ¥8,000 + 评分 '+auditScore+'×¥35 + 样本 '+perfN+'单 + 存证 '+evidenceDays+'天 + 体检 '+passed+'/'+totalChecks+' + 安全 '+SECURITY_ITEMS+'项 + 实盘调整'+(EXEC_BONUS?' + 执行守护 ¥'+EXEC_BONUS+'（交易所账实核对+盘口冲击影子 v138.8）':'')+(FOLLOW_BONUS?' + 跟随研究/连续同向亏损保护 ¥'+FOLLOW_BONUS+'（v138.9）':'')+(TIMING_BONUS?' + 15分钟入场时点/早期跟随研究 ¥'+TIMING_BONUS+'（v139.1，只读未改实盘）':'')+(DIR_GUARD_BONUS?' + 弱方向滚动保护/平仓反证研究 ¥'+DIR_GUARD_BONUS+'（v139.3，只降风险不加仓）':'')+(EDGE_BONUS?' + 全成本账本/平仓后1h4h24h走势/亏因分组诊断/策略暂停闸门 ¥'+EDGE_BONUS+'（v139.4，压低实盘风险）':'')+(CHECKLIST_BONUS?' + 100步清单逐项审计/每日不可覆盖账本快照/独立样本簇与bootstrap/全服务+系统资源监控 ¥'+CHECKLIST_BONUS+'（v140，先验证净EV再谈优化）':'')+(FIXED_NET_BONUS?' + 平仓固定净收益±1U模式/更多保证金与风控适配 ¥'+FIXED_NET_BONUS+'（v141.1，首个固定仓已实盘落地+风控审批/主流信号源修复，如实披露边界）':'')+(MOMSTRONG_BONUS?' + MOMSTRONG强动量多头引擎/独立Gate数据缓存/安全闸门/网站面板 ¥'+MOMSTRONG_BONUS+'（v142，ATR OCO风险≤0.8%权益且单笔≤1U；回测最大回撤约25.3%，不保证稳赚）':'')+(PHASE3_BONUS?' + 第三阶段治理审计/证据分级系数/对账差异/滚动健康/长期规则 ¥'+PHASE3_BONUS+'（v143，按 L1–L4 证据等级分档计入，不预支未验证收益；实盘调整仅计已实现盈亏）':'')+(PHASE4_BONUS?' + 第四阶段治理/独立复现归档/对账勾稽/市场结构/组合韧性/缺陷库 ¥'+PHASE4_BONUS+'（v144，只给可复现可追溯证据加分，潜力项 0，净EV为负与对账差异已扣分）':'')+(PHASE4_BREAKDOWN||'')+(PHASE5_BREAKDOWN||'')+' · 来源：'+source;
+  }
+  var SNAP_KEY='HANK_SITEVAL_SNAPSHOT_V1', _apiBackoff=0, _cloudBusy=false, _evAt=0, _lastAppliedTs=0, _lastSyncOK=0, _lastSyncErr='';
+  function pad2(n){return n<10?'0'+n:''+n;}
+  function clockOf(ts){try{var d=new Date(ts);return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());}catch(e){return '--:--:--';}}
+  function fetchJsonTimeout(url, ms, opt){
+    var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+    var tm=setTimeout(function(){if(ctrl)ctrl.abort();}, ms||8000);
+    var o={cache:'no-store'}; if(opt)for(var k in opt)o[k]=opt[k]; if(ctrl)o.signal=ctrl.signal;
+    return fetch(url,o).then(function(r){
+      if(r.status===403||r.status===429){ _apiBackoff=Date.now()+600000; throw new Error('limit '+r.status); }
+      if(!r.ok) throw new Error('http '+r.status);
+      return r.json();
+    }).finally(function(){clearTimeout(tm);});
+  }
+  function fetchGitHubApi(file, ms){
+    if(Date.now()<_apiBackoff) return Promise.reject(new Error('api backoff'));
+    var url='https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/'+file+'?ref=ai-state&t='+Date.now();
+    var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+    var tm=setTimeout(function(){if(ctrl)ctrl.abort();}, ms||9000);
+    var o={cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}}; if(ctrl)o.signal=ctrl.signal;
+    return fetch(url,o).then(function(r){
+      if(r.status===403||r.status===429){ _apiBackoff=Date.now()+600000; throw new Error('api limit '+r.status); }
+      if(!r.ok) throw new Error('api '+r.status);
+      return r.json();
+    }).finally(function(){clearTimeout(tm);});
+  }
+  function cloudSources(file){
+    var ts=Date.now();
+    return [
+      'https://gh-proxy.org/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/'+file+'?t='+ts,
+      'https://gh-proxy.com/https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/'+file+'?t='+ts,
+      'https://raw.githubusercontent.com/hank0408-07/fund-predict-dist/ai-state/'+file+'?t='+ts,
+      'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/'+file+'?t='+ts
+    ];
+  }
+  function fetchCloudFile(file, ms){
+    var urls=cloudSources(file), i=0;
+    function next(){
+      if(i>=urls.length) return fetchGitHubApi(file, ms);
+      var u=urls[i++];
+      return fetchJsonTimeout(u, ms, null).catch(function(){ return next(); });
+    }
+    return next();
+  }
+  function setBonusesFrom(s){
+    EXEC_BONUS = (s && s.exchangeRecon && s.executionDepth) ? 150 : 0;
+    FOLLOW_BONUS = (s && s.followResearch && s.followResearch.testedAt) ? 120 : 0;
+    TIMING_BONUS = (s && s.timingResearch && s.timingResearch.testedAt) ? 100 : 0;
+    DIR_GUARD_BONUS = (s && Array.isArray(s.directionPerf) && s.directionPerf.length) ? 80 : 0;
+    EDGE_BONUS = (s && s.edgeDiagnostics && s.edgeDiagnostics.overall && s.riskPosture) ? 120 : 0;
+    CHECKLIST_BONUS = (s && s.checklist100 && s.checklist100.summary && s.edgeDiagnostics && s.edgeDiagnostics.version === 'edge-diagnostics-v140') ? 100 : 0;
+    FIXED_NET_BONUS = (s && s.fixedNetPnl && s.fixedNetPnl.enabled === true) ? 110 : 0;
+    MOMSTRONG_BONUS = (s && s.scan && s.scan.momStrong && s.fixedNetPnl && (String(s.fixedNetPnl.boundary || '').indexOf('MOMSTRONG') >= 0 || (s.fixedNetPnl.momStrongCount || 0) > 0 || (Array.isArray(s.fixedNetPnl.exceptions) && s.fixedNetPnl.exceptions.some(function(x){ return /MOMSTRONG/i.test(x); })))) ? 140 : 0;
+    PHASE3_BONUS = phase3GradeBonus(s);
+    PHASE4_BONUS = phase4GovernanceBonus(s);
+    PHASE4_BREAKDOWN = phase4BreakdownText(s);
+    PHASE5_BONUS = phase5GovernanceBonus(s);
+    PHASE5_BREAKDOWN = phase5BreakdownText(s);
+  }
+  function saveSnap(){
+    try{ localStorage.setItem(SNAP_KEY, JSON.stringify({updatedAt:_lastAppliedTs,totalPnl:totalPnl,perfN:perfN,lastUpl:lastUpl,auditScore:auditScore,passed:passed,totalChecks:totalChecks,evidenceDays:evidenceDays,EXEC_BONUS:EXEC_BONUS,FOLLOW_BONUS:FOLLOW_BONUS,TIMING_BONUS:TIMING_BONUS,DIR_GUARD_BONUS:DIR_GUARD_BONUS,EDGE_BONUS:EDGE_BONUS,CHECKLIST_BONUS:CHECKLIST_BONUS,FIXED_NET_BONUS:FIXED_NET_BONUS,MOMSTRONG_BONUS:MOMSTRONG_BONUS,PHASE3_BONUS:PHASE3_BONUS,PHASE4_BONUS:PHASE4_BONUS,PHASE4_BREAKDOWN:PHASE4_BREAKDOWN,PHASE5_BONUS:PHASE5_BONUS,PHASE5_BREAKDOWN:PHASE5_BREAKDOWN,source:source})); }catch(e){}
+  }
+  function loadSnap(){
+    try{
+      var o=JSON.parse(localStorage.getItem(SNAP_KEY)||'null');
+      if(!o||!o.updatedAt) return false;
+      EXEC_BONUS=+o.EXEC_BONUS||0; FOLLOW_BONUS=+o.FOLLOW_BONUS||0; TIMING_BONUS=+o.TIMING_BONUS||0; DIR_GUARD_BONUS=+o.DIR_GUARD_BONUS||0; EDGE_BONUS=+o.EDGE_BONUS||0; CHECKLIST_BONUS=+o.CHECKLIST_BONUS||0; FIXED_NET_BONUS=+o.FIXED_NET_BONUS||0; MOMSTRONG_BONUS=+o.MOMSTRONG_BONUS||0; PHASE3_BONUS=+o.PHASE3_BONUS||0; PHASE4_BONUS=+o.PHASE4_BONUS||0; PHASE5_BONUS=+o.PHASE5_BONUS||0; PHASE4_BREAKDOWN=o.PHASE4_BREAKDOWN||''; PHASE5_BREAKDOWN=o.PHASE5_BREAKDOWN||'';
+      totalPnl=+o.totalPnl||0; perfN=+o.perfN||0; lastUpl=+o.lastUpl||0; auditScore=+o.auditScore||auditScore; passed=+o.passed||0; totalChecks=+o.totalChecks||totalChecks; evidenceDays=+o.evidenceDays||evidenceDays;
+      _lastAppliedTs=+o.updatedAt||0; source='上次同步缓存 · 数据 '+clockOf(_lastAppliedTs);
+      return true;
+    }catch(e){ return false; }
+  }
+  function applyData(s, au, ev, label){
+    if(!s || !s.updatedAt || !s.perf) return false;
+    var ts=+s.updatedAt||Date.now();
+    if(ts < _lastAppliedTs-5000) return false;
+    setBonusesFrom(s);
+    if(s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0;
+    if(s.perf.n!=null) perfN=+s.perf.n||0;
+    if(s.lastUpl!=null) lastUpl=+s.lastUpl||0;
+    if(au){ if(au.capTotal!=null) auditScore=+au.capTotal||auditScore; if(au.passed!=null) passed=+au.passed||0; if(au.total!=null) totalChecks=+au.total||totalChecks; }
+    if(ev){ var ec=+(ev.count || (ev.days&&ev.days.length) || 0); if(ec>0) evidenceDays=ec; }
+    _lastAppliedTs=ts; _lastSyncOK=Date.now(); _lastSyncErr='';
+    source=label+' · 数据 '+clockOf(ts);
+    saveSnap(); render(); return true;
   }
   function applyLocal(){
     Promise.all([
-      fetch('http://127.0.0.1:8791/status',{cache:'no-store'}).then(function(r){return r.json();}),
-      fetch('http://127.0.0.1:8791/audit',{cache:'no-store'}).then(function(r){return r.json();})
+      fetch('http://127.0.0.1:8791/status',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('status '+r.status); return r.json(); }),
+      fetch('http://127.0.0.1:8791/audit',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('audit '+r.status); return r.json(); })
     ]).then(function(a){
-      var s=a[0]||{}, au=a[1]||{};
-      EXEC_BONUS = (s.exchangeRecon && s.executionDepth) ? 150 : 0;
-      FOLLOW_BONUS = (s.followResearch && s.followResearch.testedAt) ? 120 : 0;
-      TIMING_BONUS = (s.timingResearch && s.timingResearch.testedAt) ? 100 : 0;
-      DIR_GUARD_BONUS = (Array.isArray(s.directionPerf) && s.directionPerf.length) ? 80 : 0;
-      EDGE_BONUS = (s.edgeDiagnostics && s.edgeDiagnostics.overall && s.riskPosture) ? 120 : 0;
-      CHECKLIST_BONUS = (s.checklist100 && s.checklist100.summary && s.edgeDiagnostics && s.edgeDiagnostics.version === 'edge-diagnostics-v140') ? 100 : 0;
-      FIXED_NET_BONUS = (s.fixedNetPnl && s.fixedNetPnl.enabled === true) ? 110 : 0;
-      MOMSTRONG_BONUS = (s.scan && s.scan.momStrong && s.fixedNetPnl && s.fixedNetPnl.exceptions && s.fixedNetPnl.exceptions.some(function(x){ return /MOMSTRONG/i.test(x); })) ? 140 : 0;
-      PHASE3_BONUS = phase3GradeBonus(s);
-      PHASE4_BONUS = phase4GovernanceBonus(s);
-      PHASE4_BREAKDOWN = phase4BreakdownText(s);
-      PHASE5_BONUS = phase5GovernanceBonus(s);
-      PHASE5_BREAKDOWN = phase5BreakdownText(s);
-      if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0;
-      if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0;
-      if(s.lastUpl!=null) lastUpl=+s.lastUpl||0;
-      if(au.capTotal!=null) auditScore=+au.capTotal||auditScore;
-      if(au.passed!=null) passed=+au.passed||0;
-      if(au.total!=null) totalChecks=+au.total||totalChecks;
-      source='本机托管接口'; render();
+      applyData(a[0]||{}, a[1]||{}, null, '本机托管接口');
     }).catch(function(){});
   }
   function applyCloud(){
-    Promise.all([
-      fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-status.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();}),
-      fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/ai-audit.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();}),
-      fetch('https://api.github.com/repos/hank0408-07/fund-predict-dist/contents/evidence-chain.json?ref=ai-state',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.json();})
-    ]).then(function(a){
-      function dec(x){ try { return x && x.content ? JSON.parse(decodeURIComponent(escape(atob(String(x.content).replace(/\n/g,''))))) : null; } catch(e){ return null; } }
-      var s=dec(a[0]), au=dec(a[1]), ev=dec(a[2]);
-      EXEC_BONUS = (s && s.exchangeRecon && s.executionDepth) ? 150 : 0;
-      FOLLOW_BONUS = (s && s.followResearch && s.followResearch.testedAt) ? 120 : 0;
-      TIMING_BONUS = (s && s.timingResearch && s.timingResearch.testedAt) ? 100 : 0;
-      DIR_GUARD_BONUS = (s && Array.isArray(s.directionPerf) && s.directionPerf.length) ? 80 : 0;
-      EDGE_BONUS = (s && s.edgeDiagnostics && s.edgeDiagnostics.overall && s.riskPosture) ? 120 : 0;
-      CHECKLIST_BONUS = (s && s.checklist100 && s.checklist100.summary && s.edgeDiagnostics && s.edgeDiagnostics.version === 'edge-diagnostics-v140') ? 100 : 0;
-      FIXED_NET_BONUS = (s && s.fixedNetPnl && s.fixedNetPnl.enabled === true) ? 110 : 0;
-      MOMSTRONG_BONUS = (s && s.scan && s.scan.momStrong && s.fixedNetPnl && s.fixedNetPnl.exceptions && s.fixedNetPnl.exceptions.some(function(x){ return /MOMSTRONG/i.test(x); })) ? 140 : 0;
-      PHASE3_BONUS = phase3GradeBonus(s);
-      PHASE4_BONUS = phase4GovernanceBonus(s);
-      PHASE4_BREAKDOWN = phase4BreakdownText(s);
-      PHASE5_BONUS = phase5GovernanceBonus(s);
-      PHASE5_BREAKDOWN = phase5BreakdownText(s);
-      if(s){ if(s.perf && s.perf.totalPnl!=null) totalPnl=+s.perf.totalPnl||0; if(s.perf && s.perf.n!=null) perfN=+s.perf.n||0; if(s.lastUpl!=null) lastUpl=+s.lastUpl||0; }
-      if(au && au.capTotal!=null) auditScore=+au.capTotal||auditScore;
-      if(au && au.passed!=null) passed=+au.passed||0;
-      if(au && au.total!=null) totalChecks=+au.total||totalChecks;
-      if(ev) evidenceDays=+(ev.count || (ev.days && ev.days.length) || 0);
-      source='云端托管状态'; render();
-    }).catch(function(){});
+    if(_cloudBusy) return;
+    if(document.visibilityState && document.visibilityState!=='visible') return;
+    _cloudBusy=true;
+    var pS=fetchCloudFile('ai-status.json', 14000);
+    var pA=fetchCloudFile('ai-audit.json', 9000).catch(function(){return null;});
+    var pE=Promise.resolve(null);
+    if(Date.now()-_evAt>60000) pE=fetchCloudFile('evidence-chain.json', 9000).catch(function(){return null;});
+    Promise.all([pS,pA,pE]).then(function(a){
+      var s=a[0], au=a[1], ev=a[2];
+      if(!s || !s.updatedAt || !s.perf) throw new Error('invalid status');
+      if(ev){ _evAt=Date.now(); }
+      applyData(s, au, ev, '云端同步');
+    }).catch(function(e){
+      _lastSyncErr=(e&&e.message)||'sync failed';
+      if(!_lastAppliedTs){ render(); }
+    }).finally(function(){ _cloudBusy=false; });
   }
-  render();
+  if(!loadSnap()) render();
   if(location.protocol==='http:' || location.hostname==='127.0.0.1' || location.hostname==='localhost'){
     applyLocal(); setInterval(applyLocal,15000);
   }
-  applyCloud(); setInterval(applyCloud,300000); setInterval(render,5000);
+  applyCloud(); setInterval(applyCloud,20000); setInterval(render,5000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ applyCloud(); } });
 })();
 </script>
   <script src="src/protect.js?v=20261230" defer></script>
