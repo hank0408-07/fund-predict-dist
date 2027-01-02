@@ -339,7 +339,8 @@
       <li><b>新增长驻服务</b>：<code>okx-orbit-social.mjs</code>（已追加到 <code>start-hank.ps1</code> 的 <code>$HankServices</code>），每 <b>60 秒</b>读取 OKX 公开 BTC/ETH 币种动态/观点流，输出 <code>okx-orbit-social.json</code> 与日志 <code>okx-orbit-social.log</code>。优先请求页面内部的“最新”排序接口 <code>/priapi/v5/content/public/kline-feed/1?...&amp;experimentMethod=1</code>。</li>
       <li><b>降级与时间过滤</b>：OKX 对匿名公开请求的“最新”排序接口目前可能返回空列表。此时服务降级到公开推荐流（<code>experimentMethod=2</code>），严格按 <code>publishTime</code> 过滤旧帖并做时间衰减；最新排序仅保留 45 分钟内帖子，降级公开流最多保留 4 小时内帖子，并在数据文件和网站面板明确标注“公开流备用 / 非登录态完整最新流”。未取得合格近帖则方向分归零，不伪造最新动态。</li>
       <li><b>如何学习与进入判断</b>：本地确定性词典对正文做多空关键词情绪打分，单帖分数夹在 -1~1，按发帖时间指数衰减后聚合；每币动态分夹在 <b>±0.12</b>，加入 <code>combinedExternalBiasFor</code>（常规信号开仓前外部参考闸门）与 <code>chooseForcedDualDirection</code>（强制双开/轮次同向方向评分）。超过 4 分钟未更新视为过期并归零。</li>
-      <li><b>可见面板</b>：<code>status.okxOrbitSocial</code> 输出 BTC/ETH 动态 bias、样本帖数、多空帖数、最新帖龄、抓取方式（latest/fallback/unavailable）、前几条正文与关键词；<code>crypto.html</code> 新增“💬 OKX BTC/ETH 公开动态（v172）”面板，明确显示“公开流备用”与时间边界。</li>
+      <li><b>开仓前即时刷新（v172.1）</b>：常规信号开仓前、强制双开/轮次同向前、以及 <code>liveOpen</code> 真正下单前，<code>auto-trade.mjs</code> 会先调用本地刷新接口 <code>http://127.0.0.1:8793/refresh</code> 即时重抓并分析最新帖（3秒节流，并发去重），把最新帖作者、帖龄、正文、情绪分与摘要写入 <code>externalBias.orbit.latestPosts/analysis</code> 并记录日志 <code>[ORBIT PREOPEN]</code>；动态服务不可用时退回最近缓存，不阻塞独立风控。仍只做 ±0.12 轻量方向修正，不改变开仓门槛与风控。</li>
+      <li><b>可见面板</b>：<code>status.okxOrbitSocial</code> 输出 BTC/ETH 动态 bias、样本帖数、多空帖数、最新帖龄、抓取方式（latest/fallback/unavailable）、前几条正文与关键词；<code>crypto.html</code> 新增“💬 OKX BTC/ETH 公开动态（v172）”面板，明确显示“公开流备用”、开仓前刷新与时间边界。</li>
       <li><b>诚实边界</b>：OKX Orbit/币种动态没有公开官方 API，页面内部接口可能变动；关键词情绪只做小幅方向修正，不替代技术面、趋势确认、独立风控、3x、固定±1U、单笔≤2.6%、最多两仓、17U 最低保证金与交易所 OCO。样本少，不保证高胜率或盈利；本次未新增净 EV 或样本外证据，<b>不提高网站建设估值</b>（仍约 ¥14,880，变化原因：仅新增公开情绪学习/可视化，无新增实盘净EV证据）。</li>
     </ul>
   </div>

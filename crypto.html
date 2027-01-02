@@ -723,7 +723,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div class="ai-src" style="margin-top:6px">来源：btc-eth-mentor.mjs 只研究 BTC / ETH 永续合约（不研究小币），每 60 秒抓 OKX 公共 1H K线 / 24h 行情 / 资金费 / 持仓量，并融合 OKX 公开带单榜顶级交易员共识（不读取 OKX Orbit 动态正文或私信）、BTC/ETH 新闻情绪与已平仓复盘，生成 ±0.25 轻量方向修正进入 auto-trade 开仓前综合方向评分（常规信号与强制双开/同向对齐均使用）。不直接下单、不改止损/杠杆/仓位上限，只降信心不放大风险；样本仍少，不保证高胜率或盈利，不提高网站建设估值。</div>
       </div>
       <div class="ai-win" id="aiOkxOrbitBox" style="border-color:rgba(160,220,255,.34)">
-        <div class="ai-win-h"><b>💬 OKX BTC/ETH 公开动态（v172 · 每60秒只读学习 · 小幅±0.12）</b><span class="ai-win-num na" id="aiOkxOrbitBadge">读取中</span></div>
+        <div class="ai-win-h"><b>💬 OKX BTC/ETH 公开动态（v172 · 每60秒学习 + 开仓前即时刷新 · 小幅±0.12）</b><span class="ai-win-num na" id="aiOkxOrbitBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>BTC 动态情绪</span><b id="aiOkxOrbitBtc">--</b></div>
           <div class="ai-pos-cell"><span>ETH 动态情绪</span><b id="aiOkxOrbitEth">--</b></div>
@@ -731,7 +731,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>对开仓方向的影响</span><b id="aiOkxOrbitInfluence">--</b></div>
         </div>
         <div id="aiOkxOrbitRows" class="ai-src" style="margin-top:6px">等待 status.okxOrbitSocial…</div>
-        <div class="ai-src" style="margin-top:6px">边界：okx-orbit-social.mjs 每60秒读取 OKX 公开 BTC/ETH 动态正文，优先请求“最新”排序；若匿名接口的最新排序返回空，则降级公开推荐流并严格按发布时间过滤（面板会标注“公开流备用”，不伪装成登录态完整最新流）。只做本地关键词情绪打分、随时间衰减，±0.12 轻量修正开仓方向分；不替代技术面/硬风控，不保证胜率或盈利，不提高网站建设估值。</div>
+        <div class="ai-src" style="margin-top:6px">边界：okx-orbit-social.mjs 每60秒读取 OKX 公开 BTC/ETH 动态正文，优先请求“最新”排序；若匿名接口的最新排序返回空，则降级公开推荐流并严格按发布时间过滤（面板会标注“公开流备用”，不伪装成登录态完整最新流）。v172.1 起每次真正开仓前（常规信号、强制双开/轮次同向、liveOpen 前）auto-trade 会先请求本地刷新接口 http://127.0.0.1:8793/refresh 即时重抓并分析最新帖（3秒节流），把最新帖标题/作者/帖龄/情绪分析写入开仓前 externalBias 证据；动态服务不可用时退回最近缓存、不阻塞风控。只做本地关键词情绪打分、随时间衰减，±0.12 轻量修正开仓方向分；不替代技术面/硬风控，不保证胜率或盈利，不提高网站建设估值。</div>
       </div>
       <div class="ai-win" id="aiFocusEffBox" style="border-color:rgba(127,230,200,.3)">
         <div class="ai-win-h"><b>📡 双币信号效率（v157 · 2.5秒加强扫描 · 只读）</b><span class="ai-win-num na" id="aiFocusEffBadge">读取中</span></div>
@@ -1943,11 +1943,11 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     function srcTxt(mode){ return mode === 'latest' ? '最新' : mode === 'fallback' ? '公开流备用' : '不可用'; }
     function coinTxt(c){ if (!c || !c.ok) return '暂无合格新帖'; var b = +c.bias || 0; return (c.label || '动态中性') + ' · bias ' + (b > 0 ? '+' : '') + b.toFixed(2) + ' · ' + (c.postCount || 0) + '条 · ' + srcTxt(c.sourceMode); }
     var b = (o.coins && o.coins.BTC) || {}, e = (o.coins && o.coins.ETH) || {};
-    if (badge) badge.textContent = (!o.available) ? '未就绪' : (o.stale ? '数据已过期' : ((b.sourceMode === 'fallback' || e.sourceMode === 'fallback') ? '公开流备用' : '每60秒学习'));
+    if (badge) badge.textContent = (!o.available) ? '未就绪' : (o.stale ? '数据已过期' : ((b.sourceMode === 'fallback' || e.sourceMode === 'fallback') ? '公开流备用 · 开仓前刷新' : '每60秒+开仓前刷新'));
     if (btc) btc.textContent = coinTxt(b);
     if (eth) eth.textContent = coinTxt(e);
     if (meta) meta.textContent = 'BTC ' + srcTxt(b.sourceMode) + (b.newestAgeMin != null ? ' ' + Math.round(b.newestAgeMin) + '分钟前' : '') + ' / ETH ' + srcTxt(e.sourceMode) + (e.newestAgeMin != null ? ' ' + Math.round(e.newestAgeMin) + '分钟前' : '') + ' · 更新 ' + fmtT(o.updatedAt);
-    if (inf) inf.textContent = '综合方向分 ±0.12（常规信号+强制双开+轮次同向均生效，过期归零）';
+    if (inf) inf.textContent = '综合方向分 ±0.12（开仓前即时刷新；常规信号+强制双开+轮次同向均生效，过期归零）';
     function block(c, sym){
       if (!c || !c.ok) return '<div style="margin-top:5px"><b>' + sym + '</b>：' + esc((c && c.error) || '暂无近期动态，修正 0') + '</div>';
       var ps = (c.posts || []).slice(0, 2).map(function(p){
