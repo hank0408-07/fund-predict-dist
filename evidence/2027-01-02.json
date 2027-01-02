@@ -1,7 +1,7 @@
 {
   "day": "2027-01-02",
   "prevHash": "f433ffc1297a1849ab74306d6e51b9ee984267bf37c0e64444a36419f6a2062a",
-  "snapshotAt": 1798886486423,
+  "snapshotAt": 1798886786948,
   "timezone": "Asia/Shanghai",
   "mode": "live",
   "source": "auto-trade-state.json 真实托管记录",
@@ -12,9 +12,9 @@
     "winRatePct": 88.89,
     "pnlUSDT": -0.611,
     "pnlPct": -1.3,
-    "equity": 42.24,
+    "equity": 42.21,
     "peak": 43.54,
-    "drawdownPct": 2.99,
+    "drawdownPct": 3.05,
     "auditScore": 91,
     "auditGrade": "S"
   },
@@ -273,7 +273,7 @@
     }
   ],
   "state": {
-    "equity": 42.2263,
+    "equity": 42.2379,
     "peak": 45.5704,
     "consecSL": 0,
     "position": {
@@ -286,7 +286,7 @@
       "openedAt": 1798876278313
     }
   },
-  "hash": "48b4be462e7bd9d9619f9fa0447da77e17af8ab615a5960f2790d65af53e9af2",
+  "hash": "7ccb2665d4892e602ecccc2f7cc6da6bb64911266920ac97b52967329e6a25ea",
   "final": false,
   "note": "哈希覆盖 day/prevHash/snapshotAt/summary/trades/state；当天滚动，跨天封存"
 }
