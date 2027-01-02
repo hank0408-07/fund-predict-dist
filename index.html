@@ -273,7 +273,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     while(si<stages.length && ms>=stages[si][0]){ if(stEl)stEl.textContent=stages[si][1]; si++; }
     if(broken && el>FALLBACK_MS+300){ finish(); }
   },70);
-  setTimeout(finish, 15000);
+  setTimeout(finish, 20000);
 })();
 </script>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
