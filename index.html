@@ -41,7 +41,17 @@
 .sv-price{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:.5px;color:#f8fafc;margin:8px 0 4px;text-shadow:0 0 22px rgba(52,211,153,.25)}
 .sv-sub{font-size:12.5px;color:#cbd5e1;line-height:1.5}
 .sv-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.22);font-size:11px;color:#7f8ea3}
-@media(max-width:420px){.sv-price{font-size:30px}.sv-meta{font-size:10px}}
+.sv-top-r{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sv-toggle,.sv-audit{font:600 11px/1 'Inter',sans-serif;padding:5px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.55);color:#cbd5e1;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sv-toggle:hover,.sv-audit:hover{background:rgba(30,41,59,.8)}
+.siteval-card.sv-compact{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:11px 14px;margin:8px 0 10px}
+.siteval-card.sv-compact .sv-top{flex:1 1 auto}
+.siteval-card.sv-compact .sv-price{margin:0;font-size:24px}
+.siteval-card.sv-compact .sv-sub,.siteval-card.sv-compact .sv-meta,.siteval-card.sv-compact #svAuditRow{display:none}
+.siteval-card.sv-compact .sv-top,.siteval-card.sv-compact .sv-top-r{flex-wrap:nowrap;white-space:nowrap}
+.siteval-card.sv-compact .sv-top>span:first-child{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.siteval-card.sv-compact{padding:10px 12px}.siteval-card.sv-compact .sv-top{font-size:11px;gap:5px}.siteval-card.sv-compact .sv-live{font-size:10px}.sv-toggle,.sv-audit{padding:4px 7px;font-size:10px}}
+@media(max-width:420px){.sv-price{font-size:30px}.sv-meta{font-size:10px}.siteval-card.sv-compact .sv-price{font-size:21px}}
 </style>
 <meta name="description" content="HANK / XHQ 量化投研工作台：基金实时估值、行情榜单、自选持仓、展望推荐与虚拟币预测一站直达。">
 <!-- SITE_OPT_V52 -->
@@ -51,6 +61,19 @@
 <meta property="og:title" content="XHQ 量化投研工作台">
 <meta property="og:description" content="HANK / XHQ 量化投研工作台：基金实时估值、行情榜单、自选持仓、展望推荐与虚拟币预测一站直达。">
 <meta name="twitter:card" content="summary_large_image">
+<style id="gateFitFix">
+/* GATE_FIT_V1 小视口防裁顶：auto margin 优先居中，溢出时归零让卡片从顶部排布 */
+#hankGate .hg-card{margin-top:auto!important;margin-bottom:auto!important}
+@media (max-height:700px){
+  #hankGate{padding:10px 12px!important}
+  #hankGate .hg-card{padding:16px 18px!important;border-radius:16px!important}
+  #hankGate .hg-brand{margin-bottom:8px!important}
+  #hankGate h2{font-size:18px!important;margin:0 0 4px!important}
+  #hankGate .hg-sub{margin:0 0 10px!important;line-height:1.5!important}
+  #hankGate .hg-stat{margin:0 0 10px!important;padding:7px 10px!important}
+  #hankGate .hg-tabs{margin-bottom:10px!important}
+}
+</style>
 </head>
 <body>
 <div id="bootIntro"></div>
@@ -152,7 +175,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     // 视频进站动画先播，结束后再展示元旦贺卡
     root.style.display='none';
     document.addEventListener('hank-intro-done',showNy,{once:true});
-    setTimeout(showNy,11500);
+    setTimeout(showNy,13000);
   } else { init(); }
   function init(){
   document.documentElement.classList.add('ny2027-lock');
@@ -238,13 +261,13 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
       '<button type="button" class="iv-skip" id="ivSkip">跳过 ›</button>'+
       '<div class="iv-foot">'+
         '<div class="iv-prog"><div class="iv-bar"><i id="ivBar"></i></div><span class="iv-pct" id="ivPct">00%</span></div>'+
-        '<div class="iv-status" id="ivStatus">正在御剑乘风 · 唤醒量化引擎</div>'+
+        '<div class="iv-status" id="ivStatus">云海御剑 · 正在加载页面</div>'+
       '</div>'+
     '</div>';
   var video=document.getElementById('ivVideo'), skipBtn=document.getElementById('ivSkip');
   var barEl=document.getElementById('ivBar'), pctEl=document.getElementById('ivPct'), stEl=document.getElementById('ivStatus');
-  var done=false, out=false, started=false, broken=false, tickIv=0, autoIv=0, startAt=Date.now(), FALLBACK_MS=4700, GIVEUP_MS=8000;
-  var stages=[[0,'正在御剑乘风 · 唤醒量化引擎'],[1200,'正在校验历史回放与因子'],[2500,'正在连接实盘风控与监控'],[3900,'系统就绪 · 即将进入工作台']];
+  var done=false, out=false, started=false, broken=false, tickIv=0, autoIv=0, startAt=Date.now(), FALLBACK_MS=4700, GIVEUP_MS=5500;
+  var stages=[[0,'云海御剑 · 欢迎进入 HANK'],[1600,'实时行情面板加载中'],[3600,'即将进入工作台']];
   var si=0;
   function cleanup(){ if(done)return; done=true; clearInterval(tickIv); clearInterval(autoIv); try{root.remove();}catch(e){} document.documentElement.classList.remove('has-intro'); signalDone(); }
   function playOut(){ if(done||out)return; out=true; clearInterval(tickIv); root.classList.add('out'); setTimeout(cleanup,780); }
@@ -273,7 +296,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     while(si<stages.length && ms>=stages[si][0]){ if(stEl)stEl.textContent=stages[si][1]; si++; }
     if(broken && el>FALLBACK_MS+300){ finish(); }
   },70);
-  setTimeout(finish, 20000);
+  setTimeout(finish, 11000);
 })();
 </script>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
@@ -350,12 +373,12 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     </div>
 
     <!-- 网站实时估值（人民币） -->
-    <div class="card glass siteval-card" id="siteValCard">
-      <div class="sv-top"><span>💎 网站建设估值（自用参考）</span><span class="sv-live"><i></i>实时更新</span></div>
-      <div class="sv-price" id="siteVal">¥12,868</div>
+    <div class="card glass siteval-card sv-compact" id="siteValCard">
+      <div class="sv-top"><span>💎 网站建设估值（自用参考）</span><span class="sv-top-r"><span class="sv-live"><i></i>实时更新</span><a class="sv-audit" href="audit.html">审计</a><button type="button" class="sv-toggle" id="svToggle" aria-expanded="false">明细 ▾</button></span></div>
+      <div class="sv-price" id="siteVal">计算中…</div>
       <div class="sv-sub">整套网站源码 + 量化系统 · 按评分/样本/存证/安全逐项估算</div>
       <div class="sv-meta"><span id="siteValFormula">基础 ¥8,000 + 评分 + 样本 + 存证 + 安全 + 实盘调整</span><span id="siteValTime">--:--:--</span></div>
-      <div style="margin-top:8px;font-size:12px"><a href="audit.html" style="color:#34d399;font-weight:700;text-decoration:none">查看审计与估值明细 →</a></div>
+      <div id="svAuditRow" style="margin-top:8px;font-size:12px"><a href="audit.html" style="color:#34d399;font-weight:700;text-decoration:none">查看审计与估值明细 →</a></div>
     </div>
 
     <!-- 养基宝同款：当天实时涨幅看板 -->
@@ -577,7 +600,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
 <script>
 /* tab 栏横向滚动：鼠标滚轮在 tab 栏上时转为左右滑动（到两端则放行给页面） */
 (function(){
-  var tb=document.getElementById('tabbar');if(!tb)return;
+  var tb=document.getElementById('sitenav')||document.getElementById('tabbar');if(!tb)return;
   tb.addEventListener('wheel',function(e){
     if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
     if(tb.scrollWidth<=tb.clientWidth)return;
@@ -588,6 +611,15 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
 </script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@8479ceaafda7a736c817d465a6ba5b71fb471c04/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
+<script>/* SITEVAL_FOLD_V1 估值卡默认折叠，记忆展开偏好；不改估值算法 */
+(function(){
+  var card=document.getElementById('siteValCard'), btn=document.getElementById('svToggle');
+  if(!card||!btn) return;
+  function apply(open){ card.classList.toggle('sv-compact',!open); btn.textContent=open?'收起 ▴':'明细 ▾'; btn.setAttribute('aria-expanded',open?'true':'false'); }
+  try{ apply(localStorage.getItem('hank_sv_open')==='1'); }catch(e){}
+  btn.addEventListener('click',function(){ var open=card.classList.contains('sv-compact'); apply(open); try{localStorage.setItem('hank_sv_open',open?'1':'0');}catch(e){} });
+})();
+</script>
 <script>
 /* 系统建设估值（自用参考）：按系统评分/实盘样本/存证/体检/安全项动态估算，不构成转让或收益承诺 */
 (function(){
@@ -792,8 +824,8 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   if(location.protocol==='http:' || location.hostname==='127.0.0.1' || location.hostname==='localhost'){
     applyLocal(); setInterval(applyLocal,15000);
   }
-  applyCloud(); setInterval(applyCloud,20000); setInterval(render,5000);
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ applyCloud(); } });
+  applyCloud(); setInterval(applyCloud,20000); setInterval(function(){ if(document.visibilityState&&document.visibilityState!=='visible')return; render(); },5000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ render(); applyCloud(); } });
 })();
 </script>
   <script src="src/protect.js?v=20261230" defer></script>

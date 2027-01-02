@@ -494,6 +494,19 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
 })(typeof window==='undefined'?null:window);
 
 </script>
+<style id="gateFitFix">
+/* GATE_FIT_V1 小视口防裁顶：auto margin 优先居中，溢出时归零让卡片从顶部排布 */
+#hankGate .hg-card{margin-top:auto!important;margin-bottom:auto!important}
+@media (max-height:700px){
+  #hankGate{padding:10px 12px!important}
+  #hankGate .hg-card{padding:16px 18px!important;border-radius:16px!important}
+  #hankGate .hg-brand{margin-bottom:8px!important}
+  #hankGate h2{font-size:18px!important;margin:0 0 4px!important}
+  #hankGate .hg-sub{margin:0 0 10px!important;line-height:1.5!important}
+  #hankGate .hg-stat{margin:0 0 10px!important;padding:7px 10px!important}
+  #hankGate .hg-tabs{margin-bottom:10px!important}
+}
+</style>
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
@@ -522,7 +535,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="策略 v172.1 · 复盘面板 R1">v172.1 · R1</span>
+      <span class="cr-top-badge" id="crVerBadge" title="策略 v173 · 复盘面板 R1">v173 · R1</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -653,7 +666,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div class="ai-src" style="margin-top:6px">规则：v169 起，一轮 = 同时开出的 BTC+ETH 两仓。两仓都持有时本轮进行中；若一仓先止盈或止损，本轮尚未结束，系统<b>锁定不补开、不新开另一仓</b>（首仓止损则同时按 v168 做单腿回收止盈，首仓止盈则剩余仓继续按自己的交易所OCO走完）；必须等剩余仓也止盈/止损/单腿回收平掉、两仓归零后，才立即开启下一轮双仓。v170 起新开一轮两仓同向对齐：空仓按 BTC+ETH 综合方向分合计选共同方向，本轮已有1仓时第二仓对齐已有方向并跳过反向常规信号，避免自动开成反向对冲；已有反向旧仓不强平，由各自OCO走完。空槽等待上限为 <b>0 秒</b>、平仓后约0.5秒快速触发扫描、开仓失败约3秒重试；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对。同向双仓在单边行情中可能同时盈利，也可能同时亏损，不保证盈利。若独立风控拒单或接口异常会重试，但不会绕过风控或伪造仓位，不保证100%满仓或盈利。</div>
       </div>
       <div class="ai-win" id="aiForcedDualBox" style="border-color:rgba(255,184,120,.32)">
-        <div class="ai-win-h"><b>⏱️ 双币强制双开（v169/v170 · 轮次结束0秒补开 / 3秒重试 / 轮内锁定不补 / 两仓同向对齐）</b><span class="ai-win-num na" id="aiForcedDualBadge">读取中</span></div>
+        <div class="ai-win-h"><b>⏱️ 双币强制双开（v169/v170/v173 · 轮次结束0秒补开 / 3秒重试 / 轮内锁定不补 / 两仓同向对齐 / 平仓后多空双向复核）</b><span class="ai-win-num na" id="aiForcedDualBadge">读取中</span></div>
         <div class="ai-pos-grid" style="margin-top:7px">
           <div class="ai-pos-cell"><span>空槽最长等待 / 巡检节奏</span><b id="aiForcedDualWait">--</b></div>
           <div class="ai-pos-cell"><span>最近强制开仓</span><b id="aiForcedDualLast">--</b></div>
@@ -662,7 +675,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>当前双仓</span><b id="aiForcedDualSlots">--</b></div>
         </div>
         <div id="aiForcedDualRows" class="ai-src" style="margin-top:6px">等待 status.forcedDual…</div>
-        <div class="ai-src" style="margin-top:6px">规则：v169 起，轮次结束时（两仓归零）空槽等待上限为 <b>0 秒</b>：平仓后约0.5秒立即触发扫描/强制双开，按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向开启下一轮；v170 起新开一轮启用同向对齐：空仓按 BTC+ETH 综合方向分合计选共同方向，本轮已有1仓时第二仓对齐已有方向并跳过反向常规信号，避免自动开成反向对冲（已有反向旧仓不强平）；开仓失败约每3秒重试，平时仍每2.5秒扫描，并保留30秒巡检标记。若本轮已有一仓止盈/止损而另一仓仍在，轮次锁生效，常规扫描与强制双开都不会补开缺仓，等剩余仓走完才开下一轮。每次常规信号开仓前同样做牛人+新闻综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或强制兜底。强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；若独立风控拒单、保证金不足或交易所接口异常，系统约每3秒重试但不能伪造仓位或保证100%永不停仓，不保证成交或盈利。</div>
+        <div class="ai-src" style="margin-top:6px">规则：v169 起，轮次结束时（两仓归零）空槽等待上限为 <b>0 秒</b>：平仓后约0.5秒立即触发扫描/强制双开，按实时24h动量/MA50/MA150/RSI综合评分，并叠加OKX公开顶级交易员共识±0.6 + BTC/ETH实时新闻情绪±0.4选择多空方向开启下一轮；<b>v173 起每次平仓后重新做多空双向复核</b>：RSI≤38 不再给空头追分、改为计入超卖反弹修正，1H/3H止跌上涨也计入上行修正；上一轮同向净亏则下一轮对同方向降温0.5分，有上涨/反弹概率时会切多或至少不再惯性追空，不会永远只空；v170 起新开一轮启用同向对齐：空仓按 BTC+ETH 综合方向分合计选共同方向，本轮已有1仓时第二仓对齐已有方向并跳过反向常规信号，避免自动开成反向对冲（已有反向旧仓不强平）；开仓失败约每3秒重试，平时仍每2.5秒扫描，并保留30秒巡检标记。若本轮已有一仓止盈/止损而另一仓仍在，轮次锁生效，常规扫描与强制双开都不会补开缺仓，等剩余仓走完才开下一轮。每次常规信号开仓前同样做牛人+新闻综合分析，若外部参考明显反向（反向合计≥0.25）则跳过该常规信号，等待更优方向或强制兜底。强制兜底不经过策略暂停、同币冷静和同因冷静；仍必须经过独立风控审批、3x、固定±1U、单笔风险≤2.6%、最多两仓、17U最低保证金、交易所OCO和账实核对；若独立风控拒单、保证金不足或交易所接口异常，系统约每3秒重试但不能伪造仓位或保证100%永不停仓，不保证成交或盈利。</div>
       </div>
       <div class="ai-win" id="aiPairBasketBox" style="border-color:rgba(255,215,120,.34)">
         <div class="ai-win-h"><b>⚡ 双币组合一键止盈（v170 · 10ms检查 / 一盈一亏 或 两仓均净正浮盈 / 手续费×1.5动态目标）</b><span class="ai-win-num na" id="aiPairBasketBadge">读取中</span></div>
@@ -2051,9 +2064,13 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     var eb = (s && s.preOpenBias) || (f.lastDir && f.lastDir.externalBias) || null;
     if (biasEl) biasEl.textContent = eb ? ('牛人' + ((eb.social && eb.social.bias) != null ? eb.social.bias : 0) + '(' + ((eb.social && eb.social.sample) || 0) + '人) + 新闻' + ((eb.news && eb.news.bias) != null ? eb.news.bias : 0) + '(' + ((eb.news && eb.news.mentions) || 0) + '条) = ' + eb.total + ' · ' + (eb.verdict || '')) : '尚无开仓前综合分析记录';
     if (slotsEl) slotsEl.textContent = (f.slots || []).map(function(x){ return x.sym + (x.occupied ? ' 已开' : ' 空'); }).join(' / ');
+    var dr = f.directionReview || null;
+    var lastR = dr && dr.lastClosedRound;
     if (rows) rows.innerHTML = (f.slots || []).map(function(x){
       return '<div style="margin-top:3px"><b>' + esc(x.sym) + ' · 仓位' + esc(x.slot) + '</b>：' + (x.occupied ? '<span style="color:#8ff0d0">已持有</span>' + (x.dir ? (x.dir > 0 ? ' 多' : ' 空') : '') + (x.forcedDual ? ' · v158强制开仓' : '') : '<span style="color:#ffd479">空槽等待</span>') + '</div>';
-    }).join('') + (f.lastError ? '<div style="color:#ff9aaa;margin-top:4px">最近失败：' + esc(f.lastError.sym) + ' ' + esc(String(f.lastError.message || '').slice(0, 240)) + '</div>' : '');
+    }).join('')
+      + '<div style="margin-top:4px;color:#9fd8ff">v173 方向复核：' + (lastR ? ('上一轮 ' + esc((lastR.syms || []).join('+')) + (lastR.dir > 0 ? ' 多' : ' 空') + ' 净 ' + esc(lastR.net) + 'U；同向净亏则下一轮该方向降温0.5分') : '尚无上一轮平仓记录') + '；RSI≤38/1H·3H反弹计入上行修正</div>'
+      + (f.lastError ? '<div style="color:#ff9aaa;margin-top:4px">最近失败：' + esc(f.lastError.sym) + ' ' + esc(String(f.lastError.message || '').slice(0, 240)) + '</div>' : '');
   }
   function renderInstitution(s){
     var el = $('aiInstitutionBox'); if (!el) return;

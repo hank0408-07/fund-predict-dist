@@ -1,9 +1,24 @@
 {
-  "version": "2027-01-02-v1721-preopen-orbit-refresh",
+  "version": "2027-01-02-v173-dual-direction-rebound",
   "date": "2027-01-02",
-  "title": "HANK 量化系统 v172.1：双币每次开仓前即时刷新并分析 OKX BTC/ETH 最新动态",
-  "subtitle": "双币只做 BTC/ETH：常规信号、强制双开/轮次同向与 liveOpen 真正下单前，先调用本地刷新接口即时重抓并分析 OKX 公开 BTC/ETH 最新动态，把最新帖作者/帖龄/正文/情绪摘要写入开仓前证据；仍仅±0.12轻量修正，保留全部风控/OCO，公开流备用边界如实标注，不提高网站建设估值（仍约¥14,880）。",
+  "title": "HANK 量化系统 v173：双币平仓后多空双向复核，超卖反弹修正，避免一直空",
+  "subtitle": "双币只做 BTC/ETH：每轮平仓后重新计算多空方向分，RSI 超卖不再给空头追分并计入反弹修正，1H/3H止跌上涨计入上行修正；上一轮同向净亏则下一轮同方向降温0.5分，有上涨概率时可减少做空或切多；保留全部风控/OCO，未经过样本外验证，不提高网站建设估值（仍约¥14,880）。",
   "items": [
+    {
+      "category": "平仓后方向复核",
+      "t": "【v173】双币每轮平仓后重新做多空双向复核，不再惯性一直空/一直多",
+      "d": "auto-trade.mjs 新增 lastClosedRoundSummary：读取最近一轮 BTC+ETH 已平仓方向与净额；chooseRoundSharedDirection 在下一轮对上一轮同向净亏方向降温0.5分（上轮空头净亏则本轮合计分+0.5，多头净亏则-0.5），随后重新按实时24h动量/MA50/MA150/RSI/1H·3H反弹修正及外部参考计算方向。趋势仍很强时降温不足以强行反转，不伪造做多信号。"
+    },
+    {
+      "category": "反弹修正",
+      "t": "【v173】RSI 超卖不再给空头追分，1H/3H 止跌上涨计入反弹修正",
+      "d": "refreshMainstreamWatch 新增每币 1H/3H/6H 涨跌幅 roc1h/roc3h/roc6h；chooseForcedDualDirection 将 RSI 改为非对称：RSI≤32 计入反弹+0.55、≤38 +0.30、≤48仅+0.05，RSI≥68对多头降温-0.30；再按超卖+1H/3H上涨/下跌计算反弹修正（上限±0.8）加入方向分，反弹概率升高时减少做空分或转为做多。信号记录 forcedReboundScore/forcedRsiScore/forcedRoc1h/forcedRoc3h。"
+    },
+    {
+      "category": "面板规则与估值",
+      "t": "【v173】强制双开面板与规则第32节同步显示方向复核；无新增净EV不提高估值",
+      "d": "status.forcedDual 新增 directionReview（规则与上一轮平仓结果），crypto.html 强制双开面板显示 v173 方向复核与上一轮净额，long-term-rules.html 新增第32节。仍保留固定±1U、3x、单笔≤2.6%、最多两仓、交易所OCO、独立风控与账实核对；本次未做样本外验证、未新增净EV证据，不提高网站建设估值（仍约¥14,880），不保证胜率或盈利。"
+    },
     {
       "category": "开仓前即时刷新",
       "t": "【v172.1】auto-trade 每次真正开仓前即时刷新 OKX 最新动态并写入开仓前分析",
