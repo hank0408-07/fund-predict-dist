@@ -339,7 +339,161 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
 .sv-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .sv-probtn{font-size:11px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#9fb3c8;cursor:pointer;font-family:inherit}
 @media(max-width:640px){.sv-kpis{grid-template-columns:repeat(2,1fr)}.sv-kpi b{font-size:18px}.sv-card{padding:12px}}
+
+/* XHQ review · presentation only */
+#aiSimpleView .sv-up,#xrCard .xr-gain{color:#ff8997!important}
+#aiSimpleView .sv-down,#xrCard .xr-loss{color:#65dfb0!important}
+#xrCard [hidden]{display:none!important}
+#xrCard{font-size:13px;font-variant-numeric:tabular-nums;min-width:0}
+#xrCard .sv-title{font-size:16px}
+#xrCard .xr-tag{font-size:11px;color:#9acbfa;letter-spacing:.4px}
+#xrCard .xr-tools,#xrCard label,#xrCard .xr-cost,#xrCard .xr-pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#xrCard label{gap:5px;cursor:pointer}
+#xrCard select{color:#d9e7ff;background:#19283d;border:1px solid #344760;padding:6px 8px;border-radius:8px;font:inherit;max-width:100%;min-height:34px}
+#xrCard input{accent-color:#74befc;width:16px;height:16px;margin:0}
+#xrCard .sv-sub{margin:8px 0;line-height:1.6;color:#a7bcd0}
+#xrCard .sv-kpi b{font-size:clamp(15px,3.8vw,20px);white-space:normal;overflow-wrap:anywhere}
+#xrCard .xr-pair{justify-content:space-between;font-size:12px;margin-top:14px}
+#xrRange,#xrCard .xr-legend{color:#a7bcd0;font-size:11px}
+#xrPlot{display:block;width:100%;height:94px;background:linear-gradient(180deg,#26395542,transparent);margin:6px 0;border-radius:8px}
+#xrCard .xr-legend{margin:0}
+#xrCard .xr-cost{font-size:12px;gap:6px 16px;padding:12px 0 6px;color:#b3c4d9}
+#xrCard .xr-cost b{color:#edf3fc}
+#xrCard .xr-test{background:#1a293c;padding:10px 12px;border-radius:10px;margin:10px 0}
+#xrCard .xr-test .xr-tools{justify-content:space-between}
+#xrCard .xr-test .sv-sub{margin-bottom:0}
+#xrCard summary{cursor:pointer;padding:9px 0;color:#b5d7fc}
+#xrCard details{border-top:1px solid #2a394e;font-size:12px}
+#xrCard table{width:100%;table-layout:fixed;border-collapse:collapse;color:#e1ebf6;font-size:12px}
+#xrCard th,#xrCard td{text-align:right;overflow-wrap:anywhere;padding:7px 2px;border-top:1px solid #2a394e}
+#xrCard th:first-child,#xrCard td:first-child{width:36%;text-align:left}
+#xrCard th:nth-child(2){width:13%}
+#xrEmpty{padding:10px 0 14px;line-height:1.6;color:#c4d4e5}
+@media(max-width:480px){#xrCard .xr-tools,#xrCard table{font-size:11px}#xrCard .sv-kpi{padding:9px}}
 </style>
+<script>
+// XHQ · read-only BTC / ETH attribution. All monetary values are in USDT.
+(function(root){
+  'use strict';
+  function num(x){
+    if(typeof x!=='number' && !(typeof x==='string' && x.trim()))return null;
+    return Number.isFinite(+x)?+x:null;
+  }
+  function validAt(x,now=Date.now()){
+    const t=num(x);return t!==null && t>0 && t<=now+60000?t:0;
+  }
+  function health(s,now=Date.now()){
+    const at=validAt(s.updatedAt,now);
+    if(!at)return ['时间异常','warn'];
+    if(now-at>900000)return ['心跳过期 · 状态未知','warn'];
+    if(now-at>70000)return ['同步延迟 · 上次'+({running:'运行中',paused:'已暂停',stopped:'已停止'}[s.state]||'状态未知'),'warn'];
+    return ({running:['正常运行',''],paused:['已暂停开新仓','warn'],stopped:['已停止','off']})[s.state]||['状态未知','warn'];
+  }
+  function settled(r){return !!r && r.netVerified===true && !r.netPending && num(r.netPnlUSDT)!==null;}
+  function aggregate(list){
+    let net=0,peak=0,dd=0,win=0,loss=0,positive=0,negative=0,streak=0,worst=0;
+    let fee=0,fees=0,gross=0,grossN=0,fund=0,fundN=0,flips=0,over=0,limits=0;
+    const path=[0];
+    for(const r of list){
+      const p=+r.netPnlUSDT;net+=p;path.push(net);peak=Math.max(peak,net);dd=Math.max(dd,peak-net);
+      if(p>0){win++;positive+=p;}if(p<0){loss++;negative-=p;}
+      streak=p<0?streak+1:0;worst=Math.max(worst,streak);
+      const g=num(r.grossPnlUSDT),c=num(r.totalFeeCostUSDT),f=num(r.fundingUSDT);
+      if(g!==null){grossN++;gross+=g;if(g>0 && p<=0)flips++;}
+      if(c!==null && c>=0 && r.feeVerified===true){fees++;fee+=c;}
+      if(f!==null && r.fundingVerified===true){fundN++;fund+=f;}
+      const budget=num(r.fixedNetTargetLossUsdt);
+      if(r.fixedNetMode===true && budget!==null && budget>0){limits++;if(p < -budget-1e-8)over++;}
+    }
+    const n=list.length;
+    return {n,net,win,loss,path,dd,worst,over,limits,flips,grossN,fees,fundN,avg:n?net/n:null,
+      pf:negative>0?positive/negative:null,fee:n && fees===n?fee:null,gross:n && grossN===n?gross:null,funding:n && fundN===n?fund:null};
+  }
+  function review(s,opt={}){
+    const at=validAt(s.updatedAt),input=Array.isArray(s.trades)?s.trades:[];
+    const candidates=new Map();let excluded=0,duplicates=0;
+    for(const r of input){
+      if(!r || !['BTC','ETH'].includes(r.sym) || (opt.coin && opt.coin!==r.sym))continue;
+      if(opt.fixed && !(r.fixedNetMode===true && num(r.fixedNetTargetProfitUsdt)===1 && num(r.fixedNetTargetLossUsdt)===1))continue;
+      const t=num(r.closedAt);
+      if(!at || t===null || t<=0 || t>at || !s.mode || r.mode!==s.mode){excluded++;continue;}
+      if(opt.day && t<at-86400000)continue;
+      const id=JSON.stringify([r.sym,t,r.closeOrdId||r.openOrdId||r.positionId||r.reviewId||[r.openedAt,r.dir,r.sz,r.entry,r.exit]]);
+      if(candidates.has(id)){
+        duplicates++;const old=candidates.get(id);
+        if(old===null)continue;
+        if(settled(old) && settled(r) && +old.netPnlUSDT!==+r.netPnlUSDT){candidates.set(id,null);continue;}
+        if(settled(old))continue;
+      }
+      candidates.set(id,r);
+    }
+    const list=Array.from(candidates.values()).filter(settled).sort((a,b)=>a.closedAt-b.closedAt);
+    excluded+=candidates.size-list.length;
+    const groups=new Map();
+    for(const r of list){const k=r.sym+' · '+String(r.strategyTag||'未标注').slice(0,40);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
+    return {...aggregate(list),excluded,duplicates,groups:Array.from(groups,([name,rows])=>({name,...aggregate(rows)})),input:input.length,at};
+  }
+  function stress(r,extra){return r.fee===null?null:r.net-r.fee*extra/100;}
+  let latest=0;
+  function accept(s,label){
+    const t=validAt(s&&s.updatedAt);
+    if(!s||!s.ok||!t||t<latest||(t===latest && /缓存/.test(label||'')))return false;
+    latest=t;return true;
+  }
+  const api={review,aggregate,health,settled,stress,accept,validAt};
+  if(!root){module.exports=api;return;}
+  root.XHQReview=api;
+  const $=id=>document.getElementById(id);
+  const fmt=x=>x===null?'—':(x>=0.0005?'+':'')+(Math.abs(x)<0.0005?0:x).toFixed(3);
+  const stamp=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  let current=null,signature='',label='';
+  function write(id,v,color){const el=$(id);el.textContent=v;el.classList.toggle('xr-gain',color>0);el.classList.toggle('xr-loss',color<0);}
+  function heartbeat(){
+    if(!current)return;
+    const [text,tone]=health(current),badge=$('svState'),pro=$('aiPill');
+    if(badge){badge.textContent=text;badge.className='sv-pill '+tone;}
+    if(pro && (Date.now()-current.updatedAt>70000 || !current.state)) {pro.className='ai-state-pill paused';pro.textContent=text;}
+    const u=$('svUpdated');if(u)u.textContent=(/缓存/.test(label)?'缓存快照':/本机/.test(label)?'本机快照':'同步快照')+' · '+stamp.format(+current.updatedAt)+' 北京时间';
+  }
+  function plot(r){
+    const low=Math.min(...r.path),high=Math.max(...r.path),dy=high-low;
+    const y=v=>dy?8+80*(high-v)/dy:48;
+    const points=r.path.map((v,i)=>[8+604*i/r.n,y(v)]);
+    $('xrLine').setAttribute('points',points.map(p=>p.join(',')).join(' '));
+    $('xrBase').setAttribute('y1',y(0));$('xrBase').setAttribute('y2',y(0));
+    $('xrLine').setAttribute('stroke',r.net<0?'#65dfb0':r.net>0?'#ff8490':'#96afc9');
+    $('xrPlot').setAttribute('aria-label','累计净收益，从 0 到 '+fmt(r.net)+' U，最低 '+fmt(low)+'，最高 '+fmt(high));
+    write('xrRange','低 '+fmt(low)+' / 高 '+fmt(high)+' U');
+  }
+  function paint(){
+    if(!current)return;
+    const a=review(current,{coin:$('xrCoin').value,day:$('xrDay').value==='24',fixed:$('xrFixed').checked});
+    const n=a.n,all=num(current.perf&&current.perf.n),mode=current.mode==='live'?'实盘':current.mode==='paper'?'模拟':'其他模式';
+    write('xrCoverage',mode+' · 快照 '+a.input+' 笔'+(all!==null?' / 账本 '+all+' 笔':'')+' · 筛选后已核验 '+n+' 笔'+(a.excluded?' · 排除异常或待核验 '+a.excluded+' 笔':'')+(a.duplicates?' · 重复 '+a.duplicates+' 笔':'')+(n && n<20?' · 小样本':''));
+    $('xrBody').hidden=!n;$('xrEmpty').hidden=!!n;
+    if(!n)return;
+    write('xrNet',fmt(a.net),a.net);write('xrMean',fmt(a.avg),a.avg);write('xrDD',a.dd.toFixed(3));write('xrWin',(100*a.win/n).toFixed(1)+'%');
+    write('xrOutcomes',a.win+' 盈 / '+a.loss+' 亏 / '+(n-a.win-a.loss)+' 平');
+    write('xrStreak','最长连亏 '+a.worst+' 笔');write('xrPF','利润因子 '+(a.pf===null?'—':a.pf.toFixed(2)));
+    write('xrGross',fmt(a.gross));write('xrFee',a.fee===null?'—':a.fee.toFixed(3));write('xrFund',fmt(a.funding));
+    write('xrLimits','毛盈转为净亏或持平 '+(a.grossN?a.flips+'/'+a.grossN:'—')+' 笔 · 亏损超记录目标 '+(a.limits?a.over+'/'+a.limits:'—')+' 笔');
+    plot(a);
+    const table=$('xrRows');table.replaceChildren();
+    for(const g of a.groups){const row=document.createElement('tr');[g.name,g.n,fmt(g.avg),fmt(g.net)].forEach((v,i)=>{const cell=document.createElement('td');cell.textContent=v;if(i>1)cell.className=g.net>0?'xr-gain':g.net<0?'xr-loss':'';row.appendChild(cell);});table.appendChild(row);}
+    const extra=+$('xrExtra').value,p=stress(a,extra);
+    write('xrStress',p===null?'费用核验不足 '+a.fees+'/'+n:'假设净收益 '+fmt(p)+' U',p);
+    write('xrGap',a.fee!==null && a.fee>0 && a.net>0?'手续费再增加 '+(100*a.net/a.fee).toFixed(1)+'% 时样本净收益归零。':'仅增加手续费，成交价和资金费不变；不影响下单。');
+  }
+  api.update=function(s,src){
+    current=s;label=src||'';heartbeat();
+    const key=JSON.stringify([s.mode,s.perf&&s.perf.n,s.trades,$('xrDay').value==='24'?s.updatedAt:0]);
+    if(key!==signature){paint();signature=key;}
+  };
+  function mount(){const card=$('xrCard');if(!card)return;card.addEventListener('change',paint);setInterval(heartbeat,10000);document.addEventListener('visibilitychange',heartbeat);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})(typeof window==='undefined'?null:window);
+
+</script>
 </head>
 <body>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
@@ -368,7 +522,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="当前网站与策略版本">v171</span>
+      <span class="cr-top-badge" id="crVerBadge" title="策略 v171 · 复盘面板 R1">v171 · R1</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -382,7 +536,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div class="sv-kpis">
           <div class="sv-kpi"><span>总权益</span><b id="svEquity">--</b><small id="svEquityU">--</small></div>
           <div class="sv-kpi"><span>当前浮盈</span><b id="svUpl">--</b><small id="svUplPct">--</small></div>
-          <div class="sv-kpi"><span>已平仓净盈亏</span><b id="svNet">--</b><small id="svNetSub">--</small></div>
+          <div class="sv-kpi"><span>全账本已平仓盈亏</span><b id="svNet">--</b><small id="svNetSub">--</small></div>
           <div class="sv-kpi"><span>胜率</span><b id="svWinRate">--</b><small id="svWinSub">--</small></div>
         </div>
         <div class="sv-pos" id="svPositions"><div class="sv-empty">读取持仓中…</div></div>
@@ -394,6 +548,38 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <button type="button" class="sv-btn" id="svRefreshBtn">↻ 刷新</button>
         </div>
       </div>
+
+      <section class="sv-card" id="xrCard" aria-label="双币成交复盘">
+        <div class="sv-head"><div class="sv-title">双币成交复盘</div><span class="xr-tag">只读 · USDT</span></div>
+        <div class="xr-tools">
+          <select id="xrCoin" aria-label="币种"><option value="">BTC + ETH</option><option>BTC</option><option>ETH</option></select>
+          <select id="xrDay" aria-label="样本范围"><option value="all">全部快照记录</option><option value="24">快照前 24 小时</option></select>
+          <label><input type="checkbox" id="xrFixed">仅 ±1U 计划</label>
+        </div>
+        <div class="sv-sub" id="xrCoverage" role="status">等待托管快照</div>
+        <div id="xrEmpty" hidden>筛选范围内暂无已核验的双币平仓。可切换时间或取消 ±1U 筛选。</div>
+        <div id="xrBody" hidden>
+          <div class="sv-kpis">
+            <div class="sv-kpi"><span>已核验净收益</span><b id="xrNet"></b><small id="xrPF"></small></div>
+            <div class="sv-kpi"><span>平仓最大回撤</span><b id="xrDD"></b><small id="xrStreak"></small></div>
+            <div class="sv-kpi"><span>每笔净收益</span><b id="xrMean"></b><small>实际净额均值</small></div>
+            <div class="sv-kpi"><span>净胜率</span><b id="xrWin"></b><small id="xrOutcomes"></small></div>
+          </div>
+          <div class="xr-pair"><b>累计净收益</b><span id="xrRange"></span></div>
+          <svg id="xrPlot" viewBox="0 0 620 96" preserveAspectRatio="none" role="img"><line id="xrBase" x1="4" x2="616" stroke="#637490" stroke-dasharray="4 5"/><polyline id="xrLine" stroke-width="2.5" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+          <div class="xr-pair xr-legend"><span>起点 0</span><span>按平仓顺序 → 最近</span></div>
+          <div class="xr-cost"><span>毛收益 <b id="xrGross"></b></span><span>手续费支出 <b id="xrFee"></b></span><span>资金费净额 <b id="xrFund"></b></span></div>
+          <div id="xrLimits" class="sv-note"></div>
+          <div class="xr-test">
+            <div class="xr-tools"><label>手续费压力测试 <select id="xrExtra" aria-label="手续费增加比例"><option value="0">原费用</option><option value="25" selected>+25%</option><option value="50">+50%</option><option value="100">+100%</option></select></label><b id="xrStress"></b></div>
+            <div class="sv-sub" id="xrGap"></div>
+          </div>
+          <details><summary>按币种和策略拆分</summary>
+            <table><thead><tr><th>币种 · 策略</th><th>笔数</th><th>单笔均值</th><th>净收益</th></tr></thead><tbody id="xrRows"></tbody></table>
+          </details>
+        </div>
+        <details><summary>数据来源与计算口径</summary><div class="sv-note">来自页面已有的托管快照，时间见顶部（北京时间）。仅统计当前模式下已核验净额的 BTC、ETH 平仓，不代表全账户。±1U 指开仓时记录的双边目标，不是收益承诺。<br>曲线从零累计，最大回撤按已平仓净额的峰谷差计算，不含未平仓浮亏。利润因子为总净盈利除以总净亏损绝对值，无亏损显示 —。<br>净额直接取账本，不重复扣费。费用缺失或未核验不估算。压力测试只追加假设手续费，不改变交易。样本低于 20 笔标为小样本。</div></details>
+      </section>
 
       <div class="sv-card">
         <div class="sv-sec-title">复盘后改了什么</div>
@@ -3091,13 +3277,18 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
   function renderPosTrend(s){ try { drawPosSvg(s); fetchPosChart(s); } catch(e){} }
   function render(s, srcLabel){
     if(!s || !s.ok) return;
+    if (!XHQReview.accept(s,srcLabel)) return;
+    if(!window.renderSimple) window.__xhqLastSnapshot = [s,srcLabel];
     lastSrc = srcLabel || '';
-    try { if (window.renderSimple) window.renderSimple(s, lastSrc); } catch(e) {}
+    try { if (window.renderSimple) window.renderSimple(s, lastSrc, true); } catch(e) {}
     var st = s.state || 'running';
     var pill = $('aiPill');
     if (pill) {
       pill.className = 'ai-state-pill' + (st === 'paused' ? ' paused' : st === 'stopped' ? ' stopped' : '');
       pill.textContent = st === 'running' ? '● 运行中' : st === 'paused' ? '⏸ 已暂停（不开新仓）' : '⛔ 已停止运行';
+    }
+    if (pill && (Date.now()-s.updatedAt>70000 || !s.state)) {
+      pill.className='ai-state-pill paused'; pill.textContent=XHQReview.health(s)[0];
     }
     var posList = (s.positions && s.positions.length) ? s.positions : (s.position ? [s.position] : []);
     var p = posList[0] || s.position;
@@ -3159,7 +3350,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     }
     if ($('aiKSl')) $('aiKSl').textContent = (s.maxConsecSL > 0) ? ((s.consecSL || 0) + ' / ' + s.maxConsecSL) : ((s.consecSL || 0) + ' / 已关闭');
     var tr = s.trades || [];
-    if ($('aiKN')) $('aiKN').textContent = tr.length + ' 单';
+    if ($('aiKN')) $('aiKN').textContent = tr.length + ' 单（快照）';
     var src = $('aiSrc');
     if (src) {
       src.textContent = (srcLabel === '本机实时' ? '● 本机托管服务已连接（实时 · 延迟 ' + Math.max(0, Date.now() - (+s.updatedAt || 0)) + ' ms）' : '○ ' + (srcLabel || '最近一次同步状态')) + ' · 心跳 ' + fmtT(s.updatedAt)
@@ -3176,17 +3367,17 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     if (box) {
       if (!tr.length) box.innerHTML = '<div class="ai-empty">暂无已平仓记录 · 每单止盈 / 止损成交后自动记账</div>';
       else box.innerHTML = tr.map(function(t){
-        var netKnown = t.netPnlUSDT != null && isFinite(+t.netPnlUSDT);
+        var netKnown = XHQReview.settled(t);
         var net = netKnown ? +t.netPnlUSDT : (+t.pnlUSDT || 0);
-        var win = netKnown ? net > 0 : t.result === 'TP';
-        var pct = t.netPnlPct != null && isFinite(+t.netPnlPct) ? +t.netPnlPct : (+t.pnlPct || 0);
-        return '<div class="ai-tr ' + (win ? 'win' : 'loss') + '">'
+        var win = netKnown && net > 0;
+        var pct = netKnown && t.netPnlPct != null && isFinite(+t.netPnlPct) ? +t.netPnlPct : null;
+        return '<div class="ai-tr ' + (!netKnown || net===0 ? '' : win ? 'win' : 'loss') + '">'
           + '<span>' + fmtT(t.closedAt) + '</span>'
           + '<span>' + (t.sym || '') + ' ' + (t.dir > 0 ? '多' : '空') + '</span>'
-          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + (netKnown ? (win ? '净盈' : '净亏') : (win ? '止盈 TP' : '止损 SL')) + '</span>'
+          + '<span class="' + (!netKnown || net===0 ? '' : win ? 'cr-up' : 'cr-down') + '">' + (netKnown ? (win ? '净盈' : net<0?'净亏':'持平') : '待核验') + '</span>'
           + '<span>' + fmtPx(t.entry) + ' → ' + fmtPx(t.exit) + '</span>'
-          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + fmtCnySigned(net, 2) + (netKnown ? '' : '（旧口径）') + '</span>'
-          + '<span class="' + (win ? 'cr-up' : 'cr-down') + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%</span>'
+          + '<span class="' + (!netKnown || net===0 ? '' : win ? 'cr-up' : 'cr-down') + '">' + (netKnown ? fmtCnySigned(net, 2) : '—') + '</span>'
+          + '<span class="' + (!netKnown || net===0 ? '' : win ? 'cr-up' : 'cr-down') + '">' + (pct===null?'—':(pct >= 0 ? '+' : '') + pct.toFixed(2) + '%') + '</span>'
           + '</div>';
       }).join('');
     }
@@ -3206,12 +3397,17 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
   var _apiAt = 0, _apiCache = null, _apiBackoff = 0;
   var STATUS_CACHE_KEY = 'HANK_STATUS_LAST_GOOD_V2';
   function saveLastStatus(obj){
-    try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+    if (!obj || !obj.ok || !XHQReview.validAt(obj.updatedAt)) return;
+    try {
+      var previous=loadLastStatus();
+      if (previous && +previous.updatedAt >= +obj.updatedAt) return;
+      localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(obj));
+    } catch (e) {}
   }
   function loadLastStatus(){
     try {
       var o = JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || 'null');
-      return (o && o.ok && o.updatedAt) ? o : null;
+      return (o && o.ok && XHQReview.validAt(o.updatedAt)) ? o : null;
     } catch (e) { return null; }
   }
   function fetchStatusApi(force){
@@ -3259,7 +3455,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
   }
   var _bestRemoteAt = 0, _bestRemoteShown = 0, _lastForceAt = 0, _forcing = false;
   function renderRemoteBest(best){
-    if (!best || !best.ok) return;
+    if (!best || !best.ok || !XHQReview.validAt(best.updatedAt)) return;
     if ((+best.updatedAt || 0) > _bestRemoteAt) _bestRemoteAt = +best.updatedAt || 0;
     if ((+best.updatedAt || 0) <= _bestRemoteShown) return;
     _bestRemoteShown = +best.updatedAt || 0;
@@ -3269,18 +3465,10 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       _lastForceAt = Date.now(); _forcing = true;
       Promise.all([fetchStatusBySha(true), fetchStatusApi(true)]).then(function(arr){ arr.forEach(function(r){ if (r && r.ok) renderRemoteBest(r); }); }).catch(function(){}).then(function(){ _forcing = false; });
     }
-    if (age > 15 * 60e3 && (best.state || 'running') === 'running') {
-      best.state = 'stopped';
-      best.stoppedReason = '超过 15 分钟没有收到托管心跳（网络/发布延迟，或托管已停止运行）';
-    }
     var label = age <= 45e3 ? '云端同步 · 实时' : age <= 5 * 60e3 ? ('云端同步 · ' + ageSec + ' 秒前') : ('云端同步延迟 ' + Math.round(ageSec / 60) + ' 分钟');
     saveLastStatus(best);
     render(best, label);
-    if (age > 4 * 60e3 && age <= 15 * 60e3 && ($('aiPill'))) {
-      var pl = $('aiPill');
-      pl.className = 'ai-state-pill paused';
-      pl.textContent = '◐ 运行中 · 同步延迟 ' + ageSec + ' 秒';
-    }
+
   }
   var _srcBusy = {}, _remoteFails = 0;
   function remote(){
@@ -3297,7 +3485,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       }, function(){ _srcBusy[name] = false; finish(); });
     }
     function handle(r, isCdn, isFreshChannel){
-      if (!r || !r.ok || !r.updatedAt) return;
+      if (!r || !r.ok || !XHQReview.validAt(r.updatedAt)) return;
       var bestRef = Math.max(_bestRemoteAt, +((loadLastStatus() || {}).updatedAt || 0));
       if (!isFreshChannel && isCdn && bestRef && (+r.updatedAt || 0) < bestRef - 90000) return; // CDN 快照太旧，忽略
       if (!isFreshChannel && bestRef && (+r.updatedAt || 0) < bestRef - 60000) return;
@@ -3310,10 +3498,6 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       if (cached && (+cached.updatedAt || 0) > _bestRemoteShown) {
         _bestRemoteShown = +cached.updatedAt;
         var cp = Object.assign({}, cached);
-        if (Date.now() - (+cp.updatedAt || 0) > 15 * 60e3 && (cp.state || 'running') === 'running') {
-          cp.state = 'stopped';
-          cp.stoppedReason = '超过 15 分钟没有收到托管心跳（当前为缓存快照）';
-        }
         render(cp, '上次同步缓存 · 正在刷新');
       } else if (!_bestRemoteShown) {
         var src0 = $('aiSrc');
@@ -3332,10 +3516,6 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           if (cached.updatedAt >= _bestRemoteShown) {
             _bestRemoteShown = +cached.updatedAt;
             var cp = Object.assign({}, cached);
-            if (Date.now() - (+cp.updatedAt || 0) > 15 * 60e3 && (cp.state || 'running') === 'running') {
-              cp.state = 'stopped';
-              cp.stoppedReason = '超过 15 分钟没有收到托管心跳（当前为缓存快照）';
-            }
             render(cp, '上次同步缓存 · 网络重连中');
           }
           return;
@@ -3507,11 +3687,12 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   function usd(u){u=+u||0;return (u>=0?'+':'')+u.toFixed(3)+' U';}
   function cls(el,v){if(!el)return;el.classList.remove('sv-up','sv-down');if(v>0)el.classList.add('sv-up');else if(v<0)el.classList.add('sv-down');}
   var LOSS_CN={no_follow_through:'入场后没跟随',time_no_progress:'长时间没进展',weak_momentum:'动量转弱',fast_invalid:'快速失效',wide_stop:'止损偏宽',hard_stop:'触发止损'};
-  window.renderSimple=function(s,label){
-    if(!s||!s.ok)return;
+  window.renderSimple=function(s,label,accepted){
+    if(!s||!s.ok||(!accepted&&!XHQReview.accept(s,label)))return;
     var stEl=$('svState'), state=s.state||'running';
     if(stEl){ stEl.textContent=state==='running'?'● 正常运行':state==='paused'?'⏸ 已暂停开新仓':'⛔ 已停止'; stEl.className='sv-pill'+(state==='paused'?' warn':state==='stopped'?' off':''); }
     var up=$('svUpdated'); if(up){var t=s.updatedAt?new Date(s.updatedAt):null;up.textContent=(label||'已同步')+(t?' · '+t.toLocaleTimeString('zh-CN',{hour12:false}):'');}
+    try { XHQReview.update(s,label); } catch(e) { $('xrBody').hidden=true; $('xrCoverage').textContent='复盘计算失败，请刷新'; }
     var eq=+s.equity||0;
     if($('svEquity'))$('svEquity').textContent='¥'+(eq*CNY).toFixed(2);
     if($('svEquityU'))$('svEquityU').textContent=eq.toFixed(2)+' U';
@@ -3521,7 +3702,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
     if($('svUplPct')){$('svUplPct').textContent=eq>0?((upl/eq*100)>=0?'+':'')+(upl/eq*100).toFixed(2)+'%':'--';}
     var pf=s.perf||{}, net=+pf.totalPnl||0;
     if($('svNet')){$('svNet').textContent=cny(net);cls($('svNet'),net);}
-    if($('svNetSub'))$('svNetSub').textContent='共 '+(pf.n||0)+' 单 · '+(net>=0?'+':'')+net.toFixed(2)+' U';
+    if($('svNetSub'))$('svNetSub').textContent='共 '+(pf.n||0)+' 单'+(pf.netPending?' · '+pf.netPending+' 待核验':'')+' · '+(net>=0?'+':'')+net.toFixed(2)+' U';
     if($('svWinRate')){$('svWinRate').textContent=(pf.winRate==null?'--':(+pf.winRate).toFixed(1)+'%');}
     if($('svWinSub'))$('svWinSub').textContent=(pf.wins||0)+' 赢 / '+(pf.losses||0)+' 亏';
     var ph=$('svPositions');
@@ -3571,7 +3752,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
       } else spe.textContent='恐慌过滤：等待新版接管状态…';
     }
     var tr=$('svTrades');
-    if(tr){var list=(s.trades||[]).slice(0,6);tr.innerHTML=list.length?list.map(function(x){var p=x.netPnlUSDT!=null?+x.netPnlUSDT:+x.pnlUSDT||0;var r=p>0?'+':'';return '<div class="sv-trade"><span><b>'+esc(x.sym||'')+' '+(x.dir>0?'多':'空')+'</b> <span style="color:#93a7bb">'+esc(x.result||'')+'</span></span><span class="'+(p>=0?'sv-up':'sv-down')+'">'+r+p.toFixed(3)+' U</span></div>';}).join(''):'<div class="sv-empty">暂无平仓记录</div>';}
+    if(tr){var list=(s.trades||[]).slice(0,6);tr.innerHTML=list.length?list.map(function(x){var known=XHQReview.settled(x),p=known?+x.netPnlUSDT:0;var r=p>0?'+':'';return '<div class="sv-trade"><span><b>'+esc(x.sym||'')+' '+(x.dir>0?'多':'空')+'</b> <span style="color:#93a7bb">'+esc(x.result||'')+'</span></span><span class="'+(p>0?'sv-up':p<0?'sv-down':'')+'">'+(known?r+p.toFixed(3)+' U':'待核验')+'</span></div>';}).join(''):'<div class="sv-empty">暂无平仓记录</div>';}
   };
   var pro=$('svProBtn'), back=$('svProBack');
   if(pro)pro.addEventListener('click',function(){document.body.classList.add('ai-show-pro');window.scrollTo({top:0});});
@@ -3583,7 +3764,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   if(rf)rf.addEventListener('click',function(){
     try{ fetch('http://127.0.0.1:8791/status',{cache:'no-store'}).then(function(r){return r.json();}).then(function(s){if(s&&s.ok)window.renderSimple(s,'本机实时');}).catch(function(){window.dispatchEvent(new Event('crypto:unlock'));}); }catch(e){window.dispatchEvent(new Event('crypto:unlock'));}
   });
-  setTimeout(function(){try{var c=localStorage.getItem('HANK_STATUS_LAST_GOOD_V2');if(c){var s=JSON.parse(c);if(s&&s.ok)window.renderSimple(s,'上次缓存');}}catch(e){}},400);
+  if(window.__xhqLastSnapshot){window.renderSimple(window.__xhqLastSnapshot[0],window.__xhqLastSnapshot[1],true);delete window.__xhqLastSnapshot;}
 })();
 </script>
 </body>
