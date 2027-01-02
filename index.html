@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@75ce10d9778d1ac435ffcbb2ed331ca37c1e5f7f/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261227-fast1'">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b91c687870608217f2beae882e6d17de68fce216/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261227-fast1'">
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <script defer src="src/guard.js?v=20270101-remote1" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261227-fast1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/data.js" fetchpriority="high">
@@ -166,8 +166,9 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     var rf=document.referrer||'', internalI=false;
     try{internalI=!!rf&&new URL(rf).origin===location.origin;}catch(e){}
     var reduceI=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mobI=window.innerWidth<=820||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
     var seenI=sessionStorage.getItem('hank_intro_seen_v9');
-    introFirst=!!document.getElementById('bootIntro')&&!reduceI&&!seenI&&!internalI&&(pg==='index.html'||pg==='');
+    introFirst=!!document.getElementById('bootIntro')&&!reduceI&&!mobI&&!seenI&&!internalI&&(pg==='index.html'||pg==='');
   }catch(e){}
   var nyShown=false;
   function showNy(){ if(nyShown)return; nyShown=true; root.style.display=''; init(); }
@@ -191,14 +192,15 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
   var enter=document.getElementById('ny2027Enter'); if(enter)enter.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')close();});
   try{setTimeout(function(){if(enter&&enter.focus)enter.focus({preventScroll:true});},900);}catch(e){}
-  timer=setTimeout(close,7200);
+  var mobNY=false; try{mobNY=window.innerWidth<=820||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);}catch(e){}
+  timer=setTimeout(close,mobNY?4500:7200);
   if(!ctx||reduce)return;
   var W=0,H=0,DPR=1,parts=[],sparks=[],last=0,nextBurst=0;
-  function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+  function resize(){DPR=mobNY?1:Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
   resize(); window.addEventListener('resize',resize);
   var colors=['#ffd36b','#ffb347','#ff6b6b','#ffe9a8','#ff8f5a','#7fe3ff','#fff6df','#ff9ad5'];
   function burst(x,y,big){
-    var n=big?86:58, hue=colors[Math.floor(Math.random()*colors.length)], sp=big?3.3:2.5;
+    var n=mobNY?(big?42:26):(big?86:58), hue=colors[Math.floor(Math.random()*colors.length)], sp=big?3.3:2.5;
     for(var i=0;i<n;i++){
       var a=Math.random()*Math.PI*2, v=(0.25+Math.random())*sp*(big?1.25:1);
       parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,decay:0.008+Math.random()*0.009,color:Math.random()<0.72?hue:colors[Math.floor(Math.random()*colors.length)],size:1.1+Math.random()*1.9,grav:0.018+Math.random()*0.012});
@@ -210,10 +212,10 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     if(!last)last=t; var dt=Math.min(1.8,(t-last)/16.67); last=t;
     ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgba(4,8,20,0.20)'; ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='lighter';
-    if(t>nextBurst && parts.length<720){
+    if(t>nextBurst && parts.length<(mobNY?300:720)){
       var big=Math.random()<0.35;
       burst(W*(0.14+Math.random()*0.72), H*(big?0.16+Math.random()*0.26:0.22+Math.random()*0.36), big);
-      nextBurst=t+(big?620:330);
+      nextBurst=t+(mobNY?(big?1100:620):(big?620:330));
     }
     for(var i=sparks.length-1;i>=0;i--){var s=sparks[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=0.035*dt;s.life-=0.03*dt;if(s.life<=0){sparks.splice(i,1);continue;}ctx.globalAlpha=Math.max(0,s.life)*.8;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,Math.PI*2);ctx.fill();}
     for(var j=parts.length-1;j>=0;j--){
@@ -238,7 +240,10 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   var SEEN_KEY='hank_intro_seen_v9';
   function signalDone(){try{document.dispatchEvent(new CustomEvent('hank-intro-done'));}catch(e){}}
   function bail(){try{root.remove();}catch(e){}document.documentElement.classList.remove('has-intro');signalDone();}
-  try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){bail();return;} }catch(e){}
+  try{
+    if(window.innerWidth<=820||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){bail();return;}
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){bail();return;}
+  }catch(e){}
   try{
     var seen=sessionStorage.getItem(SEEN_KEY);
     var ref=document.referrer||'', internal=false;
@@ -609,7 +614,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   },{passive:false});
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@81c4dfb0173da87593641fc60058a06cd2914b8f/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@2138cc75798fb9f32a5a2863c43ca0be1e09d05a/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
 <script>/* SITEVAL_FOLD_V1 估值卡默认折叠，记忆展开偏好；不改估值算法 */
 (function(){

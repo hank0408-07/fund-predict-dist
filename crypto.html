@@ -10,9 +10,6 @@
 <title>XHQ | 虚拟货币预测</title>
 <link rel="preconnect" href="https://api.gateio.ws" crossorigin>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/crypto-snapshot.js" crossorigin fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@17e60fbc9730a9723582166ed29b2b77ec6f46f1/src/futures.js" fetchpriority="high">
-<link rel="preload" as="script" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/crypto.js" fetchpriority="high">
 <link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/style.css" onerror="this.onerror=null;this.href='src/style.css?v=20261230-intro2'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#05070f">
@@ -22,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@75ce10d9778d1ac435ffcbb2ed331ca37c1e5f7f/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-d1'">
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b91c687870608217f2beae882e6d17de68fce216/src/pro.css" onerror="this.onerror=null;this.href='src/pro.css?v=20261228-d1'">
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/pro.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/pro.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <script defer src="src/guard.js?v=20270101-remote1" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/guard.js?v=20261228-d1';s.defer=true;s.async=false;document.head.appendChild(s)"></script>
 <style>
@@ -535,7 +532,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="策略 v173 · 复盘面板 R1">v173 · R1</span>
+      <span class="cr-top-badge" id="crVerBadge" title="策略 v173 · 前端流畅 v174 · 复盘面板 R1">v174 · R1</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -1221,9 +1218,39 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
 </div>
 
 <script>/* 清理旧版虚拟币缓存，避免旧币池/旧行情残留 */try{['CRYPTO_PRED_CACHE_V3','CRYPTO_PRED_CACHE_V4','CRYPTO_PRED_CACHE_V5','FUTURES_REC_CACHE_V7','FUTURES_REC_CACHE_V8','FUTURES_REC_CACHE_V9','FUTURES_REC_CACHE_V10','FUTURES_REC_CACHE_V11'].forEach(function(k){localStorage.removeItem(k)});}catch(e){}</script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/crypto-snapshot.js" crossorigin onerror="this.onerror=null;var s=document.createElement('script');s.src='src/crypto-snapshot.js?v=20261228-d1';s.async=false;document.head.appendChild(s)"></script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@17e60fbc9730a9723582166ed29b2b77ec6f46f1/src/futures.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/futures.js?v=20270102-v155';s.async=false;document.head.appendChild(s)"></script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/crypto.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/crypto.js?v=20261228-d1';s.async=false;document.head.appendChild(s)"></script>
+<script>/* 性能优化 v174：默认简洁版不加载 6.7MB 币池快照和全币种模块；点“显示详细数据”时再按需加载 */
+(function(){
+  var loaded=false, loading=null;
+  var assets=[
+    ['https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b91c687870608217f2beae882e6d17de68fce216/src/crypto-snapshot.js','src/crypto-snapshot.js?v=20270102-v174'],
+    ['https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b91c687870608217f2beae882e6d17de68fce216/src/futures.js','src/futures.js?v=20270102-v174'],
+    ['https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@b91c687870608217f2beae882e6d17de68fce216/src/crypto.js','src/crypto.js?v=20270102-v174']
+  ];
+  function loadOne(url,fallback){
+    return new Promise(function(resolve){
+      var s=document.createElement('script'); s.async=false;
+      s.onload=function(){resolve(true);};
+      s.onerror=function(){
+        s.onerror=null;
+        if(!fallback){resolve(false);return;}
+        var t=document.createElement('script'); t.async=false; t.src=fallback;
+        t.onload=function(){resolve(true);}; t.onerror=function(){resolve(false);};
+        document.head.appendChild(t);
+      };
+      s.src=url; document.head.appendChild(s);
+    });
+  }
+  window.__loadHankPro=function(){
+    if(loaded) return Promise.resolve(true);
+    if(loading) return loading;
+    loading=(async function(){
+      for(var i=0;i<assets.length;i++){ await loadOne(assets[i][0],assets[i][1]); }
+      loaded=true; return true;
+    })();
+    return loading;
+  };
+  window.addEventListener('crypto:pro',function(){ window.__loadHankPro(); });
+})();</script>
 <script>
 (function(){
   var KEY='CRYPTO_UNLOCK_V2';
@@ -3326,12 +3353,15 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       .then(function(){ _posChartBusy = false; drawPosSvg(s); });
   }
   function renderPosTrend(s){ try { drawPosSvg(s); fetchPosChart(s); } catch(e){} }
-  function render(s, srcLabel){
+  function render(s, srcLabel, force){
     if(!s || !s.ok) return;
-    if (!XHQReview.accept(s,srcLabel)) return;
+    if (!force && !XHQReview.accept(s,srcLabel)) return;
+    window.__lastHankStatus = s; window.__lastHankSrc = srcLabel || '';
     if(!window.renderSimple) window.__xhqLastSnapshot = [s,srcLabel];
     lastSrc = srcLabel || '';
     try { if (window.renderSimple) window.renderSimple(s, lastSrc, true); } catch(e) {}
+    /* v174 性能：默认简洁版只渲染可见面板；详细面板的几十块 DOM 留到点“显示详细数据”后再渲染 */
+    if (!document.body.classList.contains('ai-show-pro')) return;
     var st = s.state || 'running';
     var pill = $('aiPill');
     if (pill) {
@@ -3445,6 +3475,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     if (pb) { pb.style.display = st === 'running' ? '' : 'none'; pb.style.opacity = '1'; }
     if (rb) { rb.style.display = st === 'running' ? 'none' : ''; rb.style.opacity = '1'; }
   }
+  window.__renderHankStatus = function(){ if (window.__lastHankStatus) render(window.__lastHankStatus, window.__lastHankSrc, true); };
   var _apiAt = 0, _apiCache = null, _apiBackoff = 0;
   var STATUS_CACHE_KEY = 'HANK_STATUS_LAST_GOOD_V2';
   function saveLastStatus(obj){
@@ -3523,11 +3554,11 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
   }
   var _srcBusy = {}, _remoteFails = 0;
   function remote(){
-    // 按源防重入（单个源上一次请求未结束就不再重发，避免慢源堆积拖垮整页）
-    // 状态 JSON 约 350KB，国内裸连 GitHub 慢，镜像超时统一放宽；jsDelivr 仅作兜底且严格过滤旧缓存
-    var done = 0, total = 8, gotAny = false;
+    // v174 性能：手机端先并发 3 个主源（sha/api/org），5.5 秒都没结果才启用备用源，避免每 10 秒同时挂 8 个慢请求
+    var done = 0, total = 0, gotAny = false;
     function track(name, p, isFresh){
-      if (_srcBusy[name]) { done++; return; }
+      if (_srcBusy[name]) return;
+      total++;
       _srcBusy[name] = true;
       Promise.resolve(p).then(function(r){
         _srcBusy[name] = false;
@@ -3541,6 +3572,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       if (!isFreshChannel && isCdn && bestRef && (+r.updatedAt || 0) < bestRef - 90000) return; // CDN 快照太旧，忽略
       if (!isFreshChannel && bestRef && (+r.updatedAt || 0) < bestRef - 60000) return;
       gotAny = true;
+      if (remote._fb) { clearTimeout(remote._fb); remote._fb = null; }
       renderRemoteBest(r);
     }
     function applyFallback(){
@@ -3556,6 +3588,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       }
     }
     if (remote._wd) clearTimeout(remote._wd);
+    if (remote._fb) { clearTimeout(remote._fb); remote._fb = null; }
     remote._wd = setTimeout(applyFallback, 6000);
     function finish(){
       done++;
@@ -3581,14 +3614,28 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         _remoteFails = 0;
       }
     }
-    track('sha', fetchStatusBySha(false), true);
-    track('local', fetchJ(LOCAL + '/status', { cache: 'no-store' }, 2500), true);
-    track('api', fetchStatusApi());
-    track('org', fetchJ(GH_PROXY0_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
-    track('com', fetchJ(GH_PROXY2_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
-    track('net', fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
-    track('raw', fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 10000));
-    track('jsd', fetchJ('https://cdn.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json?t=' + Date.now(), null, 8000));
+    var isLocalHost = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+    if (IS_MOBILE) {
+      track('sha', fetchStatusBySha(false), true);
+      track('api', fetchStatusApi());
+      track('org', fetchJ(GH_PROXY0_BASE + 'ai-status.json?t=' + Date.now(), null, 10000));
+      if (isLocalHost) track('local', fetchJ(LOCAL + '/status', { cache: 'no-store' }, 2500), true);
+      remote._fb = setTimeout(function(){
+        if (gotAny) return;
+        track('com', fetchJ(GH_PROXY2_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
+        track('raw', fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 10000));
+        track('jsd', fetchJ('https://cdn.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json?t=' + Date.now(), null, 8000));
+      }, 5500);
+    } else {
+      track('sha', fetchStatusBySha(false), true);
+      track('local', fetchJ(LOCAL + '/status', { cache: 'no-store' }, 2500), true);
+      track('api', fetchStatusApi());
+      track('org', fetchJ(GH_PROXY0_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
+      track('com', fetchJ(GH_PROXY2_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
+      track('net', fetchJ(GH_PROXY_BASE + 'ai-status.json?t=' + Date.now(), null, 15000));
+      track('raw', fetchJ(RAW_STATUS + '?t=' + Date.now(), null, 10000));
+      track('jsd', fetchJ('https://cdn.jsdelivr.net/gh/hank0408-07/fund-predict-dist@ai-state/ai-status.json?t=' + Date.now(), null, 8000));
+    }
   }
   function poll(){
     var panel = $('panel-crypto');
@@ -3623,11 +3670,15 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       if (cached0) { _bestRemoteShown = +cached0.updatedAt || 0; render(cached0, '上次同步缓存（正在刷新）'); }
     }
     poll();
-    fetchAudit();
+    if (document.body.classList.contains('ai-show-pro')) fetchAudit();
     setInterval(function(){ if (document.visibilityState === 'visible') poll(); }, IS_MOBILE ? 10000 : 3000);
-    setInterval(function(){ if (document.visibilityState === 'visible') fetchAudit(); }, 15000);
+    setInterval(function(){ if (document.visibilityState === 'visible' && document.body.classList.contains('ai-show-pro')) fetchAudit(); }, 30000);
   }
-  window.addEventListener('crypto:unlock', function(){ setTimeout(function(){ poll(); fetchAudit(); }, 300); });
+  window.addEventListener('crypto:unlock', function(){ setTimeout(function(){ poll(); if (document.body.classList.contains('ai-show-pro')) fetchAudit(); }, 300); });
+  window.addEventListener('crypto:pro', function(){
+    if (window.__renderHankStatus) window.__renderHankStatus();
+    setTimeout(function(){ fetchAudit(); }, 80);
+  });
   // 立即启动：面板 DOM 已在本脚本上方就绪，不等外部 CDN 脚本阻塞 DOMContentLoaded（实测外部脚本可阻塞 15s+）
   start();
 })();
@@ -3644,7 +3695,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
 })();
 </script>
 <script src="sim-replay-data.js?v=20261230b"></script>
-<script src="sim-replay.js?v=20261230b"></script>
+<script src="sim-replay.js?v=20270102-v174"></script>
 <script>
 (function(){
   if(window.HANK_REPLAY_DATA) return;
@@ -3725,7 +3776,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
   render(); start();
 })();
 </script>
-<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@81c4dfb0173da87593641fc60058a06cd2914b8f/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
+<script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@2138cc75798fb9f32a5a2863c43ca0be1e09d05a/src/update-notice.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/update-notice.js?v=2026-12-31-execution-reliability-v138';document.body.appendChild(s)"></script>
 <script defer src="https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@79eb0b540b2fd4a6d6afc1f4557ba6320de52e19/src/account.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='src/account.js?v=20261230-v3';document.body.appendChild(s)"></script>
   <script src="src/protect.js?v=20261230" defer></script>
 <script>
@@ -3806,7 +3857,7 @@ btn.textContent = collapsed ? (n ? '展开全部 ' + n + ' 个币 ▾' : '展开
     if(tr){var list=(s.trades||[]).slice(0,6);tr.innerHTML=list.length?list.map(function(x){var known=XHQReview.settled(x),p=known?+x.netPnlUSDT:0;var r=p>0?'+':'';return '<div class="sv-trade"><span><b>'+esc(x.sym||'')+' '+(x.dir>0?'多':'空')+'</b> <span style="color:#93a7bb">'+esc(x.result||'')+'</span></span><span class="'+(p>0?'sv-up':p<0?'sv-down':'')+'">'+(known?r+p.toFixed(3)+' U':'待核验')+'</span></div>';}).join(''):'<div class="sv-empty">暂无平仓记录</div>';}
   };
   var pro=$('svProBtn'), back=$('svProBack');
-  if(pro)pro.addEventListener('click',function(){document.body.classList.add('ai-show-pro');window.scrollTo({top:0});});
+  if(pro)pro.addEventListener('click',function(){document.body.classList.add('ai-show-pro');window.scrollTo({top:0});window.dispatchEvent(new Event('crypto:pro'));});
   if(back)back.addEventListener('click',function(){document.body.classList.remove('ai-show-pro');window.scrollTo({top:0});});
   var pb=$('svPauseBtn'), rb=$('svResumeBtn');
   if(pb)pb.addEventListener('click',function(){var x=$('aiPauseBtn');if(x)x.click();});
