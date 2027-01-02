@@ -1,9 +1,34 @@
 {
-  "version": "2027-01-02-v171-btc-eth-mentor",
+  "version": "2027-01-02-v172-okx-orbit-social",
   "date": "2027-01-02",
-  "title": "HANK 量化系统 v171：双币只做 BTC/ETH 专属 + 每60秒导师学习（学习顶级交易员思路并接入开仓方向判断）",
-  "subtitle": "按用户要求量化业务只针对 BTC/ETH 合约，不研究/不扫描/不开小币；新增 btc-eth-mentor.mjs 每60秒学习 BTC/ETH 技术结构、资金费、持仓量、顶级交易员公开共识、新闻情绪和已平仓复盘，生成±0.25轻量方向修正进入开仓判断；保留全部风控与OCO，不伪造胜率，不保证盈利，不提高网站建设估值。",
+  "title": "HANK 量化系统 v172：OKX BTC/ETH 双币公开动态每60秒学习（±0.12小幅修正，优先最新+公开流备用）",
+  "subtitle": "双币只做 BTC/ETH：新增 okx-orbit-social.mjs 每60秒抓取 OKX 公开 BTC/ETH 动态，严格按发布时间过滤，±0.12轻量修正进入开仓方向评分；公开匿名最新接口为空时诚实降级公开推荐流并标注；新增网站动态面板、规则第31节与公告；保留全部风控/OCO，不伪造胜率，不提高网站建设估值（仍约¥14,880，无新增净EV证据）。",
   "items": [
+    {
+      "category": "公开动态学习",
+      "t": "【v172】新增 okx-orbit-social.mjs：每60秒学习 OKX 公开 BTC/ETH 动态并严格按发布时间过滤",
+      "d": "新增常驻服务 okx-orbit-social.mjs（已加入 start-hank.ps1 的 $HankServices），每60秒请求 OKX 币种动态公开接口，优先“最新”排序（experimentMethod=1）；匿名最新接口返回空时降级公开推荐流（experimentMethod=2），严格按 publishTime 只保留近帖并做时间衰减（最新45分钟内、降级公开流4小时内），在数据文件和面板明确标注“公开流备用”，不把旧帖伪装成最新。输出 okx-orbit-social.json 与日志 okx-orbit-social.log。"
+    },
+    {
+      "category": "接入开仓判断",
+      "t": "【v172】动态情绪以 ±0.12 轻量修正进入常规信号与强制双开/轮次同向方向评分",
+      "d": "auto-trade.mjs 新增 readOkxOrbitSocial / okxOrbitBiasFor / okxOrbitStatus：对动态正文做本地确定性关键词多空打分，每币动态分夹在±0.12，加入 combinedExternalBiasFor（常规信号开仓前外部参考闸门）与 chooseForcedDualDirection（强制双开和轮次同向偏好）；超过4分钟未更新过期归零。只做小幅方向修正，不替代技术面/风控，不改变开仓门槛、杠杆、仓位、止损、17U最低保证金、3x、两仓上限、交易所OCO或独立风控审批。"
+    },
+    {
+      "category": "网站可视化",
+      "t": "【v172】crypto.html 新增 OKX BTC/ETH 公开动态面板与 status.okxOrbitSocial",
+      "d": "statusPayload 新增 okxOrbitSocial（每币 bias、原始分、帖数、多空帖数、最新帖龄、抓取方式 latest/fallback/unavailable、关键词与前几条正文）；crypto.html 顶部徽标升级 v172，并新增 aiOkxOrbitBox 与 renderOkxOrbitSocial：显示 BTC/ETH 动态情绪、抓取方式与最新帖龄、对开仓方向±0.12影响；若走降级流明确显示“公开流备用”，不伪装成登录态最新流。"
+    },
+    {
+      "category": "规则与常驻",
+      "t": "【v172】long-term-rules.html 新增第31节说明公开动态接口边界与降级规则",
+      "d": "规则页新增第31节：解释 OKX Orbit/币种动态无公开官方API、页面内部接口可能变动、最新接口匿名返回空时的降级策略与4小时/45分钟过滤上限、±0.12修正权重、过期归零与不保证胜率/盈利边界；okx-orbit-social.mjs 已追加到 start-hank.ps1 常驻清单，开机由 HANK量化托管.lnk 一并拉起。"
+    },
+    {
+      "category": "估值口径",
+      "t": "【v172】新增动态情绪学习但无新增净EV/样本外证据，不提高网站建设估值",
+      "d": "本次只新增公开动态情绪采集、本地关键词学习与网站可视化，并明确披露最新接口匿名可能为空、降级公开流非完整最新流；未新增真实净EV、样本外验证或实盘收益证据。按动态估值规则不人为提高网站建设估值，仍约 ¥14,880；变化原因：功能/面板/公告不加分，实盘样本与净EV未改善。保留全部硬风控与交易所OCO，不保证盈利。"
+    },
     {
       "category": "源码库归档",
       "t": "【v156】《机构级量化引擎源码库·终极单文件版》2,288 个源码文件本地归档",

@@ -522,7 +522,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
       <div class="cr-top-title">🪙 虚拟货币 · 预测分析</div>
       <button class="cr-top-badge" id="crLockBtn" title="清除本机记住的登录状态" style="cursor:pointer;font-family:inherit">🔓 已记住 · 锁定</button>
       <span class="cr-top-badge">研究参考</span>
-      <span class="cr-top-badge" id="crVerBadge" title="策略 v171 · 复盘面板 R1">v171 · R1</span>
+      <span class="cr-top-badge" id="crVerBadge" title="策略 v172 · 复盘面板 R1">v172 · R1</span>
       <a class="cr-top-badge" id="crRemoteQuick" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">📱 手机远控 ↗</a>
       <button type="button" class="sv-probtn" id="svProBack" style="display:none">← 返回简洁版</button>
     </div>
@@ -640,7 +640,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
           <div class="ai-pos-cell"><span>旧仓（只管理不强平）</span><b id="aiFocusLegacy">--</b></div>
           <div class="ai-pos-cell"><span>扫描范围 / 开仓策略</span><b id="aiFocusScan">--</b></div>
         </div>
-        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v171 起量化业务明确只做 BTC/ETH，不扫描小币、不为小币开新仓（已有非 BTC/ETH 旧仓继续巡检和交易所 OCO）；新增每60秒导师学习并作为±0.25方向修正进入开仓判断。v169 起改为轮次制：两仓同时开出为一轮，一轮未结束前一仓先止盈/止损不会补开；两仓全部结束后空槽等待上限收紧为 0 秒（立即开启下一轮双币，失败约3秒重试）；v170 起新开一轮两仓同向对齐（避免BTC/ETH自动开成反向对冲），已有反向旧仓不强平。仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束，不保证每次都能成交或盈利。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
+        <div class="ai-src" id="aiFocusNote" style="margin-top:6px">只研究/扫描 BTC 与 ETH，行情只刷新这两个币；v171 起量化业务明确只做 BTC/ETH，不扫描小币、不为小币开新仓（已有非 BTC/ETH 旧仓继续巡检和交易所 OCO）；新增每60秒导师学习并作为±0.25方向修正进入开仓判断；v172 新增 OKX BTC/ETH 公开动态每60秒学习（±0.12小幅修正，最新接口匿名不可用时会明确标注降级公开流）。v169 起改为轮次制：两仓同时开出为一轮，一轮未结束前一仓先止盈/止损不会补开；两仓全部结束后空槽等待上限收紧为 0 秒（立即开启下一轮双币，失败约3秒重试）；v170 起新开一轮两仓同向对齐（避免BTC/ETH自动开成反向对冲），已有反向旧仓不强平。仍受3x、固定±1U、单仓≤2.6%、最多两仓、17U最低保证金、交易所OCO和独立风控审批约束，不保证每次都能成交或盈利。已有非 BTC/ETH 旧仓继续巡检和交易所 OCO。</div>
       </div>
       <div class="ai-win" id="aiRoundFlowBox" style="border-color:rgba(170,160,255,.4)">
         <div class="ai-win-h"><b>🔁 轮次制开仓锁（v169/v170 · 两仓为一轮 / 一轮未结束不补开 / 两仓同向不对冲 / 结束后立即下一轮）</b><span class="ai-win-num na" id="aiRoundFlowBadge">读取中</span></div>
@@ -721,6 +721,17 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
         <div id="aiFocusMentorRows" class="ai-src" style="margin-top:6px">等待 status.focusMentor…</div>
         <div id="aiFocusMentorLessons" class="ai-src" style="margin-top:6px"></div>
         <div class="ai-src" style="margin-top:6px">来源：btc-eth-mentor.mjs 只研究 BTC / ETH 永续合约（不研究小币），每 60 秒抓 OKX 公共 1H K线 / 24h 行情 / 资金费 / 持仓量，并融合 OKX 公开带单榜顶级交易员共识（不读取 OKX Orbit 动态正文或私信）、BTC/ETH 新闻情绪与已平仓复盘，生成 ±0.25 轻量方向修正进入 auto-trade 开仓前综合方向评分（常规信号与强制双开/同向对齐均使用）。不直接下单、不改止损/杠杆/仓位上限，只降信心不放大风险；样本仍少，不保证高胜率或盈利，不提高网站建设估值。</div>
+      </div>
+      <div class="ai-win" id="aiOkxOrbitBox" style="border-color:rgba(160,220,255,.34)">
+        <div class="ai-win-h"><b>💬 OKX BTC/ETH 公开动态（v172 · 每60秒只读学习 · 小幅±0.12）</b><span class="ai-win-num na" id="aiOkxOrbitBadge">读取中</span></div>
+        <div class="ai-pos-grid" style="margin-top:7px">
+          <div class="ai-pos-cell"><span>BTC 动态情绪</span><b id="aiOkxOrbitBtc">--</b></div>
+          <div class="ai-pos-cell"><span>ETH 动态情绪</span><b id="aiOkxOrbitEth">--</b></div>
+          <div class="ai-pos-cell"><span>抓取方式 / 最新帖龄</span><b id="aiOkxOrbitMeta">--</b></div>
+          <div class="ai-pos-cell"><span>对开仓方向的影响</span><b id="aiOkxOrbitInfluence">--</b></div>
+        </div>
+        <div id="aiOkxOrbitRows" class="ai-src" style="margin-top:6px">等待 status.okxOrbitSocial…</div>
+        <div class="ai-src" style="margin-top:6px">边界：okx-orbit-social.mjs 每60秒读取 OKX 公开 BTC/ETH 动态正文，优先请求“最新”排序；若匿名接口的最新排序返回空，则降级公开推荐流并严格按发布时间过滤（面板会标注“公开流备用”，不伪装成登录态完整最新流）。只做本地关键词情绪打分、随时间衰减，±0.12 轻量修正开仓方向分；不替代技术面/硬风控，不保证胜率或盈利，不提高网站建设估值。</div>
       </div>
       <div class="ai-win" id="aiFocusEffBox" style="border-color:rgba(127,230,200,.3)">
         <div class="ai-win-h"><b>📡 双币信号效率（v157 · 2.5秒加强扫描 · 只读）</b><span class="ai-win-num na" id="aiFocusEffBadge">读取中</span></div>
@@ -1922,6 +1933,29 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     }
     if (rows) rows.innerHTML = coinBlock(b, 'BTC') + coinBlock(e, 'ETH');
     if (lessons) { var arr = (m.systemLessons || []); if (m.review && m.review.lessons) arr = arr.concat(m.review.lessons); lessons.innerHTML = arr.length ? '<b>📚 本轮学习要点</b><br>' + arr.map(function(x){ return '· ' + esc(x); }).join('<br>') : ''; }
+  }
+  function renderOkxOrbitSocial(s){
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var o = s && s.okxOrbitSocial;
+    var badge = $('aiOkxOrbitBadge'), btc = $('aiOkxOrbitBtc'), eth = $('aiOkxOrbitEth'), meta = $('aiOkxOrbitMeta'), inf = $('aiOkxOrbitInfluence'), rows = $('aiOkxOrbitRows');
+    if (!o || !o.coins) { if (rows) rows.textContent = '💬 OKX 公开动态：等待 status.okxOrbitSocial…'; if (badge) badge.textContent = '等待'; return; }
+    function fmtT(ts){ if (!ts) return '暂无'; var d = new Date(ts); return d.toLocaleTimeString('zh-CN', { hour12: false }); }
+    function srcTxt(mode){ return mode === 'latest' ? '最新' : mode === 'fallback' ? '公开流备用' : '不可用'; }
+    function coinTxt(c){ if (!c || !c.ok) return '暂无合格新帖'; var b = +c.bias || 0; return (c.label || '动态中性') + ' · bias ' + (b > 0 ? '+' : '') + b.toFixed(2) + ' · ' + (c.postCount || 0) + '条 · ' + srcTxt(c.sourceMode); }
+    var b = (o.coins && o.coins.BTC) || {}, e = (o.coins && o.coins.ETH) || {};
+    if (badge) badge.textContent = (!o.available) ? '未就绪' : (o.stale ? '数据已过期' : ((b.sourceMode === 'fallback' || e.sourceMode === 'fallback') ? '公开流备用' : '每60秒学习'));
+    if (btc) btc.textContent = coinTxt(b);
+    if (eth) eth.textContent = coinTxt(e);
+    if (meta) meta.textContent = 'BTC ' + srcTxt(b.sourceMode) + (b.newestAgeMin != null ? ' ' + Math.round(b.newestAgeMin) + '分钟前' : '') + ' / ETH ' + srcTxt(e.sourceMode) + (e.newestAgeMin != null ? ' ' + Math.round(e.newestAgeMin) + '分钟前' : '') + ' · 更新 ' + fmtT(o.updatedAt);
+    if (inf) inf.textContent = '综合方向分 ±0.12（常规信号+强制双开+轮次同向均生效，过期归零）';
+    function block(c, sym){
+      if (!c || !c.ok) return '<div style="margin-top:5px"><b>' + sym + '</b>：' + esc((c && c.error) || '暂无近期动态，修正 0') + '</div>';
+      var ps = (c.posts || []).slice(0, 2).map(function(p){
+        return '· <span style="color:#8a94a6">' + esc(p.author || '匿名') + ' · ' + esc(p.ageMin != null ? Math.round(p.ageMin) + '分钟前' : '') + ' · 分' + esc(p.score) + '</span> ' + esc(p.text || '');
+      }).join('<br>');
+      return '<div style="margin-top:6px"><b>' + sym + ' · ' + esc(c.label || '') + '</b> <span style="color:#8a94a6">(' + esc(srcTxt(c.sourceMode)) + '，' + esc(c.postCount || 0) + '条在时效内)</span><br>' + (ps || '暂无帖子') + '</div>';
+    }
+    if (rows) rows.innerHTML = block(b, 'BTC') + block(e, 'ETH');
   }
   function renderTopTraders(s){
     function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -3385,7 +3419,7 @@ body.ai-show-pro #svProBack{display:inline-flex!important}
     try { renderNews(s); } catch (e) {}
     try { renderMarketGuard(s); } catch (e) {}
     try { renderGithubRadar(s); } catch (e) {}
-    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderSourcePack(s); renderFocusEfficiency(s); renderPairBasket(s); renderSingleLeg(s); renderRoundFlow(s); renderForcedDual(s); renderTopTraders(s); renderFocusNews(s); renderFocusMentor(s); renderInstitution(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
+    try { renderWeakness(s); renderResilience(s); renderExecGuard(s); renderFixedNet(s); renderMomStrong(s); renderPosList(s); renderPosWin(s); renderDailyGoal(s); renderLossReview(s); renderExitReview(s); renderEdgeDiagnostics(s); renderChecklist100(s); renderPhase3(s); renderPhase4(s); renderPhase5(s); renderPhase6(s); renderPhase7(s); renderExtraViz(s); renderSourcePack(s); renderFocusEfficiency(s); renderPairBasket(s); renderSingleLeg(s); renderRoundFlow(s); renderForcedDual(s); renderTopTraders(s); renderFocusNews(s); renderFocusMentor(s); renderOkxOrbitSocial(s); renderInstitution(s); renderAgentLoop(s); renderEntryShadow(s); renderImproveLoop(s); renderStrategyLab(s); renderPerf(s); renderCurves(s); renderStrategy(s); renderMainstream(s); renderRelax(s); } catch (e) {}
     try { renderPosTrend(s); } catch (e) {}
     var pb = $('aiPauseBtn'), rb = $('aiResumeBtn'), local = srcLabel === '本机实时';
     if (IS_MOBILE) { if (pb) pb.disabled = true; if (rb) rb.disabled = true; return; }

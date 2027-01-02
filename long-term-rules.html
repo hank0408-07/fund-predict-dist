@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANK 量化系统 · 长期规则与验证边界（v171）</title>
+<title>HANK 量化系统 · 长期规则与验证边界（v172）</title>
 <style>
   :root{color-scheme:dark} body{margin:0;background:#0b0f17;color:#e6edf7;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   main{max-width:980px;margin:0 auto;padding:28px 18px 70px} h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 8px;color:#8ff0d0} .sub{color:#8a94a6;font-size:13px;margin-bottom:18px}
@@ -13,7 +13,7 @@
 <body>
 <main>
   <h1>📜 HANK 量化系统 · 长期规则与验证边界</h1>
-  <div class="sub">版本 v171 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
+  <div class="sub">版本 v172 · 自用系统，不构成投资建议或收益承诺 · <a href="crypto.html">返回加密量化面板</a></div>
 
   <div class="card">
     <h2>1. 准入与证据分级（201–220）</h2>
@@ -334,6 +334,16 @@
     </ul>
   </div>
   <div class="card">
+    <h2>31. OKX BTC/ETH 公开动态每60秒学习（v172）</h2>
+    <ul>
+      <li><b>新增长驻服务</b>：<code>okx-orbit-social.mjs</code>（已追加到 <code>start-hank.ps1</code> 的 <code>$HankServices</code>），每 <b>60 秒</b>读取 OKX 公开 BTC/ETH 币种动态/观点流，输出 <code>okx-orbit-social.json</code> 与日志 <code>okx-orbit-social.log</code>。优先请求页面内部的“最新”排序接口 <code>/priapi/v5/content/public/kline-feed/1?...&amp;experimentMethod=1</code>。</li>
+      <li><b>降级与时间过滤</b>：OKX 对匿名公开请求的“最新”排序接口目前可能返回空列表。此时服务降级到公开推荐流（<code>experimentMethod=2</code>），严格按 <code>publishTime</code> 过滤旧帖并做时间衰减；最新排序仅保留 45 分钟内帖子，降级公开流最多保留 4 小时内帖子，并在数据文件和网站面板明确标注“公开流备用 / 非登录态完整最新流”。未取得合格近帖则方向分归零，不伪造最新动态。</li>
+      <li><b>如何学习与进入判断</b>：本地确定性词典对正文做多空关键词情绪打分，单帖分数夹在 -1~1，按发帖时间指数衰减后聚合；每币动态分夹在 <b>±0.12</b>，加入 <code>combinedExternalBiasFor</code>（常规信号开仓前外部参考闸门）与 <code>chooseForcedDualDirection</code>（强制双开/轮次同向方向评分）。超过 4 分钟未更新视为过期并归零。</li>
+      <li><b>可见面板</b>：<code>status.okxOrbitSocial</code> 输出 BTC/ETH 动态 bias、样本帖数、多空帖数、最新帖龄、抓取方式（latest/fallback/unavailable）、前几条正文与关键词；<code>crypto.html</code> 新增“💬 OKX BTC/ETH 公开动态（v172）”面板，明确显示“公开流备用”与时间边界。</li>
+      <li><b>诚实边界</b>：OKX Orbit/币种动态没有公开官方 API，页面内部接口可能变动；关键词情绪只做小幅方向修正，不替代技术面、趋势确认、独立风控、3x、固定±1U、单笔≤2.6%、最多两仓、17U 最低保证金与交易所 OCO。样本少，不保证高胜率或盈利；本次未新增净 EV 或样本外证据，<b>不提高网站建设估值</b>（仍约 ¥14,880，变化原因：仅新增公开情绪学习/可视化，无新增实盘净EV证据）。</li>
+    </ul>
+  </div>
+  <div class="card">
     <h2>当前诚实状态（动态数据见加密面板）</h2>
     <ul>
       <li>第六阶段审计（901–1400）：<b>414 完成 / 83 部分 / 3 未做（约 91.1%）</b>；阶段门槛未通过，扩容继续冻结。</li>
@@ -346,7 +356,7 @@
       <li>扩容：<span class="bad">禁止</span>。只允许继续影子盘/小仓观察与补证据；第五阶段治理功能/面板/公告不提高网站建设估值。</li>
     </ul>
   </div>
-  <p style="font-size:12px;color:#8a94a6;padding:0 4px">第七阶段 1401–1900：77 完成 / 359 部分 / 64 未做（约 51.3%）；数据/特征/归因/执行/组合/可视化已接入，阶段门槛未通过，扩容继续冻结；估值不加分（实时公式约 ¥14,547，功能与面板不抬高估值）。</p>
+  <p style="font-size:12px;color:#8a94a6;padding:0 4px">第七阶段 1401–1900：77 完成 / 359 部分 / 64 未做（约 51.3%）；数据/特征/归因/执行/组合/可视化已接入，阶段门槛未通过，扩容继续冻结；v172 新增公开动态情绪学习但无新增净EV/样本外证据，估值不加分（仍约 ¥14,880）；不保证盈利。</p>
 </main>
 </body>
 </html>
