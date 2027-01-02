@@ -54,6 +54,33 @@
 </head>
 <body>
 <div id="bootIntro"></div>
+<style id="bootIntroVideoCss">/* BOOT_INTRO_VIDEO_V1 — 云海御剑视频进站 */
+#bootIntro{background:radial-gradient(ellipse at 50% 40%,#182036 0%,#0a0f1e 48%,#04060d 100%)}
+#bootIntro .iv-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#bootIntro .iv-glow{position:absolute;left:50%;top:47%;width:min(96vmin,880px);height:min(96vmin,880px);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,196,120,.34) 0%,rgba(255,150,80,.12) 40%,rgba(0,0,0,0) 68%);filter:blur(18px);animation:ivGlow 3.4s ease-in-out infinite alternate;pointer-events:none}
+#bootIntro .iv-frame{position:relative;z-index:2;height:min(74vh,74svh);aspect-ratio:9/16;max-width:94vw;border-radius:22px;overflow:hidden;background:#05070f;box-shadow:0 0 0 1px rgba(255,214,150,.38),0 28px 90px rgba(0,0,0,.78),0 0 110px rgba(255,170,90,.26);animation:ivIn 1.05s cubic-bezier(.16,.8,.24,1) both}
+#bootIntro .iv-frame video{display:block;width:100%;height:100%;object-fit:cover;background:#05070f}
+#bootIntro .iv-frame:after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:linear-gradient(180deg,rgba(4,6,13,.42) 0%,rgba(4,6,13,0) 20%,rgba(4,6,13,0) 68%,rgba(4,6,13,.78) 100%);pointer-events:none}
+#bootIntro .iv-brand{position:absolute;z-index:4;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);font:600 10px/1 'Space Grotesk','Inter',sans-serif;letter-spacing:.42em;text-indent:.42em;color:rgba(255,226,180,.82);text-shadow:0 2px 16px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none}
+#bootIntro .iv-foot{position:absolute;z-index:5;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 20px;pointer-events:none}
+#bootIntro .iv-prog{display:flex;align-items:center;gap:10px}
+#bootIntro .iv-bar{width:min(240px,56vw);height:2px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+#bootIntro .iv-bar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#ffd36b,#ff9d5c,#ffe8bd);box-shadow:0 0 14px rgba(255,180,90,.8);transition:width .12s linear}
+#bootIntro .iv-pct{min-width:34px;text-align:left;font:600 10px/1 'Space Grotesk',monospace;color:#ffe2b8;letter-spacing:1px}
+#bootIntro .iv-status{font:500 10.5px/1.5 'Inter',sans-serif;color:rgba(255,236,208,.78);letter-spacing:.2em;text-indent:.2em;min-height:16px;text-align:center}
+#bootIntro .iv-skip{position:absolute;z-index:6;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:8px 14px;border-radius:999px;border:1px solid rgba(255,226,180,.38);background:rgba(10,14,28,.52);color:rgba(255,240,214,.9);font:600 11px/1 'Inter',sans-serif;letter-spacing:.14em;cursor:pointer;pointer-events:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#bootIntro .iv-skip:hover{background:rgba(40,30,16,.7)}
+#bootIntro.out .iv-frame{transform:scale(1.05);filter:blur(6px);transition:transform .76s cubic-bezier(.16,.8,.24,1),filter .76s ease}
+@keyframes ivIn{from{opacity:0;transform:scale(.88) translateY(18px);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+@keyframes ivGlow{from{opacity:.62;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes ivFade{from{opacity:0}to{opacity:1}}
+@media (max-aspect-ratio:3/4){
+#bootIntro .iv-frame{position:absolute;inset:0;height:100%;width:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none;animation:ivFade .8s ease both}
+#bootIntro .iv-glow{display:none}
+#bootIntro.out .iv-frame{transform:none;filter:none}
+}
+@media (prefers-reduced-motion:reduce){#bootIntro .iv-glow{animation:none}}
+</style>
 <style>/* NEW_YEAR_2027_V1 */
 #ny2027{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#23305e 0%,#111832 42%,#070b18 78%,#03050c 100%);color:#fff;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;opacity:1;transition:opacity .55s ease,visibility .55s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ny2027.ny-hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -102,7 +129,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     <div class="ny-tip">点击任意处或按 Esc 跳过</div>
   </div>
 </div>
-<script>/* NEW_YEAR_2027_V1 */
+<script>/* NEW_YEAR_2027_V2 */
 (function(){
   var root=document.getElementById('ny2027'); if(!root)return;
   function remove(){if(root&&root.parentNode)root.parentNode.removeChild(root);}
@@ -110,9 +137,24 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   var festive=(y===2026&&m===12&&d===31)||(y===2027&&m===1&&d<=7);
   if(!festive){remove();return;}
   try{if(sessionStorage.getItem('hank_ny2027_seen')){remove();return;}sessionStorage.setItem('hank_ny2027_seen','1');}catch(e){}
-  // 元旦动画优先于普通开场动画，避免两层遮罩重叠
-  try{if(document.getElementById('bootIntro'))document.getElementById('bootIntro').style.display='none';}catch(e){}
-  try{sessionStorage.setItem('hank_intro_seen_v8','1');}catch(e){}
+  var introFirst=false;
+  try{
+    var pg=location.pathname.split('/').pop()||'index.html';
+    var rf=document.referrer||'', internalI=false;
+    try{internalI=!!rf&&new URL(rf).origin===location.origin;}catch(e){}
+    var reduceI=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var seenI=sessionStorage.getItem('hank_intro_seen_v9');
+    introFirst=!!document.getElementById('bootIntro')&&!reduceI&&!seenI&&!internalI&&(pg==='index.html'||pg==='');
+  }catch(e){}
+  var nyShown=false;
+  function showNy(){ if(nyShown)return; nyShown=true; root.style.display=''; init(); }
+  if(introFirst){
+    // 视频进站动画先播，结束后再展示元旦贺卡
+    root.style.display='none';
+    document.addEventListener('hank-intro-done',showNy,{once:true});
+    setTimeout(showNy,11500);
+  } else { init(); }
+  function init(){
   document.documentElement.classList.add('ny2027-lock');
   var closed=false,timer=0,raf=0,canvas=document.getElementById('ny2027Canvas'),ctx=canvas&&canvas.getContext?canvas.getContext('2d'):null;
   var reduce=false; try{reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
@@ -163,84 +205,71 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   }
   burst(W*0.30,H*0.30,true); setTimeout(function(){if(!closed)burst(W*0.68,H*0.25,true);},420); setTimeout(function(){if(!closed)burst(W*0.52,H*0.20,true);},1100);
   raf=requestAnimationFrame(frame);
+  }
 })();
 </script>
-<script>/* INLINE_INTRO_V47 */
-/* HANK Premium Intro v8 — 约 4.8 秒，仅首次进入播放，可点击跳过 */
+<script>/* INLINE_INTRO_V48 — 云海御剑视频进站 */
 (function(){
   var root=document.getElementById('bootIntro');
   if(!root)return;
+  var SEEN_KEY='hank_intro_seen_v9';
+  function signalDone(){try{document.dispatchEvent(new CustomEvent('hank-intro-done'));}catch(e){}}
+  function bail(){try{root.remove();}catch(e){}document.documentElement.classList.remove('has-intro');signalDone();}
+  try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){bail();return;} }catch(e){}
   try{
-    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){root.remove();return;}
-  }catch(e){}
-  try{
-    var seen=sessionStorage.getItem('hank_intro_seen_v8');
+    var seen=sessionStorage.getItem(SEEN_KEY);
     var ref=document.referrer||'', internal=false;
     try{internal=!!ref&&new URL(ref).origin===location.origin;}catch(e){}
-    if(seen||internal){root.remove();return;}
-    sessionStorage.setItem('hank_intro_seen_v8','1');
+    if(seen||internal){bail();return;}
+    sessionStorage.setItem(SEEN_KEY,'1');
   }catch(e){}
   document.documentElement.classList.add('has-intro');
+  try{ if(root.parentNode!==document.documentElement) document.documentElement.appendChild(root); }catch(e){}
+  try{root.style.zIndex='2147483640';root.style.display='flex';}catch(e){}
   root.innerHTML=
-    '<div class="in-aurora a1"></div><div class="in-aurora a2"></div><div class="in-aurora a3"></div>'+
-    '<div class="in-grain"></div>'+
-    '<div class="in-stage">'+
-      '<div class="in-orbit"><i class="o1"></i><i class="o2"></i><span class="in-mark">H</span></div>'+
-      '<div class="in-kicker">HANK QUANT SYSTEM</div>'+
-      '<div class="in-title" aria-label="HANK"><span>H</span><span>A</span><span>N</span><span>K</span></div>'+
-      '<div class="in-rule"></div>'+
-      '<div class="in-sub">个人量化 · 实盘托管 · 风险守护</div>'+
-      '<div class="in-progress"><div class="in-bar"><i id="inBar"></i></div><span class="in-pct" id="inPct">00%</span></div>'+
-      '<div class="in-status" id="inStatus">正在唤醒量化引擎</div>'+
+    '<div class="iv-wrap">'+
+      '<div class="iv-glow"></div>'+
+      '<div class="iv-frame">'+
+        '<video id="ivVideo" muted playsinline preload="auto" poster="intro-yunjian.jpg" aria-label="云海御剑进站动画">'+
+          '<source src="intro-yunjian.mp4?v=20270102" type="video/mp4">'+
+        '</video>'+
+      '</div>'+
+      '<div class="iv-brand">HANK QUANT SYSTEM · XHQ</div>'+
+      '<button type="button" class="iv-skip" id="ivSkip">跳过 ›</button>'+
+      '<div class="iv-foot">'+
+        '<div class="iv-prog"><div class="iv-bar"><i id="ivBar"></i></div><span class="iv-pct" id="ivPct">00%</span></div>'+
+        '<div class="iv-status" id="ivStatus">正在御剑乘风 · 唤醒量化引擎</div>'+
+      '</div>'+
     '</div>';
-  var done=false, waitIv=0, tickIv=0, stageIv=0, startAt=Date.now();
-  var pctEl=document.getElementById('inPct'), barEl=document.getElementById('inBar'), stEl=document.getElementById('inStatus');
-  function ready(){
-    var p=location.pathname.split('/').pop()||'index.html';
-    return p==='app.html'||window.__HANK_READY__===true;
-  }
-  function cleanup(){
-    if(done)return; done=true;
-    clearInterval(waitIv); clearInterval(tickIv); clearInterval(stageIv);
-    root.remove(); document.documentElement.classList.remove('has-intro');
-  }
-  function playOut(){
-    if(done||root.classList.contains('out'))return;
-    root.classList.add('out');
-    setTimeout(cleanup,720);
-  }
-  function finish(){
-    if(done||root.classList.contains('out'))return;
-    if(ready()){playOut();return;}
-    var waited=0;
-    waitIv=setInterval(function(){
-      waited+=100;
-      if(ready()||waited>=900){clearInterval(waitIv);playOut();}
-    },100);
-  }
-  root.addEventListener('pointerdown',finish,{once:true,passive:true});
-  var stages=[
-    [0,'正在唤醒量化引擎'],
-    [1150,'正在校验历史回放与因子'],
-    [2300,'正在连接实盘风控与监控'],
-    [3400,'系统就绪 · 即将进入工作台']
-  ];
+  var video=document.getElementById('ivVideo'), skipBtn=document.getElementById('ivSkip');
+  var barEl=document.getElementById('ivBar'), pctEl=document.getElementById('ivPct'), stEl=document.getElementById('ivStatus');
+  var done=false, out=false, started=false, tickIv=0, autoIv=0, startAt=Date.now(), FALLBACK_MS=4700;
+  var stages=[[0,'正在御剑乘风 · 唤醒量化引擎'],[1200,'正在校验历史回放与因子'],[2500,'正在连接实盘风控与监控'],[3900,'系统就绪 · 即将进入工作台']];
   var si=0;
+  function cleanup(){ if(done)return; done=true; clearInterval(tickIv); clearInterval(autoIv); try{root.remove();}catch(e){} document.documentElement.classList.remove('has-intro'); signalDone(); }
+  function playOut(){ if(done||out)return; out=true; clearInterval(tickIv); root.classList.add('out'); setTimeout(cleanup,780); }
+  function ready(){ var pg=location.pathname.split('/').pop()||'index.html'; return pg==='app.html'||window.__HANK_READY__===true; }
+  function finish(){ if(done||out)return; if(ready()){playOut();return;} var waited=0; autoIv=setInterval(function(){ waited+=100; if(ready()||waited>=800){clearInterval(autoIv);playOut();} },100); }
+  root.addEventListener('pointerdown', function(e){ if(e.target&&e.target.closest&&e.target.closest('#ivSkip'))return; finish(); }, {passive:true});
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'||e.key==='Enter'||e.key===' '){ finish(); } });
+  if(skipBtn) skipBtn.addEventListener('click', function(e){ e.stopPropagation(); playOut(); });
+  if(video){
+    video.addEventListener('ended', finish);
+    video.addEventListener('error', function(){ startAt=Date.now()-FALLBACK_MS+1400; }, true);
+    try{ var pr=video.play(); if(pr&&pr.then){ pr.then(function(){ started=true; }).catch(function(){}); } else { started=true; } }catch(e){}
+  }
   tickIv=setInterval(function(){
-    var el=Date.now()-startAt, p=Math.min(100, Math.round(el/4200*100));
-    if(pctEl)pctEl.textContent=(p<10?'0':'')+p+'%';
-    if(barEl)barEl.style.width=p+'%';
-  },50);
-  stageIv=setInterval(function(){
-    var el=Date.now()-startAt;
-    while(si<stages.length && el>=stages[si][0]){
-      if(stEl)stEl.textContent=stages[si][1];
-      si++;
-    }
-    if(si>=stages.length)clearInterval(stageIv);
-  },60);
-  setTimeout(finish,4250);
-  setTimeout(function(){ if(!done)playOut(); }, 9000);
+    if(out||done)return;
+    var el=Date.now()-startAt, dur=(video&&isFinite(video.duration))?video.duration:0, ct=video?video.currentTime:0;
+    var ratio=(started&&dur>0&&ct>0)?Math.min(1,ct/dur):Math.min(1,el/FALLBACK_MS);
+    var pct=Math.round(ratio*100);
+    if(pctEl)pctEl.textContent=(pct<10?'0':'')+pct+'%';
+    if(barEl)barEl.style.width=pct+'%';
+    var ms=(started&&dur>0)?ct*1000:Math.min(el,FALLBACK_MS);
+    while(si<stages.length && ms>=stages[si][0]){ if(stEl)stEl.textContent=stages[si][1]; si++; }
+    if((!started || !(dur>0&&ct>0)) && el>FALLBACK_MS+900){ finish(); }
+  },70);
+  setTimeout(finish, 9500);
 })();
 </script>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
