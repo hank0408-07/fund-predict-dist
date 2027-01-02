@@ -243,7 +243,7 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
     '</div>';
   var video=document.getElementById('ivVideo'), skipBtn=document.getElementById('ivSkip');
   var barEl=document.getElementById('ivBar'), pctEl=document.getElementById('ivPct'), stEl=document.getElementById('ivStatus');
-  var done=false, out=false, started=false, tickIv=0, autoIv=0, startAt=Date.now(), FALLBACK_MS=4700;
+  var done=false, out=false, started=false, broken=false, tickIv=0, autoIv=0, startAt=Date.now(), FALLBACK_MS=4700, GIVEUP_MS=8000;
   var stages=[[0,'正在御剑乘风 · 唤醒量化引擎'],[1200,'正在校验历史回放与因子'],[2500,'正在连接实盘风控与监控'],[3900,'系统就绪 · 即将进入工作台']];
   var si=0;
   function cleanup(){ if(done)return; done=true; clearInterval(tickIv); clearInterval(autoIv); try{root.remove();}catch(e){} document.documentElement.classList.remove('has-intro'); signalDone(); }
@@ -255,21 +255,25 @@ html.ny2027-lock,html.ny2027-lock body{overflow:hidden!important}
   if(skipBtn) skipBtn.addEventListener('click', function(e){ e.stopPropagation(); playOut(); });
   if(video){
     video.addEventListener('ended', finish);
-    video.addEventListener('error', function(){ startAt=Date.now()-FALLBACK_MS+1400; }, true);
+    video.addEventListener('error', function(){ broken=true; startAt=Date.now()-FALLBACK_MS+900; }, true);
     try{ var pr=video.play(); if(pr&&pr.then){ pr.then(function(){ started=true; }).catch(function(){}); } else { started=true; } }catch(e){}
-  }
+  } else { broken=true; startAt=Date.now()-FALLBACK_MS+300; }
   tickIv=setInterval(function(){
     if(out||done)return;
     var el=Date.now()-startAt, dur=(video&&isFinite(video.duration))?video.duration:0, ct=video?video.currentTime:0;
-    var ratio=(started&&dur>0&&ct>0)?Math.min(1,ct/dur):Math.min(1,el/FALLBACK_MS);
+    var playing=started&&dur>0&&ct>0;
+    if(!playing && !broken){
+      if(!video || (el>1600 && video.paused) || (el>GIVEUP_MS && video.readyState<2)){ broken=true; startAt=Date.now()-FALLBACK_MS+900; el=900; }
+    }
+    var ratio=playing?(0.10+0.90*Math.min(1,ct/dur)):(broken?Math.min(1,el/FALLBACK_MS):Math.min(0.10,0.02+el/60000));
     var pct=Math.round(ratio*100);
     if(pctEl)pctEl.textContent=(pct<10?'0':'')+pct+'%';
     if(barEl)barEl.style.width=pct+'%';
-    var ms=(started&&dur>0)?ct*1000:Math.min(el,FALLBACK_MS);
+    var ms=playing?ct*1000:(broken?Math.min(el,FALLBACK_MS):0);
     while(si<stages.length && ms>=stages[si][0]){ if(stEl)stEl.textContent=stages[si][1]; si++; }
-    if((!started || !(dur>0&&ct>0)) && el>FALLBACK_MS+900){ finish(); }
+    if(broken && el>FALLBACK_MS+300){ finish(); }
   },70);
-  setTimeout(finish, 9500);
+  setTimeout(finish, 15000);
 })();
 </script>
 <script>/*PWA_V1*/(function(){try{if(!('serviceWorker' in navigator))return;if(!window.isSecureContext)return;window.addEventListener('load',function(){navigator.serviceWorker.register('coi-sw.js',{scope:'./'}).catch(function(e){console.warn('sw register failed',e)});});window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hankInstallPrompt=e;try{document.dispatchEvent(new CustomEvent('hank:installready'))}catch(x){}});window.addEventListener('appinstalled',function(){window.__hankInstallPrompt=null;try{document.dispatchEvent(new CustomEvent('hank:installed'))}catch(x){}});}catch(e){}})();</script>
