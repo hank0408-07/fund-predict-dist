@@ -571,7 +571,7 @@
   }
   function D() {
     var panel = a("panel-crypto");
-    if (panel && !panel.classList.contains("hidden")) {
+    if (panel && !panel.classList.contains("hidden") && document.body.classList.contains("ai-show-pro")) {
       if (!y.raw && !y.tried) {
         y.tried = true;
         var sb = snapCache();
@@ -592,11 +592,12 @@
     if (btn) btn.onclick = function () { S(); };
     window.addEventListener("crypto:unlock", function () { setTimeout(D, 80); });
     window.addEventListener("crypto:daily", function () { refreshDailyScores(); });
+    window.addEventListener("crypto:pro", function () { setTimeout(D, 120); });
     var panel = a("panel-crypto");
-    if (panel && !panel.classList.contains("hidden")) setTimeout(D, 120);
+    if (panel && !panel.classList.contains("hidden") && document.body.classList.contains("ai-show-pro")) setTimeout(D, 120);
     setInterval(function () {
       var el = a("panel-crypto");
-      if (el && !el.classList.contains("hidden") && "visible" === document.visibilityState && !T && (!y.raw || Date.now() - y.loadedAt >= 6e4)) D();
+      if (el && !el.classList.contains("hidden") && document.body.classList.contains("ai-show-pro") && "visible" === document.visibilityState && !T && (!y.raw || Date.now() - y.loadedAt >= 6e4)) D();
     }, 15e3);
   }
   if ("undefined" != typeof module && module.exports) {

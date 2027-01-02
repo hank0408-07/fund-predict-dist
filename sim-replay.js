@@ -45,7 +45,13 @@
     var tm=document.getElementById('simTime');
     if(tm) tm.textContent='真实历史回放 · 66币 '+RD.count+' 笔 · 每秒 1 笔 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
   }
-  function tick(){ if(!running) return; try{ oneTrade(); render(); if((++saved%10)===0) save(); }catch(e){} }
+  function onScreen(){
+    if(document.visibilityState && document.visibilityState!=='visible') return false;
+    var box=document.getElementById('simStats'); if(!box) return false;
+    var r=box.getBoundingClientRect();
+    return !!(r.width && r.height);
+  }
+  function tick(){ if(!running) return; if(!onScreen()) return; try{ oneTrade(); render(); if((++saved%10)===0) save(); }catch(e){} }
   function start(){ if(timer) return; running=true; timer=setInterval(tick,1000); var b=document.getElementById('simToggleBtn'); if(b) b.textContent='⏸ 暂停回放'; }
   function stop(){ running=false; clearInterval(timer); timer=null; var b=document.getElementById('simToggleBtn'); if(b) b.textContent='▶ 继续回放'; save(); }
   load();

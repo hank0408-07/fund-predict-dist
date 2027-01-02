@@ -88,3 +88,16 @@ body.pro{scrollbar-color:rgba(124,147,255,.4) transparent;scrollbar-width:thin}
 body.pro::-webkit-scrollbar{width:9px;height:9px}
 body.pro::-webkit-scrollbar-thumb{background:rgba(124,147,255,.32);border-radius:99px;border:2px solid var(--bg)}
 body.pro::-webkit-scrollbar-thumb:hover{background:rgba(124,147,255,.55)}
+
+/* 手机端流畅优先：关闭实时毛玻璃与持续重动画，外观保留静态效果（2027-01-02 性能优化） */
+@media (max-width:900px), (pointer:coarse){
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .pro-top{background:rgba(5,7,15,.978);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+  .glass{box-shadow:0 4px 16px rgba(0,0,0,.16)}
+  .anime-photo::before,.sv-live i,.dev-item .di-tag.on::before,
+  #ny2027 .ny-glow,#ny2027 .ny-stars,#ny2027 .ny-year,#ny2027 .ny-title,#ny2027 .ny-lantern{animation:none!important}
+  #bootIntro .in-aurora,#bootIntro .in-orbit .o1{animation:none!important;filter:none}
+  .view,.item{animation:none!important}
+  html{scroll-behavior:auto}
+  .pro-btn,.pro-menu,.sv-btn,.cr-chip,.cr-item{touch-action:manipulation}
+}

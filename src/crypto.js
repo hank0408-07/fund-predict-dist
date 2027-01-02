@@ -1340,6 +1340,7 @@
   }
   function A() {
     var t = document.querySelector('#tabbar .tab[data-tab="crypto"]');
+    window.addEventListener("crypto:pro", function () { setTimeout(U, 0); });
     if (t)
       t.addEventListener("click", function () {
         setTimeout(U, 0);
@@ -1389,6 +1390,7 @@
         var t = a("panel-crypto");
         t &&
           !t.classList.contains("hidden") &&
+          document.body.classList.contains("ai-show-pro") &&
           "visible" === document.visibilityState &&
           l.models.length &&
           !m &&
