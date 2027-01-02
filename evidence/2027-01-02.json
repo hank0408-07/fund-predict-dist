@@ -1,21 +1,21 @@
 {
   "day": "2027-01-02",
   "prevHash": "f433ffc1297a1849ab74306d6e51b9ee984267bf37c0e64444a36419f6a2062a",
-  "snapshotAt": 1798867553348,
+  "snapshotAt": 1798867854020,
   "timezone": "Asia/Shanghai",
   "mode": "live",
   "source": "auto-trade-state.json 真实托管记录",
   "summary": {
-    "closedTrades": 12,
-    "tp": 10,
+    "closedTrades": 16,
+    "tp": 14,
     "sl": 2,
-    "winRatePct": 83.33,
-    "pnlUSDT": -1.2595,
-    "pnlPct": -2.83,
-    "equity": 42.32,
+    "winRatePct": 87.5,
+    "pnlUSDT": -0.7812,
+    "pnlPct": -1.7,
+    "equity": 42.72,
     "peak": 43.54,
-    "drawdownPct": 2.8,
-    "auditScore": 90,
+    "drawdownPct": 1.88,
+    "auditScore": 91,
     "auditGrade": "S"
   },
   "trades": [
@@ -186,23 +186,79 @@
       "pnlPct": 0.25,
       "openedAt": 1798865472520,
       "closedAt": 1798866078293
+    },
+    {
+      "sym": "BTC",
+      "inst": "BTC-USDT-SWAP",
+      "dir": -1,
+      "sz": 0.1,
+      "mode": "live",
+      "result": "TP",
+      "entry": 46917.6,
+      "exit": 46861.6,
+      "pnlUSDT": 0.0705,
+      "pnlPct": 0.17,
+      "openedAt": 1798866081367,
+      "closedAt": 1798867635276
+    },
+    {
+      "sym": "ETH",
+      "inst": "ETH-USDT-SWAP",
+      "dir": -1,
+      "sz": 0.29,
+      "mode": "live",
+      "result": "TP",
+      "entry": 1531.38,
+      "exit": 1527.1,
+      "pnlUSDT": 0.132,
+      "pnlPct": 0.31,
+      "openedAt": 1798866083172,
+      "closedAt": 1798867636067
+    },
+    {
+      "sym": "BTC",
+      "inst": "BTC-USDT-SWAP",
+      "dir": -1,
+      "sz": 0.09,
+      "mode": "live",
+      "result": "TP",
+      "entry": 46849.9,
+      "exit": 46804,
+      "pnlUSDT": 0.0542,
+      "pnlPct": 0.13,
+      "openedAt": 1798867639442,
+      "closedAt": 1798867659897
+    },
+    {
+      "sym": "ETH",
+      "inst": "ETH-USDT-SWAP",
+      "dir": -1,
+      "sz": 0.29,
+      "mode": "live",
+      "result": "TP",
+      "entry": 1526.96,
+      "exit": 1520.32,
+      "pnlUSDT": 0.2216,
+      "pnlPct": 0.52,
+      "openedAt": 1798867641377,
+      "closedAt": 1798867660892
     }
   ],
   "state": {
-    "equity": 42.3494,
+    "equity": 42.6179,
     "peak": 45.5704,
     "consecSL": 0,
     "position": {
       "sym": "BTC",
       "inst": "BTC-USDT-SWAP",
       "dir": -1,
-      "entry": 46917.6,
-      "tp": 45874.5,
-      "sl": 47800.9,
-      "openedAt": 1798866081367
+      "entry": 46846.9,
+      "tp": 45681.7,
+      "sl": 47759.7,
+      "openedAt": 1798867802155
     }
   },
-  "hash": "7a8e842366d6bb2a644c999d53f7def9ec339d07ef93d6bb585ea086b5a8061d",
+  "hash": "cf2b44bf860d0f8e9e331709b48ea0725d5f244230eed0ae422948e49bd2ec9a",
   "final": false,
   "note": "哈希覆盖 day/prevHash/snapshotAt/summary/trades/state；当天滚动，跨天封存"
 }
