@@ -1,20 +1,20 @@
 {
   "day": "2027-01-02",
   "prevHash": "f433ffc1297a1849ab74306d6e51b9ee984267bf37c0e64444a36419f6a2062a",
-  "snapshotAt": 1798854327880,
+  "snapshotAt": 1798854628356,
   "timezone": "Asia/Shanghai",
   "mode": "live",
   "source": "auto-trade-state.json 真实托管记录",
   "summary": {
-    "closedTrades": 2,
-    "tp": 0,
+    "closedTrades": 4,
+    "tp": 2,
     "sl": 2,
-    "winRatePct": 0,
-    "pnlUSDT": -2.0205,
-    "pnlPct": -4.64,
-    "equity": 42.1,
+    "winRatePct": 50,
+    "pnlUSDT": -1.8703,
+    "pnlPct": -4.28,
+    "equity": 42.17,
     "peak": 43.54,
-    "drawdownPct": 3.31,
+    "drawdownPct": 3.15,
     "auditScore": 90,
     "auditGrade": "S"
   },
@@ -46,23 +46,51 @@
       "pnlPct": -3.35,
       "openedAt": 1798817660977,
       "closedAt": 1798837638559
+    },
+    {
+      "sym": "BTC",
+      "inst": "BTC-USDT-SWAP",
+      "dir": -1,
+      "sz": 0.09,
+      "mode": "live",
+      "result": "TP",
+      "entry": 47200.2,
+      "exit": 47138.8,
+      "pnlUSDT": 0.0527,
+      "pnlPct": 0.13,
+      "openedAt": 1798854028997,
+      "closedAt": 1798854414177
+    },
+    {
+      "sym": "ETH",
+      "inst": "ETH-USDT-SWAP",
+      "dir": -1,
+      "sz": 0.27,
+      "mode": "live",
+      "result": "TP",
+      "entry": 1550.67,
+      "exit": 1546.31,
+      "pnlUSDT": 0.0975,
+      "pnlPct": 0.23,
+      "openedAt": 1798854017801,
+      "closedAt": 1798854414837
     }
   ],
   "state": {
-    "equity": 42.1364,
+    "equity": 42.0426,
     "peak": 45.5704,
-    "consecSL": 2,
+    "consecSL": 0,
     "position": {
       "sym": "BTC",
       "inst": "BTC-USDT-SWAP",
       "dir": -1,
-      "entry": 47200.2,
-      "tp": 46029.8,
-      "sl": 48183,
-      "openedAt": 1798854028997
+      "entry": 47135.1,
+      "tp": 45956.9,
+      "sl": 48117,
+      "openedAt": 1798854416728
     }
   },
-  "hash": "0c92d555f545b6191fa50c27d3f62ef1c209b90ad507096cd25ff7649a11764f",
+  "hash": "69ec162b88dfdb5d3d24cdb232411b44196671000384b06372ca2d887f79581d",
   "final": false,
   "note": "哈希覆盖 day/prevHash/snapshotAt/summary/trades/state；当天滚动，跨天封存"
 }
