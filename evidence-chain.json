@@ -1,8 +1,8 @@
 {
-  "ts": 1798865150273,
-  "time": "2027/1/2 12:45:50",
+  "ts": 1798865450375,
+  "time": "2027/1/2 12:50:50",
   "timezone": "Asia/Shanghai",
-  "head": "131298822b33c6cc26ee3328ccfbbd5aac312fd7516a5706c29aad0a38e1ac25",
+  "head": "49bd39bde432b508a296b102b14eb6b36be92d94fca4f0b76ac1ebf545ca4af7",
   "days": [
     {
       "day": "2026-12-28",
@@ -51,11 +51,11 @@
     },
     {
       "day": "2027-01-02",
-      "hash": "131298822b33c6cc26ee3328ccfbbd5aac312fd7516a5706c29aad0a38e1ac25",
+      "hash": "49bd39bde432b508a296b102b14eb6b36be92d94fca4f0b76ac1ebf545ca4af7",
       "prevHash": "f433ffc1297a1849ab74306d6e51b9ee984267bf37c0e64444a36419f6a2062a",
       "final": false,
       "closedTrades": 8,
-      "equity": 42.32,
+      "equity": 42.38,
       "pnlUSDT": -1.5672
     }
   ],
