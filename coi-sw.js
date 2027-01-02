@@ -4,9 +4,9 @@
    Part 2 — HANK app shell cache: network-first for every same-origin GET, so the installed app
             always shows the SAME content as the live website (no stale version). Cache is only
             used as an offline fallback. */
-const HANK_VER = 'hank-v138-7e-fresh-status';
+const HANK_VER = 'hank-v174-smooth-perf';
 const HANK_CACHE = 'hank-shell-' + HANK_VER;
-const PIN_COMMIT = 'fad8ee3e1562d39558c90eab5095f0ab40025243';
+const PIN_COMMIT = 'c24857609c25646ef1cdff074f46fd720685e3e5';
 const PINNED_CRYPTO_URL = 'https://gcore.jsdelivr.net/gh/hank0408-07/fund-predict-dist@' + PIN_COMMIT + '/crypto.html';
 function pinnedHtmlResponse(text) {
   return new Response(text, {
@@ -35,21 +35,12 @@ if (typeof window === 'undefined') {
     event.waitUntil((async () => {
       try {
         const c = await caches.open(HANK_CACHE);
-        // 安装阶段只锁虚拟币页面与三个核心脚本，避免等待整站资源导致 Service Worker 迟迟不激活
-        const assetKeys = Object.keys(PINNED_ASSETS);
-        const results = await Promise.all([
-          fetchTimed(PINNED_CRYPTO_URL, null, 8000).catch(() => null),
-          ...assetKeys.map((k) => fetchTimed(PINNED_ASSETS[k], null, 8000).catch(() => null))
-        ]);
-        const htmlRes = results[0];
+        // v174 性能：安装阶段只预取约 400KB 的加密页 HTML；6.7MB 的行情快照等用户点“显示详细数据”再加载并缓存
+        const htmlRes = await fetchTimed(PINNED_CRYPTO_URL, null, 8000).catch(() => null);
         if (htmlRes && htmlRes.ok) {
           const html = await htmlRes.text();
           await c.put('./crypto.html', pinnedHtmlResponse(html));
         }
-        await Promise.all(assetKeys.map(async (k, idx) => {
-          const r = results[idx + 1];
-          if (r && r.ok) await c.put(k, r);
-        }));
         try {
           await c.put(new Request(self.registration.scope + '__pin_diff__'), new Response('0'));
         } catch (e) {}
